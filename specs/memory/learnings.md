@@ -28,6 +28,8 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
   only be proven on Google Cloud.
 - On Windows use `127.0.0.1`, not `localhost`, for ports of containers. IPv6 is tried first and costs 2 s per connection.
 - In Git Bash, `docker compose exec ... /opt/...` needs `MSYS_NO_PATHCONV=1`, or the path is rewritten.
+- `asyncio.to_thread` shares few threads (5 on one CPU). One hanging service can use them all and then also blocks token
+  checks. Give slow services their own `ThreadPoolExecutor`.
 - `google-cloud-storage` adds `Host` to the `headers` dictionary given to `generate_signed_url`. Pass a copy.
 - With the Firebase emulator, `firebase-admin` accepts expired tokens and changed roles. Test sign-in against the real
   verification with a key made in the test. Never set `FIREBASE_AUTH_EMULATOR_HOST` in the cloud.

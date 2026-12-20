@@ -27,7 +27,9 @@ paths:
             schema: { $ref: "#/components/schemas/ClaimCreate" }
       responses:
         "201":
-          description: Draft created. Upload each file with PUT, sending exactly the returned headers.
+          description: >-
+            Draft created. Upload each file with PUT, sending exactly the returned headers. A repeated request returns
+            upload URLs only for documents not uploaded yet, and none once the claim is submitted.
           headers:
             Location: { schema: { type: string } }
           content:
@@ -36,6 +38,7 @@ paths:
         "401": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
     get:
       tags: [claims]
       operationId: listClaims
@@ -65,6 +68,7 @@ paths:
               schema: { $ref: "#/components/schemas/Claim" }
         "401": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /v1/claims/{claim_id}/upload-urls:
     parameters:
       - $ref: "#/components/parameters/ClaimId"
@@ -87,6 +91,7 @@ paths:
         "401": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /v1/claims/{claim_id}/submit:
     parameters:
       - $ref: "#/components/parameters/ClaimId"

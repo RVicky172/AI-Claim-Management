@@ -95,7 +95,7 @@ the picture readable.
 | --- | --- |
 | Browser → claims-api | Firebase ID token verified on every request; CORS allows only the web origin |
 | Access to a claim | Owner, adjudicator of that group, or admin. Anyone else gets 404, so IDs cannot be probed. See [users and access](07-users-and-access.md). |
-| Browser → Cloud Storage | URL signed for one object, type and maximum size; valid 10 minutes; cannot overwrite |
+| Browser → Cloud Storage | URL signed for one object, type and exact size; valid 10 minutes; cannot overwrite |
 | Adjudicator → ai-agent | Google-signed ID token; Cloud Run rejects every caller except the adjudicator identity |
 | Services → Kafka | TLS and the service's own Google identity; the cluster is reachable only inside the VPC |
 | Services → Cloud SQL | Cloud SQL connector (encrypted, IAM-checked); passwords in Secret Manager |

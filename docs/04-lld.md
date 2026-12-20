@@ -44,8 +44,9 @@ set status directly.
 1. claims-api creates `claims/{claim_id}/{document_id}`. User file names are stored only in the database.
 2. It returns a V4 signed `PUT` URL, valid for 10 minutes, that fixes three headers:
    - `Content-Type`: the declared type
-   - `x-goog-content-length-range: 1,5242880`: Cloud Storage refuses larger files
-   - `x-goog-if-generation-match: 0`: the object can be created once and never replaced
+   - `x-goog-content-length-range: n,n`: Cloud Storage refuses any size other than the declared `n` bytes
+   - `x-goog-if-generation-match: 0`: the object can be created once and never replaced. After a wrong upload the
+     claimant starts a new claim.
 3. On submit the API reads each object's metadata and its first bytes. It checks size, total size and file signature
    (`%PDF-`, PNG or JPEG), then saves the object's **generation**, which is its exact version.
 

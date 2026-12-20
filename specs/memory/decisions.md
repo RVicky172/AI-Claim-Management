@@ -137,3 +137,10 @@ shared by all teams; one service still starts alone with `docker compose up <ser
 **Context:** Open registration on a public demo would let strangers use its credit. **Decision:** Switched off; the operator
 creates accounts. **Alternatives:** Open registration, or a list of allowed addresses.
 **Consequences:** Feature 014 has no "create account"; feature 030 switches registration off in Firebase.
+
+## D-019 — Upload addresses fix the exact size; files are never replaced (2026-12-20)
+
+**Context:** Feature 011. Any size up to 5 MiB per file would let three files exceed the 10 MiB limit until submit.
+**Decision:** The address is signed for exactly the declared size. A stored file cannot be replaced; after a wrong upload the
+claimant starts a new claim. **Alternatives:** A range up to 5 MiB; a "replace" endpoint, possible later.
+**Consequences:** The website must declare the real file size.
