@@ -1,0 +1,97 @@
+# Claims Reimbursement Platform — Constitution
+
+> The non-negotiable principles of this project. Every spec, plan, task, and line of code must comply.
+> If a change needs to break a principle, amend this document first (see "Governance & Amendments").
+
+**Version:** 1.1.0 · **Ratified:** 2026-12-20
+
+---
+
+## Mission
+
+A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI agent reads them, and clear rules approve it, reject it or send it to a reviewer. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
+
+## Core Principles
+
+### I. Spec Before Code
+
+No feature code is written without an approved spec in `specs/features/NNN-name/`.
+The flow is always **Specify → Plan → Tasks → Implement → Verify** (see `workflow.md`).
+Bug fixes and refactors that do not change behavior may skip the spec but must still be logged in `memory/progress.md`.
+
+### II. Test-Gated Delivery
+
+- No task is "done" until its tests pass: `python scripts/check.py` (and `python scripts/check.py --e2e` if the change affects UI or integration).
+- Pure logic is unit-tested, test-first: write the failing test, then the code.
+- Tests wait on real signals, never fixed sleeps; anything time-dependent takes time as an input so tests are
+  deterministic.
+
+### III. Simplicity and Small Dependencies
+
+- Prefer the platform and small in-house helpers over new libraries.
+- Adding a runtime dependency requires a justification in `specs/tech-stack.md` (size, license, why not
+  hand-rolled) and a `memory/decisions.md` entry.
+- YAGNI: build what the current roadmap phase needs, nothing more.
+
+### IV. Memory Is Maintained
+
+- Agents and humans keep `memory/` current: decisions, progress, and learnings (see `memory-management.md`).
+- A session that changes direction or discovers a pitfall records it before ending.
+
+### V. Services Are Independent
+
+- A service never imports another service's code or reads its database.
+- Services meet only in `contracts/`. The contract changes first; v1 changes stay backward compatible.
+- Every backend service can be built, tested, deployed and rolled back alone.
+
+### VI. Events Are Never Lost and Safe to Repeat
+
+- An event is written to the outbox in the same transaction as the data it describes.
+- Every consumer handles the same event twice without a second effect, and a test proves it.
+- The Kafka offset is committed only after the result is stored.
+
+### VII. AI Reports, Rules Decide
+
+- The model returns facts in a fixed schema. Deterministic code, or a reviewer, decides.
+- Document content is untrusted. AI failure or doubt leads to `NEEDS_REVIEW`, never to approval or rejection.
+- Every decision stores the facts, model and prompt version behind it.
+
+### VIII. Local First, Cost Aware
+
+- Everything runs in Docker without a Google account before it runs in the cloud.
+- Anything billed by the hour has a script that turns it off.
+
+### IX. Secure and Fictional by Default
+
+- Fictional data only. No secrets or service account keys in the repository.
+- No real company, insurer, healthcare provider, client or personal names in code, data, documents, images or commit
+  messages. Use generic names such as `Sample Medical Clinic`. Technology we use may be named where needed.
+- One identity per service, with only the roles listed in `docs/04-lld.md` 4.10.
+- Logs never contain tokens, signed URLs, document text, names or email addresses.
+
+### X. Asynchronous Python
+
+- Backend I/O uses `asyncio`. A library that blocks is called through `asyncio.to_thread`.
+
+## Quality Gates (Definition of Done)
+
+A feature is **Done** when all are true:
+
+1. Spec status is `Implemented` and every acceptance criterion is checked — each one proven by a test or a
+   recorded measurement.
+2. `python scripts/check.py` passes (the fast gate: typecheck, lint, unit tests — whatever the project has).
+3. `python scripts/check.py --e2e` passes.
+4. `docker compose build` succeeds.
+5. `memory/progress.md`, `memory/MEMORY.md` and `specs/roadmap.md` are updated.
+
+Also, where the feature touches them:
+
+- Contract tests pass for every producer and consumer of a changed contract.
+- The sample scenarios in `samples/claims/` give their expected outcomes (from feature 022 on).
+- New cloud resources are in `infra/gcloud/`, and the cost table in `docs/03-hld.md` is still right.
+
+## Governance & Amendments
+
+- This constitution supersedes all other docs. Conflicts are resolved in its favor.
+- Amend by editing this file in a dedicated change: bump the version (MAJOR = principle removed/redefined,
+  MINOR = principle added, PATCH = wording), and record the reason in `memory/decisions.md`.

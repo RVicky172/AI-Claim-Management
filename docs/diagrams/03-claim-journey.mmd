@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    actor U as Browser
+    participant A as claims-api
+    participant G as Cloud Storage
+    participant W as claims-worker
+    participant K as Kafka
+    participant J as adjudicator
+    participant I as ai-agent
+
+    rect rgb(232, 240, 254)
+    Note over U,G: STAGE 1 · Submit (the user waits)
+    U->>A: Create claim
+    A-->>U: Draft + upload URLs
+    U->>G: Upload 1 to 3 files
+    U->>A: Submit claim
+    A->>G: Check files arrived
+    A->>A: Save SUBMITTED + event
+    A-->>U: 202 Accepted
+    end
+
+    rect rgb(230, 244, 234)
+    Note over W,I: STAGE 2 · Adjudicate (in the background)
+    W->>K: claim.submitted.v1
+    K->>J: Deliver event
+    J->>I: Assess documents
+    I-->>J: Facts
+    J->>J: Apply rules, save outcome
+    J->>K: claim.adjudicated.v1
+    end
+
+    rect rgb(254, 247, 224)
+    Note over U,K: STAGE 3 · Show the outcome
+    K->>W: Deliver event
+    W->>W: Update claim status
+    U->>A: Read claim (every 3 s)
+    A-->>U: APPROVED, REJECTED or NEEDS_REVIEW
+    end

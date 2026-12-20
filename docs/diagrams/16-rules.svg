@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 642" width="860" height="642" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Adjudication rules in order; the first match decides</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="860" height="642" fill="#ffffff"/>
+<polyline points="370,36 510,36" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,57 195,83" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,104 510,104" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,125 195,151" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,172 510,172" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,193 195,219" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,240 510,240" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,261 195,287" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,308 510,308" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,329 195,355" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,376 510,376" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,397 195,423" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,444 510,444" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,465 195,491" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="370,512 510,512" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="195,533 195,559" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="20" y="15" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="41.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">1. Service date more than 180 days old?</text>
+<rect x="510" y="15" width="330" height="42" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="675.0" y="33.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">REJECTED</text>
+<text x="675.0" y="49.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">SERVICE_DATE_TOO_OLD</text>
+<text x="440" y="29" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="205" y="74" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="20" y="83" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="109.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">2. Did the AI agent fail?</text>
+<rect x="510" y="83" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="675.0" y="101.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
+<text x="675.0" y="117.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">ASSESSMENT_UNAVAILABLE</text>
+<text x="440" y="97" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="205" y="142" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="20" y="151" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="177.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">3. Suspicious content in a document?</text>
+<rect x="510" y="151" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="675.0" y="169.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
+<text x="675.0" y="185.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">SUSPICIOUS_CONTENT</text>
+<text x="440" y="165" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="205" y="210" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="20" y="219" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="245.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">4. Is there a valid invoice?</text>
+<rect x="510" y="219" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="675.0" y="237.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
+<text x="675.0" y="253.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">NO_VALID_INVOICE</text>
+<text x="440" y="233" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<text x="205" y="278" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<rect x="20" y="287" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="313.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">5. Is confidence at least 0.80?</text>
+<rect x="510" y="287" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="675.0" y="305.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
+<text x="675.0" y="321.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">LOW_CONFIDENCE</text>
+<text x="440" y="301" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<text x="205" y="346" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<rect x="20" y="355" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="381.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">6. Do details match and sums add up?</text>
+<rect x="510" y="355" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="675.0" y="373.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
+<text x="675.0" y="389.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">DETAILS_MISMATCH</text>
+<text x="440" y="369" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<text x="205" y="414" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<rect x="20" y="423" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="449.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">7. Claimed more than the invoice total?</text>
+<rect x="510" y="423" width="330" height="42" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="675.0" y="441.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">REJECTED</text>
+<text x="675.0" y="457.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">AMOUNT_EXCEEDS_INVOICE</text>
+<text x="440" y="437" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="205" y="482" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="20" y="491" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="195.0" y="517.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">8. Claimed more than $1,000.00?</text>
+<rect x="510" y="491" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="675.0" y="509.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
+<text x="675.0" y="525.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">ABOVE_AUTO_APPROVAL_LIMIT</text>
+<text x="440" y="505" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="205" y="550" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="20" y="559" width="350" height="42" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="195.0" y="577.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">9. APPROVED</text>
+<text x="195.0" y="593.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">ALL_CHECKS_PASSED</text>
+</svg>

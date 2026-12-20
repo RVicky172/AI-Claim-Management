@@ -1,0 +1,27 @@
+# Testing Strategy
+
+> Target set-up. Feature 000 creates the first layers.
+
+## Test Layers
+
+| Layer | Tool | Location | What it covers | Command |
+| --- | --- | --- | --- | --- |
+| Unit | pytest, Vitest | `<service>/tests/unit` | Rules, states, use cases with fakes | `python scripts/check.py --unit` |
+| Contract | pytest, `jsonschema` | `<service>/tests/contract` | The service's models match `contracts/` and its examples | `python scripts/check.py <service>` |
+| Integration | pytest, Testcontainers | `<service>/tests/integration` | Real PostgreSQL, Kafka and storage emulator for one service | `python scripts/check.py <service> --integration` |
+| End to end | pytest, Playwright | `tests/e2e` | Sample claims through the running system | `python scripts/check.py --e2e` |
+| AI evaluation | pytest | `services/ai-agent/evals` | Real Gemini on sample claims. Costs money; run by hand before a model or prompt change. | Defined in feature 020 |
+| Load | k6 | `tests/load` | NFR-1 to NFR-5 | Defined in feature 041 |
+
+## Rules
+
+1. **Test-first for pure logic.** Write the failing test, then the code.
+2. **Time and randomness are inputs.** Logic takes time/seeds as parameters so tests are deterministic.
+3. **No flaky waits.** Wait on real signals (events, DOM attributes, readiness endpoints), not fixed sleeps. A
+   flaky test is a bug: find the race, don't add retries.
+4. **Prove important tests can fail** by briefly breaking the code they cover.
+5. **Every consumer has a test that delivers the same event twice** and one that crashes before the offset commit.
+6. **Every rule in `docs/04-lld.md` 4.6 has a test on each side of its limit** (180 and 181 days; 0.79 and 0.80;
+   $1,000.00 and $1,000.01).
+7. **Automated tests never call real Gemini or Google Cloud.** They use the fake provider and emulators.
+8. **Regenerate the sample documents before end-to-end tests.** Their dates go stale (`samples/README.md`).

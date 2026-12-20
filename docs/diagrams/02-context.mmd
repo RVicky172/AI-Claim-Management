@@ -1,0 +1,23 @@
+flowchart LR
+    c(["Claimant"]):::person
+    r(["Reviewer"]):::person
+    o(["Operator"]):::person
+    sys["Claims Reimbursement Platform"]:::svc
+    fa["Firebase Authentication<br/>who is the user?"]:::ext
+    ge["Gemini<br/>what do the documents say?"]:::ext
+    gh["GitHub Actions<br/>build and deploy"]:::ext
+    c -->|"submits claims, sees outcome"| sys
+    r -->|"settles unclear claims"| sys
+    o -->|"deploys, watches"| gh
+    gh --> sys
+    sys --> fa
+    sys --> ge
+    classDef person fill:#f1f3f4,stroke:#5f6368,color:#202124
+    classDef svc fill:#d2e3fc,stroke:#1a73e8,color:#202124
+    classDef worker fill:#ceead6,stroke:#188038,color:#202124
+    classDef data fill:#feefc3,stroke:#f29900,color:#202124
+    classDef event fill:#e9d2fd,stroke:#8430ce,color:#202124
+    classDef ext fill:#ffffff,stroke:#5f6368,stroke-dasharray:4 3,color:#202124
+    classDef good fill:#ceead6,stroke:#188038,color:#202124
+    classDef bad fill:#fad2cf,stroke:#d93025,color:#202124
+    classDef review fill:#feefc3,stroke:#f29900,color:#202124

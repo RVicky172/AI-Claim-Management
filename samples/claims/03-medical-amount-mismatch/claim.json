@@ -1,0 +1,21 @@
+{
+  "scenario": "03-medical-amount-mismatch",
+  "why": "Claims 400.00 but the invoice shows 135.00.",
+  "claim": {
+    "claim_type": "MEDICAL",
+    "provider_name": "Sample Medical Clinic",
+    "service_date": "2026-12-06",
+    "amount_cents": 40000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "invoice.pdf"
+  ],
+  "expected": {
+    "stage": "adjudication",
+    "outcome": "REJECTED",
+    "reason_codes": [
+      "AMOUNT_EXCEEDS_INVOICE"
+    ]
+  }
+}

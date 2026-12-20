@@ -1,0 +1,79 @@
+# Claims Reimbursement Platform — Roadmap
+
+> Each phase is a set of feature specs. Update statuses as work moves.
+> Status legend: ⬜ Not started · 📝 Spec drafted · ✅ Spec approved · 🚧 In progress · ✔️ Done
+
+**Last updated:** 2026-12-20
+
+---
+
+## Phase 0 — Foundation
+
+_Goal:_ every team has a place to work and one command that checks its work.
+
+| # | Feature | Owner | Spec | Status |
+| --- | --- | --- | --- | --- |
+| 000 | Monorepo foundation: folders, service skeletons, `check.py` | Platform | [spec](features/000-monorepo-foundation/spec.md) | ✅ |
+| 001 | Local platform: Kafka, PostgreSQL, storage and sign-in emulators; `eventkit` | Platform | — | ⬜ |
+| 002 | Continuous integration, one workflow per service | Platform | — | ⬜ |
+
+**Exit criteria:** on a clean clone, `python scripts/check.py` and `docker compose up` succeed, and an example event
+passes through local Kafka.
+
+## Phase 1 — Submit a claim
+
+_Goal:_ a signed-in user submits a claim with documents, and an event appears in Kafka.
+
+| # | Feature | Owner | Spec | Status |
+| --- | --- | --- | --- | --- |
+| 010 | Sign-in and draft claims | Claims | — | ⬜ |
+| 011 | Direct document upload with signed URLs | Claims | — | ⬜ |
+| 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | — | ⬜ |
+| 013 | List and read own claims | Claims | — | ⬜ |
+| 014 | Web app: sign in, form, upload, claim list | Web | — | ⬜ |
+
+**Exit criteria:** FR-1 to FR-6 pass locally. Stopping Kafka during submit loses nothing.
+
+## Phase 2 — Adjudication
+
+_Goal:_ every sample claim gets its expected outcome locally.
+
+| # | Feature | Owner | Spec | Status |
+| --- | --- | --- | --- | --- |
+| 020 | AI agent with fake and Gemini providers | AI | — | ⬜ |
+| 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | — | ⬜ |
+| 022 | Outcome saved and shown; full end-to-end test | Claims, Web | — | ⬜ |
+
+**Exit criteria:** all eight scenarios in `samples/claims/` give the expected result with `--e2e`.
+
+020 and 021 can run in parallel with Phase 1, because the contracts already exist.
+
+## Phase 3 — Google Cloud
+
+_Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free trial here.**
+
+| # | Feature | Owner | Spec | Status |
+| --- | --- | --- | --- | --- |
+| 030 | Cloud foundation scripts, including demo up and down | Platform | — | ⬜ |
+| 031 | Continuous deployment with keyless GitHub sign-in | Platform | — | ⬜ |
+| 032 | First cloud demo, with measured cost | All | — | ⬜ |
+
+**Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `demo-down.sh` leaves no Kafka cluster.
+
+## Phase 4 — Extend and harden
+
+| # | Feature | Owner | Spec | Status |
+| --- | --- | --- | --- | --- |
+| 040 | Reviewer queue and decision | Claims, Web | — | ⬜ |
+| 041 | Load and failure tests against NFR-1 to NFR-5 | Platform | — | ⬜ |
+| 042 | Audit service: a second consumer group, with no change to other services | New team | — | ⬜ |
+| 043 | Dashboard and alerts | Platform | — | ⬜ |
+
+**Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.
+
+## Backlog (unscheduled)
+
+- Scale the adjudicator from consumer lag (Kafka autoscaler or CREMA)
+- Duplicate-claim detection; email notifications
+- Terraform in place of `gcloud` scripts
+- Database sign-in with IAM in place of passwords; internal-only ingress for the AI agent

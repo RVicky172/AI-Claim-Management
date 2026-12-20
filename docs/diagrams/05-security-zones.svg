@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Security zones: what is public, what is private</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1200" height="480" fill="#ffffff"/>
+<rect x="190" y="12" width="995" height="456" rx="12" fill="#ffffff" stroke="#80868b" stroke-dasharray="6 4"/>
+<text x="204" y="34" font-size="12" font-weight="700" fill="#80868b" text-anchor="start">GOOGLE CLOUD PROJECT</text>
+<rect x="320" y="50" width="220" height="400" rx="12" fill="#fef7f6" stroke="#d93025"/>
+<text x="334" y="72" font-size="12" font-weight="700" fill="#d93025" text-anchor="start">REACHABLE FROM INTERNET</text>
+<rect x="650" y="50" width="220" height="400" rx="12" fill="#f2faf4" stroke="#188038"/>
+<text x="664" y="72" font-size="12" font-weight="700" fill="#188038" text-anchor="start">NO PUBLIC ACCESS</text>
+<rect x="985" y="50" width="185" height="170" rx="12" fill="#fbf5ff" stroke="#8430ce"/>
+<text x="999" y="72" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">PRIVATE NETWORK (VPC)</text>
+<rect x="985" y="250" width="185" height="200" rx="12" fill="#fffbf0" stroke="#f29900"/>
+<text x="999" y="272" font-size="12" font-weight="700" fill="#f29900" text-anchor="start">DATA · IAM ONLY</text>
+<polyline points="130,130 340,130" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="130,255 340,255" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="130,380 340,380" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,120 1002,120" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,235 925,235 925,170 1002,170" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="760,295 760,340" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="670,380 520,380" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="15" y="90" width="115" height="330" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="72.5" y="260.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Internet</text>
+<rect x="340" y="90" width="180" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="430.0" y="127.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">web</text>
+<text x="430.0" y="143.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">static files only</text>
+<rect x="340" y="215" width="180" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="430.0" y="252.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-api</text>
+<text x="430.0" y="268.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">checks token and owner</text>
+<rect x="340" y="340" width="180" height="80" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="430.0" y="377.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
+<text x="430.0" y="393.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">signed URLs only</text>
+<rect x="670" y="90" width="180" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="760.0" y="127.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
+<text x="760.0" y="143.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">has no URL</text>
+<rect x="670" y="215" width="180" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="760.0" y="252.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<text x="760.0" y="268.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">has no URL</text>
+<rect x="670" y="340" width="180" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="760.0" y="377.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-agent</text>
+<text x="760.0" y="393.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">adjudicator identity only</text>
+<rect x="1002" y="90" width="150" height="105" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="1077.0" y="139.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>
+<text x="1077.0" y="155.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">private address</text>
+<rect x="1002" y="288" width="150" height="70" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1077.0" y="312.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud SQL</text>
+<text x="1077.0" y="328.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">two databases</text>
+<text x="1077.0" y="344.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">two users</text>
+<rect x="1002" y="372" width="150" height="62" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1077.0" y="400.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Secret Manager</text>
+<text x="1077.0" y="416.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">passwords</text>
+<text x="235" y="121" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS</text>
+<text x="235" y="230" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS</text>
+<text x="235" y="246" font-size="12" font-weight="400" fill="#202124" text-anchor="middle">+ user token</text>
+<text x="235" y="355" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">signed URL</text>
+<text x="235" y="371" font-size="12" font-weight="400" fill="#202124" text-anchor="middle">one file, 10 min</text>
+<text x="925" y="111" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">TLS + identity</text>
+<text x="925" y="251" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">TLS + identity</text>
+<text x="770" y="322" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">ID token</text>
+<text x="595" y="371" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">read only</text>
+</svg>

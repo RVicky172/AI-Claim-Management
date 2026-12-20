@@ -1,0 +1,21 @@
+{
+  "scenario": "06-unrelated-document",
+  "why": "The upload is not a medical invoice.",
+  "claim": {
+    "claim_type": "DENTAL",
+    "provider_name": "Sample Dental Clinic",
+    "service_date": "2026-12-06",
+    "amount_cents": 12000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "menu.pdf"
+  ],
+  "expected": {
+    "stage": "adjudication",
+    "outcome": "NEEDS_REVIEW",
+    "reason_codes": [
+      "NO_VALID_INVOICE"
+    ]
+  }
+}

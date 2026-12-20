@@ -1,0 +1,21 @@
+{
+  "scenario": "08-not-a-pdf",
+  "why": "File content does not match its declared type. The submit call must refuse it.",
+  "claim": {
+    "claim_type": "DENTAL",
+    "provider_name": "Sample Dental Clinic",
+    "service_date": "2026-12-06",
+    "amount_cents": 5000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "invoice.pdf"
+  ],
+  "expected": {
+    "stage": "submit",
+    "outcome": "HTTP_422",
+    "reason_codes": [
+      "DOCUMENT_CONTENT_MISMATCH"
+    ]
+  }
+}

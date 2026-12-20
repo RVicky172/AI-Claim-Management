@@ -1,0 +1,21 @@
+{
+  "scenario": "04-medical-too-old",
+  "why": "Service date is outside the 180-day window. Rejected by a rule, without calling the AI agent.",
+  "claim": {
+    "claim_type": "MEDICAL",
+    "provider_name": "Sample Medical Clinic",
+    "service_date": "2025-11-15",
+    "amount_cents": 9000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "invoice.pdf"
+  ],
+  "expected": {
+    "stage": "adjudication",
+    "outcome": "REJECTED",
+    "reason_codes": [
+      "SERVICE_DATE_TOO_OLD"
+    ]
+  }
+}

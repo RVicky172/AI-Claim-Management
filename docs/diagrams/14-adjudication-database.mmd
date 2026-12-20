@@ -1,0 +1,24 @@
+erDiagram
+    adjudications {
+        uuid id PK
+        uuid claim_id UK "one per claim"
+        uuid source_event_id
+        jsonb assessment "facts from ai-agent"
+        text model
+        text prompt_version
+        text outcome "null while in progress"
+        text_array reason_codes
+        bigint approved_amount_cents
+        timestamptz created_at
+        timestamptz decided_at
+    }
+    outbox {
+        bigint id PK
+        uuid event_id UK
+        text topic
+        text key
+        jsonb payload
+        text trace_context
+        timestamptz created_at
+        timestamptz sent_at "null until sent"
+    }

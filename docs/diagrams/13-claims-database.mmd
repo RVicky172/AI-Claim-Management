@@ -1,0 +1,50 @@
+erDiagram
+    claims ||--|{ documents : "has 1 to 3"
+    claims ||--|{ claim_history : "records"
+    claims {
+        uuid id PK
+        text claimant_id
+        text claim_type
+        text provider_name
+        date service_date
+        bigint amount_cents
+        char currency
+        text description
+        text status
+        uuid idempotency_key UK "unique per claimant"
+        text request_hash
+        jsonb decision "null until decided"
+        timestamptz created_at
+        timestamptz submitted_at
+    }
+    documents {
+        uuid id PK
+        uuid claim_id FK
+        text filename
+        text content_type
+        bigint size_bytes
+        text object_name UK
+        bigint generation "null until submit"
+    }
+    claim_history {
+        bigint id PK
+        uuid claim_id FK
+        text status
+        text actor
+        text note
+        timestamptz at
+    }
+    outbox {
+        bigint id PK
+        uuid event_id UK
+        text topic
+        text key
+        jsonb payload
+        text trace_context
+        timestamptz created_at
+        timestamptz sent_at "null until sent"
+    }
+    processed_events {
+        uuid event_id PK
+        timestamptz processed_at
+    }

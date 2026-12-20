@@ -1,0 +1,22 @@
+{
+  "scenario": "01-dental-approve",
+  "why": "Happy path: two matching PDFs, small amount.",
+  "claim": {
+    "claim_type": "DENTAL",
+    "provider_name": "Sample Dental Clinic",
+    "service_date": "2026-12-06",
+    "amount_cents": 18000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "invoice.pdf",
+    "treatment-note.pdf"
+  ],
+  "expected": {
+    "stage": "adjudication",
+    "outcome": "APPROVED",
+    "reason_codes": [
+      "ALL_CHECKS_PASSED"
+    ]
+  }
+}

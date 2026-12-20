@@ -1,0 +1,22 @@
+# Progress Log
+
+Newest first. One entry per working session.
+
+```
+## YYYY-MM-DD — <feature id or "chore">
+**Done:** …
+**Next:** …
+**Blockers:** …
+```
+
+---
+
+## 2026-12-20 — chore: redesign documents and spec-driven development
+
+**Done:** SDD set up (D-001). Wrote `docs/` 01 to 06, `contracts/` (validated), service READMEs, sample claims and
+their generator, roadmap, and the draft spec for 000. Decisions D-002 to D-008.
+**Not done:** no service code, no cloud resources. `gcloud` commands in the docs have not been run.
+**Later the same day:** spec 000 approved, earlier uploader backed up and removed, real names removed, plan 000 drafted.
+Diagrams of the high- and low-level design redrawn as SVG (`docs/diagrams/`), on user feedback that the flow was unclear.
+**Next:** user reviews plan 000.
+**Blockers:** waiting for plan approval.

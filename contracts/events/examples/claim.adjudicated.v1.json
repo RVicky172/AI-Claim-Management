@@ -1,0 +1,15 @@
+{
+  "event_id": "5d9b1b0e-2a53-4b0a-b1f4-6f3f5f0f7c02",
+  "event_type": "claim.adjudicated.v1",
+  "occurred_at": "2026-12-20T10:15:41Z",
+  "data": {
+    "claim_id": "7b1c2f9e-4f5d-4c43-8f0a-0c6a0c1d2e3f",
+    "adjudication_id": "a3e0f7c8-9d21-4f5b-8a3c-2b1d4e5f6a7b",
+    "outcome": "APPROVED",
+    "approved_amount_cents": 18000,
+    "currency": "USD",
+    "reason_codes": ["ALL_CHECKS_PASSED"],
+    "summary": "Your claim matches the invoice and has been approved.",
+    "decided_at": "2026-12-20T10:15:41Z"
+  }
+}

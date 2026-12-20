@@ -1,0 +1,24 @@
+{
+  "event_id": "0f0a3f57-6f0c-4d0e-9a55-3f1f1c6d1a01",
+  "event_type": "claim.submitted.v1",
+  "occurred_at": "2026-12-20T10:15:30Z",
+  "data": {
+    "claim_id": "7b1c2f9e-4f5d-4c43-8f0a-0c6a0c1d2e3f",
+    "claimant_id": "sample-user-001",
+    "claim_type": "DENTAL",
+    "provider_name": "Sample Dental Clinic",
+    "service_date": "2026-12-06",
+    "amount_cents": 18000,
+    "currency": "USD",
+    "submitted_at": "2026-12-20T10:15:30Z",
+    "documents": [
+      {
+        "document_id": "c5a2d8d4-1c1b-4d0f-8a56-5b7f0e9a1b2c",
+        "uri": "gs://example-claims-documents/claims/7b1c2f9e-4f5d-4c43-8f0a-0c6a0c1d2e3f/c5a2d8d4-1c1b-4d0f-8a56-5b7f0e9a1b2c",
+        "generation": "1766225730123456",
+        "content_type": "application/pdf",
+        "size_bytes": 1538
+      }
+    ]
+  }
+}

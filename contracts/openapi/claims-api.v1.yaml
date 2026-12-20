@@ -1,0 +1,346 @@
+openapi: 3.1.0
+info:
+  title: Claims API
+  version: 1.0.0
+  description: Public REST API used by the web app. Owned by the claims team (services/claims-api).
+servers:
+  - url: http://localhost:8080
+    description: Local Docker Compose
+security:
+  - firebase: []
+tags:
+  - name: claims
+  - name: reviews
+  - name: operations
+paths:
+  /v1/claims:
+    post:
+      tags: [claims]
+      operationId: createClaim
+      summary: Create a draft claim and get one upload URL per document
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClaimCreate" }
+      responses:
+        "201":
+          description: Draft created. Upload each file with PUT, sending exactly the returned headers.
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimCreated" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+    get:
+      tags: [claims]
+      operationId: listClaims
+      summary: List the caller's own claims, newest first
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of claims
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimPage" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/claims/{claim_id}:
+    parameters:
+      - $ref: "#/components/parameters/ClaimId"
+    get:
+      tags: [claims]
+      operationId: getClaim
+      summary: Read one claim with its status history
+      responses:
+        "200":
+          description: The claim
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Claim" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/claims/{claim_id}/upload-urls:
+    parameters:
+      - $ref: "#/components/parameters/ClaimId"
+    post:
+      tags: [claims]
+      operationId: renewUploadUrls
+      summary: Get fresh upload URLs for documents of a draft that are not uploaded yet
+      responses:
+        "200":
+          description: New upload URLs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploads]
+                properties:
+                  uploads:
+                    type: array
+                    items: { $ref: "#/components/schemas/Upload" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/claims/{claim_id}/submit:
+    parameters:
+      - $ref: "#/components/parameters/ClaimId"
+    post:
+      tags: [claims]
+      operationId: submitClaim
+      summary: Verify the uploaded documents and submit the claim
+      description: Safe to repeat. A claim that is already submitted returns its current state and no second event.
+      responses:
+        "202":
+          description: Submitted. Adjudication continues in the background; poll GET /v1/claims/{claim_id}.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Claim" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/claims/{claim_id}/documents/{document_id}/download-url:
+    parameters:
+      - $ref: "#/components/parameters/ClaimId"
+      - name: document_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [claims]
+      operationId: getDownloadUrl
+      summary: Get a 5-minute download URL (claim owner or reviewer)
+      responses:
+        "200":
+          description: Signed URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expires_at]
+                properties:
+                  url: { type: string, format: uri }
+                  expires_at: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/reviews/claims:
+    get:
+      tags: [reviews]
+      operationId: listReviewQueue
+      summary: List claims waiting for a person, oldest first (reviewer role)
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of claims
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimPage" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/reviews/claims/{claim_id}/decision:
+    parameters:
+      - $ref: "#/components/parameters/ClaimId"
+    post:
+      tags: [reviews]
+      operationId: decideClaim
+      summary: Approve or reject a claim in NEEDS_REVIEW (reviewer role, never the reviewer's own claim)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [outcome, note]
+              properties:
+                outcome: { type: string, enum: [APPROVED, REJECTED] }
+                note: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        "200":
+          description: Final decision stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Claim" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /health/live:
+    get:
+      tags: [operations]
+      operationId: live
+      summary: The process is up
+      security: []
+      responses:
+        "200": { description: Alive }
+  /health/ready:
+    get:
+      tags: [operations]
+      operationId: ready
+      summary: The database is reachable
+      security: []
+      responses:
+        "200": { description: Ready }
+        "503": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    firebase:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Firebase Authentication ID token
+  parameters:
+    ClaimId:
+      name: claim_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A UUID made once per form. Same key and body returns the first result; same key with another body returns 409.
+      schema: { type: string, format: uuid }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      description: next_cursor from the previous page
+      schema: { type: string }
+  responses:
+    Problem:
+      description: Error in RFC 9457 format
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    ClaimStatus:
+      type: string
+      enum: [DRAFT, SUBMITTED, NEEDS_REVIEW, APPROVED, REJECTED]
+    ContentType:
+      type: string
+      enum: [application/pdf, image/jpeg, image/png]
+    ClaimFields:
+      type: object
+      required: [claim_type, provider_name, service_date, amount_cents]
+      properties:
+        claim_type: { type: string, enum: [MEDICAL, DENTAL, OPTICAL] }
+        provider_name: { type: string, minLength: 2, maxLength: 120 }
+        service_date: { type: string, format: date, description: Not in the future }
+        amount_cents: { type: integer, minimum: 1, maximum: 10000000, description: USD cents }
+        description: { type: string, maxLength: 500 }
+    ClaimCreate:
+      allOf:
+        - $ref: "#/components/schemas/ClaimFields"
+        - type: object
+          required: [documents]
+          properties:
+            documents:
+              type: array
+              minItems: 1
+              maxItems: 3
+              description: At most 10 MiB in total
+              items:
+                type: object
+                required: [filename, content_type, size_bytes]
+                properties:
+                  filename: { type: string, minLength: 1, maxLength: 120 }
+                  content_type: { $ref: "#/components/schemas/ContentType" }
+                  size_bytes: { type: integer, minimum: 1, maximum: 5242880 }
+    Upload:
+      type: object
+      required: [document_id, method, url, headers, expires_at]
+      properties:
+        document_id: { type: string, format: uuid }
+        method: { type: string, const: PUT }
+        url: { type: string, format: uri }
+        headers:
+          type: object
+          additionalProperties: { type: string }
+        expires_at: { type: string, format: date-time }
+    ClaimCreated:
+      type: object
+      required: [claim, uploads]
+      properties:
+        claim: { $ref: "#/components/schemas/Claim" }
+        uploads:
+          type: array
+          items: { $ref: "#/components/schemas/Upload" }
+    Claim:
+      allOf:
+        - $ref: "#/components/schemas/ClaimFields"
+        - type: object
+          required: [claim_id, status, currency, documents, history, created_at]
+          properties:
+            claim_id: { type: string, format: uuid }
+            status: { $ref: "#/components/schemas/ClaimStatus" }
+            currency: { type: string, const: USD }
+            created_at: { type: string, format: date-time }
+            submitted_at: { type: [string, "null"], format: date-time }
+            decision:
+              type: [object, "null"]
+              required: [approved_amount_cents, reason_codes, summary, decided_by, decided_at]
+              properties:
+                approved_amount_cents: { type: integer, minimum: 0 }
+                reason_codes:
+                  type: array
+                  items: { type: string }
+                summary: { type: string }
+                decided_by: { type: string, enum: [SYSTEM, REVIEWER] }
+                decided_at: { type: string, format: date-time }
+            documents:
+              type: array
+              items:
+                type: object
+                required: [document_id, filename, content_type, size_bytes]
+                properties:
+                  document_id: { type: string, format: uuid }
+                  filename: { type: string }
+                  content_type: { $ref: "#/components/schemas/ContentType" }
+                  size_bytes: { type: integer }
+            history:
+              type: array
+              items:
+                type: object
+                required: [status, at]
+                properties:
+                  status: { $ref: "#/components/schemas/ClaimStatus" }
+                  at: { type: string, format: date-time }
+    ClaimPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Claim" }
+        next_cursor: { type: [string, "null"] }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string, examples: [DOCUMENT_CONTENT_MISMATCH] }
+        detail: { type: string }
+        trace_id: { type: string }
+        errors:
+          type: array
+          description: Field errors for 422
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }

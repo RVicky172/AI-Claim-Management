@@ -1,0 +1,11 @@
+stateDiagram-v2
+    direction LR
+    [*] --> DRAFT: create
+    DRAFT --> SUBMITTED: submit
+    SUBMITTED --> APPROVED: rules
+    SUBMITTED --> NEEDS_REVIEW: rules
+    SUBMITTED --> REJECTED: rules
+    NEEDS_REVIEW --> APPROVED: reviewer
+    NEEDS_REVIEW --> REJECTED: reviewer
+    APPROVED --> [*]
+    REJECTED --> [*]

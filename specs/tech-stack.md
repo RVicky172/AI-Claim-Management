@@ -1,0 +1,59 @@
+# Claims Reimbursement Platform — Tech Stack
+
+> Approved technologies. Adding or replacing anything here requires updating this file and logging the
+> decision in `memory/decisions.md` (Constitution III).
+
+**Last updated:** 2026-12-20. Exact versions are pinned in each service's lockfile when the service is created.
+
+---
+
+## Runtime
+
+| Concern | Choice | Why |
+| --- | --- | --- |
+| Backend language | Python 3.13, `asyncio` | Requested; 3.13 has wide library support |
+| API | FastAPI, Uvicorn, Pydantic | Async; creates OpenAPI |
+| Kafka client | `confluent-kafka` 2.16+ (`confluent_kafka.aio`) | Async client included; used in Google's own Managed Kafka examples |
+| Database access | SQLAlchemy (async) with `asyncpg`; Alembic | Async, explicit transactions, migrations |
+| HTTP client | `httpx` | Async |
+| Cloud Storage, tokens | `google-cloud-storage`, `firebase-admin` | Official. Blocking, so called in threads. |
+| AI | `google-genai`, model `gemini-3.5-flash-lite` | Official SDK; low price; model listed until at least 2027-07-21 |
+| Frontend | React 19, TypeScript, Vite, Firebase JS SDK | Requested; small and common |
+| Events | Kafka with JSON, validated by JSON Schema | Readable while learning; no registry to run |
+| Data | PostgreSQL 16 | Mature; available in Cloud SQL |
+
+## Google Cloud
+
+| Concern | Choice |
+| --- | --- |
+| Compute | Cloud Run services and worker pools; jobs for migrations |
+| Kafka | Managed Service for Apache Kafka, created per demo |
+| Data | Cloud SQL `db-f1-micro`, Cloud Storage |
+| Identity | Firebase Authentication, IAM, Workload Identity Federation, Secret Manager |
+| Images | Artifact Registry |
+| Observability | Cloud Logging, Monitoring, Trace |
+| Region | `us-central1`; Gemini location `global` |
+
+## Tooling (dev only)
+
+| Concern | Choice |
+| --- | --- |
+| Python packages | `uv`, one project and lockfile per service |
+| Lint and format | Ruff |
+| Types | mypy (strict in `domain/` and `application/`), TypeScript |
+| Tests | pytest, pytest-asyncio, Testcontainers; Vitest; Playwright; k6 |
+| Local runtime | Docker Compose |
+| CI/CD | GitHub Actions |
+| Infrastructure | `gcloud` scripts |
+
+## Explicitly Not Used (and why)
+
+| Rejected | Reason |
+| --- | --- |
+| Pub/Sub | Cheaper and simpler, but Kafka is a learning goal |
+| GKE | Cluster to run and pay for; Cloud Run is enough |
+| Partner AI models on Google Cloud | Trial credit does not cover partner models |
+| Agent framework (ADK, LangChain) | One model call with a fixed schema does not need one |
+| Terraform | You want to learn `gcloud` first. In the backlog. |
+| Avro and Schema Registry | Another system to run; JSON Schema in the repository is enough for two events |
+| One shared `uv` workspace | One lockfile would tie all teams' upgrades together |

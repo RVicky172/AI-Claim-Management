@@ -1,0 +1,196 @@
+# 4. Low-level design
+
+Exact request, response and event shapes are in [contracts/](../contracts/README.md). This document covers what
+happens behind them. It follows the claim in the same order as the numbered
+[architecture diagram](03-hld.md#31-the-system-at-a-glance).
+
+| Architecture steps | Service | Section |
+| --- | --- | --- |
+| 1 to 6 | web, claims-api | [4.1](#41-rest-api) REST API, [4.2](#42-upload-and-submit) upload and submit, [4.3](#43-claim-states) states |
+| 6, 13, 16 | Databases | [4.4](#44-databases) |
+| 7 to 9, 14 to 16 | claims-worker, adjudicator | [4.5](#45-event-processing) event processing |
+| 10 to 12 | ai-agent | [4.7](#47-ai-agent) |
+| 13 | adjudicator | [4.6](#46-adjudication-rules) rules |
+| All | Code, Cloud Run, identities, logs | [4.8](#48-code-structure-inside-a-service) to [4.11](#411-observability) |
+
+## 4.1 REST API
+
+Principles: nouns in paths, `/v1` prefix, JSON, RFC 9457 errors with a stable `code`, cursor pagination, and
+`Idempotency-Key` where a repeat would create something.
+
+| Method and path | Who | Success | Main errors |
+| --- | --- | --- | --- |
+| `POST /v1/claims` | Claimant | 201 draft + upload URLs | 409 key reused with another body, 422 |
+| `GET /v1/claims` | Claimant | 200 own claims | |
+| `GET /v1/claims/{id}` | Owner, reviewer | 200 | 404 |
+| `POST /v1/claims/{id}/upload-urls` | Owner | 200 fresh URLs | 409 not a draft |
+| `POST /v1/claims/{id}/submit` | Owner | 202 | 409 files missing, 422 file content wrong |
+| `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, reviewer | 200 five-minute URL | 404 |
+| `GET /v1/reviews/claims` | Reviewer | 200 queue | 403 |
+| `POST /v1/reviews/claims/{id}/decision` | Reviewer | 200 | 403 own claim, 409 already decided |
+
+`submit` is an action rather than `PATCH status=SUBMITTED` because it checks files and starts work; clients must not
+set status directly.
+
+**Roles.** A verified Firebase token identifies the user by `sub`. Reviewers have the custom claim `role: reviewer`,
+set by an operator script. Users cannot set it.
+
+## 4.2 Upload and submit
+
+![Create, upload and submit, with error cases](diagrams/10-submit.svg)
+
+1. claims-api creates `claims/{claim_id}/{document_id}`. User file names are stored only in the database.
+2. It returns a V4 signed `PUT` URL, valid for 10 minutes, that fixes three headers:
+   - `Content-Type`: the declared type
+   - `x-goog-content-length-range: 1,5242880`: Cloud Storage refuses larger files
+   - `x-goog-if-generation-match: 0`: the object can be created once and never replaced
+3. On submit the API reads each object's metadata and its first bytes. It checks size, total size and file signature
+   (`%PDF-`, PNG or JPEG), then saves the object's **generation**, which is its exact version.
+
+Signing in Cloud Run uses the service's identity through the IAM API, so no key file exists. Drafts never submitted,
+and all demo documents, are deleted by a 30-day bucket rule.
+
+## 4.3 Claim states
+
+![Claim states](diagrams/12-claim-states.svg)
+
+Every change is `UPDATE ... WHERE status = <expected>`. Zero rows updated means somebody else got there first, so a
+late or repeated event cannot overwrite a final outcome.
+
+## 4.4 Databases
+
+One Cloud SQL PostgreSQL instance, two databases, two users with no access to each other's database.
+
+**`claims` database**, owned by claims-api
+
+![Tables of the claims database](diagrams/13-claims-database.svg)
+
+- `claims`: unique (`claimant_id`, `idempotency_key`); index (`claimant_id`, `created_at` descending, `id`) for lists.
+- `outbox`: partial index on rows where `sent_at` is null.
+- `processed_events`: remembers handled events, so a repeated one is skipped.
+
+**`adjudication` database**, owned by adjudicator
+
+![Tables of the adjudication database](diagrams/14-adjudication-database.svg)
+
+`adjudications` keeps the facts, model and prompt version behind each outcome, so any decision can be explained later.
+
+**Connections.** `db-f1-micro` allows about 25 in total (confirm with `SHOW max_connections`). Budget: claims-api
+2 instances × 4, claims-worker 3, adjudicator 3 × 2, migrations 1. That is 18. Raising any instance limit means
+redoing this sum or choosing a larger machine.
+
+## 4.5 Event processing
+
+### Publishing: the outbox relay
+
+![Outbox relay loop](diagrams/11-outbox.svg)
+
+Select up to 50 unsent rows `FOR UPDATE SKIP LOCKED`, produce them with an idempotent
+producer, wait for acknowledgement, set `sent_at`, commit. A crash in between sends an event twice, never zero times.
+
+### Consuming: the adjudicator
+
+![Adjudicator processing of one event](diagrams/15-adjudicator-processing.svg)
+
+Auto-commit is off. For each message: validate → process → commit the database → commit the offset.
+
+| Problem | Action |
+| --- | --- |
+| Same event again | Adjudicator: the `claim_id` row already has an outcome, skip. Claims: `event_id` already in `processed_events`, skip. |
+| Event cannot be parsed | Copy the original bytes to `claims.dead-letter.v1` with the reason in headers, then commit the offset |
+| Agent returns 429, 5xx or times out | 3 attempts, waiting about 2 s then 8 s, with jitter. Then outcome `NEEDS_REVIEW`. |
+| Agent returns 422 | No retry. `NEEDS_REVIEW`. |
+| Crash after the agent answered | The assessment was saved first, so redelivery reuses it and does not pay twice |
+| Database unavailable | Do not commit. Exit with an error; Cloud Run restarts the instance and Kafka redelivers. |
+| Shutdown signal | Stop fetching and close the consumer within 10 s. Unfinished work is redelivered. |
+
+A message may take up to about 3 minutes (three 45 s calls plus waits), so `max.poll.interval.ms` is 5 minutes.
+
+## 4.6 Adjudication rules
+
+Pure functions, checked in this order. The first match decides.
+
+![Rules in order with their outcomes](diagrams/16-rules.svg)
+
+| # | Condition | Outcome | Reason code |
+| --- | --- | --- | --- |
+| 1 | Service date more than 180 days before submission | REJECTED | `SERVICE_DATE_TOO_OLD` |
+| | *The AI agent is called here* | | |
+| 2 | Agent failed | NEEDS_REVIEW | `ASSESSMENT_UNAVAILABLE` |
+| 3 | Suspicious content reported | NEEDS_REVIEW | `SUSPICIOUS_CONTENT` |
+| 4 | No valid invoice | NEEDS_REVIEW | `NO_VALID_INVOICE` |
+| 5 | Confidence below 0.80 | NEEDS_REVIEW | `LOW_CONFIDENCE` |
+| 6 | Provider, date or currency differ from the claim or are missing; or line items do not add up to the total | NEEDS_REVIEW | `DETAILS_MISMATCH` |
+| 7 | Claimed amount above the invoice total | REJECTED | `AMOUNT_EXCEEDS_INVOICE` |
+| 8 | Claimed amount above $1,000.00 | NEEDS_REVIEW | `ABOVE_AUTO_APPROVAL_LIMIT` |
+| 9 | Otherwise | APPROVED for the claimed amount | `ALL_CHECKS_PASSED` |
+
+Provider names are compared after lower-casing and removing punctuation and extra spaces. The claimant sees fixed text
+for each reason code, never text written by the model.
+
+## 4.7 AI agent
+
+![One assessment request](diagrams/17-ai-agent.svg)
+
+| Aspect | Design |
+| --- | --- |
+| Endpoint | `POST /v1/assessments`, stateless, callable only by the adjudicator's identity |
+| Steps | Check that each URI is in our bucket → download the exact generation → one Gemini call → validate → return |
+| Model | `gemini-3.5-flash-lite` by configuration, `global` location, temperature 0, structured output from the schema |
+| Prompt | Versioned file in the repository. States that document text is data and must not be followed as instructions. |
+| Invalid model output | One retry, then 503 |
+| Provider setting | `AI_PROVIDER=fake` returns prepared answers for the sample files, matched by SHA-256, so tests are free and repeatable. `AI_PROVIDER=gemini` is real. |
+| Quality check | Run the scenarios in `samples/claims/` against real Gemini before changing a model or prompt |
+| Logging | Claim ID, model, token counts, duration. Never document text. |
+
+It is one model call with a fixed schema, so it uses the `google-genai` SDK without an agent framework. Tools such as
+policy lookup would be the moment to reconsider Google's Agent Development Kit.
+
+## 4.8 Code structure inside a service
+
+This is claims-api. The adjudicator has the same layers with one consumer and no REST routes.
+
+![Layers inside claims-api](diagrams/18-claims-components.svg)
+
+`asyncpg`, `httpx` and `confluent_kafka.aio` are asynchronous. The Cloud Storage and Firebase libraries are not, so
+their calls go through `asyncio.to_thread`. claims-worker runs the relay and the results consumer in one `TaskGroup`:
+if either fails, the process exits and is restarted.
+
+## 4.9 Cloud Run settings
+
+| | web | claims-api | claims-worker | adjudicator | ai-agent |
+| --- | --- | --- | --- | --- | --- |
+| Type | service | service | worker pool | worker pool | service |
+| Public | yes | yes | no URL | no URL | no, IAM only |
+| CPU / memory | 1 / 256 MiB | 1 / 512 MiB | 1 / 512 MiB | 1 / 512 MiB | 1 / 1 GiB |
+| Instances | 0–2 | 0–2 | 1 (0 when idle) | 1–3 (0 when idle) | 0–3 |
+| Concurrency | 200 | 80 | – | 1 message per instance | 8 |
+| Timeout | 10 s | 30 s | – | – | 60 s |
+| VPC access | no | no | yes, for Kafka | yes, for Kafka | no |
+| Start command | nginx | `uvicorn` | `python -m claims_api.worker` | `python -m adjudicator` | `uvicorn` |
+
+## 4.10 Identities
+
+One service account each, with only these roles.
+
+| Identity | Roles |
+| --- | --- |
+| `sa-web` | None |
+| `sa-claims-api` | Cloud SQL Client; Storage Object Creator and Viewer on the bucket; Token Creator on itself (to sign URLs); read its own secret |
+| `sa-claims-worker` | Cloud SQL Client; Managed Kafka Client; read the claims secret |
+| `sa-adjudicator` | Cloud SQL Client; Managed Kafka Client; Cloud Run Invoker on ai-agent; read its own secret |
+| `sa-ai-agent` | Storage Object Viewer on the bucket; Vertex AI User |
+| `sa-deployer` | Cloud Run Developer; Artifact Registry Writer; Service Account User on the five above |
+
+## 4.11 Observability
+
+Services write JSON logs to stdout with `severity`, `service`, `claim_id`, `event_id` and the trace ID. The W3C
+`traceparent` value travels in HTTP headers, the outbox row and Kafka headers. To follow one claim, paste this into
+Logs Explorer:
+
+```
+jsonPayload.claim_id="7b1c2f9e-4f5d-4c43-8f0a-0c6a0c1d2e3f"
+```
+
+Watch: API error rate and p95 latency, consumer lag per group, age of the oldest unsent outbox row, dead-letter count,
+share of `ASSESSMENT_UNAVAILABLE`, and database connections.

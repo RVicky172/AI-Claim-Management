@@ -1,0 +1,17 @@
+sequenceDiagram
+    autonumber
+    participant D as Database
+    participant R as Outbox relay
+    participant K as Kafka
+
+    loop until shutdown
+        R->>D: Select 50 unsent rows, lock, skip locked
+        R->>K: Produce each row, key = claim ID
+        alt acknowledged
+            K-->>R: Stored on the brokers
+            R->>D: Set sent_at, commit
+        else Kafka unavailable
+            R->>D: Roll back, rows stay unsent
+            R->>R: Wait, then try again
+        end
+    end

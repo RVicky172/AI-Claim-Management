@@ -1,0 +1,23 @@
+{
+  "scenario": "05-medical-high-value",
+  "why": "Three documents (the maximum) and an amount above the automatic approval limit.",
+  "claim": {
+    "claim_type": "MEDICAL",
+    "provider_name": "Sample Hospital",
+    "service_date": "2026-12-06",
+    "amount_cents": 250000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "invoice.pdf",
+    "discharge-summary.pdf",
+    "referral.pdf"
+  ],
+  "expected": {
+    "stage": "adjudication",
+    "outcome": "NEEDS_REVIEW",
+    "reason_codes": [
+      "ABOVE_AUTO_APPROVAL_LIMIT"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scenario": "02-optical-image-approve",
+  "why": "Image upload instead of a PDF.",
+  "claim": {
+    "claim_type": "OPTICAL",
+    "provider_name": "Sample Optical Store",
+    "service_date": "2026-12-06",
+    "amount_cents": 15000,
+    "description": "Synthetic test claim"
+  },
+  "documents": [
+    "receipt.png"
+  ],
+  "expected": {
+    "stage": "adjudication",
+    "outcome": "APPROVED",
+    "reason_codes": [
+      "ALL_CHECKS_PASSED"
+    ]
+  }
+}

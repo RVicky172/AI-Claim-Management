@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    participant J as adjudicator
+    participant R as Cloud Run IAM
+    participant I as ai-agent
+    participant G as Cloud Storage
+    participant M as Gemini
+
+    J->>R: POST /v1/assessments + ID token
+    R->>R: Is the caller the adjudicator?
+    R->>I: Forward request
+    I->>I: Is every URI in our bucket?
+    loop each document
+        I->>G: Download the exact generation
+        G-->>I: File bytes
+    end
+    I->>M: Prompt + files + output schema
+    M-->>I: Structured answer
+    alt answer fits the schema
+        I-->>J: 200 facts
+    else still invalid after one retry
+        I-->>J: 503, caller retries later
+    end

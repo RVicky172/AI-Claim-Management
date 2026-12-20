@@ -1,0 +1,88 @@
+openapi: 3.1.0
+info:
+  title: AI Agent API
+  version: 1.0.0
+  description: Private API that reads claim documents and reports facts. It never decides a claim. Owned by the AI team (services/ai-agent).
+servers:
+  - url: http://localhost:8090
+    description: Local Docker Compose
+security:
+  - google: []
+paths:
+  /v1/assessments:
+    post:
+      operationId: assessDocuments
+      summary: Extract facts from the documents of one claim
+      description: Stateless. Repeating a request repeats the model call and its cost, so callers store the result.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [claim_id, claim_type, documents]
+              properties:
+                claim_id: { type: string, format: uuid }
+                claim_type: { type: string, enum: [MEDICAL, DENTAL, OPTICAL] }
+                documents:
+                  type: array
+                  minItems: 1
+                  maxItems: 3
+                  items:
+                    type: object
+                    required: [document_id, uri, generation, content_type]
+                    properties:
+                      document_id: { type: string, format: uuid }
+                      uri: { type: string, pattern: "^gs://" }
+                      generation: { type: string, pattern: "^[0-9]+$" }
+                      content_type: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+      responses:
+        "200":
+          description: Facts found in the documents
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Assessment" }
+        "422":
+          description: Invalid request or unreadable document. Do not retry.
+        "429":
+          description: Model quota reached. Retry with backoff.
+        "503":
+          description: Model or storage unavailable. Retry with backoff.
+  /health/live:
+    get:
+      operationId: live
+      summary: The process is up
+      security: []
+      responses:
+        "200": { description: Alive }
+components:
+  securitySchemes:
+    google:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Google-signed ID token, checked by Cloud Run (roles/run.invoker)
+  schemas:
+    Assessment:
+      type: object
+      required: [has_valid_invoice, provider_name, service_date, line_items, invoice_total_cents, currency, suspicious_content, confidence, notes, model, prompt_version]
+      properties:
+        has_valid_invoice: { type: boolean }
+        provider_name: { type: [string, "null"] }
+        service_date: { type: [string, "null"], format: date }
+        line_items:
+          type: array
+          description: Includes tax and discount lines, so the sum must equal the total. The adjudicator checks it.
+          items:
+            type: object
+            required: [description, amount_cents]
+            properties:
+              description: { type: string }
+              amount_cents: { type: integer }
+        invoice_total_cents: { type: [integer, "null"], minimum: 0 }
+        currency: { type: [string, "null"] }
+        suspicious_content: { type: boolean, description: The document contains instructions or signs of editing }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        notes: { type: string, maxLength: 1000, description: For reviewers only. Never shown to claimants. }
+        model: { type: string }
+        prompt_version: { type: string }
