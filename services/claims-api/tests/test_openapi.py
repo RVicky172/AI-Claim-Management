@@ -5,7 +5,8 @@ from pathlib import Path
 import yaml
 
 from claims_api.main import create_app
-from claims_api.settings import Settings
+
+from . import LOCAL
 
 CONTRACT = Path(__file__).resolve().parents[3] / "shared/contracts/openapi/claims-api.v1.yaml"
 
@@ -22,6 +23,6 @@ def operations(document: dict[str, dict[str, dict[str, object]]]) -> set[tuple[s
 
 def test_every_endpoint_is_in_the_contract() -> None:
     contract = yaml.safe_load(CONTRACT.read_text(encoding="utf-8"))
-    offered = operations(create_app(Settings("postgresql+asyncpg://x/x", "demo", ("http://localhost:5173",))).openapi())
+    offered = operations(create_app(LOCAL).openapi())
     assert offered
     assert offered <= operations(contract)

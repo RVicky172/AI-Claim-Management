@@ -1,6 +1,6 @@
 # 011 — Direct Document Upload
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 1 · **Created:** 2026-12-20 · **Owner:** Claims
 
 ## Summary
@@ -22,51 +22,51 @@ the claim follow in 012.
 
 ### Getting the addresses
 
-- [ ] **AC-1:** Given a new claim with 1, 2 or 3 documents, when it is created, then `uploads` has one entry per document,
+- [x] **AC-1:** Given a new claim with 1, 2 or 3 documents, when it is created, then `uploads` has one entry per document,
       in the same order, each with the document ID, `PUT`, the address, the headers to send and the expiry time.
       _(integration)_
-- [ ] **AC-2:** Each address is valid for 10 minutes; `expires_at` is at most 1 second away from the expiry signed into
+- [x] **AC-2:** Each address is valid for 10 minutes; `expires_at` is at most 1 second away from the expiry signed into
       the address. _(unit)_
-- [ ] **AC-3:** The signature covers the object, the method, the content type, the exact declared size and "only if it does not exist
+- [x] **AC-3:** The signature covers the object, the method, the content type, the exact declared size and "only if it does not exist
       yet". Given the test key, the signature is valid; after changing any one of these five, it is not. _(unit)_
-- [ ] **AC-4:** The address contains the claim and document IDs but not the file name, the user ID or any claim field.
+- [x] **AC-4:** The address contains the claim and document IDs but not the file name, the user ID or any claim field.
       _(unit)_
 
 ### Sending the files
 
-- [ ] **AC-5:** Given a created claim, when each sample file is sent to its address with exactly the returned headers, then
+- [x] **AC-5:** Given a created claim, when each sample file is sent to its address with exactly the returned headers, then
       it is stored under `claims/{claim_id}/{document_id}`, byte for byte the same. _(e2e)_
-- [ ] **AC-6:** A browser page from `http://localhost:5173` may send the file with these headers (CORS preflight).
+- [x] **AC-6:** A browser page from `http://localhost:5173` may send the file with these headers (CORS preflight).
       _(e2e)_
 
 ### Asking again
 
-- [ ] **AC-7:** Given a draft with 3 documents of which 1 is uploaded, when new addresses are requested, then the answer is
+- [x] **AC-7:** Given a draft with 3 documents of which 1 is uploaded, when new addresses are requested, then the answer is
       200 with the other 2 only. With all 3 uploaded the list is empty. _(integration)_
-- [ ] **AC-8:** Given the same creation request sent again with its `Idempotency-Key`, then the answer is the same claim with
+- [x] **AC-8:** Given the same creation request sent again with its `Idempotency-Key`, then the answer is the same claim with
       fresh addresses for the documents still missing. If the claim is no longer a draft, the list is empty.
       _(integration)_
-- [ ] **AC-9:** Asking for a claim that is no longer a draft gives 409 `CLAIM_NOT_DRAFT`. _(integration)_
-- [ ] **AC-10:** Another claimant, an adjudicator or the admin asking for somebody else's draft gets the same 404 as for an
+- [x] **AC-9:** Asking for a claim that is no longer a draft gives 409 `CLAIM_NOT_DRAFT`. _(integration)_
+- [x] **AC-10:** Another claimant, an adjudicator or the admin asking for somebody else's draft gets the same 404 as for an
       ID that does not exist. Without a valid token: 401. _(integration)_
 
 ### When something fails
 
-- [ ] **AC-11:** Given that addresses cannot be signed while a claim is created, then the answer is 503
+- [x] **AC-11:** Given that addresses cannot be signed while a claim is created, then the answer is 503
       `STORAGE_UNAVAILABLE`, and the draft is kept. Repeating the request with the same key later returns that one claim
       with its addresses. _(integration)_
-- [ ] **AC-12:** Given that storage does not answer, when new addresses are requested, then the answer is 503
+- [x] **AC-12:** Given that storage does not answer, when new addresses are requested, then the answer is 503
       `STORAGE_UNAVAILABLE` within 5 seconds. Reading claims still works and `/health/ready` stays 200. After storage
       returns, requests succeed without a restart. _(integration)_
-- [ ] **AC-13:** No database connection is held while waiting for storage or for a signature: with storage hanging and 10
+- [x] **AC-13:** No database connection is held while waiting for storage or for a signature: with storage hanging and 10
       requests for new addresses waiting, reading a claim still takes less than 1 second. _(integration)_
 
 ### Safety
 
-- [ ] **AC-14:** No log line or error answer contains an upload address, a signature or a file name. _(integration)_
-- [ ] **AC-15:** The service has no setting for a key file. The key used locally is made up at start and never saved, and
+- [x] **AC-14:** No log line or error answer contains an upload address, a signature or a file name. _(integration)_
+- [x] **AC-15:** The service has no setting for a key file. The key used locally is made up at start and never saved, and
       the service refuses to start on Cloud Run with the local storage setting. _(unit)_
-- [ ] **AC-16:** The contract declares the 503 answers before the code uses them, as its own change. Real answers match the
+- [x] **AC-16:** The contract declares the 503 answers before the code uses them, as its own change. Real answers match the
       contract. _(integration)_
 
 ## Non-Functional Requirements

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -36,6 +37,7 @@ SERVICE = Path(__file__).resolve().parents[2]
 CONTRACT = yaml.safe_load((SERVICE.parents[1] / "shared/contracts/openapi/claims-api.v1.yaml").read_text("utf-8"))
 PROJECT = "demo-claims"
 WEBSITE = "http://localhost:5173"
+BUCKET = "documents"
 
 BODY: dict[str, Any] = {
     "claim_type": "DENTAL",
@@ -81,17 +83,54 @@ class Postgres:
             time.sleep(0.2)
 
 
-@pytest.fixture(scope="session")
-def postgres() -> Iterator[Postgres]:
+def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
+        return int(s.getsockname()[1])
+
+
+@pytest.fixture(scope="session")
+def postgres() -> Iterator[Postgres]:
+    port = free_port()
     container = DockerContainer("postgres:16-alpine").with_bind_ports(5432, port).with_env("POSTGRES_PASSWORD", "test")
     with container:
         database = Postgres(container, f"postgresql+asyncpg://postgres:test@127.0.0.1:{port}/postgres")
         database.wait()
         alembic(database.url, "upgrade", "head")
         yield database
+
+
+@dataclass
+class Storage:
+    """The storage stand-in, the same image as in compose.yaml."""
+
+    container: Any
+    url: str
+
+    async def pause(self) -> None:
+        """Connections are still accepted, but nobody answers."""
+        await asyncio.to_thread(self.container.get_wrapped_container().pause)
+
+    async def resume(self) -> None:
+        await asyncio.to_thread(self.container.get_wrapped_container().unpause)
+
+
+@pytest.fixture(scope="session")
+def storage() -> Iterator[Storage]:
+    port = free_port()
+    image = yaml.safe_load((SERVICE.parents[1] / "compose.yaml").read_text("utf-8"))["services"]["storage"]["image"]
+    command = f"-scheme=http -port=4443 -backend=memory -public-host=127.0.0.1:{port}"
+    url = f"http://127.0.0.1:{port}"
+    with DockerContainer(image).with_bind_ports(4443, port).with_command(command) as container:
+        end = time.monotonic() + 60
+        while True:
+            try:
+                httpx.post(f"{url}/storage/v1/b", json={"name": BUCKET}, timeout=2).raise_for_status()
+                break
+            except httpx.TransportError:
+                assert time.monotonic() < end
+                time.sleep(0.1)
+        yield Storage(container, url)
 
 
 class NoIdentity(credentials.Base):  # type: ignore[misc]
@@ -160,11 +199,12 @@ async def matches_contract(response: httpx.Response) -> None:
     if response.request.method == "OPTIONS":
         return
     path = response.request.url.path
-    template = "/v1/claims/{claim_id}" if path.startswith("/v1/claims/") else path
+    template = re.sub("^/v1/claims/[^/]+", "/v1/claims/{claim_id}", path)
     operation = CONTRACT["paths"].get(template, {}).get(response.request.method.lower(), {})
     documented = operation.get("responses", {}).get(str(response.status_code))
     if response.status_code >= 400:
         assert response.headers["content-type"] == "application/problem+json"
+        assert documented or not operation or response.status_code == 500, f"{path} {response.status_code}"
         schema = {"$ref": "#/components/schemas/Problem"}
     else:
         assert documented, f"{response.request.method} {path} {response.status_code} is not in the contract"
@@ -176,11 +216,13 @@ async def matches_contract(response: httpx.Response) -> None:
 
 
 @pytest.fixture
-async def app(postgres: Postgres, token: MakeToken) -> AsyncIterator[FastAPI]:
-    app = create_app(Settings(postgres.url, PROJECT, (WEBSITE,)), NoIdentity())
+async def app(postgres: Postgres, storage: Storage, token: MakeToken) -> AsyncIterator[FastAPI]:
+    settings = Settings(postgres.url, PROJECT, (WEBSITE,), BUCKET, storage.url, storage.url)
+    app = create_app(settings, NoIdentity())
     async with app.state.engine.begin() as connection:
         await connection.execute(text("TRUNCATE claims, documents, claim_history"))
     yield app
+    app.state.storage.close()
     await app.state.engine.dispose()
 
 
@@ -204,6 +246,9 @@ class Api:
     async def create(self, user: str, key: object = None, **change: Any) -> httpx.Response:
         headers = {**self.headers(user), "Idempotency-Key": str(key or uuid4())}
         return await self.client.post("/v1/claims", json={**BODY, **change}, headers=headers)
+
+    async def renew(self, user: str, claim_id: object, **content: Any) -> httpx.Response:
+        return await self.client.post(f"/v1/claims/{claim_id}/upload-urls", headers=self.headers(user, **content))
 
     async def count(self, table: str) -> int:
         async with self.app.state.engine.connect() as connection:

@@ -1,6 +1,6 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** sign-in and draft claims work (010); next 011 to 013, 022
+**Owner:** Claims team · **Status:** sign-in, draft claims (010) and upload (011) work; next 012, 013, 022
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
 `claim.submitted.v1` and saves the outcome from `claim.adjudicated.v1`.
@@ -21,7 +21,9 @@ Design: [LLD](../../docs/04-lld.md) 4.1 to 4.5. Folder layout: [repository guide
 | `DATABASE_URL` | `postgresql+asyncpg://user:password@host/claims` |
 | `GCP_PROJECT` | Firebase project whose tokens are accepted |
 | `ALLOWED_ORIGINS` | Addresses of the website, separated by commas |
-| `FIREBASE_AUTH_EMULATOR_HOST` | Local only. The service refuses to start with it on Cloud Run. |
+| `DOCUMENTS_BUCKET` | Bucket for the documents |
+| `STORAGE_EMULATOR_HOST`, `STORAGE_PUBLIC_URL` | Local only: how this service, and how the browser, reach the storage stand-in |
+| `FIREBASE_AUTH_EMULATOR_HOST` | Local only. The service refuses to start with any local setting on Cloud Run. |
 
 ## Change a table
 
@@ -31,7 +33,6 @@ Read the new file in `migrations/versions/`. Never edit a migration that others 
 ## Rules
 
 - A new endpoint needs `Depends(allowed("..."))` or `@public`; the gate fails without. Permissions are in `auth.py`.
-
 - Package `claims_api`, Python 3.13. Work only in this folder; a contract change is a separate, earlier change.
 - Plain modules, listed in the [repository guide](../../docs/06-repository-and-teams.md#62-inside-a-service). `rules.py` does no I/O.
 - Every endpoint must exist in `shared/contracts/openapi/claims-api.v1.yaml` with the same `operationId`; a test checks it.

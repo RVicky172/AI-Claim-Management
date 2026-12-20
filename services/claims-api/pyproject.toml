@@ -6,9 +6,12 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic>=1.16",
     "asyncpg>=0.30",
+    "cryptography>=45",
     "eventkit",
     "fastapi>=0.168.3",
     "firebase-admin>=7.8",
+    "google-auth>=2.40",
+    "google-cloud-storage>=3.1",
     "sqlalchemy[asyncio]>=2.0.40",
     "uvicorn>=0.58.0",
 ]
@@ -32,6 +35,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 [tool.mypy]
 strict = true
 files = ["claims_api", "tests"]
+untyped_calls_exclude = ["google"]
 
 [[tool.mypy.overrides]]
 module = ["asyncpg.*", "firebase_admin.*", "google.*", "jsonschema.*", "testcontainers.*"]
@@ -47,7 +51,6 @@ asyncio_default_fixture_loop_scope = "function"
 
 [dependency-groups]
 dev = [
-    "cryptography>=45",
     "httpx>=0.28",
     "jsonschema[format]>=4.25",
     "mypy>=2.5.0",

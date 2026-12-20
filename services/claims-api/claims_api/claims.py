@@ -98,8 +98,10 @@ class Claim(BaseModel):
     history: list[HistoryEntry]
 
 
-async def create_claim(engine: AsyncEngine, caller: Caller, key: UUID, new: NewClaim, now: datetime) -> Claim:
-    """Save a draft. The same key and content again returns the first claim."""
+async def create_claim(
+    engine: AsyncEngine, caller: Caller, key: UUID, new: NewClaim, now: datetime
+) -> tuple[Claim, bool]:
+    """Save a draft. The same key and content again returns the first claim, and False for "is new"."""
     claim_id = uuid4()
     request_hash = hashlib.sha256(new.model_dump_json().encode()).hexdigest()
     async with engine.begin() as connection:
@@ -124,12 +126,19 @@ async def create_claim(engine: AsyncEngine, caller: Caller, key: UUID, new: NewC
             claim_id, first_hash = await database.find_by_key(connection, caller.user_id, key)
             if first_hash != request_hash:
                 raise Problem(409, "IDEMPOTENCY_KEY_REUSED", "This key was already used for a different claim")
-        return await _load(connection, caller, claim_id)
+        return await _load(connection, caller, claim_id), is_new
 
 
 async def read_own_claim(engine: AsyncEngine, caller: Caller, claim_id: UUID) -> Claim:
     async with engine.connect() as connection:
         return await _load(connection, caller, claim_id)
+
+
+async def read_own_draft(engine: AsyncEngine, caller: Caller, claim_id: UUID) -> Claim:
+    claim = await read_own_claim(engine, caller, claim_id)
+    if claim.status is not ClaimStatus.DRAFT:
+        raise Problem(409, "CLAIM_NOT_DRAFT", "This claim was already submitted")
+    return claim
 
 
 async def _load(connection: AsyncConnection, caller: Caller, claim_id: UUID) -> Claim:

@@ -13,7 +13,14 @@ from claims_api.errors import Problem
 from claims_api.routes import router
 from claims_api.settings import Settings
 
-ENVIRONMENT = {"DATABASE_URL": "x", "GCP_PROJECT": "demo", "ALLOWED_ORIGINS": "http://localhost:5173"}
+from . import LOCAL
+
+ENVIRONMENT = {
+    "DATABASE_URL": "x",
+    "GCP_PROJECT": "demo",
+    "ALLOWED_ORIGINS": "http://localhost:5173",
+    "DOCUMENTS_BUCKET": "documents",
+}
 
 # docs/07-users-and-access.md 7.2, row by row: claimant, adjudicator, admin
 TABLE = {
@@ -94,7 +101,7 @@ def test_a_forgotten_declaration_is_found() -> None:
 def test_all_endpoints_come_from_the_checked_router() -> None:
     from claims_api.main import create_app
 
-    app: FastAPI = create_app(Settings("postgresql+asyncpg://x/x", "demo", ("http://localhost:5173",)))
+    app: FastAPI = create_app(LOCAL)
     checked = {r.path for r in router.routes if isinstance(r, APIRoute)}
     assert set(app.openapi()["paths"]) == checked
 

@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, timedelta, timezone
 from enum import StrEnum
+from uuid import UUID
 
 PROVIDER_NAME = (2, 120)
 DESCRIPTION_MAX = 500
@@ -37,3 +38,8 @@ class ContentType(StrEnum):
 def is_future(day: date, now: datetime) -> bool:
     """True if the day has not begun anywhere on Earth, so nobody is refused because of their time zone."""
     return day > now.astimezone(FIRST_TIME_ZONE).date()
+
+
+def object_name(claim_id: UUID, document_id: UUID) -> str:
+    """Where a document is stored. The name of the user's file is only in the database."""
+    return f"claims/{claim_id}/{document_id}"

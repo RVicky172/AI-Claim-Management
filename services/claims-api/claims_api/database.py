@@ -27,7 +27,7 @@ from sqlalchemy import insert as plain_insert
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
-from claims_api.rules import ClaimStatus, ClaimType
+from claims_api.rules import ClaimStatus, ClaimType, object_name
 
 metadata = MetaData(
     naming_convention={
@@ -123,7 +123,7 @@ async def insert_documents(connection: AsyncConnection, claim_id: UUID, files: l
     for position, file in enumerate(files):
         document_id = uuid4()
         place = {"id": document_id, "claim_id": claim_id, "position": position}
-        rows.append({**file, **place, "object_name": f"claims/{claim_id}/{document_id}"})
+        rows.append({**file, **place, "object_name": object_name(claim_id, document_id)})
     await connection.execute(plain_insert(documents), rows)
 
 

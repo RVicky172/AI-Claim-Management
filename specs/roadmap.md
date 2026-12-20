@@ -27,7 +27,7 @@ _Goal:_ a signed-in user submits a claim with documents, and an event appears in
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
 | 010 | Sign-in and draft claims | Claims | [spec](features/010-sign-in-and-draft-claims/spec.md) | ✔️ |
-| 011 | Direct document upload with signed URLs | Claims | [spec](features/011-direct-document-upload/spec.md) | 🚧 |
+| 011 | Direct document upload with signed URLs | Claims | [spec](features/011-direct-document-upload/spec.md) | ✔️ |
 | 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | — | ⬜ |
 | 013 | List own claims, download documents | Claims | — | ⬜ |
 | 014 | Web app: sign in, form, upload, claim list | Web | — | ⬜ |
@@ -58,7 +58,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 | --- | --- | --- | --- | --- |
 | 030 | Cloud foundation scripts, including demo up and down | Platform | — | ⬜ |
 | 031 | Continuous deployment with keyless GitHub sign-in | Platform | — | ⬜ |
-| 032 | First cloud demo, with measured cost | All | — | ⬜ |
+| 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011) | All | — | ⬜ |
 
 **Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `demo-down.sh` leaves no Kafka cluster.
 

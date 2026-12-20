@@ -72,7 +72,7 @@ def signed_upload(name: str) -> tuple[str, dict[str, str], storage.Blob]:
             "token_uri": "http://localhost",
         }
     )
-    client = storage.Client("demo-claims", credentials, client_options={"api_endpoint": "http://localhost:4443"})
+    client = storage.Client("demo-claims", credentials, client_options={"api_endpoint": "http://127.0.0.1:4443"})
     blob = client.bucket("claims-documents").blob(name)
     headers = {"x-goog-content-length-range": "1,5242880", "x-goog-if-generation-match": "0"}
     url = blob.generate_signed_url(
@@ -81,7 +81,7 @@ def signed_upload(name: str) -> tuple[str, dict[str, str], storage.Blob]:
         expiration=datetime.timedelta(minutes=10),
         content_type="application/pdf",
         headers=dict(headers),  # the library adds Host to what it receives
-        api_access_endpoint="http://localhost:4443",
+        api_access_endpoint="http://127.0.0.1:4443",
     )
     return url, {"Content-Type": "application/pdf", **headers}, blob
 
@@ -101,7 +101,7 @@ def test_a_browser_can_upload_with_a_signed_url():
     with urllib.request.urlopen(upload, timeout=10) as response:
         assert response.status == 200
     request = urllib.request.Request(
-        f"http://localhost:4443/storage/v1/b/claims-documents/o/{blob.name.replace('/', '%2F')}?alt=media"
+        f"http://127.0.0.1:4443/storage/v1/b/claims-documents/o/{blob.name.replace('/', '%2F')}?alt=media"
     )
     with urllib.request.urlopen(request, timeout=10) as response:
         assert response.read() == b"%PDF-1.7 sample"

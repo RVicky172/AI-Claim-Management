@@ -34,6 +34,9 @@ services:
       DATABASE_URL: *claims-database
       GCP_PROJECT: demo-claims
       ALLOWED_ORIGINS: http://localhost:5173
+      DOCUMENTS_BUCKET: claims-documents
+      STORAGE_EMULATOR_HOST: http://storage:4443     # local only: how this service reaches storage
+      STORAGE_PUBLIC_URL: http://127.0.0.1:4443      # how the browser reaches it; localhost is slow on Windows, see kafka
       FIREBASE_AUTH_EMULATOR_HOST: auth:9099  # never in the cloud; the service refuses to start there
     depends_on:
       claims-migrate: { condition: service_completed_successfully }
@@ -129,8 +132,8 @@ services:
       - -port=4443
       - -backend=filesystem
       - -filesystem-root=/storage
-      - -external-url=http://localhost:4443
-      - -public-host=localhost:4443
+      - -external-url=http://127.0.0.1:4443
+      - -public-host=127.0.0.1:4443
       - -cors-headers=Content-Type,x-goog-content-length-range,x-goog-if-generation-match
     ports: ["127.0.0.1:4443:4443"]
     volumes: ["storage:/storage"]

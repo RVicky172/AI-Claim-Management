@@ -61,6 +61,10 @@ def database_unavailable() -> Problem:
     return Problem(503, "DATABASE_UNAVAILABLE", "Please try again in a moment")
 
 
+def storage_unavailable() -> Problem:
+    return Problem(503, "STORAGE_UNAVAILABLE", "Please try again in a moment")
+
+
 def add_error_answers(app: FastAPI) -> None:
     @app.exception_handler(Problem)
     async def problem(_: Request, error: Problem) -> JSONResponse:

@@ -11,6 +11,13 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 011-direct-document-upload
+
+**Done:** claims-api returns signed upload addresses, also again for missing files. All criteria proven; numbers in `tasks.md`.
+**Not done:** signing through Google and the refusals by the real Cloud Storage are unproven until 032.
+**Next:** spec for 012.
+**Blockers:** none
+
 ## 2026-12-20 — 010-sign-in-and-draft-claims
 
 **Done:** claims-api checks Firebase tokens, applies permissions, and saves and reads draft claims. Migrations run by

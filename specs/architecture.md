@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (after feature 010: claims-api has sign-in and draft claims)
+**Last updated:** 2026-12-20 (after feature 011: claims-api has sign-in, draft claims and upload)
 
 ## Directory Layout
 
@@ -31,9 +31,10 @@ Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/0
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000, 001 and 010)
+## What exists (features 000, 001, 010 and 011)
 
-- claims-api: `createClaim`, `getClaim`, health. A route asks for a permission with `allowed("…")` from `auth.py`, or is
+- claims-api: `createClaim`, `getClaim`, `renewUploadUrls`, health. Only `storage.py` talks to Cloud Storage, in its own
+  threads and after the database connection is given back. A route asks for a permission with `allowed("…")` from `auth.py`, or is
   `@public`. Errors: raise `Problem` from `errors.py`. Tables in `database.py`, migrations by Alembic, run by the
   one-shot container `claims-migrate`. Integration tests compare every answer with the contract by themselves.
 - ai-agent: FastAPI app from `create_app()`, with `GET /health/live`.

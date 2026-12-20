@@ -2,7 +2,7 @@
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response
@@ -13,13 +13,18 @@ from claims_api import claims
 from claims_api.auth import Caller, allowed, public
 from claims_api.claims import Claim, NewClaim
 from claims_api.errors import database_unavailable
+from claims_api.rules import ClaimStatus
+from claims_api.storage import DocumentStorage, Upload
 
 router = APIRouter()
 
 
-class ClaimCreated(BaseModel):
+class Uploads(BaseModel):
+    uploads: list[Upload]
+
+
+class ClaimCreated(Uploads):
     claim: Claim
-    uploads: list[dict[str, Any]]  # empty until feature 011
 
 
 @router.post(
@@ -32,10 +37,15 @@ async def create_claim(
     key: Annotated[UUID, Header(alias="Idempotency-Key")],
     caller: Annotated[Caller, Depends(allowed("claim:create"))],
 ) -> ClaimCreated:
-    claim = await claims.create_claim(request.app.state.engine, caller, key, new, datetime.now(UTC))
+    claim, is_new = await claims.create_claim(request.app.state.engine, caller, key, new, datetime.now(UTC))
     request.scope["claim_id"] = str(claim.claim_id)
     response.headers["Location"] = f"/v1/claims/{claim.claim_id}"
-    return ClaimCreated(claim=claim, uploads=[])
+    # The draft is saved and its database connection given back. If storage fails now, a repeated request goes on here.
+    uploads: list[Upload] = []
+    if claim.status is ClaimStatus.DRAFT:
+        storage: DocumentStorage = request.app.state.storage
+        uploads = await storage.missing_uploads(claim.claim_id, claim.documents, is_new=is_new)
+    return ClaimCreated(claim=claim, uploads=uploads)
 
 
 @router.get("/v1/claims/{claim_id}", operation_id="getClaim", tags=["claims"], response_model_exclude_none=True)
@@ -44,6 +54,16 @@ async def get_claim(
 ) -> Claim:
     request.scope["claim_id"] = str(claim_id)
     return await claims.read_own_claim(request.app.state.engine, caller, claim_id)
+
+
+@router.post("/v1/claims/{claim_id}/upload-urls", operation_id="renewUploadUrls", tags=["claims"])
+async def renew_upload_urls(
+    request: Request, claim_id: UUID, caller: Annotated[Caller, Depends(allowed("claim:create"))]
+) -> Uploads:
+    request.scope["claim_id"] = str(claim_id)
+    claim = await claims.read_own_draft(request.app.state.engine, caller, claim_id)
+    storage: DocumentStorage = request.app.state.storage
+    return Uploads(uploads=await storage.missing_uploads(claim_id, claim.documents))
 
 
 @router.get("/health/live", operation_id="live", tags=["operations"])

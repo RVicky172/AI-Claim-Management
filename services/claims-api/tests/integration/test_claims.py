@@ -14,7 +14,6 @@ async def test_created_claim_can_be_read_again(api: Api) -> None:
     created = await api.create("claimant")
     assert created.status_code == 201
     claim = created.json()["claim"]
-    assert created.json()["uploads"] == []
     assert claim["status"] == "DRAFT"
     assert [h["status"] for h in claim["history"]] == ["DRAFT"]
     assert {k: claim[k] for k in BODY if k != "documents"} == {k: v for k, v in BODY.items() if k != "documents"}
@@ -61,8 +60,9 @@ async def test_ten_clicks_at_once_make_one_claim(api: Api) -> None:
     key = uuid4()
     answers = await asyncio.gather(*[api.create("claimant", key) for _ in range(10)])
     assert {a.status_code for a in answers} == {201}
-    assert all(a.json() == answers[0].json() for a in answers)
-    assert (await api.create("claimant", key)).json() == answers[0].json()
+    answers.append(await api.create("claimant", key))
+    assert all(a.json()["claim"] == answers[0].json()["claim"] for a in answers)
+    assert all(len(a.json()["uploads"]) == 2 for a in answers)
     assert [await api.count(t) for t in ("claims", "documents", "claim_history")] == [1, 2, 1]
 
 

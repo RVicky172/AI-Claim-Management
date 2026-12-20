@@ -38,7 +38,7 @@ waited **5.8 seconds**. With 4 threads of its own for storage: 1 ms. Each call m
 in total, waiting for a thread included, then it answers 503.
 
 **§7 Local addresses.** Inside Docker the API reaches the stand-in as `storage:4443`, but the browser needs
-`localhost:4443`. So there are two local settings, and the service refuses to start with either of them on Cloud Run, as it
+`127.0.0.1:4443`. So there are two local settings, and the service refuses to start with either of them on Cloud Run, as it
 already does for the sign-in emulator.
 
 ## Files
@@ -51,7 +51,7 @@ already does for the sign-in emulator.
 | `…/routes.py` | modify | Fill `uploads`; add `renewUploadUrls` |
 | `…/settings.py`, `…/main.py` | modify | Bucket and local storage settings; start and stop of the threads |
 | `…/errors.py` | modify | `storage_unavailable()` |
-| `services/claims-api/pyproject.toml`, `uv.lock` | modify | Name `google-cloud-storage` and `google-auth` as direct requirements |
+| `services/claims-api/pyproject.toml`, `uv.lock` | modify | Name `google-cloud-storage`, `google-auth`, `cryptography` as direct requirements |
 | `services/claims-api/tests/` | new, modify | Tests below |
 | `compose.yaml` | modify | Three settings; claims-api already waits for `setup`, which makes the bucket |
 | `tests/e2e/test_claims.py` | modify | Upload the samples |
@@ -72,11 +72,10 @@ class Upload:  # as in the contract
 
 
 class DocumentStorage:
-    async def arrived(self, claim_id: UUID) -> set[UUID]: ...
-    async def sign_uploads(self, claim_id: UUID, documents: list[Document]) -> list[Upload]: ...
+    async def missing_uploads(self, claim_id: UUID, files: Iterable[File], *, is_new: bool) -> list[Upload]: ...
 
 
-# both raise Problem(503, "STORAGE_UNAVAILABLE"), without the address in error or log
+# raises Problem(503, "STORAGE_UNAVAILABLE"), without the address in error or log
 ```
 
 | New error code | Status |
@@ -88,7 +87,7 @@ class DocumentStorage:
 | --- | --- |
 | `DOCUMENTS_BUCKET` | Everywhere |
 | `STORAGE_EMULATOR_HOST` = `http://storage:4443` | Local only: how the API reaches the stand-in |
-| `STORAGE_PUBLIC_URL` = `http://localhost:4443` | Local only: how the browser reaches it |
+| `STORAGE_PUBLIC_URL` = `http://127.0.0.1:4443` | Local only: how the browser reaches it |
 
 ## Techniques
 
