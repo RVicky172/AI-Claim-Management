@@ -38,3 +38,10 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - `firebase-admin` fixes the `httpx` version. Keep our own requirement at or below it.
 - In tests, call `setup_logging` inside the test, not in a fixture: pytest resets logging after the setup phase.
 - `confluent_kafka.aio.AIOProducer` cannot send headers. Use the normal `Producer`; its `produce` does not block.
+
+## Website
+
+- `npm test` fails with "failed to find the current suite" if the terminal was opened in `d:` instead of `D:`, as VS Code
+  does. `python scripts/check.py web` always works.
+- `openapi-typescript` does not install next to TypeScript 7. `npm run api-types` runs it separately, with a fixed version.
+- In nginx, one `add_header` in a `location` drops all headers of the server. Use `expires` for caching there.

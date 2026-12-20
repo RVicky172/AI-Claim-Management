@@ -163,3 +163,9 @@ has checked. **Consequences:** Feature 023 can show documents beside the claim.
 seconds. Integration, end-to-end, outage and speed tests and faults on purpose are planned as feature 045. Constitution
 1.3.0. **Alternatives:** The full round for every feature, as for 000 to 013.
 **Consequences:** Problems between services may show up late. Criteria without a fast test stay unticked until 045.
+
+## D-023 — Website: saved after confirming, signed in per tab (2026-12-20)
+
+**Context:** Feature 014. **Decision:** A claim is saved only when the claimant confirms the summary. A draft left behind can be
+finished from its page. The session ends when the browser tab is closed. **Alternatives:** Save while typing, which leaves many
+drafts; stay signed in for weeks, risky on shared computers. **Consequences:** Closing the page early loses what was entered.

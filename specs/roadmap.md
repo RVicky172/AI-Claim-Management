@@ -30,7 +30,7 @@ _Goal:_ a signed-in user submits a claim with documents, and an event appears in
 | 011 | Direct document upload with signed URLs | Claims | [spec](features/011-direct-document-upload/spec.md) | ✔️ |
 | 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | [spec](features/012-submit-claim/spec.md) | ✔️ |
 | 013 | List own claims, download documents | Claims | [spec](features/013-list-claims-and-download/spec.md) | ✔️ |
-| 014 | Web app: sign in, form, upload, claim list | Web | — | ⬜ |
+| 014 | Web app: sign in, form, upload, claim list | Web | [spec](features/014-web-app/spec.md) | ✔️ |
 
 **Exit criteria:** FR-1 to FR-6 pass locally. Stopping Kafka during submit loses nothing.
 
@@ -75,7 +75,8 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 **For 045, collected while building.** Add a line for every slow test a feature leaves out.
 
 - Run the existing integration and end-to-end tests again, for all services.
-- 014 and later: browser tests; outages; speed; faults made on purpose.
+- 014: sample 01 through a real browser; keyboard only; 360 pixels wide; closing the tab signs out.
+- Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.
 

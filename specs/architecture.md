@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (after feature 013: the API has everything the claimant's website needs)
+**Last updated:** 2026-12-20 (after feature 014: the website for claimants)
 
 ## Directory Layout
 
@@ -43,7 +43,9 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   the API.
 - ai-agent: FastAPI app from `create_app()`, with `GET /health/live`.
 - adjudicator: `service.run(stop, ready_file)`; healthy while the ready file exists; stops on SIGTERM.
-- web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself.
+- web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself. It fills the public
+  settings (`/config.json`) and the Content-Security-Policy from environment variables, so one image runs everywhere.
+- web: the browser talks only to claims-api, Firebase and storage. Only `session.ts` knows Firebase, only `api.ts` the API.
 - Local ports, on 127.0.0.1 only: web 5173, claims-api 8080, ai-agent 8090. All containers listen on 8080.
 - `shared/eventkit`: outbox relay, consumer, failed events with replay, logs and traces. How to use it: its `README.md`.
   The consumer runs its own delayed retries. Dead-letter copies go through the outbox, so run a relay beside it.

@@ -8,6 +8,12 @@ services:
   web:
     build: ./services/web
     ports: ["127.0.0.1:5173:8080"]
+    environment:
+      API_URL: http://127.0.0.1:8080
+      STORAGE_URL: http://127.0.0.1:4443
+      FIREBASE_API_KEY: local
+      FIREBASE_PROJECT_ID: demo-claims
+      FIREBASE_EMULATOR_URL: http://127.0.0.1:9099  # empty on Google Cloud
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/live"]
       interval: 5s

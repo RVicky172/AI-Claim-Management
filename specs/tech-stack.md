@@ -41,9 +41,10 @@
 | Concern | Choice |
 | --- | --- |
 | Python packages | `uv`, one project and lockfile per service |
+| API types | openapi-typescript, run by `npm run api-types`, not installed |
 | Lint and format | Ruff (Python), Biome (web) |
 | Types | mypy (strict), TypeScript |
-| Tests | pytest, pytest-asyncio, Testcontainers; Vitest; Playwright; k6 |
+| Tests | pytest, pytest-asyncio, Testcontainers; Vitest, Testing Library, jsdom; Playwright; k6 |
 | Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`) |
 | CI/CD | GitHub Actions |
 | Infrastructure | `gcloud` scripts |

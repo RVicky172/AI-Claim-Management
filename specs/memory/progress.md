@@ -11,6 +11,13 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 014-web-app
+
+**Done:** website for claimants: sign in, new claim, list, one claim, finish a draft. Clicked through once in a real browser.
+**Not done:** repeatable browser tests (AC-15, AC-16, AC-17, AC-23) wait for 045.
+**Next:** spec for 020, the AI agent.
+**Blockers:** none
+
 ## 2026-12-20 — 013-list-claims-and-download
 
 **Done:** list of own claims, page by page; links to open documents, also for adjudicators of the group and admins. All

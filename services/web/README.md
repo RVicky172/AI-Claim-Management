@@ -1,6 +1,6 @@
 # web
 
-**Owner:** Web team · **Status:** skeleton only; built in features 014, 022, 023, 044
+**Owner:** Web team · **Status:** pages for claimants (014); outcomes follow in 022, adjudicators in 023, admins in 044
 
 React app for submitting and following claims, and for adjudicators and admins.
 
@@ -10,7 +10,21 @@ React app for submitting and following claims, and for adjudicators and admins.
 | Claim form | Type, provider, service date, amount, optional description, 1 to 3 files                         |
 | Does not   | Send files through the API, or decide what a user may see (the API does)                         |
 
-The TypeScript client is generated from the contract, so a contract change shows up as a type error.
+`src/api-types.ts` is generated from the contract. After a contract change run `npm run api-types`; the check fails until then.
+
+## Where things are
+
+|                                           |                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `src/App.tsx`, `router.tsx`, `parts.tsx`  | Frame, addresses, small shared parts                                                     |
+| `src/session.ts`, `api.ts`, `problems.ts` | Firebase, claims API, error codes in plain words                                         |
+| `src/features/claims/`                    | List, one claim, new claim; `check-claim.ts` holds the limits, `send-claim.ts` the steps |
+| `nginx.conf.template`                     | Web server, security headers and `/config.json`                                          |
+
+## Settings
+
+Environment variables of the container, all public: `API_URL`, `STORAGE_URL`, `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID` and
+`FIREBASE_EMULATOR_URL` (empty on Google Cloud, but it must be set).
 
 ## Rules
 
@@ -18,4 +32,5 @@ The TypeScript client is generated from the contract, so a contract change shows
 - Put each feature in `src/features/<name>/`. Keep the form to the fields in `docs/02-requirements.md` FR-2 and FR-3.
 - Permissions are enforced by the API. Hiding a button is not security.
 - Everything in this app is public. Never put a secret in it.
-- Check: `python scripts/check.py web` from the root. Local development: `npm run dev`.
+- Check: `python scripts/check.py web` from the root. Local development: start the system, run
+  `docker compose stop web`, then `npm run dev`. Open http://localhost:5173, not 127.0.0.1: the API allows only that address.

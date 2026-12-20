@@ -1,7 +1,28 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
+
+/** `npm run dev` only. In the image, nginx makes /config.json from environment variables. */
+const localSettings: Plugin = {
+  name: "local-settings",
+  configureServer(server) {
+    server.middlewares.use("/config.json", (_request, response) => {
+      response.setHeader("Content-Type", "application/json");
+      response.end(
+        JSON.stringify({
+          apiUrl: "http://127.0.0.1:8080",
+          firebaseApiKey: "local",
+          firebaseProjectId: "demo-claims",
+          firebaseEmulatorUrl: "http://127.0.0.1:9099",
+        }),
+      );
+    });
+  },
+};
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), localSettings],
   server: { port: 5173, strictPort: true },
+  // "globals" lets Testing Library clean up after each test.
+  test: { environment: "jsdom", globals: true, restoreMocks: true, unstubGlobals: true },
 });

@@ -1,0 +1,55 @@
+/** Who is signed in. The only file that knows Firebase. */
+import { initializeApp } from "firebase/app";
+import {
+  browserSessionPersistence,
+  connectAuthEmulator,
+  initializeAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import type { Settings } from "./settings";
+
+export interface Session {
+  /** Calls back now and after every change, with the email address or undefined. Returns a function that stops it. */
+  onChange(report: (email: string | undefined) => void): () => void;
+  signIn(email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  token(renew: boolean): Promise<string | undefined>;
+}
+
+/** Wrong password or unknown address. Nobody learns which of the two it was. */
+export class WrongSignIn extends Error {}
+
+const WRONG = [
+  "auth/invalid-credential",
+  "auth/wrong-password",
+  "auth/user-not-found",
+  "auth/invalid-email",
+  "auth/user-disabled",
+];
+
+export function firebaseSession(settings: Settings): Session {
+  const app = initializeApp({
+    apiKey: settings.firebaseApiKey,
+    projectId: settings.firebaseProjectId,
+  });
+  // Kept in this browser tab only: closing it signs out, reloading does not.
+  const auth = initializeAuth(app, { persistence: browserSessionPersistence });
+  if (settings.firebaseEmulatorUrl) {
+    connectAuthEmulator(auth, settings.firebaseEmulatorUrl, { disableWarnings: true });
+  }
+  return {
+    onChange: (report) => onAuthStateChanged(auth, (user) => report(user?.email ?? user?.uid)),
+    async signIn(email, password) {
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        if (WRONG.includes((error as { code?: string }).code ?? "")) throw new WrongSignIn();
+        throw error;
+      }
+    },
+    signOut: () => signOut(auth),
+    token: async (renew) => auth.currentUser?.getIdToken(renew),
+  };
+}
