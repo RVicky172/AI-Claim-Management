@@ -1,6 +1,7 @@
 erDiagram
     claims ||--|{ documents : "has 1 to 3"
     claims ||--|{ claim_history : "records"
+    claims ||--o| claim_reviews : "checked by"
     claims {
         uuid id PK
         text claimant_id
@@ -14,6 +15,7 @@ erDiagram
         uuid idempotency_key UK "unique per claimant"
         text request_hash
         jsonb decision "null until decided"
+        jsonb assessment "copy of the AI result"
         timestamptz created_at
         timestamptz submitted_at
     }
@@ -47,4 +49,27 @@ erDiagram
     processed_events {
         uuid event_id PK
         timestamptz processed_at
+    }
+    claim_reviews {
+        uuid id PK
+        uuid claim_id UK "one per claim"
+        text adjudicator_id
+        text previous_outcome
+        text outcome
+        bigint approved_amount_cents
+        text note
+        jsonb ai_feedback "verdict, corrections"
+        timestamptz reviewed_at
+    }
+    failed_events {
+        uuid id PK
+        text source "group, topic, partition, offset"
+        bytea payload "original event"
+        text error_type
+        text error_message
+        int attempts
+        text status
+        timestamptz next_attempt_at
+        text handled_by
+        text note
     }

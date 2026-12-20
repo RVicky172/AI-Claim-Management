@@ -1,3 +1,6 @@
+# Local users and passwords. Share the file yourself if you want to; never commit it.
+.local/
+
 # Secrets and local settings
 .env
 .env.*

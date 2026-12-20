@@ -115,7 +115,7 @@ paths:
     get:
       tags: [claims]
       operationId: getDownloadUrl
-      summary: Get a 5-minute download URL (claim owner or reviewer)
+      summary: Get a 5-minute download URL (claim owner, adjudicator or admin)
       responses:
         "200":
           description: Signed URL
@@ -132,9 +132,14 @@ paths:
   /v1/reviews/claims:
     get:
       tags: [reviews]
-      operationId: listReviewQueue
-      summary: List claims waiting for a person, oldest first (reviewer role)
+      operationId: listReviewClaims
+      summary: List submitted claims for staff, oldest first
+      description: Adjudicators get the claim types assigned to them, admins get all. Drafts are never included.
       parameters:
+        - name: status
+          in: query
+          description: Leave out for every status except DRAFT
+          schema: { type: string, enum: [SUBMITTED, NEEDS_REVIEW, APPROVED, REJECTED] }
         - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/Cursor"
       responses:
@@ -145,34 +150,48 @@ paths:
               schema: { $ref: "#/components/schemas/ClaimPage" }
         "401": { $ref: "#/components/responses/Problem" }
         "403": { $ref: "#/components/responses/Problem" }
+  /v1/reviews/claims/{claim_id}:
+    parameters:
+      - $ref: "#/components/parameters/ClaimId"
+    get:
+      tags: [reviews]
+      operationId: getReviewClaim
+      summary: Read a claim with what the AI reported and any human review (adjudicator or admin)
+      responses:
+        "200":
+          description: The claim, the AI result and the review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewClaim" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
   /v1/reviews/claims/{claim_id}/decision:
     parameters:
       - $ref: "#/components/parameters/ClaimId"
     post:
       tags: [reviews]
-      operationId: decideClaim
-      summary: Approve or reject a claim in NEEDS_REVIEW (reviewer role, never the reviewer's own claim)
+      operationId: reviewClaim
+      summary: Confirm or change the outcome and give feedback on the AI (adjudicator only)
+      description: >-
+        Allowed once per claim, for a claim in NEEDS_REVIEW or one decided automatically. Never for the adjudicator's
+        own claim. The AI result itself is never changed.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [outcome, note]
-              properties:
-                outcome: { type: string, enum: [APPROVED, REJECTED] }
-                note: { type: string, minLength: 3, maxLength: 500 }
+            schema: { $ref: "#/components/schemas/ReviewDecision" }
       responses:
         "200":
           description: Final decision stored
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Claim" }
+              schema: { $ref: "#/components/schemas/ReviewClaim" }
         "401": { $ref: "#/components/responses/Problem" }
         "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
   /health/live:
     get:
       tags: [operations]
@@ -297,7 +316,7 @@ components:
                   type: array
                   items: { type: string }
                 summary: { type: string }
-                decided_by: { type: string, enum: [SYSTEM, REVIEWER] }
+                decided_by: { type: string, enum: [SYSTEM, ADJUDICATOR] }
                 decided_at: { type: string, format: date-time }
             documents:
               type: array
@@ -317,6 +336,62 @@ components:
                 properties:
                   status: { $ref: "#/components/schemas/ClaimStatus" }
                   at: { type: string, format: date-time }
+    AiFeedback:
+      type: object
+      additionalProperties: false
+      required: [verdict, corrections]
+      properties:
+        verdict: { type: string, enum: [CORRECT, PARTLY_CORRECT, INCORRECT] }
+        corrections:
+          type: array
+          maxItems: 10
+          description: Empty when the verdict is CORRECT
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, correct_value]
+            properties:
+              field:
+                type: string
+                enum: [has_valid_invoice, provider_name, service_date, invoice_total_cents, currency, suspicious_content]
+              correct_value: { type: [string, integer, boolean, "null"] }
+        comment: { type: string, maxLength: 500 }
+    ReviewDecision:
+      type: object
+      additionalProperties: false
+      required: [outcome, note]
+      properties:
+        outcome: { type: string, enum: [APPROVED, REJECTED] }
+        approved_amount_cents:
+          type: integer
+          minimum: 1
+          description: Required for APPROVED. At most the claimed amount.
+        note: { type: string, minLength: 3, maxLength: 500, description: Why. Kept in the history. }
+        ai_feedback:
+          description: Required when the claim has an AI result
+          allOf:
+            - $ref: "#/components/schemas/AiFeedback"
+    ReviewClaim:
+      allOf:
+        - $ref: "#/components/schemas/Claim"
+        - type: object
+          required: [assessment, review]
+          properties:
+            assessment:
+              type: [object, "null"]
+              description: What the AI reported, unchanged. Same shape as Assessment in ai-agent.v1.yaml. Null if there is none.
+            review:
+              type: [object, "null"]
+              required: [adjudicator_id, previous_outcome, note, reviewed_at]
+              properties:
+                adjudicator_id: { type: string }
+                previous_outcome: { type: string, enum: [APPROVED, REJECTED, NEEDS_REVIEW] }
+                note: { type: string }
+                ai_feedback:
+                  oneOf:
+                    - $ref: "#/components/schemas/AiFeedback"
+                    - type: "null"
+                reviewed_at: { type: string, format: date-time }
     ClaimPage:
       type: object
       required: [items, next_cursor]

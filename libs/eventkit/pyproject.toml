@@ -1,0 +1,45 @@
+[project]
+name = "eventkit"
+version = "0.1.0"
+description = "Send and receive Kafka events without losing any."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "asyncpg>=0.30",
+    "confluent-kafka>=2.8",
+    "google-auth>=2.40",
+    "pydantic>=2.11",
+    "requests>=2.32",  # used by google-auth to fetch tokens
+    "sqlalchemy[asyncio]>=2.0.40",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["google.*", "testcontainers.*", "jsonschema.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.25",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+    "testcontainers>=4.10",
+]

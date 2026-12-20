@@ -11,6 +11,7 @@ happens behind them. It follows the claim in the same order as the numbered
 | 7 to 9, 14 to 16 | claims-worker, adjudicator | [4.5](#45-event-processing) event processing |
 | 10 to 12 | ai-agent | [4.7](#47-ai-agent) |
 | 13 | adjudicator | [4.6](#46-adjudication-rules) rules |
+| After 16 | claims-api, adjudicator | [4.12](#412-human-review-and-ai-feedback) human review |
 | All | Code, Cloud Run, identities, logs | [4.8](#48-code-structure-inside-a-service) to [4.11](#411-observability) |
 
 ## 4.1 REST API
@@ -22,18 +23,19 @@ Principles: nouns in paths, `/v1` prefix, JSON, RFC 9457 errors with a stable `c
 | --- | --- | --- | --- |
 | `POST /v1/claims` | Claimant | 201 draft + upload URLs | 409 key reused with another body, 422 |
 | `GET /v1/claims` | Claimant | 200 own claims | |
-| `GET /v1/claims/{id}` | Owner, reviewer | 200 | 404 |
+| `GET /v1/claims/{id}` | Owner | 200 | 404 |
 | `POST /v1/claims/{id}/upload-urls` | Owner | 200 fresh URLs | 409 not a draft |
 | `POST /v1/claims/{id}/submit` | Owner | 202 | 409 files missing, 422 file content wrong |
-| `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, reviewer | 200 five-minute URL | 404 |
-| `GET /v1/reviews/claims` | Reviewer | 200 queue | 403 |
-| `POST /v1/reviews/claims/{id}/decision` | Reviewer | 200 | 403 own claim, 409 already decided |
+| `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, adjudicator, admin | 200 five-minute URL | 404 |
+| `GET /v1/reviews/claims` | Adjudicator (their groups), admin | 200 list | 403 |
+| `GET /v1/reviews/claims/{id}` | Adjudicator (their groups), admin | 200 claim, AI result, review | 403, 404 |
+| `POST /v1/reviews/claims/{id}/decision` | Adjudicator (their groups) | 200 | 403 own claim, 409 already reviewed |
 
 `submit` is an action rather than `PATCH status=SUBMITTED` because it checks files and starts work; clients must not
 set status directly.
 
-**Roles.** A verified Firebase token identifies the user by `sub`. Reviewers have the custom claim `role: reviewer`,
-set by an operator script. Users cannot set it.
+**Access.** A verified Firebase token gives the user ID, role and groups. Permissions, groups and the order of checks are in
+[users and access](07-users-and-access.md).
 
 ## 4.2 Upload and submit
 
@@ -67,11 +69,16 @@ One Cloud SQL PostgreSQL instance, two databases, two users with no access to ea
 
 - `claims`: unique (`claimant_id`, `idempotency_key`); index (`claimant_id`, `created_at` descending, `id`) for lists.
 - `outbox`: partial index on rows where `sent_at` is null.
+- `assessment`: copy of the AI result for adjudicators. Claimants never receive it.
+- `claim_reviews`: one human review per claim, with the feedback on the AI.
 - `processed_events`: remembers handled events, so a repeated one is skipped.
 
 **`adjudication` database**, owned by adjudicator
 
 ![Tables of the adjudication database](diagrams/14-adjudication-database.svg)
+
+`failed_events` in both databases is described in [failure handling](08-failure-handling.md#83-tracking-failed_events).
+`processed_events` and `failed_events` come from eventkit.
 
 `adjudications` keeps the facts, model and prompt version behind each outcome, so any decision can be explained later.
 
@@ -92,19 +99,24 @@ producer, wait for acknowledgement, set `sent_at`, commit. A crash in between se
 
 ![Adjudicator processing of one event](diagrams/15-adjudicator-processing.svg)
 
-Auto-commit is off. For each message: validate → process → commit the database → commit the offset.
+For each message: validate → process → commit the database → mark the offset as finished. The client commits finished
+offsets every second and at shutdown, never the offset of an event still being handled.
 
 | Problem | Action |
 | --- | --- |
 | Same event again | Adjudicator: the `claim_id` row already has an outcome, skip. Claims: `event_id` already in `processed_events`, skip. |
-| Event cannot be parsed | Copy the original bytes to `claims.dead-letter.v1` with the reason in headers, then commit the offset |
+| Event cannot be parsed | Keep it in `failed_events` as dead, send a copy to `claims.dead-letter.v1`, commit the offset |
+| Unexpected error for one event | Three quick attempts, then set aside, commit, continue. Tried again after 1, 5 and 30 minutes. |
 | Agent returns 429, 5xx or times out | 3 attempts, waiting about 2 s then 8 s, with jitter. Then outcome `NEEDS_REVIEW`. |
 | Agent returns 422 | No retry. `NEEDS_REVIEW`. |
 | Crash after the agent answered | The assessment was saved first, so redelivery reuses it and does not pay twice |
-| Database unavailable | Do not commit. Exit with an error; Cloud Run restarts the instance and Kafka redelivers. |
+| Database unavailable | Pause and try the same event again with growing delay. Nothing is committed or skipped. |
 | Shutdown signal | Stop fetching and close the consumer within 10 s. Unfinished work is redelivered. |
 
-A message may take up to about 3 minutes (three 45 s calls plus waits), so `max.poll.interval.ms` is 5 minutes.
+A message may take up to about 3 minutes (three 45 s calls plus waits). Meanwhile the consumer keeps contact with Kafka by
+polling with its partitions paused, so Kafka does not give them to another instance.
+
+The reasons behind this table, replay and alerts are in [failure handling](08-failure-handling.md).
 
 ## 4.6 Adjudication rules
 
@@ -152,8 +164,8 @@ This is claims-api. The adjudicator has the same layers with one consumer and no
 
 ![Layers inside claims-api](diagrams/18-claims-components.svg)
 
-`asyncpg`, `httpx` and `confluent_kafka.aio` are asynchronous. The Cloud Storage and Firebase libraries are not, so
-their calls go through `asyncio.to_thread`. claims-worker runs the relay and the results consumer in one `TaskGroup`:
+`asyncpg` and `httpx` are asynchronous. The Kafka, Cloud Storage and Firebase libraries are not, so their calls run in
+threads; for Kafka, eventkit does this. claims-worker runs the relay and the results consumer in one `TaskGroup`:
 if either fails, the process exits and is restarted.
 
 ## 4.9 Cloud Run settings
@@ -194,3 +206,24 @@ jsonPayload.claim_id="7b1c2f9e-4f5d-4c43-8f0a-0c6a0c1d2e3f"
 
 Watch: API error rate and p95 latency, consumer lag per group, age of the oldest unsent outbox row, dead-letter count,
 share of `ASSESSMENT_UNAVAILABLE`, and database connections.
+
+## 4.12 Human review and AI feedback
+
+| Question | Answer |
+| --- | --- |
+| Where is the AI result stored? | Original: `adjudications.assessment`, with model and prompt version. It is never changed. |
+| How does a person see it? | `claim.adjudicated.v1` carries a copy; claims-worker saves it in `claims.assessment`; the review endpoints return it |
+| Which claims can be checked? | Every `NEEDS_REVIEW` claim must be. Claims approved or rejected automatically may be, to find AI mistakes. |
+| What does the adjudicator give? | Outcome, amount, reason, and for the AI: correct, partly correct or incorrect, with the right value for each wrong field |
+| How is a change tracked? | `claim_reviews` holds who, when, outcome before and after. `claim_history` gets a row too. Neither is ever updated. |
+| Can it be changed again? | No. One human review per claim. |
+| Where does the feedback go? | `claim.reviewed.v1` → `assessment_feedback`, next to the original AI result |
+| What is it for? | Share of correct AI results per model and prompt version, and new test cases for `services/ai-agent/evals`. Nothing is retrained automatically. |
+
+Feedback on an amount does not recalculate the rules. The person's outcome is final.
+
+```sql
+SELECT a.model, a.prompt_version, f.verdict, count(*)
+FROM adjudications a JOIN assessment_feedback f USING (claim_id)
+GROUP BY 1, 2, 3;
+```

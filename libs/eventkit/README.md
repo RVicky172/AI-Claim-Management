@@ -1,8 +1,75 @@
 # eventkit
 
-**Owner:** Platform team · **Status:** not built yet (feature 001)
+**Owner:** Platform team · **Status:** ready (feature 001)
 
-Small Python library shared by claims-api and adjudicator: Kafka sign-in for local and Google Cloud, the consumer
-loop (manual commit, dead letter, clean shutdown), the outbox relay, and JSON logging with trace IDs.
+Small Python library for the services that use Kafka. You write the code that handles one event; eventkit takes care of
+lost connections, repeated events, retries, bad messages and shutdown. It contains no business logic, and a test checks
+that. Why it works this way: [failure handling](../../docs/08-failure-handling.md).
 
-No business logic. If the word "claim" appears in this code, it belongs in a service.
+## Add it to a service
+
+1. In `pyproject.toml`: `dependencies = ["eventkit"]` and
+   `[tool.uv.sources] eventkit = { path = "../../libs/eventkit", editable = true }`
+2. Copy the `eventkit` lines from the adjudicator's `Dockerfile` and `compose.yaml`.
+3. Before the first migration: `add_tables(my_metadata)`. This adds `outbox`, `processed_events` and `failed_events`.
+
+| Variable | Value |
+| --- | --- |
+| `KAFKA_BOOTSTRAP` | `kafka:19092` in containers; the address of the cluster on Google Cloud |
+| `KAFKA_AUTH` | `none` (default) or `google` |
+
+## Use it
+
+```python
+setup_logging("my-service")
+settings = Settings.from_env()
+engine = create_async_engine(url, pool_pre_ping=True, hide_parameters=True, connect_args={"timeout": 10})
+
+
+# Save an event together with your data. It is sent only if the transaction commits.
+async with engine.begin() as connection:
+    ...
+    await add_event(connection, topic="order.placed.v1", key=order_id, event=Event.new("order.placed.v1", data))
+
+
+# Handle events. They can arrive twice, so remember them in the same transaction as your changes.
+async def handle(event: Event) -> None:
+    async with engine.begin() as connection:
+        if await first_time(connection, "my-group", event):
+            ...
+
+
+consumer = EventConsumer(engine, settings, "my-group", ["order.placed.v1"], handle, dead_letter_topic="orders.dead.v1")
+async with asyncio.TaskGroup() as tasks:
+    tasks.create_task(OutboxRelay(engine, settings).run(stop))
+    tasks.create_task(consumer.run(stop))
+```
+
+**Always run an `OutboxRelay` beside a consumer.** Dead-letter copies are sent through the outbox too.
+
+| The handler | What happens to the event |
+| --- | --- |
+| returns | Done |
+| raises `PermanentError` | Stored as dead at once. Use it when the data can never be accepted. |
+| raises `DependencyUnavailable` | The consumer waits and repeats it. **All events behind it wait too.** |
+| raises anything else | If the database does not answer: waits and repeats. Otherwise three quick attempts, then set aside and tried again after 1, 5 and 30 minutes. |
+
+A handler must finish within 10 minutes, and every network call in it needs a timeout.
+
+## Failed events
+
+With `DATABASE_URL` of the service, for example `postgresql+asyncpg://user:password@host/database`:
+
+```bash
+python -m eventkit.failures list
+python -m eventkit.failures replay ID --by NAME --note "fixed in release 12"
+python -m eventkit.failures replay --all-dead --by NAME --note "..."
+python -m eventkit.failures discard ID --by NAME --note "test data"
+```
+
+## Check it
+
+```bash
+python scripts/check.py eventkit
+python scripts/check.py eventkit --integration   # real Kafka and PostgreSQL in Docker, about 2 minutes
+```

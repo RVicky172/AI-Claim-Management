@@ -23,6 +23,12 @@ Blue = web service, green = Kafka worker, yellow = stored data, purple = Kafka t
 | 13 | Fixed rules decide. The outcome and its event are saved together | [4.6](04-lld.md#46-adjudication-rules) |
 | 14 to 16 | The outcome travels back through Kafka and updates the claim | [4.5](04-lld.md#45-event-processing) |
 
+**Where the AI result is kept, and how a person checks it.** The original is stored in the adjudication database and
+never changed. A copy travels with the outcome, so that adjudicators can see it. Their decision and feedback go back and
+are stored beside the original. The details are in [4.12](04-lld.md#412-human-review-and-ai-feedback).
+
+![Storing the AI result, human review and feedback](diagrams/19-human-review.svg)
+
 The app asks claims-api for the claim every 3 seconds until it has an outcome. Sign-in with Firebase happens before
 step 2.
 
@@ -68,13 +74,15 @@ The user waits only for stage 1. Stage 2 runs in the background, so a slow AI an
 | --- | --- | --- | --- |
 | `claim.submitted.v1` | claim ID | claims-worker | `adjudicator`; later `audit` |
 | `claim.adjudicated.v1` | claim ID | adjudicator | `claims-results`; later `audit`, notifications |
-| `claims.dead-letter.v1` | original key | any consumer | None. People inspect it. |
+| `claim.reviewed.v1` | claim ID | claims-worker | `ai-feedback`, in the adjudicator service; later `audit` |
+| `claims.dead-letter.v1` | original key | any consumer | None. Alerts and people. See [failure handling](08-failure-handling.md). |
 
 Each group receives every event, and inside a group each partition is read by one instance. With 3 partitions, at most
 3 adjudicator instances do useful work. Adding a new reaction to a claim means adding a new group, with no change to
 existing services.
 
-Events carry file **references**, never file contents, names or email addresses.
+Events carry file **references**, never file contents, and never the name or email address of a user. The AI result in
+`claim.adjudicated.v1` contains invoice lines, so topics are readable only by the service identities.
 
 ## 3.6 Security
 
@@ -86,7 +94,7 @@ the picture readable.
 | Path | Protection |
 | --- | --- |
 | Browser → claims-api | Firebase ID token verified on every request; CORS allows only the web origin |
-| Access to a claim | Owner or reviewer. Anyone else gets 404, so IDs cannot be probed. |
+| Access to a claim | Owner, adjudicator of that group, or admin. Anyone else gets 404, so IDs cannot be probed. See [users and access](07-users-and-access.md). |
 | Browser → Cloud Storage | URL signed for one object, type and maximum size; valid 10 minutes; cannot overwrite |
 | Adjudicator → ai-agent | Google-signed ID token; Cloud Run rejects every caller except the adjudicator identity |
 | Services → Kafka | TLS and the service's own Google identity; the cluster is reachable only inside the VPC |

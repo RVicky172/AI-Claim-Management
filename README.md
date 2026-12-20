@@ -1,7 +1,7 @@
 # Claims Reimbursement Platform
 
 A learning project: an event-driven claims system on Google Cloud. A person submits a claim with one to three
-documents, an AI agent reads them, and clear rules approve the claim, reject it or send it to a reviewer.
+documents, an AI agent reads them, and clear rules approve the claim, reject it or send it to a person.
 
 **Status:** design complete; the services start but have no features yet. See the [roadmap](specs/roadmap.md).
 
@@ -20,11 +20,14 @@ must not receive real medical or personal data.
 You need Docker. The check also needs [uv](https://docs.astral.sh/uv/) and Node.js.
 
 ```bash
-docker compose up --build --wait   # web http://localhost:5173, APIs on 8080/docs and 8090/docs
+docker compose up --build --wait   # web http://localhost:5173, APIs on 8080/docs and 8090/docs, Kafka UI on 8085
 python scripts/check.py            # check every service
 python scripts/check.py --e2e      # check the running system
 docker compose down
 ```
+
+Test users with random passwords are written to `.local/users.json`, which Git ignores.
+More: [local platform](infra/local/README.md).
 
 ## Where to start
 

@@ -15,8 +15,11 @@ medical documents; that would need the work listed in 2.6 first.
 | User | Can |
 | --- | --- |
 | Claimant | Create claims, upload documents, see only their own claims |
-| Reviewer | See claims that need review, open their documents, approve or reject them |
+| Adjudicator | See submitted claims of their groups, check what the AI found, confirm or change the outcome, give feedback on the AI |
+| Admin | See all claims and users, give out roles, replay failed events. Cannot decide claims. |
 | Operator | Deploy, observe and turn off the system |
+
+Roles, groups and permissions: [users and access](07-users-and-access.md).
 
 ## 2.3 Functional requirements
 
@@ -33,8 +36,12 @@ medical documents; that would need the work listed in 2.6 first.
 | FR-9 | The outcome returns as `claim.adjudicated.v1` and updates the claim the user sees. | 2 |
 | FR-10 | If the AI is unavailable, unsure, or finds something suspicious, the outcome is **needs review**. | 2 |
 | FR-11 | The user sees status, history, and a plain reason for the outcome. | 2 |
-| FR-12 | A reviewer can settle a claim that needs review, but not their own. | 4 |
-| FR-13 | Another consumer group can be added without changing any existing service. | 4 |
+| FR-12 | An adjudicator sees the AI result next to the claim and its documents, and confirms or changes the outcome with a reason. Never for their own claim. | 2 |
+| FR-13 | The adjudicator's feedback on the AI (correct, partly, wrong, and the right values) is stored beside the original AI result, which is never changed. | 2 |
+| FR-14 | Every change to a claim records who made it, when, and what it was before. | 1 |
+| FR-15 | An admin can list users and change their role and groups. | 4 |
+| FR-16 | Events that fail are kept, can be searched, and can be replayed. | 0 |
+| FR-17 | Another consumer group can be added without changing any existing service. | 4 |
 
 ## 2.4 Quality requirements
 
@@ -48,6 +55,7 @@ Targets are for the demo environment and are verified in feature 041.
 | NFR-4 No double effects | Redelivered events never create a second outcome or change a final one |
 | NFR-5 Load | 200 claims submitted in one minute are all decided, with no API errors. Waiting in Kafka is acceptable. |
 | NFR-6 Isolation | Any backend service can be deployed, stopped or rolled back without redeploying another |
+| NFR-12 Failure isolation | One failing event or service does not stop the others. See [failure handling](08-failure-handling.md). |
 | NFR-7 Security | No public bucket, no service keys, one identity per service with only the roles it needs |
 | NFR-8 Traceability | One claim ID finds every related log line across all services |
 | NFR-9 Cost | Under $10 a month when idle, and under $100 of credit for the whole project |

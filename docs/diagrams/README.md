@@ -5,8 +5,8 @@ hand; change the source and create them again.
 
 | Diagrams | Source |
 | --- | --- |
-| 01, 04, 05, 15, 16, 18 (boxes) | [`scripts/draw_diagrams.py`](../../scripts/draw_diagrams.py) |
-| 02, 03, 10 to 14, 17 (sequence, state, database) | The `.mmd` file with the same name ([Mermaid](https://mermaid.js.org)) |
+| 01, 04, 05, 15, 16, 18, 20, 21 (boxes) | [`scripts/draw_diagrams.py`](../../scripts/draw_diagrams.py) |
+| 02, 03, 10 to 14, 17, 19 (sequence, state, database) | The `.mmd` file with the same name ([Mermaid](https://mermaid.js.org)) |
 
 ```powershell
 python scripts/draw_diagrams.py             # box diagrams only

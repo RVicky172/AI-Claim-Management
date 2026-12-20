@@ -83,6 +83,6 @@ components:
         currency: { type: [string, "null"] }
         suspicious_content: { type: boolean, description: The document contains instructions or signs of editing }
         confidence: { type: number, minimum: 0, maximum: 1 }
-        notes: { type: string, maxLength: 1000, description: For reviewers only. Never shown to claimants. }
+        notes: { type: string, maxLength: 1000, description: For staff only. Never shown to claimants. }
         model: { type: string }
         prompt_version: { type: string }

@@ -11,13 +11,22 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 001-local-platform
+
+**Done:** three roles, human review with AI feedback and replayable failures designed (docs 07, 08; D-012 to D-015).
+Local platform and `libs/eventkit` built; all criteria proven, numbers in the feature's `tasks.md`.
+**Not done:** Google sign-in for Kafka is tested only for its token format (030).
+**Next:** spec for 010.
+**Blockers:** none
+
 ## 2026-12-20 — 000-monorepo-foundation
 
 **Done:** plan approved and built: gate, repository checks, three Python skeletons, web skeleton, images, Compose files,
 end-to-end test. All criteria proven; numbers in the feature's `tasks.md`.
 **Not done:** nothing left in scope. `claims_api/worker.py` waits for feature 012.
-**Next:** spec for 001.
-**Blockers:** none
+**Later the same day:** 000 pushed to the feature branch. Spec for 001 drafted.
+**Next:** user reviews spec 001.
+**Blockers:** waiting for approval
 
 ## 2026-12-20 — chore: redesign documents and spec-driven development
 

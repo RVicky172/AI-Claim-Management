@@ -1,8 +1,8 @@
 # web
 
-**Owner:** Web team · **Status:** skeleton only; built in features 014, 022, 040
+**Owner:** Web team · **Status:** skeleton only; built in features 014, 022, 023, 044
 
-React app for submitting and following claims, and for reviewers.
+React app for submitting and following claims, and for adjudicators and admins.
 
 |            |                                                                                           |
 | ---------- | ----------------------------------------------------------------------------------------- |

@@ -8,6 +8,8 @@ The only things services may share. Everything else inside a service is private 
 | [openapi/ai-agent.v1.yaml](openapi/ai-agent.v1.yaml) | ai-agent | adjudicator |
 | [events/claim.submitted.v1.schema.json](events/claim.submitted.v1.schema.json) | claims-api | adjudicator |
 | [events/claim.adjudicated.v1.schema.json](events/claim.adjudicated.v1.schema.json) | adjudicator | claims-api (results worker) |
+| [events/claim.reviewed.v1.schema.json](events/claim.reviewed.v1.schema.json) | claims-api | adjudicator (AI feedback) |
+| [events/claims.dead-letter.v1.schema.json](events/claims.dead-letter.v1.schema.json) | any consumer | People, alerts |
 
 ## Rules
 

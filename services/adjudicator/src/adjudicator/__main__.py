@@ -7,10 +7,13 @@ import signal
 import tempfile
 from pathlib import Path
 
+from eventkit.logs import setup_logging
+
 from adjudicator.service import run
 
 
 async def main() -> None:
+    setup_logging("adjudicator")
     stop = asyncio.Event()
     for name in (signal.SIGTERM, signal.SIGINT):
         # Windows has no signal handlers in asyncio. There, Ctrl+C ends the program directly.

@@ -1,14 +1,14 @@
 flowchart LR
     c(["Claimant"]):::person
-    r(["Reviewer"]):::person
-    o(["Operator"]):::person
+    r(["Adjudicator"]):::person
+    o(["Admin"]):::person
     sys["Claims Reimbursement Platform"]:::svc
     fa["Firebase Authentication<br/>who is the user?"]:::ext
     ge["Gemini<br/>what do the documents say?"]:::ext
     gh["GitHub Actions<br/>build and deploy"]:::ext
     c -->|"submits claims, sees outcome"| sys
-    r -->|"settles unclear claims"| sys
-    o -->|"deploys, watches"| gh
+    r -->|"checks AI results, decides"| sys
+    o -->|"manages users, sees all claims"| sys
     gh --> sys
     sys --> fa
     sys --> ge

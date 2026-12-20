@@ -1,6 +1,7 @@
 # Testing Strategy
 
-> Target set-up. Feature 000 creates the first layers.
+> Unit, contract, integration and end-to-end layers exist. `libs/eventkit/tests/integration` is the example to copy for
+> tests that stop Kafka or PostgreSQL.
 
 ## Test Layers
 

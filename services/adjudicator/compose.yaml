@@ -1,6 +1,9 @@
 services:
   adjudicator:
-    build: .
+    build:
+      context: .
+      additional_contexts:
+        eventkit: ../../libs/eventkit
     environment:
       READY_FILE: /tmp/ready
     stop_grace_period: 10s  # Cloud Run also allows 10 seconds

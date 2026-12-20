@@ -3,13 +3,13 @@
 > The non-negotiable principles of this project. Every spec, plan, task, and line of code must comply.
 > If a change needs to break a principle, amend this document first (see "Governance & Amendments").
 
-**Version:** 1.1.0 · **Ratified:** 2026-12-20
+**Version:** 1.2.0 · **Ratified:** 2026-12-20
 
 ---
 
 ## Mission
 
-A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI agent reads them, and clear rules approve it, reject it or send it to a reviewer. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
+A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI agent reads them, and clear rules approve it, reject it or send it to a person. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
 
 ## Core Principles
 
@@ -48,11 +48,12 @@ Bug fixes and refactors that do not change behavior may skip the spec but must s
 
 - An event is written to the outbox in the same transaction as the data it describes.
 - Every consumer handles the same event twice without a second effect, and a test proves it.
-- The Kafka offset is committed only after the result is stored.
+- The Kafka offset is committed only after the result, or the failure, is stored.
+- One failing event never blocks others, and can be replayed. A dependency that is down pauses work; nothing is skipped.
 
 ### VII. AI Reports, Rules Decide
 
-- The model returns facts in a fixed schema. Deterministic code, or a reviewer, decides.
+- The model returns facts in a fixed schema. Deterministic code, or an adjudicator (a person), decides.
 - Document content is untrusted. AI failure or doubt leads to `NEEDS_REVIEW`, never to approval or rejection.
 - Every decision stores the facts, model and prompt version behind it.
 

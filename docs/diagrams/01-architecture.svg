@@ -29,9 +29,10 @@
 <polyline points="1060,423 1060,247" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="940,225 790,225" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <rect x="15" y="85" width="115" height="245" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
-<text x="72.5" y="196.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Browser</text>
-<text x="72.5" y="212.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claimant</text>
-<text x="72.5" y="228.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">or reviewer</text>
+<text x="72.5" y="188.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Browser</text>
+<text x="72.5" y="204.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claimant</text>
+<text x="72.5" y="220.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">adjudicator</text>
+<text x="72.5" y="236.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">admin</text>
 <rect x="330" y="85" width="170" height="60" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
 <text x="415.0" y="112.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">web</text>
 <text x="415.0" y="128.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run service</text>

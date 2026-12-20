@@ -1,6 +1,6 @@
 # adjudicator
 
-**Owner:** Adjudication team · **Status:** skeleton only; built in feature 021
+**Owner:** Adjudication team · **Status:** skeleton with eventkit logs; built in feature 021
 
 Kafka consumer that decides claims. It applies rules to the claim and to the facts returned by the AI agent.
 

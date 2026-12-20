@@ -1,0 +1,126 @@
+# 8. Failure handling
+
+**Goal:** one failing part never takes down the others, no claim is lost, and every failure can be found and replayed.
+
+## 8.1 The patterns we use
+
+| Pattern | Problem it solves | Here |
+| --- | --- | --- |
+| **Saga, by choreography** | One business process covers several services and databases, with no shared transaction | Each service does its step and publishes an event. A step that cannot finish leads to `NEEDS_REVIEW`, so every claim can still reach an end. |
+| **Transactional outbox** | Saving data and publishing an event can half-succeed | The event is saved with the data and sent afterwards |
+| **Idempotent consumer (inbox)** | Kafka may deliver an event twice | `processed_events`, or a unique claim ID, makes the second one harmless |
+| **Retry with growing delay** | Short problems | Three quick attempts, then after 1, 5 and 30 minutes |
+| **Dead letter + replay** | Events that keep failing | Stored, announced, repaired, replayed |
+| **Circuit breaker** | Hammering a service that is down | The consumer pauses and tests again with growing delay |
+| **Timeout** | Waiting for ever | Every network call has one |
+| **Bulkhead** | One part using up everything | Separate services, databases, connection limits and consumer groups |
+
+**Why not an orchestrator?** An orchestrator is a central service that calls each step and tracks progress. It is worth
+having when a process has many steps that must be undone, such as booking and paying. Ours has two steps and nothing to
+undo, and a central service would be one more thing whose failure stops everything. If paying the money is added later,
+reconsider it; on Google Cloud that would be Workflows.
+
+## 8.2 What happens to an event that fails
+
+![Handling of a failing event](diagrams/20-failure-handling.svg)
+
+The consumer asks one question: **is it this event, or is it everything?**
+
+| Kind | Example | Action | Other claims |
+| --- | --- | --- | --- |
+| **Dependency down** | Database unreachable | Pause. Try the same event again after 1, 2, 4 … 30 s. Nothing is skipped. Events wait safely in Kafka. | Wait, because they would fail too |
+| **This event fails** | Unexpected error in the code for one claim | Three quick attempts, then set it aside in `failed_events` and **go on**. Tried again after 1, 5 and 30 minutes. | Not affected |
+| **Event can never work** | Not valid JSON | Set aside as dead at once | Not affected |
+
+An event that is still failing after the last delay becomes **dead**: it stays in `failed_events`, a copy goes to the
+topic `claims.dead-letter.v1`, and an alert is raised.
+
+**Order.** An event set aside is overtaken by later ones. That is safe here: each claim has one event per topic, and a
+claim only changes state from the state it is expected to be in.
+
+## 8.3 Tracking: `failed_events`
+
+Each service has this table in its own database.
+
+| Column | Meaning |
+| --- | --- |
+| `id`, `consumer_group`, `topic`, `partition`, `offset`, `message_time` | Which event, and where it came from. The last five are unique together. The time is needed because the demo cluster is deleted and created again, and then counts offsets from 0. |
+| `key`, `payload`, `headers` | The original event, byte for byte |
+| `error_type`, `error_message`, `attempts`, `retries` | What went wrong, how often it was tried, and how many of those were delayed retries |
+| `status` | `WAITING`, `DEAD`, `RESOLVED` or `DISCARDED` |
+| `next_attempt_at`, `first_failed_at`, `updated_at` | Timing |
+| `handled_by`, `note` | Who replayed or discarded it, and why |
+
+Why a table and not only a Kafka topic: a topic cannot be searched, changed or marked as solved. Why also a topic: it
+gives one place to watch across all services, and leaves room for other tools.
+
+## 8.4 Replay
+
+```bash
+python -m eventkit.failures list
+python -m eventkit.failures replay ID --by NAME --note "fixed in release 12"
+python -m eventkit.failures replay --all-dead --by NAME --note "..."
+python -m eventkit.failures discard ID --by NAME --note "test data"
+```
+
+Replay puts the event back to `WAITING` with fresh attempts; the running service picks it up. It is safe to replay an
+event that had in fact succeeded, because consumers are idempotent. Feature 044 adds the same to the admin page.
+
+## 8.5 Can one failure spread?
+
+| If this stops | What users notice | What happens by itself |
+| --- | --- | --- |
+| Kafka | Nothing on submit; outcomes come later | Events wait in the outbox |
+| Adjudicator service | Outcomes come later | Events wait in Kafka |
+| AI agent or Gemini | Affected claims become *needs review* | Three attempts, then a person decides |
+| claims-worker | Outcomes come later | Outbox and Kafka both keep their events |
+| claims database | The website shows an error | Cloud Run does not restart anything; the API recovers when the database does |
+| adjudication database | Outcomes come later | Consumer pauses |
+| One bad event | That claim waits | Set aside; everything else continues |
+| Bad release | Events are set aside | Roll back, then `replay --all-dead` |
+
+**Both databases share one Cloud SQL instance to save money, so they do fail together.** That is the one place where
+this design accepts a shared failure. Separate instances remove it, at double the cost.
+
+A claim could also get stuck without any error. claims-worker therefore looks every few minutes for claims that have
+been `SUBMITTED` for more than 15 minutes, and reports them (feature 022).
+
+## 8.6 In production on Google Cloud
+
+| Concern | Service and setting |
+| --- | --- |
+| Consumers | Cloud Run worker pools; a crashed instance is replaced automatically |
+| Kafka | Managed Kafka keeps three copies of each topic in different zones; messages are kept 7 days |
+| Database | Cloud SQL high availability and point-in-time recovery. **Off in the demo**, because it doubles the price. |
+| Replay | A Cloud Run job running the commands in 8.4, limited to operators by IAM |
+| Alerts | Cloud Monitoring, sent by email |
+
+| Alert | When |
+| --- | --- |
+| Consumer lag (`managedkafka` consumer group metric) | Growing for 10 minutes |
+| A dead event | Any. Log-based metric on `event_dead`. |
+| Consumer paused | More than 5 minutes. Log-based metric on `consumer_paused`. |
+| Oldest unsent outbox row | Older than 5 minutes |
+| Stuck claim | Any |
+
+**When an alert comes:** find the claim ID in Logs Explorer → decide whether it is one event or a dependency → fix →
+`replay` → check that the status becomes `RESOLVED`.
+
+## 8.7 Requirements
+
+| ID | Requirement | Proof |
+| --- | --- | --- |
+| FH-1 | One failing event delays others by less than 10 seconds | 001, integration test |
+| FH-2 | No event is lost or skipped when the database or Kafka stops | 001, integration test |
+| FH-3 | Every failed event can be listed, replayed and discarded, with who and why | 001, integration test |
+| FH-4 | Replaying a successful event changes nothing | 001 and each consumer |
+| FH-5 | Stopping any one service leaves claim submission working, except claims-api and its database | 041 |
+| FH-6 | Every network call has a timeout | Code review |
+
+## Sources
+
+[Kafka error handling patterns](https://www.confluent.io/blog/error-handling-patterns-in-kafka/) ·
+[Dead letter queues](https://www.confluent.io/learn/kafka-dead-letter-queue/) ·
+[Saga and choreography on Google Cloud](https://cloud.google.com/architecture/deploy-example-transactional-workflows-microservices-architecture-google-cloud) ·
+[Choreography or orchestration](https://cloud.google.com/blog/topics/developers-practitioners/service-orchestration-google-cloud) ·
+[Monitoring Managed Kafka](https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/monitor-cluster)

@@ -82,3 +82,43 @@ application until this branch is merged; commits keep it even then unless histor
 **Context:** The plan requires lint and format checks for the web app but named no tool.
 **Decision:** Biome, development only. **Alternatives:** ESLint with Prettier: two tools and several plugins.
 **Consequences:** It also formats Markdown in `apps/web`.
+
+## D-012 — Three roles, with claim types as groups (2026-12-20)
+
+**Context:** The user wants only the roles needed for a full end-to-end test: admin, adjudicator, and people who submit.
+**Decision:** Claimant, adjudicator, admin. Groups are claim types and narrow what an adjudicator sees. Admins see all
+but decide nothing. Role and groups travel in Firebase custom claims (`docs/07-users-and-access.md`).
+**Alternatives:** Supervisor and auditor roles, a role table in our database. **Consequences:** The word "reviewer" is
+no longer used. Both a service and a human role are called adjudicator; documents say which.
+
+## D-013 — Test users live in an ignored local file (2026-12-20)
+
+**Context:** The user does not want passwords in the repository, but wants to be able to share them.
+**Decision:** The first start writes `.local/users.json` with random passwords; Git ignores it.
+**Alternatives:** Passwords in the repository. **Consequences:** Tests read the file.
+
+## D-014 — Failing events are set aside and replayable (2026-12-20)
+
+**Context:** The user rejected stopping a consumer on an unexpected error, because one failure must not spread.
+**Decision:** Saga by choreography with outbox and idempotent consumers. A failing event is retried, then set aside in the
+service's `failed_events` table, retried with delay, and finally dead with a copy on the dead-letter topic. If a
+dependency is down, the consumer pauses (`docs/08-failure-handling.md`).
+**Alternatives:** Stop on error; Kafka retry topics (harder to search, edit and mark as solved); an orchestrator (a new
+single point of failure for a two-step process). **Consequences:** Events can overtake each other; state checks allow it.
+
+## D-015 — AI result is immutable; human review and feedback are separate records (2026-12-20)
+
+**Context:** The user asked how a person can verify the AI and have corrections tracked.
+**Decision:** The outcome event carries a copy of the AI result. Adjudicators may review every decided claim once, with
+feedback per field. `claim.reviewed.v1` brings the feedback back beside the original.
+**Alternatives:** claims-api reads the adjudication database (breaks isolation); editing the AI result (loses evidence).
+**Consequences:** Human review moves from Phase 4 to Phase 2 as feature 023.
+
+## D-016 — Details of eventkit settled while building (2026-12-20)
+
+**Context:** Feature 001. **Decision:** (1) A failed event is identified by group, topic, partition, offset **and message
+time**, because the demo cluster is deleted and recreated and its offsets start at 0 again; without the time a new failure
+would be taken for an old one and lost. (2) After an unexpected error the consumer asks the database whether it answers,
+instead of sorting exceptions. (3) The consumer runs the delayed retries itself, so no service can forget them.
+(4) Finished offsets are committed by the client every second. **Alternatives:** A commit per event: slower, and it can
+hang at shutdown. **Consequences:** After a crash up to a second of finished events is repeated; handlers must be idempotent.

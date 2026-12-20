@@ -14,7 +14,7 @@ _Goal:_ every team has a place to work and one command that checks its work.
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
 | 000 | Monorepo foundation: folders, service skeletons, `check.py` | Platform | [spec](features/000-monorepo-foundation/spec.md) | ✔️ |
-| 001 | Local platform: Kafka, PostgreSQL, storage and sign-in emulators; `eventkit` | Platform | — | ⬜ |
+| 001 | Local platform: Kafka, PostgreSQL, storage and sign-in emulators, test users; `eventkit` with replay | Platform | [spec](features/001-local-platform/spec.md) | ✔️ |
 | 002 | Continuous integration, one workflow per service | Platform | — | ⬜ |
 
 **Exit criteria:** on a clean clone, `python scripts/check.py` and `docker compose up` succeed, and an example event
@@ -42,9 +42,11 @@ _Goal:_ every sample claim gets its expected outcome locally.
 | --- | --- | --- | --- | --- |
 | 020 | AI agent with fake and Gemini providers | AI | — | ⬜ |
 | 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | — | ⬜ |
-| 022 | Outcome saved and shown; full end-to-end test | Claims, Web | — | ⬜ |
+| 022 | Outcome saved and shown; stuck-claim check; end-to-end test of all samples | Claims, Web | — | ⬜ |
+| 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | — | ⬜ |
 
-**Exit criteria:** all eight scenarios in `samples/claims/` give the expected result with `--e2e`.
+**Exit criteria:** all eight scenarios in `samples/claims/` give the expected result with `--e2e`, and the path through
+all roles in `docs/07-users-and-access.md` 7.7 passes.
 
 020 and 021 can run in parallel with Phase 1, because the contracts already exist.
 
@@ -64,15 +66,16 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 040 | Reviewer queue and decision | Claims, Web | — | ⬜ |
 | 041 | Load and failure tests against NFR-1 to NFR-5 | Platform | — | ⬜ |
 | 042 | Audit service: a second consumer group, with no change to other services | New team | — | ⬜ |
 | 043 | Dashboard and alerts | Platform | — | ⬜ |
+| 044 | Admin page: users, roles, failed events and replay | Claims, Web | — | ⬜ |
 
 **Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.
 
 ## Backlog (unscheduled)
 
+- More roles: supervisor, auditor, amount limits per person
 - Scale the adjudicator from consumer lag (Kafka autoscaler or CREMA)
 - Duplicate-claim detection; email notifications
 - Terraform in place of `gcloud` scripts

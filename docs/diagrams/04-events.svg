@@ -1,44 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" width="1100" height="330" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" width="1100" height="400" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
 <title>Kafka topics, producers and consumer groups</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
-<rect width="1100" height="330" fill="#ffffff"/>
-<polyline points="190,90 250,90" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="450,90 485,90 485,62 520,62" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="450,90 485,90 485,118 520,118" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
-<polyline points="190,210 250,210" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="450,210 485,210 485,182 520,182" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="450,210 485,210 485,238 520,238" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
+<rect width="1100" height="400" fill="#ffffff"/>
+<polyline points="190,75 250,75" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="450,75 520,75" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="190,165 250,165" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="450,165 520,165" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="190,255 250,255" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="450,255 520,255" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="190,350 250,350" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <text x="105" y="24" font-size="12" font-weight="700" fill="#5f6368" text-anchor="middle">PRODUCER</text>
 <text x="350" y="24" font-size="12" font-weight="700" fill="#5f6368" text-anchor="middle">TOPIC</text>
 <text x="625" y="24" font-size="12" font-weight="700" fill="#5f6368" text-anchor="middle">CONSUMER GROUP</text>
 <text x="765" y="24" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">WHAT IT DOES</text>
-<rect x="20" y="60" width="170" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="105.0" y="95.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
-<rect x="250" y="60" width="200" height="60" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
-<text x="350.0" y="87.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.submitted.v1</text>
-<text x="350.0" y="103.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">3 partitions</text>
-<rect x="520" y="40" width="210" height="44" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="625.0" y="59.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
-<text x="625.0" y="75.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">1 to 3 instances</text>
-<rect x="520" y="96" width="210" height="44" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text x="625.0" y="115.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">audit</text>
-<text x="625.0" y="131.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">later: feature 042</text>
-<rect x="20" y="180" width="170" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="105.0" y="215.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
-<rect x="250" y="180" width="200" height="60" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
-<text x="350.0" y="207.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.adjudicated.v1</text>
-<text x="350.0" y="223.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">3 partitions</text>
-<rect x="520" y="160" width="210" height="44" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="625.0" y="179.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-results</text>
-<text x="625.0" y="195.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">1 instance</text>
-<rect x="520" y="216" width="210" height="44" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text x="625.0" y="235.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">audit</text>
-<text x="625.0" y="251.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">later: feature 042</text>
-<rect x="250" y="274" width="200" height="44" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
-<text x="350.0" y="301.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims.dead-letter.v1</text>
-<text x="765" y="66" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Decides the claim</text>
-<text x="765" y="122" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Keeps a permanent record</text>
-<text x="765" y="186" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Updates the claim the user sees</text>
-<text x="765" y="242" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Keeps a permanent record</text>
-<text x="465" y="301" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Events that no consumer can read go here for a person to inspect.</text>
+<rect x="20" y="45" width="170" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="105.0" y="80.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
+<rect x="250" y="45" width="200" height="60" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="350.0" y="72.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.submitted.v1</text>
+<text x="350.0" y="88.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">3 partitions</text>
+<rect x="520" y="45" width="210" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="625.0" y="72.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<text x="625.0" y="88.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">1 to 3 instances</text>
+<text x="765" y="80" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Decides the claim</text>
+<rect x="20" y="135" width="170" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="105.0" y="170.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<rect x="250" y="135" width="200" height="60" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="350.0" y="162.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.adjudicated.v1</text>
+<text x="350.0" y="178.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">3 partitions</text>
+<rect x="520" y="135" width="210" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="625.0" y="162.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-results</text>
+<text x="625.0" y="178.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">in claims-worker</text>
+<text x="765" y="170" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Saves outcome and AI result</text>
+<rect x="20" y="225" width="170" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="105.0" y="260.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
+<rect x="250" y="225" width="200" height="60" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="350.0" y="252.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.reviewed.v1</text>
+<text x="350.0" y="268.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">3 partitions</text>
+<rect x="520" y="225" width="210" height="60" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="625.0" y="252.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-feedback</text>
+<text x="625.0" y="268.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">in adjudicator</text>
+<text x="765" y="260" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Saves a person&#x27;s feedback on the AI</text>
+<rect x="20" y="325" width="170" height="50" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="105.0" y="355.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">any consumer</text>
+<rect x="250" y="325" width="200" height="50" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="350.0" y="355.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims.dead-letter.v1</text>
+<text x="480" y="355" font-size="13" font-weight="400" fill="#202124" text-anchor="start">Copies of events that could not be processed, for alerts and people.</text>
 </svg>

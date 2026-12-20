@@ -5,10 +5,10 @@
 ## Current State (2026-12-20)
 
 - **Phase:** 0 (Foundation). Spec-driven development set up on 2026-12-20 (D-001).
-- **Active feature:** none. `000-monorepo-foundation` is Implemented.
-- **Exists:** design docs, contracts, sample claims, four running skeletons, the gate and Compose files. No features.
+- **Active feature:** none. 000 and 001 are Implemented.
+- **Exists:** design docs, contracts, sample claims, local platform, `libs/eventkit`, four service skeletons, the gate.
 - **Branch:** `feature/claims-reimbursement-gcp-redesign`. No Google Cloud resources have been created.
-- **Next step:** `/spec-new 001` (local Kafka, PostgreSQL, emulators, `eventkit`).
+- **Next step:** `/spec-new 010`, the first claim feature (`specs/roadmap.md`).
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none
 

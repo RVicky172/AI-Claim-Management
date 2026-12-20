@@ -48,5 +48,5 @@
 <text x="738" y="224" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes: repeated event</text>
 <text x="230" y="324" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no: skip the AI</text>
 <text x="258" y="424" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes: reuse them</text>
-<text x="20" y="780" font-size="12" font-weight="400" fill="#3c4043" text-anchor="start">If the process stops before the offset is committed, Kafka delivers the event again and the saved steps are skipped.</text>
+<text x="20" y="780" font-size="12" font-weight="400" fill="#3c4043" text-anchor="start">An unexpected error does not block this flow: see failure handling (document 8).</text>
 </svg>

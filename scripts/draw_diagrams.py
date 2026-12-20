@@ -100,7 +100,7 @@ def architecture():
     d.zone(215, 530, 520, 125, "AI · read the documents", "#1a73e8", "#f3f7fe")
     d.zone(795, 530, 410, 225, "ADJUDICATION", "#188038", "#f2faf4")
 
-    d.box(15, 85, 115, 245, "person", "Browser", "claimant", "or reviewer")
+    d.box(15, 85, 115, 245, "person", "Browser", "claimant", "adjudicator", "admin")
     d.box(330, 85, 170, 60, "service", "web", "Cloud Run service")
     d.box(330, 168, 170, 78, "service", "claims-api", "Cloud Run service")
     d.box(330, 270, 170, 60, "data", "Documents", "Cloud Storage")
@@ -133,32 +133,31 @@ def architecture():
 
 
 def events():
-    d = Diagram(1100, 330, "Kafka topics, producers and consumer groups")
-    d.text(105, 24, "PRODUCER", 12, 700, "#5f6368")
-    d.text(350, 24, "TOPIC", 12, 700, "#5f6368")
-    d.text(625, 24, "CONSUMER GROUP", 12, 700, "#5f6368")
-    d.text(765, 24, "WHAT IT DOES", 12, 700, "#5f6368", "start")
-    d.box(20, 60, 170, 60, "worker", "claims-worker")
-    d.box(250, 60, 200, 60, "event", "claim.submitted.v1", "3 partitions")
-    d.box(520, 40, 210, 44, "worker", "adjudicator", "1 to 3 instances")
-    d.box(520, 96, 210, 44, "external", "audit", "later: feature 042")
-    d.box(20, 180, 170, 60, "worker", "adjudicator")
-    d.box(250, 180, 200, 60, "event", "claim.adjudicated.v1", "3 partitions")
-    d.box(520, 160, 210, 44, "worker", "claims-results", "1 instance")
-    d.box(520, 216, 210, 44, "external", "audit", "later: feature 042")
-    d.box(250, 274, 200, 44, "bad", "claims.dead-letter.v1")
-    for y in (90, 210):
-        d.arrow([(190, y), (250, y)])
-        d.arrow([(450, y), (485, y), (485, y - 28), (520, y - 28)])
-        d.arrow([(450, y), (485, y), (485, y + 28), (520, y + 28)], dash=True)
-    for y, line in (
-        (66, "Decides the claim"),
-        (122, "Keeps a permanent record"),
-        (186, "Updates the claim the user sees"),
-        (242, "Keeps a permanent record"),
+    d = Diagram(1100, 400, "Kafka topics, producers and consumer groups")
+    for x, label, anchor in (
+        (105, "PRODUCER", "middle"),
+        (350, "TOPIC", "middle"),
+        (625, "CONSUMER GROUP", "middle"),
+        (765, "WHAT IT DOES", "start"),
     ):
-        d.text(765, y, line, 13, anchor="start")
-    d.text(465, 301, "Events that no consumer can read go here for a person to inspect.", 13, anchor="start")
+        d.text(x, 24, label, 12, 700, "#5f6368", anchor)
+    rows = [
+        ("claims-worker", "claim.submitted.v1", "adjudicator", "1 to 3 instances", "Decides the claim"),
+        ("adjudicator", "claim.adjudicated.v1", "claims-results", "in claims-worker", "Saves outcome and AI result"),
+        ("claims-worker", "claim.reviewed.v1", "ai-feedback", "in adjudicator", "Saves a person's feedback on the AI"),
+    ]
+    for n, (producer, topic, group, where, purpose) in enumerate(rows):
+        y = 45 + n * 90
+        d.box(20, y, 170, 60, "worker", producer)
+        d.box(250, y, 200, 60, "event", topic, "3 partitions")
+        d.box(520, y, 210, 60, "worker", group, where)
+        d.arrow([(190, y + 30), (250, y + 30)])
+        d.arrow([(450, y + 30), (520, y + 30)])
+        d.text(765, y + 35, purpose, 13, anchor="start")
+    d.box(20, 325, 170, 50, "worker", "any consumer")
+    d.box(250, 325, 200, 50, "bad", "claims.dead-letter.v1")
+    d.arrow([(190, 350), (250, 350)])
+    d.text(480, 355, "Copies of events that could not be processed, for alerts and people.", 13, anchor="start")
     d.save("04-events")
 
 
@@ -247,8 +246,7 @@ def processing():
     d.text(
         20,
         780,
-        "If the process stops before the offset is committed, Kafka delivers the event again and the saved "
-        "steps are skipped.",
+        "An unexpected error does not block this flow: see failure handling (document 8).",
         12,
         400,
         "#3c4043",
@@ -280,6 +278,55 @@ def rules():
     y = 15 + 8 * step
     d.box(20, y, 350, 42, "good", "9. APPROVED", "ALL_CHECKS_PASSED")
     d.save("16-rules")
+
+
+def failures():
+    d = Diagram(1120, 640, "What happens to an event that fails")
+    d.box(40, 30, 260, 54, "event", "Event from Kafka")
+    d.box(40, 140, 260, 54, "worker", "Handle it")
+    d.box(40, 560, 260, 54, "good", "Commit offset, next event")
+    d.box(400, 140, 300, 54, "step", "What kind of failure?")
+    d.box(800, 30, 290, 70, "review", "Pause, then try the same event", "after 1, 2, 4 ... 30 seconds")
+    d.box(400, 260, 300, 54, "step", "Three quick attempts failed?")
+    d.box(400, 370, 300, 60, "data", "Set aside: WAITING", "failed_events table")
+    d.box(800, 370, 290, 60, "worker", "Try again later", "after 1, 5 and 30 minutes")
+    d.box(800, 470, 290, 60, "bad", "DEAD", "dead-letter topic + alert")
+    d.box(800, 570, 290, 50, "person", "Person fixes and replays")
+    d.box(400, 478, 300, 44, "good", "RESOLVED")
+    d.arrow([(170, 84), (170, 140)])
+    d.arrow([(170, 194), (170, 560)], "success", (180, 470), anchor="start")
+    d.arrow([(300, 167), (400, 167)], "error", (350, 159))
+    d.arrow([(700, 155), (750, 155), (750, 80), (800, 80)], "dependency is down", (740, 128), anchor="end")
+    d.arrow([(800, 50), (350, 50), (350, 120), (230, 120), (230, 140)])
+    d.arrow([(550, 194), (550, 260)], "this event", (560, 231), anchor="start")
+    d.arrow([(400, 287), (235, 287), (235, 194)], "no: again", (318, 279))
+    d.arrow([(550, 314), (550, 370)], "yes", (560, 346), anchor="start")
+    d.arrow([(400, 400), (235, 400), (235, 560)], "go on", (318, 392))
+    d.arrow([(700, 400), (800, 400)], "", (750, 392))
+    d.arrow([(860, 430), (860, 450), (745, 450), (745, 500), (700, 500)], "works", (722, 492))
+    d.arrow([(1000, 430), (1000, 470)], "still fails", (1010, 454), anchor="start")
+    d.arrow([(945, 530), (945, 570)])
+    d.arrow([(800, 595), (360, 595), (360, 416), (400, 416)], "replay", (580, 587))
+    d.arrow([(700, 178), (1105, 178), (1105, 500), (1090, 500)], "can never work, e.g. not valid JSON", (900, 170))
+    d.save("20-failure-handling")
+
+
+def access():
+    d = Diagram(1060, 300, "Access check for one request")
+    d.box(20, 60, 150, 70, "person", "Request", "with token")
+    checks = [
+        (230, "1. Who is it?", "valid Firebase token", "401", "not signed in"),
+        (480, "2. May this role do it?", "role to permission table", "403", "not permitted"),
+        (730, "3. May they, to this claim?", "owner, or in their group", "404", "nothing to see"),
+    ]
+    for n, (x, title, subtitle, code, meaning) in enumerate(checks):
+        d.box(x, 60, 200, 70, "step", title, subtitle)
+        d.arrow([(170 if n == 0 else x - 50, 95), (x, 95)], "yes" if n else "", (x - 25, 87))
+        d.box(x + 30, 200, 140, 60, "bad", code, meaning)
+        d.arrow([(x + 100, 130), (x + 100, 200)], "no", (x + 110, 170), anchor="start")
+    d.box(980, 60, 70, 70, "good", "Do it")
+    d.arrow([(930, 95), (980, 95)], "yes", (955, 87))
+    d.save("21-access-check")
 
 
 def mermaid():
@@ -324,7 +371,7 @@ def mermaid():
 
 
 if __name__ == "__main__":
-    for draw in (architecture, events, security, components, processing, rules):
+    for draw in (architecture, events, security, components, processing, rules, failures, access):
         draw()
     if "--mermaid" in sys.argv[1:]:
         mermaid()

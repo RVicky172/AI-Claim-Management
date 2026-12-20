@@ -10,6 +10,8 @@ Read in this order.
 | 4 | [Low-level design](04-lld.md) | Tables, states, rules, failure handling, Cloud Run settings |
 | 5 | [Deployment guide](05-deployment-guide.md) | How do we run it locally, deploy it, demo it and turn it off? |
 | 6 | [Repository structure and team ownership](06-repository-and-teams.md) | Where does code live, and how do teams work independently? |
+| 7 | [Users, roles and groups](07-users-and-access.md) | Who may do what, and how is it checked? |
+| 8 | [Failure handling](08-failure-handling.md) | What happens when something breaks, and how do we replay it? |
 
 Diagrams and their sources are in [diagrams/](diagrams/README.md). API and event definitions live in [contracts/](../contracts/README.md). Work is tracked in
 [specs/roadmap.md](../specs/roadmap.md).

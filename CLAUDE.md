@@ -4,7 +4,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 
 ## Project
 
-**Claims Reimbursement Platform** — A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI agent reads them, and clear rules approve it, reject it or send it to a reviewer. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
+**Claims Reimbursement Platform** — A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI agent reads them, and clear rules approve it, reject it or send it to a person. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
 
 ## Start Every Session
 
@@ -36,6 +36,8 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 | `docs/03-hld.md`            | Understanding services, GCP products and cost           |
 | `docs/04-lld.md`            | Before implementing states, tables, rules or retries    |
 | `docs/05-deployment-guide.md` | Running locally or anything involving `gcloud`        |
+| `docs/07-users-and-access.md` | Before any endpoint, permission or user change     |
+| `docs/08-failure-handling.md` | Before writing or changing a Kafka consumer        |
 | `contracts/README.md`       | Before changing any API or event                        |
 
 ## Service Boundaries (never break these)
@@ -45,7 +47,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 - A cross-service change starts with the contract, as its own change. v1 changes must be backward compatible.
 - `libs/eventkit` holds no business logic.
 - Each service has its own `pyproject.toml`, `uv.lock`, `Dockerfile`, migrations and tests.
-- The AI agent reports facts. Only the adjudicator's rules, or a reviewer, decide a claim.
+- The AI agent reports facts. Only the adjudicator's rules, or a person, decide a claim.
 
 ## Names (applies to every file, commit and image)
 
@@ -67,6 +69,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 python scripts/check.py                 # fast gate, all services: lint, format, types, unit and contract tests
 python scripts/check.py claims-api      # the same for one service
 python scripts/check.py --unit          # unit tests only
+python scripts/check.py eventkit --integration   # real Kafka and PostgreSQL; Docker must be running
 python scripts/check.py --e2e           # end-to-end tests; needs `docker compose up --build --wait`
 python scripts/check.py --fix           # format and auto-fix
 docker compose build                    # build all images

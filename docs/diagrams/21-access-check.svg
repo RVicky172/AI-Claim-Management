@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 300" width="1060" height="300" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Access check for one request</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1060" height="300" fill="#ffffff"/>
+<polyline points="170,95 230,95" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="330,130 330,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="430,95 480,95" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="580,130 580,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="680,95 730,95" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="830,130 830,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="930,95 980,95" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="20" y="60" width="150" height="70" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="95.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Request</text>
+<text x="95.0" y="108.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">with token</text>
+<rect x="230" y="60" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="330.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">1. Who is it?</text>
+<text x="330.0" y="108.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">valid Firebase token</text>
+<text x="205" y="87" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
+<rect x="260" y="200" width="140" height="60" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="330.0" y="227.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">401</text>
+<text x="330.0" y="243.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">not signed in</text>
+<text x="340" y="170" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="480" y="60" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="580.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">2. May this role do it?</text>
+<text x="580.0" y="108.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">role to permission table</text>
+<text x="455" y="87" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<rect x="510" y="200" width="140" height="60" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="580.0" y="227.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">403</text>
+<text x="580.0" y="243.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">not permitted</text>
+<text x="590" y="170" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="730" y="60" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="830.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">3. May they, to this claim?</text>
+<text x="830.0" y="108.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">owner, or in their group</text>
+<text x="705" y="87" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<rect x="760" y="200" width="140" height="60" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="830.0" y="227.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">404</text>
+<text x="830.0" y="243.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">nothing to see</text>
+<text x="840" y="170" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<rect x="980" y="60" width="70" height="70" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="1015.0" y="100.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Do it</text>
+<text x="955" y="87" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+</svg>

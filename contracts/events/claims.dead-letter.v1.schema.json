@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claims.dead-letter.v1",
+  "title": "Event that could not be processed",
+  "description": "A copy for alerts and for people. The working record, used for replay, is the failed_events table of the service named in consumer_group. Kafka key: the original key.",
+  "type": "object",
+  "required": [
+    "failure_id",
+    "failed_at",
+    "consumer_group",
+    "source",
+    "error",
+    "attempts",
+    "payload_base64"
+  ],
+  "properties": {
+    "failure_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "failed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "consumer_group": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "topic",
+        "partition",
+        "offset"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string"
+        },
+        "partition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "type",
+        "message"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payload_base64": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "description": "The original message. Only the first 500,000 bytes if it is larger; failed_events has all of it."
+    }
+  }
+}

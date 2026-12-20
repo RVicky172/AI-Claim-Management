@@ -5,7 +5,7 @@ stateDiagram-v2
     SUBMITTED --> APPROVED: rules
     SUBMITTED --> NEEDS_REVIEW: rules
     SUBMITTED --> REJECTED: rules
-    NEEDS_REVIEW --> APPROVED: reviewer
-    NEEDS_REVIEW --> REJECTED: reviewer
-    APPROVED --> [*]
-    REJECTED --> [*]
+    NEEDS_REVIEW --> APPROVED: adjudicator
+    NEEDS_REVIEW --> REJECTED: adjudicator
+    APPROVED --> REJECTED: adjudicator corrects
+    REJECTED --> APPROVED: adjudicator corrects

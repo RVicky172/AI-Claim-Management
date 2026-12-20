@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claim.reviewed.v1",
+  "title": "Claim reviewed by a person",
+  "description": "Produced by claims-api when an adjudicator confirms or changes an outcome. The adjudicator service stores it beside the original AI result. Kafka key: data.claim_id. Consumers must ignore unknown fields.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "const": "claim.reviewed.v1"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "claim_id",
+        "review_id",
+        "adjudicator_id",
+        "previous_outcome",
+        "outcome",
+        "approved_amount_cents",
+        "ai_feedback",
+        "reviewed_at"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "review_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "adjudicator_id": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Opaque user ID."
+        },
+        "previous_outcome": {
+          "enum": [
+            "APPROVED",
+            "REJECTED",
+            "NEEDS_REVIEW"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "approved_amount_cents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ai_feedback": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Null when there was no AI result to judge.",
+          "required": [
+            "verdict",
+            "corrections"
+          ],
+          "properties": {
+            "verdict": {
+              "enum": [
+                "CORRECT",
+                "PARTLY_CORRECT",
+                "INCORRECT"
+              ]
+            },
+            "corrections": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "required": [
+                  "field",
+                  "correct_value"
+                ],
+                "properties": {
+                  "field": {
+                    "enum": [
+                      "has_valid_invoice",
+                      "provider_name",
+                      "service_date",
+                      "invoice_total_cents",
+                      "currency",
+                      "suspicious_content"
+                    ]
+                  },
+                  "correct_value": {
+                    "type": [
+                      "string",
+                      "integer",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "comment": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

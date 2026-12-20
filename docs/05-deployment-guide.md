@@ -19,8 +19,7 @@ The same images run in both. Only configuration changes.
 
 ## 5.2 Run locally
 
-> These commands work today, but the services are only skeletons. Kafka UI arrives with feature 001, and the sample
-> claims run in `--e2e` from feature 022.
+> These commands work today, but the services are only skeletons. The sample claims run in `--e2e` from feature 022.
 
 ```powershell
 docker compose up --build --wait  # everything
@@ -35,6 +34,8 @@ docker compose down               # stop; add -v to erase data
 | http://localhost:8080/docs | Claims API |
 | http://localhost:8090/docs | AI agent |
 | http://localhost:8085 | Kafka UI: topics, messages, consumer groups |
+
+Databases, storage, test users and the differences from Google Cloud: [local platform](../infra/local/README.md).
 
 **Move to the cloud only when every sample scenario passes here.**
 
@@ -131,7 +132,7 @@ bash infra/gcloud/demo-down.sh    # †  the same day
 | Step | Command used by `demo-up.sh` |
 | --- | --- |
 | Kafka | `gcloud managed-kafka clusters create claims-kafka --location=us-central1 --cpu=3 --memory=3GiB --subnets=projects/$PROJECT_ID/regions/us-central1/subnetworks/default` |
-| Topics | `gcloud managed-kafka topics create claim.submitted.v1 --cluster=claims-kafka --location=us-central1 --partitions=3 --replication-factor=3` (and the other two) |
+| Topics | `gcloud managed-kafka topics create claim.submitted.v1 --cluster=claims-kafka --location=us-central1 --partitions=3 --replication-factor=3` (and the other three) |
 | Database on | `gcloud sql instances patch claims-pg --activation-policy=ALWAYS` |
 | Workers on | `gcloud run worker-pools update adjudicator --instances=1 --region=us-central1` (and claims-worker) |
 

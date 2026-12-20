@@ -2,6 +2,7 @@
 # Each service owns its part. Run one alone from its own folder.
 name: claims-platform
 include:
+  - infra/local/compose.yaml
   - services/claims-api/compose.yaml
   - services/adjudicator/compose.yaml
   - services/ai-agent/compose.yaml

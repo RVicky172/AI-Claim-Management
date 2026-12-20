@@ -13,7 +13,8 @@
 | --- | --- | --- |
 | Backend language | Python 3.13, `asyncio` | Requested; 3.13 has wide library support |
 | API | FastAPI, Uvicorn, Pydantic | Async; creates OpenAPI |
-| Kafka client | `confluent-kafka` 2.16+ (`confluent_kafka.aio`) | Async client included; used in Google's own Managed Kafka examples |
+| Kafka client | `confluent-kafka`, through `libs/eventkit` | Used in Google's own Managed Kafka examples. Its async producer cannot send headers, so eventkit runs the normal client in threads. |
+| Google sign-in for Kafka | `google-auth` with `requests` | Official |
 | Database access | SQLAlchemy (async) with `asyncpg`; Alembic | Async, explicit transactions, migrations |
 | HTTP client | `httpx` | Async |
 | Cloud Storage, tokens | `google-cloud-storage`, `firebase-admin` | Official. Blocking, so called in threads. |
@@ -43,7 +44,7 @@
 | Lint and format | Ruff (Python), Biome (web) |
 | Types | mypy (strict in `domain/` and `application/`), TypeScript |
 | Tests | pytest, pytest-asyncio, Testcontainers; Vitest; Playwright; k6 |
-| Local runtime | Docker Compose |
+| Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`) |
 | CI/CD | GitHub Actions |
 | Infrastructure | `gcloud` scripts |
 
