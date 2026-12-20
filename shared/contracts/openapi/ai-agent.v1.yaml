@@ -43,11 +43,24 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Assessment" }
         "422":
-          description: Invalid request or unreadable document. Do not retry.
+          description: >-
+            Do not retry. Codes: VALIDATION_FAILED (wrong request, or a file outside our bucket), DOCUMENT_NOT_FOUND,
+            DOCUMENT_UNREADABLE, TOO_MANY_PAGES (more than 20 in all documents; an image counts as one).
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
         "429":
-          description: Model quota reached. Retry with backoff.
+          description: "Retry with backoff. Code: QUOTA_REACHED."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
         "503":
-          description: Model or storage unavailable. Retry with backoff.
+          description: >-
+            Retry with backoff. Codes: STORAGE_UNAVAILABLE, MODEL_UNAVAILABLE (also when the model twice gave an answer in
+            the wrong form). Every request is answered within 40 seconds.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /health/live:
     get:
       operationId: live
@@ -67,7 +80,11 @@ components:
       type: object
       required: [has_valid_invoice, provider_name, service_date, line_items, invoice_total_cents, currency, suspicious_content, confidence, notes, model, prompt_version]
       properties:
-        has_valid_invoice: { type: boolean }
+        has_valid_invoice:
+          type: boolean
+          description: >-
+            There is exactly one invoice, and it has a total. An invoice and the receipt for the same payment count as one.
+            False for two different invoices; the notes then say so.
         provider_name: { type: [string, "null"] }
         service_date: { type: [string, "null"], format: date }
         line_items:
@@ -86,3 +103,22 @@ components:
         notes: { type: string, maxLength: 1000, description: For staff only. Never shown to claimants. }
         model: { type: string }
         prompt_version: { type: string }
+    Problem:
+      type: object
+      description: Error in RFC 9457 format
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string, examples: [TOO_MANY_PAGES] }
+        trace_id: { type: string }
+        errors:
+          type: array
+          description: Wrong fields or documents, for 422
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
