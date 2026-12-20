@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 020-ai-agent
+
+**Done:** private API that reports facts from documents, with a fake reader for the samples and a Gemini reader. Tried once in
+Docker with samples 01 to 07.
+**Not done:** no call has ever reached real Gemini (AC-12, in 032); cost per claim is an estimate.
+**Next:** spec for 021, the adjudicator.
+**Blockers:** none
+
 ## 2026-12-20 — 014-web-app
 
 **Done:** website for claimants: sign in, new claim, list, one claim, finish a draft. Clicked through once in a real browser.

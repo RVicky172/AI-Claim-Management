@@ -169,3 +169,10 @@ seconds. Integration, end-to-end, outage and speed tests and faults on purpose a
 **Context:** Feature 014. **Decision:** A claim is saved only when the claimant confirms the summary. A draft left behind can be
 finished from its page. The session ends when the browser tab is closed. **Alternatives:** Save while typing, which leaves many
 drafts; stay signed in for weeks, risky on shared computers. **Consequences:** Closing the page early loses what was entered.
+
+## D-024 — AI agent: limits and first real use (2026-12-20)
+
+**Context:** Pages cost money, the contract has room for one invoice, and the free trial runs 90 days from its start.
+**Decision:** At most 20 pages per claim. Two different invoices count as no valid invoice. Real Gemini is first called in 032;
+until then the Gemini reader is tested against a pretended network. The model reports amounts as printed, our code turns them
+into cents. **Consequences:** How well Gemini reads the samples, and the real cost per claim, are unknown until 032.

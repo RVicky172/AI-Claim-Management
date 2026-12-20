@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (after feature 014: the website for claimants)
+**Last updated:** 2026-12-20 (after feature 020: the AI agent)
 
 ## Directory Layout
 
@@ -41,7 +41,9 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   compare every answer with the contract by themselves.
 - claims-worker: same image, `python -m claims_api.worker`. Runs eventkit's outbox relay. Only it talks to Kafka, never
   the API.
-- ai-agent: FastAPI app from `create_app()`, with `GET /health/live`.
+- ai-agent: `main.py` (endpoint) → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
+  `AI_PROVIDER`) → `facts.py` (cents, valid invoice). Both readers fill in the same form, `Seen`. It does not use eventkit,
+  so it has its own `logs.py` with the same format.
 - adjudicator: `service.run(stop, ready_file)`; healthy while the ready file exists; stops on SIGTERM.
 - web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself. It fills the public
   settings (`/config.json`) and the Content-Security-Policy from environment variables, so one image runs everywhere.

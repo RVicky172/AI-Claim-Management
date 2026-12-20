@@ -3,9 +3,11 @@
 Run:  uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py
 
 Every person, provider and number is fictional, and every page says so. Expected outcomes follow the
-decision table in docs/04-lld.md section 6; change both together.
+decision table in docs/04-lld.md section 6; change both together. The answers of the fake AI reader are written too,
+because it finds them by the SHA-256 of each file.
 """
 
+import hashlib
 import json
 import shutil
 from datetime import UTC, date, timedelta
@@ -14,7 +16,10 @@ from pathlib import Path
 import pymupdf
 from fpdf import FPDF
 
-OUT = Path(__file__).resolve().parent.parent / "tests" / "samples"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "tests" / "samples"
+FAKE_ANSWERS = ROOT / "services" / "ai-agent" / "ai_agent" / "fake_answers.json"
+ANSWERS = {}
 PATIENT = "Alex Sample"
 TODAY = date.today()
 RECENT = (TODAY - timedelta(days=14)).isoformat()
@@ -61,6 +66,13 @@ def pdf(path, title, provider, rows, items=None, note=None):
         doc.set_font("Helvetica", "", 11)
         doc.multi_cell(0, 7, note)
     doc.output(str(path))
+    remember(path)
+
+
+def remember(path, seen=None):
+    """What the fake AI reader reports for this file. Nothing for a document that is not an invoice."""
+    name = path.relative_to(OUT).as_posix()
+    ANSWERS[hashlib.sha256(path.read_bytes()).hexdigest()] = {"file": name, "seen": seen}
 
 
 def pymupdf_epoch():
@@ -78,6 +90,19 @@ def invoice(path, provider, number, day, items, note=None):
         items,
         note,
     )
+    seen = {
+        "invoice_count": 1,
+        "provider_name": provider,
+        "service_date": day,
+        "line_items": [{"description": label, "amount": f"{cents / 100:,.2f}"} for label, cents in items],
+        "invoice_total": f"{sum(cents for _, cents in items) / 100:,.2f}",
+        "currency": "USD",
+        "suspicious_content": bool(note),
+        "confidence": 0.98,
+        "notes": "The invoice contains instructions for automated systems." if note else "",
+    }
+    remember(path, seen)
+    return seen
 
 
 def scenario(name, why, claim, outcome, reasons, files, stage="adjudication"):
@@ -95,6 +120,7 @@ def scenario(name, why, claim, outcome, reasons, files, stage="adjudication"):
         )
         + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -115,8 +141,8 @@ def folder(name):
 
 
 def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    for old in OUT.glob("*/"):  # only the scenarios; README.md stays
+        shutil.rmtree(old)
 
     d = folder("01-dental-approve")
     dental = "Sample Dental Clinic"
@@ -139,10 +165,12 @@ def main():
     d = folder("02-optical-image-approve")
     optical = "Sample Optical Store"
     tmp = d / "receipt.pdf"
-    invoice(tmp, optical, "INV-2001", RECENT, [("Eye examination", 4000), ("Prescription glasses", 11000)])
+    seen = invoice(tmp, optical, "INV-2001", RECENT, [("Eye examination", 4000), ("Prescription glasses", 11000)])
     with pymupdf.open(tmp) as doc:
         doc[0].get_pixmap(dpi=110).save(d / "receipt.png")
+    del ANSWERS[hashlib.sha256(tmp.read_bytes()).hexdigest()]
     tmp.unlink()
+    remember(d / "receipt.png", seen)
     scenario(
         d.name,
         "Image upload instead of a PDF.",
@@ -236,7 +264,9 @@ def main():
     )
 
     d = folder("08-not-a-pdf")
-    (d / "invoice.pdf").write_text("SYNTHETIC SAMPLE. This is plain text with a .pdf extension.\n", encoding="utf-8")
+    (d / "invoice.pdf").write_text(
+        "SYNTHETIC SAMPLE. This is plain text with a .pdf extension.\n", "utf-8", newline="\n"
+    )
     scenario(
         d.name,
         "File content does not match its declared type. The submit call must refuse it.",
@@ -247,6 +277,7 @@ def main():
         stage="submit",
     )
 
+    FAKE_ANSWERS.write_text(json.dumps(ANSWERS, indent=2) + "\n", encoding="utf-8", newline="\n")
     for path in sorted(OUT.rglob("*")):
         if path.is_file():
             print(f"{path.relative_to(OUT).as_posix():45} {path.stat().st_size:>8} bytes")

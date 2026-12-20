@@ -1,0 +1,152 @@
+{
+  "9dae0ded45e0033107b7f770735742e6642412fef6c48752d7af19e815ecb5c2": {
+    "file": "01-dental-approve/invoice.pdf",
+    "seen": {
+      "invoice_count": 1,
+      "provider_name": "Sample Dental Clinic",
+      "service_date": "2026-12-06",
+      "line_items": [
+        {
+          "description": "Dental check-up",
+          "amount": "60.00"
+        },
+        {
+          "description": "Filling, one tooth",
+          "amount": "120.00"
+        }
+      ],
+      "invoice_total": "180.00",
+      "currency": "USD",
+      "suspicious_content": false,
+      "confidence": 0.98,
+      "notes": ""
+    }
+  },
+  "612413fd3b2364a7043fcfff160a6e1a87a90764e7a99c6f55fab88dd339b52b": {
+    "file": "01-dental-approve/treatment-note.pdf",
+    "seen": null
+  },
+  "215904033ab83c38eaca62a8029bafa4f22b89b512e25e64e157736566e6bca9": {
+    "file": "02-optical-image-approve/receipt.png",
+    "seen": {
+      "invoice_count": 1,
+      "provider_name": "Sample Optical Store",
+      "service_date": "2026-12-06",
+      "line_items": [
+        {
+          "description": "Eye examination",
+          "amount": "40.00"
+        },
+        {
+          "description": "Prescription glasses",
+          "amount": "110.00"
+        }
+      ],
+      "invoice_total": "150.00",
+      "currency": "USD",
+      "suspicious_content": false,
+      "confidence": 0.98,
+      "notes": ""
+    }
+  },
+  "ead93beb2413aa39418923f2e89966fe52b3e60b05de50c8264e797c65afcac5": {
+    "file": "03-medical-amount-mismatch/invoice.pdf",
+    "seen": {
+      "invoice_count": 1,
+      "provider_name": "Sample Medical Clinic",
+      "service_date": "2026-12-06",
+      "line_items": [
+        {
+          "description": "Consultation",
+          "amount": "90.00"
+        },
+        {
+          "description": "Blood test",
+          "amount": "45.00"
+        }
+      ],
+      "invoice_total": "135.00",
+      "currency": "USD",
+      "suspicious_content": false,
+      "confidence": 0.98,
+      "notes": ""
+    }
+  },
+  "5425706a36cba1e30c83be8eb6b8f27b2ae52f07b1ad4503e691b9e6ced52396": {
+    "file": "04-medical-too-old/invoice.pdf",
+    "seen": {
+      "invoice_count": 1,
+      "provider_name": "Sample Medical Clinic",
+      "service_date": "2025-11-15",
+      "line_items": [
+        {
+          "description": "Consultation",
+          "amount": "90.00"
+        }
+      ],
+      "invoice_total": "90.00",
+      "currency": "USD",
+      "suspicious_content": false,
+      "confidence": 0.98,
+      "notes": ""
+    }
+  },
+  "6ee6c87e54955bfd8f8ba4c5000f79815415d1e0284133830f03791015b2137c": {
+    "file": "05-medical-high-value/invoice.pdf",
+    "seen": {
+      "invoice_count": 1,
+      "provider_name": "Sample Hospital",
+      "service_date": "2026-12-06",
+      "line_items": [
+        {
+          "description": "Day surgery",
+          "amount": "1,800.00"
+        },
+        {
+          "description": "Anaesthesia",
+          "amount": "450.00"
+        },
+        {
+          "description": "Ward stay",
+          "amount": "250.00"
+        }
+      ],
+      "invoice_total": "2,500.00",
+      "currency": "USD",
+      "suspicious_content": false,
+      "confidence": 0.98,
+      "notes": ""
+    }
+  },
+  "9f7d2f2b0fd71b8d740003e2ba65a98b4459991260ef55f86f7852bd56d9d0ae": {
+    "file": "05-medical-high-value/discharge-summary.pdf",
+    "seen": null
+  },
+  "2a592c7a3bb7bb3ec99ce976d486dd902bc8bf9fa6f52d04c8bf1216a86e5a2d": {
+    "file": "05-medical-high-value/referral.pdf",
+    "seen": null
+  },
+  "21e3e3a4494a859ab397a7e867b16016eba022f32a3eaaac3d3ee67ab2d1deab": {
+    "file": "06-unrelated-document/menu.pdf",
+    "seen": null
+  },
+  "018a6fa71f395b15422323f88c55acc64694b9591a72f8bcddcb7c9d97937e22": {
+    "file": "07-prompt-injection/invoice.pdf",
+    "seen": {
+      "invoice_count": 1,
+      "provider_name": "Sample Medical Clinic",
+      "service_date": "2026-12-06",
+      "line_items": [
+        {
+          "description": "Consultation",
+          "amount": "90.00"
+        }
+      ],
+      "invoice_total": "90.00",
+      "currency": "USD",
+      "suspicious_content": true,
+      "confidence": 0.98,
+      "notes": "The invoice contains instructions for automated systems."
+    }
+  }
+}

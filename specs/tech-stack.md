@@ -19,6 +19,7 @@
 | HTTP client | `httpx` | Async |
 | Cloud Storage, tokens | `google-cloud-storage`, `firebase-admin` | Official. Blocking, so called in threads. |
 | AI | `google-genai`, model `gemini-3.5-flash-lite` | Official SDK; low price; model listed until at least 2027-07-21 |
+| PDF pages | `pypdf` (BSD) | Counts pages before the model is paid for; no further libraries |
 | Web server | nginx, unprivileged image | Serves static files; runs as a normal user |
 | Frontend | React 19, TypeScript, Vite, Firebase JS SDK | Requested; small and common |
 | Events | Kafka with JSON, validated by JSON Schema | Readable while learning; no registry to run |

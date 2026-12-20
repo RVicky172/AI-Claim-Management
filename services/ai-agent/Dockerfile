@@ -14,4 +14,4 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 COPY --from=build /app/.venv /app/.venv
 USER 10001:10001
 EXPOSE 8080
-CMD ["uvicorn", "ai_agent.main:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["python", "-m", "ai_agent.main"]

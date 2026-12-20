@@ -5,6 +5,9 @@ description = "Private API that extracts facts from claim documents."
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168.3",
+    "google-cloud-storage>=3.18.2",
+    "google-genai>=3.12.0",
+    "pypdf>=7.4.2",
     "uvicorn>=0.58.0",
 ]
 
@@ -24,17 +27,25 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 [tool.mypy]
 strict = true
 files = ["ai_agent", "tests"]
+untyped_calls_exclude = ["google"]
+
+[[tool.mypy.overrides]]
+module = ["google.cloud.*", "google.api_core.*", "jsonschema.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "jsonschema[format]>=4.26.0",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pyyaml>=6.0.5",
     "ruff>=0.17.8",
+    "types-jsonschema>=4.26.0.20261220",
     "types-pyyaml>=6.0.12.20261220",
 ]

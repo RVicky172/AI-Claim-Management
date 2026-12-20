@@ -1,6 +1,6 @@
 # ai-agent
 
-**Owner:** AI team · **Status:** skeleton only; built in feature 020
+**Owner:** AI team · **Status:** ready with the fake reader; Gemini is built, but first called for real in feature 032
 
 Private REST service that reads claim documents with Gemini and returns structured facts.
 
@@ -12,6 +12,21 @@ Private REST service that reads claim documents with Gemini and returns structur
 | Does not | Approve or reject, use Kafka, store or log document text |
 
 Design: [LLD](../../docs/04-lld.md) 4.7.
+
+## Settings
+
+| Variable | Value |
+| --- | --- |
+| `AI_PROVIDER` | `fake` or `gemini`; no default, the service does not start without it |
+| `DOCUMENTS_BUCKET`, `GCP_PROJECT` | Where the documents are, and who pays |
+| `AI_MODEL` | Only for `gemini`, such as `gemini-3.5-flash-lite` |
+| `STORAGE_EMULATOR_HOST` | Only locally |
+
+**The fake reader does not read.** It knows the files in `tests/samples/` by their SHA-256. For every other file it reports "no
+valid invoice", so such a claim goes to a person.
+
+**Changing the prompt or the form:** copy `ai_agent/prompts/vN.md` to the next number, change the copy, set `PROMPT_VERSION` in
+`gemini.py`, and add the fingerprint in `tests/test_gemini.py`.
 
 ## Rules
 

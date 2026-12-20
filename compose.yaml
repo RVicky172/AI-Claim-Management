@@ -87,6 +87,13 @@ services:
   ai-agent:
     build: ./services/ai-agent
     ports: ["127.0.0.1:8090:8080"]
+    environment:
+      AI_PROVIDER: fake  # knows only tests/samples; "gemini" needs a Google account and costs money
+      GCP_PROJECT: demo-claims
+      DOCUMENTS_BUCKET: claims-documents
+      STORAGE_EMULATOR_HOST: http://storage:4443  # local only
+    depends_on:
+      setup: { condition: service_completed_successfully }
     healthcheck: *api-health
 
   # ---- Local stand-ins for Google Cloud, see infra/local/README.md ----

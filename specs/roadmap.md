@@ -40,7 +40,7 @@ _Goal:_ every sample claim gets its expected outcome locally.
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 020 | AI agent with fake and Gemini providers | AI | — | ⬜ |
+| 020 | AI agent with fake and Gemini providers | AI | [spec](features/020-ai-agent/spec.md) | ✔️ |
 | 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | — | ⬜ |
 | 022 | Outcome saved and shown; stuck-claim check; end-to-end test of all samples | Claims, Web | — | ⬜ |
 | 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | — | ⬜ |
@@ -58,7 +58,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 | --- | --- | --- | --- | --- |
 | 030 | Cloud foundation scripts, including demo up and down | Platform | — | ⬜ |
 | 031 | Continuous deployment with keyless GitHub sign-in | Platform | — | ⬜ |
-| 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011) | All | — | ⬜ |
+| 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011); first real Gemini calls with the samples and their cost (020) | All | — | ⬜ |
 
 **Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `demo-down.sh` leaves no Kafka cluster.
 
@@ -76,6 +76,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 
 - Run the existing integration and end-to-end tests again, for all services.
 - 014: sample 01 through a real browser; keyboard only; 360 pixels wide; closing the tab signs out.
+- 020: the service in Docker reads a sample from the local storage.
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.

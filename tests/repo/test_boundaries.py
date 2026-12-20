@@ -21,7 +21,7 @@ def violations(root: Path) -> list[str]:
         package.name: service
         for service in (root / "services").iterdir()
         for package in service.iterdir()
-        if (package / "__init__.py").is_file()
+        if (package / "__init__.py").is_file() and package.name != "tests"  # every project has its own
     }
     found = []
     for project in [*(root / "services").iterdir(), *(root / "shared").iterdir()]:

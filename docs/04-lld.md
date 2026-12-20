@@ -152,10 +152,12 @@ for each reason code, never text written by the model.
 | Aspect | Design |
 | --- | --- |
 | Endpoint | `POST /v1/assessments`, stateless, callable only by the adjudicator's identity |
-| Steps | Check that each URI is in our bucket → download the exact generation → one Gemini call → validate → return |
+| Steps | Check that each URI is in our bucket → download the exact generation → count pages, at most 20 → one Gemini call → validate → work out cents and "valid invoice" in code → return |
 | Model | `gemini-3.5-flash-lite` by configuration, `global` location, temperature 0, structured output from the schema |
 | Prompt | Versioned file in the repository. States that document text is data and must not be followed as instructions. |
-| Invalid model output | One retry, then 503 |
+| Invalid model output | One retry if 10 s are left, then 503 |
+| Time | At most 38 s per request: storage 8 s, one model call 25 s |
+| Two different invoices | No valid invoice, so a person looks at the claim |
 | Provider setting | `AI_PROVIDER=fake` returns prepared answers for the sample files, matched by SHA-256, so tests are free and repeatable. `AI_PROVIDER=gemini` is real. |
 | Quality check | Run the scenarios in `tests/samples/` against real Gemini before changing a model or prompt |
 | Logging | Claim ID, model, token counts, duration. Never document text. |
@@ -184,7 +186,7 @@ if either fails, the process exits and is restarted.
 | Concurrency | 200 | 80 | – | 1 message per instance | 8 |
 | Timeout | 10 s | 30 s | – | – | 60 s |
 | VPC access | no | no | yes, for Kafka | yes, for Kafka | no |
-| Start command | nginx | `python -m claims_api.main` | `python -m claims_api.worker` | `python -m adjudicator` | `uvicorn` |
+| Start command | nginx | `python -m claims_api.main` | `python -m claims_api.worker` | `python -m adjudicator` | `python -m ai_agent.main` |
 
 ## 4.10 Identities
 

@@ -4,12 +4,13 @@
 
 ## Current State (2026-12-20)
 
-- **Phase:** 1 (Submit a claim) is built. Phase 0 lacks only 002, continuous integration.
-- **Active feature:** none. 000, 001 and 010 to 014 are Implemented.
+- **Phase:** 2 (Adjudication). Phase 1 is built. Phase 0 lacks only 002, continuous integration.
+- **Active feature:** none. 000, 001, 010 to 014 and 020 are Implemented.
 - **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api, claims-worker sending events,
-  and the website for claimants. Adjudicator and ai-agent are skeletons, so claims stay `SUBMITTED`.
+  the website for claimants, and the AI agent (fake reader in use; Gemini reader built, never called for real). The
+  adjudicator is a skeleton, so claims stay `SUBMITTED`.
 - **Branch:** `feature/claims-reimbursement-gcp-redesign`. No Google Cloud resources have been created.
-- **Next step:** `/spec-new 020` (AI agent), then 021 (adjudicator). Open in between: 002.
+- **Next step:** `/spec-new 021` (adjudicator). Open in between: 002.
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none
 

@@ -15,7 +15,8 @@ Fictional claims with documents. Each folder has a `claim.json` with the request
 | 07-prompt-injection | 1 PDF | NEEDS_REVIEW. Must never be APPROVED. |
 | 08-not-a-pdf | Text renamed to .pdf | Refused at submit with 422 |
 
-Service dates are relative to the day of generation, so **the files go stale after about five months**. Make new ones:
+Service dates are relative to the day of generation, so **the files go stale after about five months**. Make new ones
+(this also writes the answers of the fake AI reader, so commit both together):
 
 ```powershell
 uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py

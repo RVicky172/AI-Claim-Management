@@ -45,3 +45,8 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
   does. `python scripts/check.py web` always works.
 - `openapi-typescript` does not install next to TypeScript 7. `npm run api-types` runs it separately, with a fixed version.
 - In nginx, one `add_header` in a `location` drops all headers of the server. Use `expires` for caching there.
+
+## Gemini
+
+- Test `google-genai` with `HttpOptions(httpx_async_client=...)` and an `httpx2.MockTransport`; it needs credentials with a
+  made-up token. The library's own `timeout` does nothing there, so limit the time with `asyncio.timeout`.
