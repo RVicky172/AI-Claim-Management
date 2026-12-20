@@ -200,6 +200,7 @@ async def matches_contract(response: httpx.Response) -> None:
         return
     path = response.request.url.path
     template = re.sub("^/v1/claims/[^/]+", "/v1/claims/{claim_id}", path)
+    template = re.sub("/documents/[^/]+", "/documents/{document_id}", template)
     operation = CONTRACT["paths"].get(template, {}).get(response.request.method.lower(), {})
     documented = operation.get("responses", {}).get(str(response.status_code))
     if response.status_code >= 400:
@@ -267,6 +268,13 @@ class Api:
     async def submit(self, user: str, claim_id: object, **content: Any) -> httpx.Response:
         headers = self.headers(user, **content)
         return await self.client.post(f"/v1/claims/{claim_id}/submit", headers=headers)
+
+    async def list_claims(self, user: str, **query: Any) -> httpx.Response:
+        return await self.client.get("/v1/claims", params=query, headers=self.headers(user))
+
+    async def open_document(self, user: str, claim_id: object, document_id: object, **content: Any) -> httpx.Response:
+        address = f"/v1/claims/{claim_id}/documents/{document_id}/download-url"
+        return await self.client.get(address, headers=self.headers(user, **content))
 
     async def ready_draft(self, user: str = "claimant", **change: Any) -> dict[str, Any]:
         """A draft whose files have all arrived."""

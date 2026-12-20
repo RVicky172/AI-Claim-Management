@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 013-list-claims-and-download
+
+**Done:** list of own claims, page by page; links to open documents, also for adjudicators of the group and admins. All
+criteria proven; numbers in `tasks.md`.
+**Not done:** that Cloud Storage obeys expiry and file name is checked in 032.
+**Next:** spec for 014, the web app. The API part of Phase 1 is complete.
+**Blockers:** none
+
 ## 2026-12-20 — 012-submit-claim
 
 **Done:** submitting checks the files and saves claim and event together; claims-worker sends the event to Kafka. Outages

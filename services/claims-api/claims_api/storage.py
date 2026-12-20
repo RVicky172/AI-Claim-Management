@@ -1,4 +1,4 @@
-"""Cloud Storage: upload addresses, and facts about files that have arrived. Whole files never pass through here."""
+"""Cloud Storage: addresses for sending and opening files, and facts about them. Whole files never pass through."""
 
 import asyncio
 import logging
@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from typing import Any, Literal, Protocol
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 from uuid import UUID
 
 import google.auth
@@ -24,7 +24,8 @@ from claims_api.errors import storage_unavailable
 from claims_api.rules import StoredFile, object_name
 from claims_api.settings import Settings
 
-VALID_FOR = timedelta(minutes=10)
+UPLOAD_VALID_FOR = timedelta(minutes=10)
+DOWNLOAD_VALID_FOR = timedelta(minutes=5)
 CALL_SECONDS = 3  # one network call
 LOOK_AT_BYTES = 16  # of each file, enough to recognise its type
 REQUEST_SECONDS = 4  # all calls for one request, waiting for a thread included
@@ -109,6 +110,24 @@ class DocumentStorage:
             missing = [f for f in files if object_name(claim_id, f.document_id) not in arrived]
             return list(await asyncio.gather(*[run(self.sign_upload, claim_id, f) for f in missing]))
 
+    async def sign_download(self, name: str, generation: int, filename: str) -> tuple[str, datetime]:
+        """Address that shows exactly this version of the file in the browser, and when it stops working."""
+        async with self._limited() as run:
+            url: str = await run(self._sign_download, name, generation, filename)
+        return url, _expiry(url)
+
+    def _sign_download(self, name: str, generation: int, filename: str) -> str:
+        url: str = self._bucket.blob(name).generate_signed_url(
+            version="v4",
+            method="GET",
+            expiration=DOWNLOAD_VALID_FOR,
+            generation=generation,
+            response_disposition=f"inline; filename*=UTF-8''{quote(filename, safe='')}",
+            credentials=self.signer,
+            api_access_endpoint=self._public_url,
+        )
+        return url
+
     async def look_at(self, claim_id: UUID, files: Iterable[File]) -> dict[UUID, StoredFile]:
         """Facts about each file. One that has not arrived is missing in the answer."""
         async with self._limited() as run:
@@ -154,7 +173,7 @@ class DocumentStorage:
         url: str = self._bucket.blob(object_name(claim_id, file.document_id)).generate_signed_url(
             version="v4",
             method="PUT",
-            expiration=VALID_FOR,
+            expiration=UPLOAD_VALID_FOR,
             content_type=content_type,
             headers=dict(headers),  # the library adds Host to what it receives
             credentials=self.signer,

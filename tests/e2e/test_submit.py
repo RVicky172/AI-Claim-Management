@@ -4,6 +4,7 @@ import json
 import statistics
 import subprocess
 import time
+import urllib.request
 import uuid
 
 import pytest
@@ -71,6 +72,14 @@ def test_samples_are_accepted_or_refused_as_expected(users, folder):
         assert (status, [answer["code"]]) == (422, expected["reason_codes"])
     else:
         assert (status, answer["status"]) == (202, "SUBMITTED")
+        for document in answer["documents"]:
+            path = f"/v1/claims/{answer['claim_id']}/documents/{document['document_id']}/download-url"
+            status, link = call("GET", API + path, headers=users["claimant"])
+            assert status == 200
+            with urllib.request.urlopen(link["url"], timeout=10) as file:
+                assert file.read() == (folder / document["filename"]).read_bytes()
+        listed = call("GET", f"{API}/v1/claims?limit=1", headers=users["claimant"])[1]["items"]
+        assert listed == [answer]
 
 
 def test_submitting_is_fast(users):

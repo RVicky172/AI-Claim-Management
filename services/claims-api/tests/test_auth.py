@@ -11,6 +11,7 @@ from fastapi.routing import APIRoute
 from claims_api.auth import PERMISSIONS, Caller, Role, allowed, public
 from claims_api.errors import Problem
 from claims_api.routes import router
+from claims_api.rules import ClaimType
 from claims_api.settings import Settings
 
 from . import LOCAL
@@ -62,6 +63,7 @@ def test_no_permission_outside_the_table() -> None:
 def test_unknown_means_less_access(token: dict[str, Any], role: str, types: set[str]) -> None:
     caller = Caller.from_token({"uid": "u", **token})
     assert (str(caller.role), set(map(str, caller.claim_types))) == (role, types)
+    assert set(map(str, caller.reviews)) == (set(map(str, ClaimType)) if role == "admin" else types)
 
 
 def permissions_asked(dependant: Dependant) -> Iterator[str]:

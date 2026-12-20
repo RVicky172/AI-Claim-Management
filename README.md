@@ -3,8 +3,8 @@
 A learning project: an event-driven claims system on Google Cloud. A person submits a claim with one to three
 documents, an AI agent reads them, and clear rules approve the claim, reject it or send it to a person.
 
-**Status:** signing in, saving a claim, uploading its documents and submitting it work in the API, and the event reaches
-Kafka. Decision and website follow. See the [roadmap](specs/roadmap.md).
+**Status:** the API does everything a claimant needs: sign in, save a claim, upload documents, submit, list and open
+them. The event reaches Kafka. Decision and website follow. See the [roadmap](specs/roadmap.md).
 
 All people, providers and documents here are fictional. The project is not connected to any real organisation, and
 must not receive real medical or personal data.

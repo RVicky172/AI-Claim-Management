@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (after feature 012: claims can be submitted and their event reaches Kafka)
+**Last updated:** 2026-12-20 (after feature 013: the API has everything the claimant's website needs)
 
 ## Directory Layout
 
@@ -31,12 +31,14 @@ Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/0
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000, 001, 010, 011 and 012)
+## What exists (features 000, 001 and 010 to 013)
 
-- claims-api: `createClaim`, `getClaim`, `renewUploadUrls`, `submitClaim`, health. Only `storage.py` talks to Cloud Storage, in its own
-  threads and after the database connection is given back. A route asks for a permission with `allowed("…")` from `auth.py`, or is
-  `@public`. Errors: raise `Problem` from `errors.py`. Tables in `database.py`, migrations by Alembic, run by the
-  one-shot container `claims-migrate`. Integration tests compare every answer with the contract by themselves.
+- claims-api: `createClaim`, `getClaim`, `listClaims`, `renewUploadUrls`, `submitClaim`, `getDownloadUrl`, health.
+  `Caller.reviews` says which types of other people's submitted claims somebody may see; use it in queries. Only
+  `storage.py` talks to Cloud Storage, in its own threads and after the database connection is given back. A route
+  asks for a permission with `allowed("…")` from `auth.py`, or is `@public`. Errors: raise `Problem` from `errors.py`.
+  Tables in `database.py`, migrations by Alembic, run by the one-shot container `claims-migrate`. Integration tests
+  compare every answer with the contract by themselves.
 - claims-worker: same image, `python -m claims_api.worker`. Runs eventkit's outbox relay. Only it talks to Kafka, never
   the API.
 - ai-agent: FastAPI app from `create_app()`, with `GET /health/live`.

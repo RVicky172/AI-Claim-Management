@@ -52,6 +52,13 @@ class Caller:
     def may(self, permission: str) -> bool:
         return permission in PERMISSIONS[self.role]
 
+    @property
+    def reviews(self) -> frozenset[ClaimType]:
+        """The types of other people's submitted claims this person may see."""
+        if not self.may("review:read"):
+            return frozenset()
+        return frozenset(ClaimType) if self.role is Role.ADMIN else self.claim_types
+
 
 class TokenVerifier:
     """Checks Firebase ID tokens: signature, expiry, project and issuer.

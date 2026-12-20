@@ -35,6 +35,7 @@ def test_worker_stops_quickly_and_cleanly(worker):
         assert state["ExitCode"] == 0
         lines = [json.loads(line) for line in compose("logs", "--no-log-prefix", worker).splitlines()]
         ours = [line["message"] for line in lines if line["logger"] != "eventkit.kafka"]  # the Kafka library also logs
-        assert ours[-2:] == ["ready", "stopped"]
+        assert "ready" in ours  # problems in between are fine: the worker survives a restart of the database
+        assert ours[-1] == "stopped"
     finally:
         compose("up", "--wait", "--no-build", worker)

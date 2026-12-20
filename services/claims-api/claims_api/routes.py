@@ -5,13 +5,13 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Request, Response
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import text
 
 from claims_api import claims
 from claims_api.auth import Caller, allowed, public
-from claims_api.claims import Claim, NewClaim
+from claims_api.claims import Claim, ClaimPage, DownloadUrl, NewClaim
 from claims_api.errors import database_unavailable
 from claims_api.rules import ClaimStatus
 from claims_api.storage import DocumentStorage, Upload
@@ -27,9 +27,7 @@ class ClaimCreated(Uploads):
     claim: Claim
 
 
-@router.post(
-    "/v1/claims", operation_id="createClaim", tags=["claims"], status_code=201, response_model_exclude_none=True
-)
+@router.post("/v1/claims", operation_id="createClaim", tags=["claims"], status_code=201)
 async def create_claim(
     request: Request,
     response: Response,
@@ -48,7 +46,17 @@ async def create_claim(
     return ClaimCreated(claim=claim, uploads=uploads)
 
 
-@router.get("/v1/claims/{claim_id}", operation_id="getClaim", tags=["claims"], response_model_exclude_none=True)
+@router.get("/v1/claims", operation_id="listClaims", tags=["claims"])
+async def list_claims(
+    request: Request,
+    caller: Annotated[Caller, Depends(allowed("claim:read-own"))],
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: str | None = None,
+) -> ClaimPage:
+    return await claims.list_claims(request.app.state.engine, caller, limit, cursor)
+
+
+@router.get("/v1/claims/{claim_id}", operation_id="getClaim", tags=["claims"])
 async def get_claim(
     request: Request, claim_id: UUID, caller: Annotated[Caller, Depends(allowed("claim:read-own"))]
 ) -> Claim:
@@ -71,7 +79,6 @@ async def renew_upload_urls(
     operation_id="submitClaim",
     tags=["claims"],
     status_code=202,
-    response_model_exclude_none=True,
 )
 async def submit_claim(
     request: Request, claim_id: UUID, caller: Annotated[Caller, Depends(allowed("claim:submit-own"))]
@@ -79,6 +86,18 @@ async def submit_claim(
     request.scope["claim_id"] = str(claim_id)
     state = request.app.state
     return await claims.submit_claim(state.engine, state.storage, caller, claim_id, datetime.now(UTC))
+
+
+@router.get(
+    "/v1/claims/{claim_id}/documents/{document_id}/download-url", operation_id="getDownloadUrl", tags=["claims"]
+)
+async def get_download_url(
+    request: Request, claim_id: UUID, document_id: UUID, caller: Annotated[Caller, Depends(allowed("claim:read-own"))]
+) -> DownloadUrl:
+    """For staff the query also allows submitted claims of the types they review."""
+    request.scope["claim_id"] = str(claim_id)
+    state = request.app.state
+    return await claims.open_document(state.engine, state.storage, caller, claim_id, document_id)
 
 
 @router.get("/health/live", operation_id="live", tags=["operations"])

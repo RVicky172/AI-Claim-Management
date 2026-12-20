@@ -108,6 +108,29 @@ def test_address_holds_only_ids(documents: DocumentStorage) -> None:
     assert "private" not in upload.url
 
 
+async def test_download_shows_one_version_of_one_file_for_five_minutes(documents: DocumentStorage) -> None:
+    signer = documents.signer
+    assert isinstance(signer, LocalSigner)
+    name, before = f"claims/{CLAIM}/{uuid4()}", datetime.now(UTC)
+    url, expires_at = await documents.sign_download(name, 1797757947961735, 'Rechnung "ü"\n.pdf')
+    assert timedelta(seconds=-1) <= expires_at - before - timedelta(minutes=5) <= timedelta(seconds=1)
+    assert urlsplit(url).path == f"/documents/{name}"
+    query = dict(parse_qsl(urlsplit(url).query))
+    assert query["generation"] == "1797757947961735"
+    assert query["response-content-disposition"] == "inline; filename*=UTF-8''Rechnung%20%22%C3%BC%22%0A.pdf"
+
+    assert is_signed(signer, url, "GET", {})
+    assert not is_signed(signer, url, "PUT", {})
+    for old, new in {
+        name: f"claims/{CLAIM}/{uuid4()}",
+        "generation=1797757947961735": "generation=1",
+        "X-Goog-Expires=300": "X-Goog-Expires=3000",
+        "inline": "attachment",
+    }.items():
+        assert old in url
+        assert not is_signed(signer, url.replace(old, new), "GET", {})
+
+
 class Identity:
     """Like the identity of a Cloud Run service: its name is known after the first token."""
 

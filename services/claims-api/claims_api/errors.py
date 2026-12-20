@@ -17,6 +17,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger(__name__)
 
+CHECK_INPUT = "Please check your input"
 DATABASE_DOWN = (
     OperationalError,
     InterfaceError,
@@ -65,6 +66,10 @@ def storage_unavailable() -> Problem:
     return Problem(503, "STORAGE_UNAVAILABLE", "Please try again in a moment")
 
 
+def invalid_field(field: str, message: str) -> Problem:
+    return Problem(422, "VALIDATION_FAILED", CHECK_INPUT, errors=[{"field": field, "message": message}])
+
+
 def documents_missing(errors: list[dict[str, str]]) -> Problem:
     return Problem(409, "DOCUMENTS_MISSING", "Some documents have not been uploaded yet", errors=errors)
 
@@ -92,7 +97,7 @@ def add_error_answers(app: FastAPI) -> None:
             }
             for p in problems
         ]
-        return Problem(422, "VALIDATION_FAILED", "Please check your input", errors=fields).response()
+        return Problem(422, "VALIDATION_FAILED", CHECK_INPUT, errors=fields).response()
 
     @app.exception_handler(HTTPException)
     async def http(_: Request, error: HTTPException) -> JSONResponse:

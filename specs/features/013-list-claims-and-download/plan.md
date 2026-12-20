@@ -47,7 +47,7 @@ or name makes the signature invalid. The database connection is given back befor
 | `…/storage.py` | modify | `sign_download` |
 | `…/routes.py`, `…/errors.py` | modify | Two endpoints; one new problem |
 | `services/claims-api/tests/` | new, modify | Tests below |
-| `tests/e2e/test_claims.py` | modify | Open every document of a submitted claim |
+| `tests/e2e/test_submit.py` | modify | Open every document of a submitted claim |
 | `services/claims-api/README.md`, `docs/04-lld.md` | modify | Cursor and link |
 
 No table changes and no new library.
@@ -87,7 +87,7 @@ async def open_document(engine, storage, caller, claim_id: UUID, document_id: UU
 | --- | --- | --- |
 | AC-1 to AC-6 | `tests/integration/test_list.py`: pages of 45, same creation time, new claim in between, limits, damaged cursors, cursor of another user | integration |
 | AC-7 | `test_list.py`: counts queries for 1 and for 50 claims | integration |
-| AC-8 | `tests/e2e/test_claims.py`: every sample that can be submitted | e2e |
+| AC-8 | `tests/e2e/test_submit.py`: every sample that can be submitted | e2e |
 | AC-9 | `tests/test_storage.py`: valid, then each part changed | unit |
 | AC-10, AC-11, AC-12, AC-16 | `tests/integration/test_download.py`: each role and group against draft and submitted claims | integration |
 | AC-13 | `test_download.py`: signer fails, signer hangs with 10 waiting | integration |

@@ -1,5 +1,6 @@
 """Tables and queries. After changing a table: alembic revision --autogenerate -m "what changed" """
 
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
@@ -16,11 +17,14 @@ from sqlalchemy import (
     Index,
     MetaData,
     Row,
+    Select,
     SmallInteger,
     Table,
     Text,
     UniqueConstraint,
     Uuid,
+    and_,
+    or_,
     select,
     update,
 )
@@ -160,14 +164,49 @@ async def find_by_key(connection: AsyncConnection, claimant_id: str, key: UUID) 
     return row.id, row.request_hash
 
 
-async def find_own_claim(
-    connection: AsyncConnection, claimant_id: str, claim_id: UUID
-) -> tuple[Row[Any], list[Row[Any]], list[Row[Any]]] | None:
-    """The claim, its documents and its history, if it belongs to this user."""
-    own = select(claims).where(claims.c.id == claim_id, claims.c.claimant_id == claimant_id)
-    claim = (await connection.execute(own)).first()
-    if claim is None:
-        return None
-    files = select(documents).where(documents.c.claim_id == claim_id).order_by(documents.c.position)
-    history = select(claim_history).where(claim_history.c.claim_id == claim_id).order_by(claim_history.c.id)
-    return claim, list((await connection.execute(files)).all()), list((await connection.execute(history)).all())
+async def find_own_claim(connection: AsyncConnection, claimant_id: str, claim_id: UUID) -> Row[Any] | None:
+    query = select(claims).where(claims.c.id == claim_id, claims.c.claimant_id == claimant_id)
+    return (await connection.execute(query)).first()
+
+
+async def list_own_claims(
+    connection: AsyncConnection, claimant_id: str, limit: int, after: tuple[datetime, UUID] | None
+) -> list[Row[Any]]:
+    """Newest first, starting behind the claim with this time and ID. ix_claims_list has the same order."""
+    query = select(claims).where(claims.c.claimant_id == claimant_id)
+    if after:
+        time, claim_id = after
+        query = query.where(claims.c.created_at <= time, or_(claims.c.created_at < time, claims.c.id > claim_id))
+    query = query.order_by(claims.c.created_at.desc(), claims.c.id).limit(limit)
+    return list((await connection.execute(query)).all())
+
+
+async def find_details(
+    connection: AsyncConnection, claim_ids: list[UUID]
+) -> tuple[dict[UUID, list[Row[Any]]], dict[UUID, list[Row[Any]]]]:
+    """Documents and history of these claims, with one query each."""
+    files: dict[UUID, list[Row[Any]]] = {claim_id: [] for claim_id in claim_ids}
+    history: dict[UUID, list[Row[Any]]] = {claim_id: [] for claim_id in claim_ids}
+    for row in await connection.execute(
+        select(documents).where(documents.c.claim_id.in_(claim_ids)).order_by(documents.c.position)
+    ):
+        files[row.claim_id].append(row)
+    for row in await connection.execute(
+        select(claim_history).where(claim_history.c.claim_id.in_(claim_ids)).order_by(claim_history.c.id)
+    ):
+        history[row.claim_id].append(row)
+    return files, history
+
+
+async def find_document(
+    connection: AsyncConnection, user_id: str, reviews: Collection[ClaimType], claim_id: UUID, document_id: UUID
+) -> Row[Any] | None:
+    """A document this person may open: of their own claim, or of a submitted claim of a type they review."""
+    may_review = and_(claims.c.status != ClaimStatus.DRAFT, claims.c.claim_type.in_(reviews))
+    query: Select[Any] = (
+        select(claims.c.status, documents.c.filename, documents.c.object_name, documents.c.generation)
+        .join_from(documents, claims)
+        .where(documents.c.id == document_id, claims.c.id == claim_id)
+        .where(or_(claims.c.claimant_id == user_id, may_review))
+    )
+    return (await connection.execute(query)).first()

@@ -22,14 +22,18 @@ Principles: nouns in paths, `/v1` prefix, JSON, RFC 9457 errors with a stable `c
 | Method and path | Who | Success | Main errors |
 | --- | --- | --- | --- |
 | `POST /v1/claims` | Claimant | 201 draft + upload URLs | 409 key reused with another body, 422 |
-| `GET /v1/claims` | Claimant | 200 own claims | |
+| `GET /v1/claims` | Claimant | 200 own claims | 422 wrong cursor |
 | `GET /v1/claims/{id}` | Owner | 200 | 404 |
 | `POST /v1/claims/{id}/upload-urls` | Owner | 200 fresh URLs | 409 not a draft |
 | `POST /v1/claims/{id}/submit` | Owner | 202 | 409 files missing, 422 file content wrong |
-| `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, adjudicator, admin | 200 five-minute URL | 404 |
+| `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, adjudicator, admin | 200 five-minute URL | 404, 409 not submitted |
 | `GET /v1/reviews/claims` | Adjudicator (their groups), admin | 200 list | 403 |
 | `GET /v1/reviews/claims/{id}` | Adjudicator (their groups), admin | 200 claim, AI result, review | 403, 404 |
 | `POST /v1/reviews/claims/{id}/decision` | Adjudicator (their groups) | 200 | 403 own claim, 409 already reviewed |
+
+**Lists** continue after the last claim shown (`next_cursor` holds its time and ID), so new claims do not move later pages.
+
+**Documents** open in the browser through a signed link: 5 minutes, only the version checked at submit, only after submit.
 
 `submit` is an action rather than `PATCH status=SUBMITTED` because it checks files and starts work; clients must not
 set status directly.

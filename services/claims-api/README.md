@@ -1,6 +1,6 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** sign-in, draft claims, upload and submit work (010 to 012); next 013, 022
+**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013); next 022, 023
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
 `claim.submitted.v1` and, from feature 022, saves the outcome from `claim.adjudicated.v1`.
