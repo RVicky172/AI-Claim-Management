@@ -22,6 +22,7 @@ erDiagram
     documents {
         uuid id PK
         uuid claim_id FK
+        smallint position
         text filename
         text content_type
         bigint size_bytes
@@ -47,6 +48,7 @@ erDiagram
         timestamptz sent_at "null until sent"
     }
     processed_events {
+        text consumer_group PK
         uuid event_id PK
         timestamptz processed_at
     }

@@ -5,10 +5,11 @@
 ## Current State (2026-12-20)
 
 - **Phase:** 1 (Submit a claim). Phase 0 lacks only 002, continuous integration.
-- **Active feature:** `010-sign-in-and-draft-claims` (spec Approved, plan Draft). 000 and 001 are Implemented.
-- **Exists:** design docs, contracts, sample claims, local platform, `shared/eventkit`, four service skeletons, the gate.
+- **Active feature:** none. 000, 001 and 010 are Implemented.
+- **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api with sign-in and drafts;
+  adjudicator, ai-agent and web are skeletons.
 - **Branch:** `feature/claims-reimbursement-gcp-redesign`. No Google Cloud resources have been created.
-- **Next step:** user reviews the plan of 010; then `/spec-tasks 010`.
+- **Next step:** `/spec-new 011`, direct document upload with signed URLs.
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none
 

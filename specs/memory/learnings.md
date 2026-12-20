@@ -31,4 +31,6 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - `google-cloud-storage` adds `Host` to the `headers` dictionary given to `generate_signed_url`. Pass a copy.
 - With the Firebase emulator, `firebase-admin` accepts expired tokens and changed roles. Test sign-in against the real
   verification with a key made in the test. Never set `FIREBASE_AUTH_EMULATOR_HOST` in the cloud.
+- `firebase-admin` fixes the `httpx` version. Keep our own requirement at or below it.
+- In tests, call `setup_logging` inside the test, not in a fixture: pytest resets logging after the setup phase.
 - `confluent_kafka.aio.AIOProducer` cannot send headers. Use the normal `Producer`; its `produce` does not block.

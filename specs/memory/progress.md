@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 010-sign-in-and-draft-claims
+
+**Done:** claims-api checks Firebase tokens, applies permissions, and saves and reads draft claims. Migrations run by
+themselves. All criteria proven, numbers in the feature's `tasks.md`.
+**Not done:** `uploads` is empty until 011.
+**Next:** spec for 011.
+**Blockers:** none
+
 ## 2026-12-20 — chore: simpler folder structure
 
 **Done:** 001 pushed. Structure simplified (D-017); gate, integration and end-to-end tests pass.

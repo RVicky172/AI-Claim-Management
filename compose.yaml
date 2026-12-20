@@ -16,9 +16,28 @@ services:
       start_period: 20s
       start_interval: 1s
 
+  claims-migrate:  # runs once: brings the claims database up to date
+    build: &claims-build
+      context: ./services/claims-api
+      additional_contexts:
+        eventkit: ./shared/eventkit
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: &claims-database postgresql+asyncpg://claims:local-only@postgres:5432/claims
+    depends_on:
+      postgres: { condition: service_healthy }
+
   claims-api:
-    build: ./services/claims-api
+    build: *claims-build
     ports: ["127.0.0.1:8080:8080"]
+    environment:
+      DATABASE_URL: *claims-database
+      GCP_PROJECT: demo-claims
+      ALLOWED_ORIGINS: http://localhost:5173
+      FIREBASE_AUTH_EMULATOR_HOST: auth:9099  # never in the cloud; the service refuses to start there
+    depends_on:
+      claims-migrate: { condition: service_completed_successfully }
+      setup: { condition: service_completed_successfully }
     healthcheck: &api-health
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=2)"]
       interval: 5s

@@ -179,7 +179,7 @@ if either fails, the process exits and is restarted.
 | Concurrency | 200 | 80 | – | 1 message per instance | 8 |
 | Timeout | 10 s | 30 s | – | – | 60 s |
 | VPC access | no | no | yes, for Kafka | yes, for Kafka | no |
-| Start command | nginx | `uvicorn` | `python -m claims_api.worker` | `python -m adjudicator` | `uvicorn` |
+| Start command | nginx | `python -m claims_api.main` | `python -m claims_api.worker` | `python -m adjudicator` | `uvicorn` |
 
 ## 4.10 Identities
 

@@ -11,8 +11,8 @@ root folder. For development only.
 | `127.0.0.1:9099` | Firebase Auth emulator, project `demo-claims` | Users in `.local/users.json` |
 | http://localhost:8085 | Kafka UI | None |
 
-Two containers run once and stop, which is normal: `kafka-topics` creates the topics, and `setup` creates the bucket and
-the users.
+Three containers run once and stop, which is normal: `kafka-topics` creates the topics, `setup` the bucket and the users,
+and `claims-migrate` the tables.
 
 ## Users
 
@@ -35,7 +35,7 @@ These can only be tested on Google Cloud, in features 030 and 032.
 | `x-goog-if-generation-match: 0` refuses to overwrite a file | Ignored: the file is replaced |
 | A bucket has its own CORS settings | One list of allowed headers for the whole server; every website is allowed |
 | Files are deleted after 30 days | Never |
-| Firebase signs tokens | Tokens have no signature; the Firebase library accepts them only with `FIREBASE_AUTH_EMULATOR_HOST` set. Never set it in the cloud. |
+| Firebase signs tokens, which expire after an hour | Tokens have no signature: expired and changed ones are accepted; the Firebase library accepts them only with `FIREBASE_AUTH_EMULATOR_HOST` set. Never set it in the cloud. |
 | Firebase limits sign-in attempts | No limit |
 | IAM decides who may use a bucket, topic or service | No permissions |
 | Kafka needs TLS and a Google token, and keeps three copies | Plain connection, one copy |

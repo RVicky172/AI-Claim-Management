@@ -3,7 +3,7 @@
 A learning project: an event-driven claims system on Google Cloud. A person submits a claim with one to three
 documents, an AI agent reads them, and clear rules approve the claim, reject it or send it to a person.
 
-**Status:** design complete; the services start but have no features yet. See the [roadmap](specs/roadmap.md).
+**Status:** signing in and saving a draft claim work in the API. Upload, decision and website follow. See the [roadmap](specs/roadmap.md).
 
 All people, providers and documents here are fictional. The project is not connected to any real organisation, and
 must not receive real medical or personal data.

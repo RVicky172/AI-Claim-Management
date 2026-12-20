@@ -1,6 +1,6 @@
 # 010 — Sign-in and Draft Claims
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 1 · **Created:** 2026-12-20 · **Owner:** Claims
 
 ## Summary
@@ -21,48 +21,48 @@ follow in 011 to 014 and build on this.
 
 ### Who is calling
 
-- [ ] **AC-1:** Given no token, a damaged, expired or foreign-project token, when any `/v1` endpoint is called, then the
+- [x] **AC-1:** Given no token, a damaged, expired or foreign-project token, when any `/v1` endpoint is called, then the
       answer is 401 as a problem document, without saying which check failed. _(integration)_
-- [ ] **AC-2:** Given the token of each of the five test users, when they create a claim, then it is saved under the user
+- [x] **AC-2:** Given the token of each of the five test users, when they create a claim, then it is saved under the user
       ID from the token. An ID sent by the client is never used. _(e2e)_
-- [ ] **AC-3:** A missing or unknown role counts as claimant; an adjudicator without claim types has no groups.
+- [x] **AC-3:** A missing or unknown role counts as claimant; an adjudicator without claim types has no groups.
       _(unit)_
-- [ ] **AC-4:** `/health/live` and `/health/ready` need no token. Ready returns 503 within 3 seconds while the database is
+- [x] **AC-4:** `/health/live` and `/health/ready` need no token. Ready returns 503 within 3 seconds while the database is
       down, and 200 again after it returns, without a restart. _(integration)_
 
 ### What they may do
 
-- [ ] **AC-5:** One table maps roles to permissions as in `docs/07-users-and-access.md` 7.2. Each cell has a test for
+- [x] **AC-5:** One table maps roles to permissions as in `docs/07-users-and-access.md` 7.2. Each cell has a test for
       allowed or refused, also for permissions whose endpoints come later. _(unit)_
-- [ ] **AC-6:** An endpoint that declares neither a permission nor that it is public makes the gate fail. _(unit)_
-- [ ] **AC-7:** Given a draft of `claimant@`, when `claimant2@`, an adjudicator or the admin reads it, then the answer is
+- [x] **AC-6:** An endpoint that declares neither a permission nor that it is public makes the gate fail. _(unit)_
+- [x] **AC-7:** Given a draft of `claimant@`, when `claimant2@`, an adjudicator or the admin reads it, then the answer is
       404, identical to the one for an ID that does not exist. Drafts are private to their owner. _(integration)_
 
 ### Saving a draft
 
-- [ ] **AC-8:** Given valid fields and 1 to 3 document descriptions, when the claim is created, then the answer is 201 with
+- [x] **AC-8:** Given valid fields and 1 to 3 document descriptions, when the claim is created, then the answer is 201 with
       a `Location`, status `DRAFT`, and a history with one entry. Reading that address returns the same claim.
       _(integration)_
-- [ ] **AC-9:** These are refused with 422 and a list naming each wrong field, and nothing is saved: an unknown claim type;
+- [x] **AC-9:** These are refused with 422 and a list naming each wrong field, and nothing is saved: an unknown claim type;
       a provider name of 1 or 121 characters, or only spaces; an amount of 0, 10,000,001, or 10.5 cents; a service date
       in the future; 0 or 4 documents; a file of 5 MiB + 1 byte; files of 10 MiB + 1 byte together; another file type;
       an unknown field. The values just inside each limit are accepted. _(unit)_
-- [ ] **AC-10:** A service date counts as future only if that day has not begun anywhere on Earth, so that nobody is
+- [x] **AC-10:** A service date counts as future only if that day has not begun anywhere on Earth, so that nobody is
       refused because of their time zone. _(unit)_
-- [ ] **AC-11:** Given the same `Idempotency-Key` and body sent twice, or 10 times at once, then one claim exists and
+- [x] **AC-11:** Given the same `Idempotency-Key` and body sent twice, or 10 times at once, then one claim exists and
       every answer is 201 with the same claim. With another body: 409. The same key from another user is independent. A
       missing key: 422. _(integration)_
-- [ ] **AC-12:** Creating writes claim, documents and history together or not at all. The history says who and when.
+- [x] **AC-12:** Creating writes claim, documents and history together or not at all. The history says who and when.
       _(integration)_
 
 ### Running it
 
-- [ ] **AC-13:** After `docker compose up --build --wait` on an empty or an existing database, all tables of this service
+- [x] **AC-13:** After `docker compose up --build --wait` on an empty or an existing database, all tables of this service
       exist, including those of eventkit. Migrations can go one step back and forward again. _(integration, e2e)_
-- [ ] **AC-14:** A page from `http://localhost:5173` may call the API; a page from another address may not. _(integration)_
-- [ ] **AC-15:** Every error, also an unexpected one, has the form of RFC 9457 with a stable `code` and the trace ID. It
+- [x] **AC-14:** A page from `http://localhost:5173` may call the API; a page from another address may not. _(integration)_
+- [x] **AC-15:** Every error, also an unexpected one, has the form of RFC 9457 with a stable `code` and the trace ID. It
       never contains internal details. _(integration)_
-- [ ] **AC-16:** Each request writes one log line with method, route, status, duration, trace ID and, if there is one, the
+- [x] **AC-16:** Each request writes one log line with method, route, status, duration, trace ID and, if there is one, the
       claim ID. No log contains a token, email address, provider name, description or file name. _(integration)_
 
 ## Non-Functional Requirements

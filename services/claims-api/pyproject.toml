@@ -4,9 +4,17 @@ version = "0.1.0"
 description = "Public REST API for claims, and the claims worker."
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.16",
+    "asyncpg>=0.30",
+    "eventkit",
     "fastapi>=0.168.3",
+    "firebase-admin>=7.8",
+    "sqlalchemy[asyncio]>=2.0.40",
     "uvicorn>=0.58.0",
 ]
+
+[tool.uv.sources]
+eventkit = { path = "../../shared/eventkit", editable = true }
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14"]
@@ -25,16 +33,28 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 strict = true
 files = ["claims_api", "tests"]
 
+[[tool.mypy.overrides]]
+module = ["asyncpg.*", "firebase_admin.*", "google.*", "jsonschema.*", "testcontainers.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_calls = false  # google-auth has no types
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
+    "cryptography>=45",
+    "httpx>=0.28",
+    "jsonschema[format]>=4.25",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pyyaml>=6.0.5",
     "ruff>=0.17.8",
+    "testcontainers>=4.10",
     "types-pyyaml>=6.0.12.20261220",
 ]

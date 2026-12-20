@@ -30,13 +30,14 @@ outbox = Table(
     "outbox",
     _metadata,
     Column("id", BigInteger, Identity(always=True), primary_key=True),
-    Column("event_id", Uuid, nullable=False, unique=True),
+    Column("event_id", Uuid, nullable=False),
     Column("topic", Text, nullable=False),
     Column("key", Text),
     Column("payload", JSONB, nullable=False),
     Column("trace_context", Text, nullable=False),
     Column("created_at", _Time, nullable=False, server_default=func.now()),
     Column("sent_at", _Time),
+    UniqueConstraint("event_id", name="uq_outbox_event_id"),
     Index("ix_outbox_unsent", "id", postgresql_where=text("sent_at IS NULL")),
 )
 
