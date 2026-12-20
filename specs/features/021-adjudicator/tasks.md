@@ -6,9 +6,11 @@ makes it pass. Files without a folder are in `services/adjudicator/`. When a tas
 
 ## Setup
 
-- [ ] **T010** — Facts of the samples, its own change (plan §7): the script also writes `facts.json`; ai-agent tests its reader
+- [x] **T010** — Facts of the samples, its own change (plan §7): the script also writes `facts.json`; ai-agent tests its reader
       against it; the copy of the rules there is deleted · files: `scripts/generate_sample_documents.py`,
       `tests/samples/*/facts.json`, `tests/samples/README.md`, `services/ai-agent/tests/test_fake.py` · test: `test_fake.py`
+      _Result 2026-12-20: Seven `facts.json` written; documents and fake answers came out unchanged. The 14 new test cases failed
+      before the files existed. Until T022 no test checks that the facts lead to the expected outcome._
 - [ ] **T011** `[P]` — Libraries and settings · files: `pyproject.toml`, `uv.lock`, `adjudicator/settings.py` · test:
       `test_settings.py`: defaults, each invalid value, missing `AI_AGENT_AUTH`
 

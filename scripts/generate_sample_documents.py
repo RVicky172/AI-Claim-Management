@@ -5,6 +5,9 @@ Run:  uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sa
 Every person, provider and number is fictional, and every page says so. Expected outcomes follow the
 decision table in docs/04-lld.md section 6; change both together. The answers of the fake AI reader are written too,
 because it finds them by the SHA-256 of each file.
+
+facts.json holds what the AI agent reports with that reader, in the form of shared/contracts/openapi/ai-agent.v1.yaml.
+ai-agent and adjudicator both test against it, so neither has to read the other's files.
 """
 
 import hashlib
@@ -122,6 +125,34 @@ def scenario(name, why, claim, outcome, reasons, files, stage="adjudication"):
         encoding="utf-8",
         newline="\n",
     )
+    if stage == "adjudication":
+        seen = next((a["seen"] for a in ANSWERS.values() if a["seen"] and a["file"].startswith(f"{name}/")), None)
+        (folder / "facts.json").write_text(json.dumps(facts(seen), indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def facts(seen):
+    """What the AI agent reports. `seen` is the invoice of the claim, if there is one."""
+    seen = seen or {"notes": "There is no invoice.", "confidence": 0.95, "line_items": []}
+    total = seen.get("invoice_total")
+    return {
+        "has_valid_invoice": total is not None,
+        "provider_name": seen.get("provider_name"),
+        "service_date": seen.get("service_date"),
+        "line_items": [
+            {"description": line["description"], "amount_cents": cents(line["amount"])} for line in seen["line_items"]
+        ],
+        "invoice_total_cents": None if total is None else cents(total),
+        "currency": seen.get("currency"),
+        "suspicious_content": seen.get("suspicious_content", False),
+        "confidence": seen["confidence"],
+        "notes": seen["notes"],
+        "model": "fake",
+        "prompt_version": "none",
+    }
+
+
+def cents(amount):
+    return int(amount.replace(",", "").replace(".", ""))
 
 
 def claim(kind, provider, day, cents):

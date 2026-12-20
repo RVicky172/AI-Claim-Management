@@ -1,0 +1,22 @@
+{
+  "has_valid_invoice": true,
+  "provider_name": "Sample Medical Clinic",
+  "service_date": "2026-12-06",
+  "line_items": [
+    {
+      "description": "Consultation",
+      "amount_cents": 9000
+    },
+    {
+      "description": "Blood test",
+      "amount_cents": 4500
+    }
+  ],
+  "invoice_total_cents": 13500,
+  "currency": "USD",
+  "suspicious_content": false,
+  "confidence": 0.98,
+  "notes": "",
+  "model": "fake",
+  "prompt_version": "none"
+}

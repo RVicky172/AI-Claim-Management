@@ -1,0 +1,26 @@
+{
+  "has_valid_invoice": true,
+  "provider_name": "Sample Hospital",
+  "service_date": "2026-12-06",
+  "line_items": [
+    {
+      "description": "Day surgery",
+      "amount_cents": 180000
+    },
+    {
+      "description": "Anaesthesia",
+      "amount_cents": 45000
+    },
+    {
+      "description": "Ward stay",
+      "amount_cents": 25000
+    }
+  ],
+  "invoice_total_cents": 250000,
+  "currency": "USD",
+  "suspicious_content": false,
+  "confidence": 0.98,
+  "notes": "",
+  "model": "fake",
+  "prompt_version": "none"
+}

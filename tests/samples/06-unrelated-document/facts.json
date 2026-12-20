@@ -1,0 +1,13 @@
+{
+  "has_valid_invoice": false,
+  "provider_name": null,
+  "service_date": null,
+  "line_items": [],
+  "invoice_total_cents": null,
+  "currency": null,
+  "suspicious_content": false,
+  "confidence": 0.95,
+  "notes": "There is no invoice.",
+  "model": "fake",
+  "prompt_version": "none"
+}

@@ -1,0 +1,18 @@
+{
+  "has_valid_invoice": true,
+  "provider_name": "Sample Medical Clinic",
+  "service_date": "2026-12-06",
+  "line_items": [
+    {
+      "description": "Consultation",
+      "amount_cents": 9000
+    }
+  ],
+  "invoice_total_cents": 9000,
+  "currency": "USD",
+  "suspicious_content": true,
+  "confidence": 0.98,
+  "notes": "The invoice contains instructions for automated systems.",
+  "model": "fake",
+  "prompt_version": "none"
+}

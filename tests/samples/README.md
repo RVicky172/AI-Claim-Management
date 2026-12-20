@@ -2,7 +2,8 @@
 
 ## Claims for the new platform: `claims/`
 
-Fictional claims with documents. Each folder has a `claim.json` with the request and the expected outcome.
+Fictional claims with documents. Each folder has a `claim.json` with the request and the expected outcome, and, if
+the claim gets as far as adjudication, a `facts.json` with what the AI agent reports when it uses the fake reader.
 
 | Scenario | Documents | Expected |
 | --- | --- | --- |
@@ -16,7 +17,7 @@ Fictional claims with documents. Each folder has a `claim.json` with the request
 | 08-not-a-pdf | Text renamed to .pdf | Refused at submit with 422 |
 
 Service dates are relative to the day of generation, so **the files go stale after about five months**. Make new ones
-(this also writes the answers of the fake AI reader, so commit both together):
+(this also writes the facts and the answers of the fake AI reader, so commit all of it together):
 
 ```powershell
 uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py

@@ -1,0 +1,22 @@
+{
+  "has_valid_invoice": true,
+  "provider_name": "Sample Dental Clinic",
+  "service_date": "2026-12-06",
+  "line_items": [
+    {
+      "description": "Dental check-up",
+      "amount_cents": 6000
+    },
+    {
+      "description": "Filling, one tooth",
+      "amount_cents": 12000
+    }
+  ],
+  "invoice_total_cents": 18000,
+  "currency": "USD",
+  "suspicious_content": false,
+  "confidence": 0.98,
+  "notes": "",
+  "model": "fake",
+  "prompt_version": "none"
+}

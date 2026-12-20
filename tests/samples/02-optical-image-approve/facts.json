@@ -1,0 +1,22 @@
+{
+  "has_valid_invoice": true,
+  "provider_name": "Sample Optical Store",
+  "service_date": "2026-12-06",
+  "line_items": [
+    {
+      "description": "Eye examination",
+      "amount_cents": 4000
+    },
+    {
+      "description": "Prescription glasses",
+      "amount_cents": 11000
+    }
+  ],
+  "invoice_total_cents": 15000,
+  "currency": "USD",
+  "suspicious_content": false,
+  "confidence": 0.98,
+  "notes": "",
+  "model": "fake",
+  "prompt_version": "none"
+}
