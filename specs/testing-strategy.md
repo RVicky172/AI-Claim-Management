@@ -14,13 +14,19 @@
 | AI evaluation | pytest | `services/ai-agent/evals` | Real Gemini on sample claims. Costs money; run by hand before a model or prompt change. | Defined in feature 020 |
 | Load | k6 | `tests/load` | NFR-1 to NFR-5 | Defined in feature 041 |
 
+## Small now, slow at the end
+
+While building a feature, write and run only small tests; together they finish **within 10 seconds**
+(`python scripts/check.py`). Everything slower is planned for **feature 045** in the roadmap: integration and end-to-end
+tests, outages, speed, and faults made on purpose. The slow tests that exist stay, but are not run for each feature.
+
 ## Rules
 
 1. **Test-first for pure logic.** Write the failing test, then the code.
 2. **Time and randomness are inputs.** Logic takes time/seeds as parameters so tests are deterministic.
 3. **No flaky waits.** Wait on real signals (events, DOM attributes, readiness endpoints), not fixed sleeps. A
    flaky test is a bug: find the race, don't add retries.
-4. **Prove important tests can fail** by briefly breaking the code they cover.
+4. **Prove important tests can fail** by briefly breaking the code they cover. Done in feature 045.
 5. **Every consumer has a test that delivers the same event twice** and one that crashes before the offset commit.
 6. **Every rule in `docs/04-lld.md` 4.6 has a test on each side of its limit** (180 and 181 days; 0.79 and 0.80;
    $1,000.00 and $1,000.01).

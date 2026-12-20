@@ -41,7 +41,7 @@ can run in parallel with `[P]`. Every AC is covered by at least one task (AC cov
 
 Work one task at a time. After each task:
 
-1. Run `python scripts/check.py` (and `python scripts/check.py --e2e` if the change affects UI or integration). Fix until green.
+1. Run `python scripts/check.py` (under 10 seconds). Slow tests wait for feature 045. Fix until green.
 2. Tick the task in `tasks.md` and add a short dated **Result** note under it: what was done, what was measured,
    anything surprising. These notes are the evidence Stage 5 checks.
 3. Record decisions in `specs/memory/decisions.md` and gotchas in `specs/memory/learnings.md` as they happen.
@@ -50,7 +50,7 @@ For an important test, prove it can fail: break the code briefly, see the test f
 
 ## Stage 5 — Verify
 
-Run every gate in the Definition of Done (`constitution.md`): `python scripts/check.py`, `python scripts/check.py --e2e`, `docker compose build`. Then:
+Run every gate in the Definition of Done (`constitution.md`): `python scripts/check.py`, `docker compose build`. Then:
 
 - Check each AC against its test or measurement; tick only the proven ones. Set `Status: Implemented`.
 - Update `roadmap.md`, add a `specs/memory/progress.md` entry, refresh "Current State" in `specs/memory/MEMORY.md`.

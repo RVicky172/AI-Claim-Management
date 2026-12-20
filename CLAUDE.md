@@ -76,7 +76,9 @@ docker compose build                    # build all images
 uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py   # refresh samples
 ```
 
-`python scripts/check.py` must pass before any task is marked done.
+`python scripts/check.py` must pass before any task is marked done. **Keep tests small: everything run during a feature
+finishes within 10 seconds.** Do not write or run slower tests (`--integration`, `--e2e`, outages, speed, faults on purpose)
+unless the user asks; list them under feature 045 in `specs/roadmap.md`.
 
 ## Memory Management (project memory in `specs/memory/`)
 

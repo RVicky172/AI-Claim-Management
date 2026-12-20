@@ -70,6 +70,12 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 | 042 | Audit service: a second consumer group, with no change to other services | New team | — | ⬜ |
 | 043 | Dashboard and alerts | Platform | — | ⬜ |
 | 044 | Admin page: users, roles, failed events and replay | Claims, Web | — | ⬜ |
+| 045 | Full test round at the end: everything slower than 10 seconds (list below) | All | — | ⬜ |
+
+**For 045, collected while building.** Add a line for every slow test a feature leaves out.
+
+- Run the existing integration and end-to-end tests again, for all services.
+- 014 and later: browser tests; outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.
 

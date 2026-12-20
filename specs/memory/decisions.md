@@ -156,3 +156,10 @@ decided at that moment. **Consequences:** Feature 014 asks for confirmation befo
 **Context:** Feature 013. **Decision:** A link shows the file in the browser under its original name, for 5 minutes, in the version
 checked at submit. Documents of a draft cannot be opened. **Alternatives:** Always save as a file; allow drafts, whose files nobody
 has checked. **Consequences:** Feature 023 can show documents beside the claim.
+
+## D-022 — Only small tests while building; slow ones at the end (2026-12-20)
+
+**Context:** The user found that testing took too much time per feature. **Decision:** Tests run during a feature finish within 10
+seconds. Integration, end-to-end, outage and speed tests and faults on purpose are planned as feature 045. Constitution
+1.3.0. **Alternatives:** The full round for every feature, as for 000 to 013.
+**Consequences:** Problems between services may show up late. Criteria without a fast test stay unticked until 045.

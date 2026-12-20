@@ -3,7 +3,7 @@
 > The non-negotiable principles of this project. Every spec, plan, task, and line of code must comply.
 > If a change needs to break a principle, amend this document first (see "Governance & Amendments").
 
-**Version:** 1.2.0 · **Ratified:** 2026-12-20
+**Version:** 1.3.0 · **Ratified:** 2026-12-20
 
 ---
 
@@ -21,7 +21,7 @@ Bug fixes and refactors that do not change behavior may skip the spec but must s
 
 ### II. Test-Gated Delivery
 
-- No task is "done" until its tests pass: `python scripts/check.py` (and `python scripts/check.py --e2e` if the change affects UI or integration).
+- No task is "done" until its tests pass: `python scripts/check.py` (under 10 seconds). Slow tests wait for feature 045.
 - Pure logic is unit-tested, test-first: write the failing test, then the code.
 - Tests wait on real signals, never fixed sleeps; anything time-dependent takes time as an input so tests are
   deterministic.
@@ -78,10 +78,10 @@ Bug fixes and refactors that do not change behavior may skip the spec but must s
 
 A feature is **Done** when all are true:
 
-1. Spec status is `Implemented` and every acceptance criterion is checked — each one proven by a test or a
-   recorded measurement.
+1. Spec status is `Implemented` and every acceptance criterion is checked — each one proven by a fast test, or
+   listed for the full test round (feature 045) and left unticked.
 2. `python scripts/check.py` passes (the fast gate: typecheck, lint, unit tests — whatever the project has).
-3. `python scripts/check.py --e2e` passes.
+3. Tests that need more than 10 seconds are listed in feature 045, not written or run now.
 4. `docker compose build` succeeds.
 5. `specs/memory/progress.md`, `specs/memory/MEMORY.md` and `specs/roadmap.md` are updated.
 
