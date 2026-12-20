@@ -7,9 +7,10 @@ COPY --from=eventkit . /repo/shared/eventkit
 WORKDIR /repo/services/adjudicator
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project --no-editable
+# --refresh-package: uv keeps built packages and never notices a change in our own code otherwise.
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project --no-editable --refresh-package eventkit
 COPY adjudicator adjudicator
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable --refresh-package adjudicator
 
 FROM python:3.13-slim
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1

@@ -31,3 +31,15 @@ def test_compose_starts_every_service(root):
 def test_no_new_top_level_folder(root):
     """A new folder here is a decision: record it in specs/memory/decisions.md and add it above."""
     assert {p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith((".", "__"))} <= TOP_LEVEL
+
+
+def test_images_never_contain_old_code(root):
+    """Without this, uv puts an earlier build of our own package into the image when only the code has changed."""
+    missing = []
+    for service in services(root):
+        lines = (service / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        commands = "\n".join(line for line in lines if "uv sync" in line)
+        ours = [] if service.name == "web" else [service.name]
+        ours += ["eventkit"] if "--from=eventkit" in "\n".join(lines) else []
+        missing += [f"{service.name}: {name}" for name in ours if f"--refresh-package {name}" not in commands]
+    assert missing == []
