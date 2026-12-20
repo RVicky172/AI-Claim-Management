@@ -1,26 +1,16 @@
 """AC-3: the running system. Start it first: docker compose up --build --wait"""
 
 import json
-import subprocess
 import time
 import urllib.request
-from pathlib import Path
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
+from claims_client import compose
 
 
 def get(url: str) -> tuple[int, str]:
     with urllib.request.urlopen(url, timeout=5) as response:
         return response.status, response.read().decode()
-
-
-def compose(*arguments: str) -> str:
-    result = subprocess.run(
-        ["docker", "compose", *arguments], cwd=ROOT, capture_output=True, text=True, timeout=60, check=True
-    )
-    return result.stdout
 
 
 @pytest.mark.parametrize("port", [8080, 8090])
@@ -35,14 +25,16 @@ def test_web_page_has_its_title():
     assert "<title>Claims Reimbursement</title>" in body
 
 
-def test_adjudicator_stops_quickly_and_cleanly():
+@pytest.mark.parametrize("worker", ["adjudicator", "claims-worker"])
+def test_worker_stops_quickly_and_cleanly(worker):
     try:
         started = time.monotonic()
-        compose("stop", "adjudicator")
+        compose("stop", worker)
         assert time.monotonic() - started < 10
-        state = json.loads(compose("ps", "--all", "--format", "json", "adjudicator"))
+        state = json.loads(compose("ps", "--all", "--format", "json", worker))
         assert state["ExitCode"] == 0
-        logs = compose("logs", "--no-log-prefix", "--tail", "2", "adjudicator").splitlines()
-        assert [json.loads(line)["message"] for line in logs] == ["ready", "stopped"]
+        lines = [json.loads(line) for line in compose("logs", "--no-log-prefix", worker).splitlines()]
+        ours = [line["message"] for line in lines if line["logger"] != "eventkit.kafka"]  # the Kafka library also logs
+        assert ours[-2:] == ["ready", "stopped"]
     finally:
-        compose("up", "--wait", "--no-build", "adjudicator")
+        compose("up", "--wait", "--no-build", worker)

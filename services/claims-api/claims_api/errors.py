@@ -65,6 +65,15 @@ def storage_unavailable() -> Problem:
     return Problem(503, "STORAGE_UNAVAILABLE", "Please try again in a moment")
 
 
+def documents_missing(errors: list[dict[str, str]]) -> Problem:
+    return Problem(409, "DOCUMENTS_MISSING", "Some documents have not been uploaded yet", errors=errors)
+
+
+def documents_wrong(errors: list[dict[str, str]]) -> Problem:
+    title = "Some files are not what they were declared to be. Please start a new claim."
+    return Problem(422, "DOCUMENT_CONTENT_MISMATCH", title, errors=errors)
+
+
 def add_error_answers(app: FastAPI) -> None:
     @app.exception_handler(Problem)
     async def problem(_: Request, error: Problem) -> JSONResponse:

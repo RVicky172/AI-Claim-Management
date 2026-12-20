@@ -1,46 +1,14 @@
 """Sign-in, draft claims (feature 010) and sending the documents (011) with the local users."""
 
-import json
 import statistics
 import time
-import urllib.error
 import urllib.request
 import uuid
-from pathlib import Path
 
 import pytest
+from claims_client import API, ROOT, TYPES, call, send_file
 
-ROOT = Path(__file__).resolve().parents[2]
-API = "http://127.0.0.1:8080"
 SAMPLE = ROOT / "tests/samples/01-dental-approve"
-TYPES = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".png": "image/png"}
-
-
-def call(method: str, url: str, body: dict | None = None, headers: dict | None = None) -> tuple[int, dict]:
-    data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(
-        url, data=data, method=method, headers={"Content-Type": "application/json", **(headers or {})}
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=10) as response:
-            return response.status, json.load(response)
-    except urllib.error.HTTPError as error:
-        return error.code, json.load(error)
-
-
-@pytest.fixture(scope="module")
-def users() -> dict[str, dict[str, str]]:
-    """Authorization header of each local user, by the first part of the email address."""
-    found = {}
-    for user in json.loads((ROOT / ".local/users.json").read_text(encoding="utf-8")):
-        status, answer = call(
-            "POST",
-            "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=local",
-            {"email": user["email"], "password": user["password"], "returnSecureToken": True},
-        )
-        assert status == 200
-        found[user["email"].split("@")[0]] = {"Authorization": f"Bearer {answer['idToken']}"}
-    return found
 
 
 def body() -> dict:
@@ -100,9 +68,7 @@ def test_browser_sends_a_sample_file_to_storage(users, file):
         assert r.headers["Access-Control-Allow-Origin"] in ("*", ask["Origin"])
         allowed = r.headers["Access-Control-Allow-Headers"].lower()
         assert all(header.lower() in allowed for header in upload["headers"])
-    send = urllib.request.Request(upload["url"], data=content, method=upload["method"], headers=upload["headers"])
-    with urllib.request.urlopen(send, timeout=10) as r:
-        assert r.status == 200
+    send_file(upload, content)
 
     name = f"claims%2F{claim_id}%2F{upload['document_id']}"
     stored = f"http://127.0.0.1:4443/storage/v1/b/claims-documents/o/{name}?alt=media"

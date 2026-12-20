@@ -8,12 +8,11 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from uuid import uuid4
 
-import httpx
 import pytest
 from eventkit.logs import setup_logging
 from sqlalchemy import text
 
-from .conftest import Api, Storage
+from .conftest import Api, Storage, send_file
 
 THREE = [
     {"filename": "private-a.pdf", "content_type": "application/pdf", "size_bytes": 5},
@@ -26,16 +25,6 @@ THREE = [
 def restore_logging() -> Iterator[None]:
     yield
     logging.basicConfig(handlers=[], force=True)
-
-
-async def send(upload: dict[str, Any]) -> None:
-    """What the browser does."""
-    size = int(upload["headers"]["x-goog-content-length-range"].split(",")[0])
-    async with httpx.AsyncClient() as browser:
-        response = await browser.request(
-            upload["method"], upload["url"], content=b"x" * size, headers=upload["headers"]
-        )
-    assert response.status_code == 200
 
 
 def ids(items: list[dict[str, Any]]) -> list[str]:
@@ -61,7 +50,7 @@ async def test_only_missing_files_get_new_addresses(api: Api) -> None:
     key = uuid4()
     created = (await api.create("claimant", key, documents=THREE)).json()
     claim_id, uploads = created["claim"]["claim_id"], created["uploads"]
-    await send(uploads[1])
+    await send_file(uploads[1])
 
     renewed = await api.renew("claimant", claim_id)
     assert renewed.status_code == 200
@@ -71,7 +60,7 @@ async def test_only_missing_files_get_new_addresses(api: Api) -> None:
     assert ids(repeated["uploads"]) == ids([uploads[0], uploads[2]])
 
     for upload in renewed.json()["uploads"]:
-        await send(upload)
+        await send_file(upload)
     assert (await api.renew("claimant", claim_id)).json() == {"uploads": []}
     assert (await api.create("claimant", key, documents=THREE)).json()["uploads"] == []
 

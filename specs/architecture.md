@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (after feature 011: claims-api has sign-in, draft claims and upload)
+**Last updated:** 2026-12-20 (after feature 012: claims can be submitted and their event reaches Kafka)
 
 ## Directory Layout
 
@@ -31,12 +31,14 @@ Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/0
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000, 001, 010 and 011)
+## What exists (features 000, 001, 010, 011 and 012)
 
-- claims-api: `createClaim`, `getClaim`, `renewUploadUrls`, health. Only `storage.py` talks to Cloud Storage, in its own
+- claims-api: `createClaim`, `getClaim`, `renewUploadUrls`, `submitClaim`, health. Only `storage.py` talks to Cloud Storage, in its own
   threads and after the database connection is given back. A route asks for a permission with `allowed("…")` from `auth.py`, or is
   `@public`. Errors: raise `Problem` from `errors.py`. Tables in `database.py`, migrations by Alembic, run by the
   one-shot container `claims-migrate`. Integration tests compare every answer with the contract by themselves.
+- claims-worker: same image, `python -m claims_api.worker`. Runs eventkit's outbox relay. Only it talks to Kafka, never
+  the API.
 - ai-agent: FastAPI app from `create_app()`, with `GET /health/live`.
 - adjudicator: `service.run(stop, ready_file)`; healthy while the ready file exists; stops on SIGTERM.
 - web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself.

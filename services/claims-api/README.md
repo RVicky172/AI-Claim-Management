@@ -1,9 +1,9 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** sign-in, draft claims (010) and upload (011) work; next 012, 013, 022
+**Owner:** Claims team · **Status:** sign-in, draft claims, upload and submit work (010 to 012); next 013, 022
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
-`claim.submitted.v1` and saves the outcome from `claim.adjudicated.v1`.
+`claim.submitted.v1` and, from feature 022, saves the outcome from `claim.adjudicated.v1`.
 
 | | |
 | --- | --- |
@@ -24,6 +24,8 @@ Design: [LLD](../../docs/04-lld.md) 4.1 to 4.5. Folder layout: [repository guide
 | `DOCUMENTS_BUCKET` | Bucket for the documents |
 | `STORAGE_EMULATOR_HOST`, `STORAGE_PUBLIC_URL` | Local only: how this service, and how the browser, reach the storage stand-in |
 | `FIREBASE_AUTH_EMULATOR_HOST` | Local only. The service refuses to start with any local setting on Cloud Run. |
+
+claims-worker needs only `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` (`none` or `google`) and optionally `READY_FILE`.
 
 ## Change a table
 

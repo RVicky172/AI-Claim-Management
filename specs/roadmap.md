@@ -28,7 +28,7 @@ _Goal:_ a signed-in user submits a claim with documents, and an event appears in
 | --- | --- | --- | --- | --- |
 | 010 | Sign-in and draft claims | Claims | [spec](features/010-sign-in-and-draft-claims/spec.md) | ✔️ |
 | 011 | Direct document upload with signed URLs | Claims | [spec](features/011-direct-document-upload/spec.md) | ✔️ |
-| 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | [spec](features/012-submit-claim/spec.md) | 🚧 |
+| 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | [spec](features/012-submit-claim/spec.md) | ✔️ |
 | 013 | List own claims, download documents | Claims | — | ⬜ |
 | 014 | Web app: sign in, form, upload, claim list | Web | — | ⬜ |
 

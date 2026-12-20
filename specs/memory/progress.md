@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 012-submit-claim
+
+**Done:** submitting checks the files and saves claim and event together; claims-worker sends the event to Kafka. Outages
+of Kafka, worker and storage tested. All criteria proven; numbers in `tasks.md`. Images can no longer contain old code.
+**Not done:** nobody handles the event yet, so claims stay `SUBMITTED` until 021 and 022.
+**Next:** spec for 013.
+**Blockers:** none
+
 ## 2026-12-20 — 011-direct-document-upload
 
 **Done:** claims-api returns signed upload addresses, also again for missing files. All criteria proven; numbers in `tasks.md`.

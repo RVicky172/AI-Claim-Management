@@ -6,13 +6,18 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
+from eventkit.events import Event
+from eventkit.outbox import add_event
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StringConstraints
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from claims_api import database, rules
 from claims_api.auth import Caller
-from claims_api.errors import Problem, not_found
-from claims_api.rules import ClaimStatus, ClaimType, ContentType
+from claims_api.errors import Problem, documents_missing, documents_wrong, not_found
+from claims_api.rules import ClaimStatus, ClaimType, ContentType, StoredFile
+from claims_api.storage import DocumentStorage
+
+SUBMITTED = "claim.submitted.v1"
 
 
 def _printable(value: str) -> str:
@@ -139,6 +144,64 @@ async def read_own_draft(engine: AsyncEngine, caller: Caller, claim_id: UUID) ->
     if claim.status is not ClaimStatus.DRAFT:
         raise Problem(409, "CLAIM_NOT_DRAFT", "This claim was already submitted")
     return claim
+
+
+async def submit_claim(
+    engine: AsyncEngine, storage: DocumentStorage, caller: Caller, claim_id: UUID, now: datetime
+) -> Claim:
+    """Check the files, then save the new status and the event together. Safe to repeat."""
+    claim = await read_own_claim(engine, caller, claim_id)
+    if claim.status is not ClaimStatus.DRAFT:
+        return claim
+    stored = await storage.look_at(claim_id, claim.documents)  # no database connection is held here
+    _check_files(claim.documents, stored)
+    async with engine.begin() as connection:
+        if await database.mark_submitted(connection, claim_id, now):  # of several requests at once, one gets here
+            await database.save_generations(connection, {key: file.generation for key, file in stored.items()})
+            await database.add_history(connection, claim_id, ClaimStatus.SUBMITTED, caller.user_id, now)
+            event = _submitted_event(claim, caller, stored, storage, now)
+            await add_event(connection, SUBMITTED, str(claim_id), event)
+        return await _load(connection, caller, claim_id)
+
+
+def _check_files(files: list[Document], stored: dict[UUID, StoredFile]) -> None:
+    """Documents are named by place, like wrong fields when a claim is created."""
+    missing = [i for i, f in enumerate(files) if f.document_id not in stored]
+    if missing:
+        raise documents_missing([{"field": f"documents.{i}", "message": "Not uploaded yet"} for i in missing])
+    wrong = [
+        i for i, f in enumerate(files) if not rules.is_as_declared(f.content_type, f.size_bytes, stored[f.document_id])
+    ]
+    if wrong:
+        message = "Size or content does not match the declared type"
+        raise documents_wrong([{"field": f"documents.{i}", "message": message} for i in wrong])
+
+
+def _submitted_event(
+    claim: Claim, caller: Caller, stored: dict[UUID, StoredFile], storage: DocumentStorage, now: datetime
+) -> Event:
+    """Only what adjudication needs: no description and no file names."""
+    data = {
+        "claim_id": str(claim.claim_id),
+        "claimant_id": caller.user_id,
+        "claim_type": claim.claim_type.value,
+        "provider_name": claim.provider_name,
+        "service_date": claim.service_date.isoformat(),
+        "amount_cents": claim.amount_cents,
+        "currency": claim.currency,
+        "submitted_at": now.isoformat(),
+        "documents": [
+            {
+                "document_id": str(f.document_id),
+                "uri": storage.address(rules.object_name(claim.claim_id, f.document_id)),
+                "generation": str(stored[f.document_id].generation),  # text, because it is too large for JavaScript
+                "content_type": f.content_type.value,
+                "size_bytes": f.size_bytes,
+            }
+            for f in claim.documents
+        ],
+    }
+    return Event(event_id=uuid4(), event_type=SUBMITTED, occurred_at=now, data=data)
 
 
 async def _load(connection: AsyncConnection, caller: Caller, claim_id: UUID) -> Claim:

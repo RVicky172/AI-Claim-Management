@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from claims_api.claims import NewClaim
-from claims_api.rules import is_future
+from claims_api.rules import ContentType, StoredFile, is_as_declared, is_future
 
 MIB = 1024 * 1024
 
@@ -108,3 +108,28 @@ def test_all_wrong_fields_are_reported_at_once() -> None:
 )
 def test_a_day_is_future_until_it_begins_somewhere(now: str, future: bool) -> None:
     assert is_future(date(2026, 12, 21), datetime.fromisoformat(now)) is future
+
+
+CONTENT = {
+    ContentType.PDF: b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n",
+    ContentType.PNG: b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR",
+    ContentType.JPEG: b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01",
+    "text": b"SYNTHETIC SAMPLE",
+    "shorter than the mark": b"%P",
+    "empty": b"",
+    "mark not at the start": b"\n%PDF-1.7",
+}
+
+
+@pytest.mark.parametrize("declared", ContentType)
+@pytest.mark.parametrize("content", CONTENT)
+def test_first_bytes_must_fit_the_declared_type(declared: ContentType, content: str) -> None:
+    stored = StoredFile(1538, declared, 1, CONTENT[content])
+    assert is_as_declared(declared, 1538, stored) is (declared == content)
+
+
+def test_stored_size_and_type_must_be_the_declared_ones() -> None:
+    pdf = CONTENT[ContentType.PDF]
+    assert is_as_declared(ContentType.PDF, 1538, StoredFile(1538, "application/pdf", 1, pdf))
+    assert not is_as_declared(ContentType.PDF, 1538, StoredFile(1539, "application/pdf", 1, pdf))
+    assert not is_as_declared(ContentType.PDF, 1538, StoredFile(1538, "image/png", 1, pdf))

@@ -21,6 +21,8 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 ## Local development
 
 - Run one copy of the system at a time: a service started alone and the full system use the same ports.
+- `uv sync` in a Dockerfile with a cache keeps the build of our own package until `pyproject.toml` changes, so the image
+  gets old code. `--refresh-package NAME` prevents it; a repository test checks that it is there.
 - `python scripts/check.py --fix` before the gate saves a round trip on formatting.
 - `docker compose up --wait` fails when a one-shot container exits, unless another service depends on it with
   `service_completed_successfully`.

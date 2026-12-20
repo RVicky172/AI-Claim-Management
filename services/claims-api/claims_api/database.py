@@ -22,6 +22,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     select,
+    update,
 )
 from sqlalchemy import insert as plain_insert
 from sqlalchemy.dialects.postgresql import insert
@@ -95,10 +96,10 @@ claim_history = Table(
 add_tables(metadata)
 
 
-def create_engine(url: str) -> AsyncEngine:
+def create_engine(url: str, connections: int = 4) -> AsyncEngine:
     return create_async_engine(
         url,
-        pool_size=4,  # the share of one instance, LLD 4.4
+        pool_size=connections,  # the share of one instance, LLD 4.4
         max_overflow=0,
         pool_timeout=10,
         pool_pre_ping=True,  # recovers by itself after the database was away
@@ -125,6 +126,23 @@ async def insert_documents(connection: AsyncConnection, claim_id: UUID, files: l
         place = {"id": document_id, "claim_id": claim_id, "position": position}
         rows.append({**file, **place, "object_name": object_name(claim_id, document_id)})
     await connection.execute(plain_insert(documents), rows)
+
+
+async def mark_submitted(connection: AsyncConnection, claim_id: UUID, at: datetime) -> bool:
+    """False if the claim is no longer a draft: another request was faster."""
+    result = await connection.execute(
+        update(claims)
+        .where(claims.c.id == claim_id, claims.c.status == ClaimStatus.DRAFT)
+        .values(status=ClaimStatus.SUBMITTED, submitted_at=at)
+        .returning(claims.c.id)
+    )
+    return result.first() is not None
+
+
+async def save_generations(connection: AsyncConnection, generations: dict[UUID, int]) -> None:
+    """Remember which version of each file was checked."""
+    for document_id, generation in generations.items():
+        await connection.execute(update(documents).where(documents.c.id == document_id).values(generation=generation))
 
 
 async def add_history(

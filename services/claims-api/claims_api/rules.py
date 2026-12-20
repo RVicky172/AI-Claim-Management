@@ -1,5 +1,6 @@
 """Claim states and limits. No database, no network."""
 
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from enum import StrEnum
 from uuid import UUID
@@ -33,6 +34,31 @@ class ContentType(StrEnum):
     PDF = "application/pdf"
     JPEG = "image/jpeg"
     PNG = "image/png"
+
+
+FIRST_BYTES = {
+    ContentType.PDF: b"%PDF-",
+    ContentType.PNG: b"\x89PNG\r\n\x1a\n",
+    ContentType.JPEG: b"\xff\xd8\xff",
+}
+
+
+@dataclass(frozen=True)
+class StoredFile:
+    """What Cloud Storage says about a file. `generation` is its exact version."""
+
+    size_bytes: int
+    content_type: str
+    generation: int
+    first_bytes: bytes
+
+
+def is_as_declared(content_type: ContentType, size_bytes: int, stored: StoredFile) -> bool:
+    return (
+        stored.size_bytes == size_bytes
+        and stored.content_type == content_type
+        and stored.first_bytes.startswith(FIRST_BYTES[content_type])
+    )
 
 
 def is_future(day: date, now: datetime) -> bool:

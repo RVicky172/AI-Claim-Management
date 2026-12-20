@@ -1,9 +1,10 @@
-"""Cloud Storage: upload addresses, and which documents have arrived. File bytes never pass through this service."""
+"""Cloud Storage: upload addresses, and facts about files that have arrived. Whole files never pass through here."""
 
 import asyncio
 import logging
-from collections.abc import Callable, Iterable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -20,11 +21,12 @@ from google.auth.transport.requests import Request
 from google.cloud import storage
 
 from claims_api.errors import storage_unavailable
-from claims_api.rules import object_name
+from claims_api.rules import StoredFile, object_name
 from claims_api.settings import Settings
 
 VALID_FOR = timedelta(minutes=10)
 CALL_SECONDS = 3  # one network call
+LOOK_AT_BYTES = 16  # of each file, enough to recognise its type
 REQUEST_SECONDS = 4  # all calls for one request, waiting for a thread included
 
 log = logging.getLogger(__name__)
@@ -102,20 +104,46 @@ class DocumentStorage:
 
     async def missing_uploads(self, claim_id: UUID, files: Iterable[File], *, is_new: bool = False) -> list[Upload]:
         """One address for each file that has not arrived. A new claim has no files, so storage is not asked."""
-        run = partial(asyncio.get_running_loop().run_in_executor, self._threads)
+        async with self._limited() as run:
+            arrived = {} if is_new else await run(self._arrived, claim_id)
+            missing = [f for f in files if object_name(claim_id, f.document_id) not in arrived]
+            return list(await asyncio.gather(*[run(self.sign_upload, claim_id, f) for f in missing]))
+
+    async def look_at(self, claim_id: UUID, files: Iterable[File]) -> dict[UUID, StoredFile]:
+        """Facts about each file. One that has not arrived is missing in the answer."""
+        async with self._limited() as run:
+            arrived = await run(self._arrived, claim_id)
+            names = {f.document_id: object_name(claim_id, f.document_id) for f in files}
+            there = {document_id: arrived[name] for document_id, name in names.items() if name in arrived}
+            facts = await asyncio.gather(*[run(self._facts, blob) for blob in there.values()])
+            return dict(zip(there, facts, strict=True))
+
+    @asynccontextmanager
+    async def _limited(self) -> AsyncIterator[Callable[..., Awaitable[Any]]]:
+        """Gives a function that runs calls in the storage threads. Any failure or delay becomes the same answer."""
         try:
             async with asyncio.timeout(REQUEST_SECONDS):
-                arrived = set() if is_new else await run(self._arrived, claim_id)
-                missing = [f for f in files if object_name(claim_id, f.document_id) not in arrived]
-                return list(await asyncio.gather(*[run(self.sign_upload, claim_id, f) for f in missing]))
+                yield partial(asyncio.get_running_loop().run_in_executor, self._threads)
         except Exception as error:
             # Only the kind of error: its text can contain the address.
             log.error("storage_unavailable", extra={"error": type(error).__name__})
             raise storage_unavailable() from None
 
-    def _arrived(self, claim_id: UUID) -> set[str]:
+    def _arrived(self, claim_id: UUID) -> dict[str, storage.Blob]:
         found = self._client.list_blobs(self._bucket, prefix=f"claims/{claim_id}/", timeout=CALL_SECONDS, retry=None)
-        return {blob.name for blob in found}
+        return {blob.name: blob for blob in found}
+
+    def _facts(self, blob: storage.Blob) -> StoredFile:
+        first = b""
+        if blob.size:  # asking for the first bytes of an empty file is an error
+            exact = self._bucket.blob(blob.name, generation=blob.generation)
+            first = exact.download_as_bytes(
+                start=0, end=LOOK_AT_BYTES - 1, timeout=CALL_SECONDS, retry=None, checksum=None
+            )
+        return StoredFile(blob.size, blob.content_type, int(blob.generation), first)
+
+    def address(self, name: str) -> str:
+        return f"gs://{self._bucket.name}/{name}"
 
     def sign_upload(self, claim_id: UUID, file: File) -> Upload:
         content_type = str(file.content_type)

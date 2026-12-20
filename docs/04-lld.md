@@ -47,8 +47,8 @@ set status directly.
    - `x-goog-content-length-range: n,n`: Cloud Storage refuses any size other than the declared `n` bytes
    - `x-goog-if-generation-match: 0`: the object can be created once and never replaced. After a wrong upload the
      claimant starts a new claim.
-3. On submit the API reads each object's metadata and its first bytes. It checks size, total size and file signature
-   (`%PDF-`, PNG or JPEG), then saves the object's **generation**, which is its exact version.
+3. On submit the API reads each object's metadata and its first 16 bytes. It checks size, total size and file signature
+   (`%PDF-`, PNG or JPEG, at the very start), then saves the object's **generation**, which is its exact version.
 
 Signing in Cloud Run uses the service's identity through the IAM API, so no key file exists. Drafts never submitted,
 and all demo documents, are deleted by a 30-day bucket rule.

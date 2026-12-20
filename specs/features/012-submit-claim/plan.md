@@ -54,7 +54,7 @@ reach the claimant.
 | `…/worker.py` | new | Start and stop of claims-worker |
 | `services/claims-api/tests/` | new, modify | Tests below |
 | `compose.yaml` | modify | Container `claims-worker` |
-| `tests/e2e/test_submit.py` | new | From the form to Kafka, with outages |
+| `tests/e2e/test_submit.py`, `claims_client.py`, `conftest.py` | new | From the form to Kafka, with outages; shared helpers |
 | `services/claims-api/README.md`, `docs/04-lld.md` | modify | Worker, settings, first bytes |
 
 No table changes: `submitted_at`, `generation` and `outbox` exist since 010. No new library.
@@ -109,7 +109,7 @@ async def mark_submitted(connection, claim_id: UUID, now: datetime) -> bool: ...
 | --- | --- | --- |
 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8 | `tests/integration/test_submit.py` | integration |
 | AC-6 | `tests/test_rules.py`: each type against each other; `test_submit.py` with real files | unit, integration |
-| AC-9 | `test_submit.py`: a counting proxy between API and stand-in, 5 MiB file | integration |
+| AC-9 | `test_submit.py`: size of every answer from storage, 5 MiB file | integration |
 | AC-10 | `test_submit.py`: failure after each of the four writes | integration |
 | AC-11 | `test_submit.py`: outbox row against the schema, searched for private values | integration |
 | AC-12, AC-13 | `tests/e2e/test_submit.py`: reads Kafka | e2e |

@@ -66,6 +66,21 @@ async def renew_upload_urls(
     return Uploads(uploads=await storage.missing_uploads(claim_id, claim.documents))
 
 
+@router.post(
+    "/v1/claims/{claim_id}/submit",
+    operation_id="submitClaim",
+    tags=["claims"],
+    status_code=202,
+    response_model_exclude_none=True,
+)
+async def submit_claim(
+    request: Request, claim_id: UUID, caller: Annotated[Caller, Depends(allowed("claim:submit-own"))]
+) -> Claim:
+    request.scope["claim_id"] = str(claim_id)
+    state = request.app.state
+    return await claims.submit_claim(state.engine, state.storage, caller, claim_id, datetime.now(UTC))
+
+
 @router.get("/health/live", operation_id="live", tags=["operations"])
 @public
 async def live() -> dict[str, str]:

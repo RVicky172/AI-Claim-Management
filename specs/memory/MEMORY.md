@@ -5,11 +5,12 @@
 ## Current State (2026-12-20)
 
 - **Phase:** 1 (Submit a claim). Phase 0 lacks only 002, continuous integration.
-- **Active feature:** `012-submit-claim` (In Progress). 000, 001, 010 and 011 are Implemented.
-- **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api with sign-in, drafts and upload;
+- **Active feature:** none. 000, 001, 010, 011 and 012 are Implemented.
+- **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api with sign-in, drafts, upload
+  and submit, and claims-worker sending events;
   adjudicator, ai-agent and web are skeletons.
 - **Branch:** `feature/claims-reimbursement-gcp-redesign`. No Google Cloud resources have been created.
-- **Next step:** `/spec-implement 012`, next unchecked task.
+- **Next step:** `/spec-new 013`, list own claims and download documents.
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none
 

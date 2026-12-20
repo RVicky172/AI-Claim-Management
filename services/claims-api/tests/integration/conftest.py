@@ -220,7 +220,7 @@ async def app(postgres: Postgres, storage: Storage, token: MakeToken) -> AsyncIt
     settings = Settings(postgres.url, PROJECT, (WEBSITE,), BUCKET, storage.url, storage.url)
     app = create_app(settings, NoIdentity())
     async with app.state.engine.begin() as connection:
-        await connection.execute(text("TRUNCATE claims, documents, claim_history"))
+        await connection.execute(text("TRUNCATE claims, documents, claim_history, outbox"))
     yield app
     app.state.storage.close()
     await app.state.engine.dispose()
@@ -232,6 +232,20 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     hooks: Any = {"response": [matches_contract]}
     async with httpx.AsyncClient(transport=transport, base_url="http://test", event_hooks=hooks) as client:
         yield client
+
+
+FIRST_BYTES = {"application/pdf": b"%PDF-1.7\n", "image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff\xe0"}
+
+
+async def send_file(upload: dict[str, Any], content: bytes | None = None, **headers: str) -> None:
+    """What the browser does. Without `content`, a file of the declared size that starts as it should."""
+    if content is None:
+        size = int(upload["headers"]["x-goog-content-length-range"].split(",")[0])
+        content = FIRST_BYTES[upload["headers"]["Content-Type"]].ljust(size, b"x")[:size]
+    async with httpx.AsyncClient() as browser:
+        sent = {**upload["headers"], **headers}
+        response = await browser.request(upload["method"], upload["url"], content=content, headers=sent)
+    assert response.status_code == 200
 
 
 @dataclass
@@ -249,6 +263,22 @@ class Api:
 
     async def renew(self, user: str, claim_id: object, **content: Any) -> httpx.Response:
         return await self.client.post(f"/v1/claims/{claim_id}/upload-urls", headers=self.headers(user, **content))
+
+    async def submit(self, user: str, claim_id: object, **content: Any) -> httpx.Response:
+        headers = self.headers(user, **content)
+        return await self.client.post(f"/v1/claims/{claim_id}/submit", headers=headers)
+
+    async def ready_draft(self, user: str = "claimant", **change: Any) -> dict[str, Any]:
+        """A draft whose files have all arrived."""
+        created: dict[str, Any] = (await self.create(user, **change)).json()
+        for upload in created["uploads"]:
+            await send_file(upload)
+        claim: dict[str, Any] = created["claim"]
+        return claim
+
+    async def rows(self, query: str) -> list[Any]:
+        async with self.app.state.engine.connect() as connection:
+            return list((await connection.execute(text(query))).all())
 
     async def count(self, table: str) -> int:
         async with self.app.state.engine.connect() as connection:
