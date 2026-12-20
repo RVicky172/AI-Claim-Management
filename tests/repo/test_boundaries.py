@@ -20,12 +20,11 @@ def violations(root: Path) -> list[str]:
     owners = {
         package.name: service
         for service in (root / "services").iterdir()
-        if (service / "src").is_dir()
-        for package in (service / "src").iterdir()
-        if package.is_dir() and package.name not in SKIP
+        for package in service.iterdir()
+        if (package / "__init__.py").is_file()
     }
     found = []
-    for project in [*(root / "services").iterdir(), *(root / "libs").iterdir()]:
+    for project in [*(root / "services").iterdir(), *(root / "shared").iterdir()]:
         for file in project.rglob("*.py"):
             if SKIP & set(file.parts):
                 continue
@@ -44,10 +43,11 @@ def test_a_violation_is_found(tmp_path):
         ("one", "one", "import os\n"),
         ("two", "two", "def run():\n    from one.domain import rules\n"),
     ):
-        folder = tmp_path / "services" / service / "src" / package
+        folder = tmp_path / "services" / service / package
         folder.mkdir(parents=True)
+        (folder / "__init__.py").touch()
         (folder / "main.py").write_text(code, encoding="utf-8")
-    library = tmp_path / "libs" / "shared"
+    library = tmp_path / "shared" / "library"
     library.mkdir(parents=True)
     (library / "core.py").write_text("import two\n", encoding="utf-8")
-    assert violations(tmp_path) == ["services/two/src/two/main.py imports one", "libs/shared/core.py imports two"]
+    assert violations(tmp_path) == ["services/two/two/main.py imports one", "shared/library/core.py imports two"]

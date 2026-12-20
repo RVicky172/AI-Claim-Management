@@ -27,7 +27,7 @@ def bad_names(files: list[Path]) -> list[str]:
 
 
 def test_sample_names_are_generic(root):
-    files = [*(root / "samples/claims").rglob("*.json"), *(root / "contracts/events/examples").glob("*.json")]
+    files = [*(root / "tests/samples").rglob("*.json"), *(root / "shared/contracts/events/examples").glob("*.json")]
     assert len(files) >= 10
     assert bad_names(files) == []
 

@@ -1,7 +1,7 @@
 # Claims Reimbursement Platform — Tech Stack
 
 > Approved technologies. Adding or replacing anything here requires updating this file and logging the
-> decision in `memory/decisions.md` (Constitution III).
+> decision in `specs/memory/decisions.md` (Constitution III).
 
 **Last updated:** 2026-12-20. Exact versions are pinned in each service's lockfile when the service is created.
 
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | Backend language | Python 3.13, `asyncio` | Requested; 3.13 has wide library support |
 | API | FastAPI, Uvicorn, Pydantic | Async; creates OpenAPI |
-| Kafka client | `confluent-kafka`, through `libs/eventkit` | Used in Google's own Managed Kafka examples. Its async producer cannot send headers, so eventkit runs the normal client in threads. |
+| Kafka client | `confluent-kafka`, through `shared/eventkit` | Used in Google's own Managed Kafka examples. Its async producer cannot send headers, so eventkit runs the normal client in threads. |
 | Google sign-in for Kafka | `google-auth` with `requests` | Official |
 | Database access | SQLAlchemy (async) with `asyncpg`; Alembic | Async, explicit transactions, migrations |
 | HTTP client | `httpx` | Async |
@@ -42,7 +42,7 @@
 | --- | --- |
 | Python packages | `uv`, one project and lockfile per service |
 | Lint and format | Ruff (Python), Biome (web) |
-| Types | mypy (strict in `domain/` and `application/`), TypeScript |
+| Types | mypy (strict), TypeScript |
 | Tests | pytest, pytest-asyncio, Testcontainers; Vitest; Playwright; k6 |
 | Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`) |
 | CI/CD | GitHub Actions |

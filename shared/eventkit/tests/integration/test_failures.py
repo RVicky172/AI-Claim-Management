@@ -14,7 +14,7 @@ from eventkit.events import Event, PermanentError
 
 from .conftest import Bench, payload, until
 
-SCHEMA = Path(__file__).resolve().parents[4] / "contracts/events/claims.dead-letter.v1.schema.json"
+SCHEMA = Path(__file__).resolve().parents[4] / "shared/contracts/events/claims.dead-letter.v1.schema.json"
 
 
 async def accept(_: Event) -> None:

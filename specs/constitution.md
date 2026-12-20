@@ -17,7 +17,7 @@ A claims reimbursement system on Google Cloud: people submit a claim with docume
 
 No feature code is written without an approved spec in `specs/features/NNN-name/`.
 The flow is always **Specify → Plan → Tasks → Implement → Verify** (see `workflow.md`).
-Bug fixes and refactors that do not change behavior may skip the spec but must still be logged in `memory/progress.md`.
+Bug fixes and refactors that do not change behavior may skip the spec but must still be logged in `specs/memory/progress.md`.
 
 ### II. Test-Gated Delivery
 
@@ -30,18 +30,18 @@ Bug fixes and refactors that do not change behavior may skip the spec but must s
 
 - Prefer the platform and small in-house helpers over new libraries.
 - Adding a runtime dependency requires a justification in `specs/tech-stack.md` (size, license, why not
-  hand-rolled) and a `memory/decisions.md` entry.
+  hand-rolled) and a `specs/memory/decisions.md` entry.
 - YAGNI: build what the current roadmap phase needs, nothing more.
 
 ### IV. Memory Is Maintained
 
-- Agents and humans keep `memory/` current: decisions, progress, and learnings (see `memory-management.md`).
+- Agents and humans keep `specs/memory/` current: decisions, progress, and learnings (see `memory-management.md`).
 - A session that changes direction or discovers a pitfall records it before ending.
 
 ### V. Services Are Independent
 
 - A service never imports another service's code or reads its database.
-- Services meet only in `contracts/`. The contract changes first; v1 changes stay backward compatible.
+- Services meet only in `shared/contracts/`. The contract changes first; v1 changes stay backward compatible.
 - Every backend service can be built, tested, deployed and rolled back alone.
 
 ### VI. Events Are Never Lost and Safe to Repeat
@@ -83,16 +83,16 @@ A feature is **Done** when all are true:
 2. `python scripts/check.py` passes (the fast gate: typecheck, lint, unit tests — whatever the project has).
 3. `python scripts/check.py --e2e` passes.
 4. `docker compose build` succeeds.
-5. `memory/progress.md`, `memory/MEMORY.md` and `specs/roadmap.md` are updated.
+5. `specs/memory/progress.md`, `specs/memory/MEMORY.md` and `specs/roadmap.md` are updated.
 
 Also, where the feature touches them:
 
 - Contract tests pass for every producer and consumer of a changed contract.
-- The sample scenarios in `samples/claims/` give their expected outcomes (from feature 022 on).
+- The sample scenarios in `tests/samples/` give their expected outcomes (from feature 022 on).
 - New cloud resources are in `infra/gcloud/`, and the cost table in `docs/03-hld.md` is still right.
 
 ## Governance & Amendments
 
 - This constitution supersedes all other docs. Conflicts are resolved in its favor.
 - Amend by editing this file in a dedicated change: bump the version (MAJOR = principle removed/redefined,
-  MINOR = principle added, PATCH = wording), and record the reason in `memory/decisions.md`.
+  MINOR = principle added, PATCH = wording), and record the reason in `specs/memory/decisions.md`.

@@ -13,7 +13,7 @@ the Firebase Auth emulator, included by the root file. Two one-shot containers p
 **§3 Users.** `setup` reads `.local/users.json`, or writes it with random passwords. It then loads the users into the
 emulator with fixed IDs. The emulator keeps nothing, so this runs on every start, and IDs stay the same.
 
-**§4 eventkit.** A library in `libs/eventkit`, used as a path dependency. Images get it through a named extra build context.
+**§4 eventkit.** A library in `shared/eventkit`, used as a path dependency. Images get it through a named extra build context.
 
 | Module | Content |
 | --- | --- |
@@ -42,7 +42,7 @@ used; it looks every 0.5 seconds.
 | File | Change | Purpose |
 | --- | --- | --- |
 | `infra/local/` | new | Compose file, init script, setup script, emulator image, list of gaps |
-| `libs/eventkit/` | new | The library, unit and integration tests |
+| `shared/eventkit/` | new | The library, unit and integration tests |
 | `services/adjudicator/` | modify | Uses eventkit for logs; Dockerfile and Compose get the extra build context |
 | `compose.yaml`, `.gitignore` | modify | Include; ignore `.local/` |
 | `tests/e2e/test_platform.py` | new | AC-2 to AC-5, AC-7 |
@@ -80,10 +80,10 @@ Ports on 127.0.0.1: PostgreSQL 5432, Kafka 9092, storage 4443, sign-in 9099, Kaf
 | AC-1, AC-6 | Timed start; `down`, `down -v` | manual |
 | AC-2 to AC-5, AC-7 | `tests/e2e/test_platform.py` | e2e |
 | AC-8 | `infra/local/README.md` | review |
-| AC-9 to AC-12 | `libs/eventkit/tests/integration/test_outbox.py` | integration |
-| AC-13 to AC-16, AC-22 to AC-24 | `libs/eventkit/tests/integration/test_consumer.py`, `test_failures.py` | integration |
-| AC-17, AC-21 | `libs/eventkit/tests/integration/test_flow.py` | integration |
-| AC-18 | `libs/eventkit/tests/unit/test_settings.py` | unit |
+| AC-9 to AC-12 | `shared/eventkit/tests/integration/test_outbox.py` | integration |
+| AC-13 to AC-16, AC-22 to AC-24 | `shared/eventkit/tests/integration/test_consumer.py`, `test_failures.py` | integration |
+| AC-17, AC-21 | `shared/eventkit/tests/integration/test_flow.py` | integration |
+| AC-18 | `shared/eventkit/tests/unit/test_settings.py` | unit |
 | AC-19 | `tests/repo/test_library.py` | unit |
 | AC-20 | `tests/e2e/test_skeleton.py`, image size | e2e, manual |
 

@@ -9,8 +9,8 @@ that. Why it works this way: [failure handling](../../docs/08-failure-handling.m
 ## Add it to a service
 
 1. In `pyproject.toml`: `dependencies = ["eventkit"]` and
-   `[tool.uv.sources] eventkit = { path = "../../libs/eventkit", editable = true }`
-2. Copy the `eventkit` lines from the adjudicator's `Dockerfile` and `compose.yaml`.
+   `[tool.uv.sources] eventkit = { path = "../../shared/eventkit", editable = true }`
+2. Copy the `eventkit` lines of the adjudicator: from its `Dockerfile` and from the root `compose.yaml`.
 3. Before the first migration: `add_tables(my_metadata)`. This adds `outbox`, `processed_events` and `failed_events`.
 
 | Variable | Value |

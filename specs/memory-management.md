@@ -10,14 +10,14 @@ the last session stopped.
 | ------------------------- | ---------------------------------------------------------- | ------------------------------ | ---------------------------- | ---------------- |
 | **Rules**                 | `CLAUDE.md`, `specs/constitution.md`                       | How to work; non-negotiables   | Humans (agent proposes)      | Yes              |
 | **Specs**                 | `specs/`                                                   | What to build and why          | Agent drafts, humans approve | Yes              |
-| **Project memory**        | `memory/`                                                  | Decisions, progress, learnings | Agent + humans               | Yes              |
+| **Project memory**        | `specs/memory/`                                                  | Decisions, progress, learnings | Agent + humans               | Yes              |
 | **Personal agent memory** | the agent's per-user memory (e.g. Claude Code auto-memory) | One user's preferences         | The agent                    | No (per-machine) |
 | **Session context**       | The conversation                                           | One session only               | —                            | No               |
 
-Rule of thumb: if the **next agent on a different machine** would need it, it belongs in `memory/` or `specs/`,
+Rule of thumb: if the **next agent on a different machine** would need it, it belongs in `specs/memory/` or `specs/`,
 not in personal memory.
 
-## The `memory/` Folder
+## The `specs/memory/` Folder
 
 | File           | Purpose                                                                            | Write when…                                                  |
 | -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -30,7 +30,7 @@ not in personal memory.
 
 **Start of session**
 
-1. Read `CLAUDE.md` → `memory/MEMORY.md` → latest entry in `memory/progress.md`.
+1. Read `CLAUDE.md` → `specs/memory/MEMORY.md` → latest entry in `specs/memory/progress.md`.
 2. Open the active feature folder named in `MEMORY.md` and find the next unchecked task.
 
 **During the session**
@@ -48,7 +48,7 @@ not in personal memory.
 
 - **Don't duplicate.** Don't copy code or git history into memory; link to files/specs instead.
 - **Keep it true.** If a memory entry turns out to be wrong, fix or delete it — stale memory is worse than none.
-- **Keep it short.** `MEMORY.md` ≤ 40 lines. Move `progress.md` entries older than ~30 sessions into `memory/archive/`.
+- **Keep it short.** `MEMORY.md` ≤ 40 lines. Move `progress.md` entries older than ~30 sessions into `specs/memory/archive/`.
 - **Absolute dates** (`2026-10-04`), never "yesterday" or "last week".
 - **Decisions are append-only.** Supersede an old decision with a new entry that references it; don't rewrite history.
 - **No secrets** in any memory file.

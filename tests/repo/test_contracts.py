@@ -19,14 +19,14 @@ def load(path):
 
 
 def test_openapi_files_are_valid(root):
-    files = sorted((root / "contracts/openapi").glob("*.yaml"))
+    files = sorted((root / "shared/contracts/openapi").glob("*.yaml"))
     assert files
     for file in files:
         validate(yaml.safe_load(file.read_text(encoding="utf-8")))
 
 
 def test_every_event_has_a_valid_example(root):
-    schemas = sorted((root / "contracts/events").glob("*.schema.json"))
+    schemas = sorted((root / "shared/contracts/events").glob("*.schema.json"))
     assert schemas
     for file in schemas:
         name = file.name.removesuffix(".schema.json")
@@ -45,7 +45,7 @@ def test_every_event_has_a_valid_example(root):
     ],
 )
 def test_a_broken_example_is_rejected(root, change):
-    events = root / "contracts/events"
+    events = root / "shared/contracts/events"
     example = copy.deepcopy(load(events / "examples/claim.submitted.v1.json"))
     change(example)
     assert list(validator(load(events / "claim.submitted.v1.schema.json")).iter_errors(example))

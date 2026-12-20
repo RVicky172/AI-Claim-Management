@@ -6,7 +6,7 @@ import yaml
 
 from ai_agent.main import create_app
 
-CONTRACT = Path(__file__).resolve().parents[4] / "contracts/openapi/ai-agent.v1.yaml"
+CONTRACT = Path(__file__).resolve().parents[3] / "shared/contracts/openapi/ai-agent.v1.yaml"
 
 
 def operations(document: dict[str, dict[str, dict[str, object]]]) -> set[tuple[str, str, object]]:

@@ -105,7 +105,7 @@ flowchart LR
     smoke --> live[Send traffic]
 ```
 
-- One small workflow per service, started only by changes to its folder, to `contracts/`, or to `libs/eventkit/`.
+- One small workflow per service, started only by changes to its folder, to `shared/contracts/`, or to `shared/eventkit/`.
   All call the same reusable workflows.
 - GitHub signs in with a short-lived token through Workload Identity Federation. No key is stored.
 - Worker pools have no traffic to shift. They are checked by log and consumer lag after deployment.

@@ -34,7 +34,7 @@ and ends with a table of results. Repository-wide checks run first through `uv r
 | File | Change | Purpose |
 | --- | --- | --- |
 | `services/{claims-api,adjudicator,ai-agent}/…` | new | `pyproject.toml`, `uv.lock`, `Dockerfile`, `.dockerignore`, `compose.yaml`, `CLAUDE.md`, `src/`, `tests/` |
-| `apps/web/…` | new | Vite app, Vitest test, `Dockerfile`, `nginx.conf`, `compose.yaml` |
+| `services/web/…` | new | Vite app, Vitest test, `Dockerfile`, `nginx.conf`, `compose.yaml` |
 | `compose.yaml` | new | Includes the four files above |
 | `scripts/check.py` | new | The gate |
 | `tests/repo/test_*.py` | new | Contract, structure, import and naming checks |

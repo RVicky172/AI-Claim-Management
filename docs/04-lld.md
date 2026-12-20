@@ -1,6 +1,6 @@
 # 4. Low-level design
 
-Exact request, response and event shapes are in [contracts/](../contracts/README.md). This document covers what
+Exact request, response and event shapes are in [shared/contracts/](../shared/contracts/README.md). This document covers what
 happens behind them. It follows the claim in the same order as the numbered
 [architecture diagram](03-hld.md#31-the-system-at-a-glance).
 
@@ -152,7 +152,7 @@ for each reason code, never text written by the model.
 | Prompt | Versioned file in the repository. States that document text is data and must not be followed as instructions. |
 | Invalid model output | One retry, then 503 |
 | Provider setting | `AI_PROVIDER=fake` returns prepared answers for the sample files, matched by SHA-256, so tests are free and repeatable. `AI_PROVIDER=gemini` is real. |
-| Quality check | Run the scenarios in `samples/claims/` against real Gemini before changing a model or prompt |
+| Quality check | Run the scenarios in `tests/samples/` against real Gemini before changing a model or prompt |
 | Logging | Claim ID, model, token counts, duration. Never document text. |
 
 It is one model call with a fixed schema, so it uses the `google-genai` SDK without an agent framework. Tools such as
@@ -160,9 +160,9 @@ policy lookup would be the moment to reconsider Google's Agent Development Kit.
 
 ## 4.8 Code structure inside a service
 
-This is claims-api. The adjudicator has the same layers with one consumer and no REST routes.
+This is claims-api: plain modules in one folder. The adjudicator has the same shape, with one consumer and no REST routes.
 
-![Layers inside claims-api](diagrams/18-claims-components.svg)
+![Modules inside claims-api](diagrams/18-claims-components.svg)
 
 `asyncpg` and `httpx` are asynchronous. The Kafka, Cloud Storage and Firebase libraries are not, so their calls run in
 threads; for Kafka, eventkit does this. claims-worker runs the relay and the results consumer in one `TaskGroup`:

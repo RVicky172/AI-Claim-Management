@@ -19,7 +19,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "eventkit", editable = "../../libs/eventkit" }]
+requires-dist = [{ name = "eventkit", editable = "../../shared/eventkit" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -257,7 +257,7 @@ wheels = [
 [[package]]
 name = "eventkit"
 version = "0.1.0"
-source = { editable = "../../libs/eventkit" }
+source = { editable = "../../shared/eventkit" }
 dependencies = [
     { name = "asyncpg" },
     { name = "confluent-kafka" },

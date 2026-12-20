@@ -1,14 +1,14 @@
 # Testing Strategy
 
-> Unit, contract, integration and end-to-end layers exist. `libs/eventkit/tests/integration` is the example to copy for
+> Unit, contract, integration and end-to-end layers exist. `shared/eventkit/tests/integration` is the example to copy for
 > tests that stop Kafka or PostgreSQL.
 
 ## Test Layers
 
 | Layer | Tool | Location | What it covers | Command |
 | --- | --- | --- | --- | --- |
-| Unit | pytest, Vitest | `<service>/tests/unit` | Rules, states, use cases with fakes | `python scripts/check.py --unit` |
-| Contract | pytest, `jsonschema` | `<service>/tests/contract` | The service's models match `contracts/` and its examples | `python scripts/check.py <service>` |
+| Unit | pytest, Vitest | `<service>/tests` | Rules, states, actions with fakes | `python scripts/check.py <service>` |
+| Contract | pytest, `jsonschema` | `<service>/tests/test_openapi.py` and similar | The service's models match `shared/contracts/` and its examples | The same |
 | Integration | pytest, Testcontainers | `<service>/tests/integration` | Real PostgreSQL, Kafka and storage emulator for one service | `python scripts/check.py <service> --integration` |
 | End to end | pytest, Playwright | `tests/e2e` | Sample claims through the running system | `python scripts/check.py --e2e` |
 | AI evaluation | pytest | `services/ai-agent/evals` | Real Gemini on sample claims. Costs money; run by hand before a model or prompt change. | Defined in feature 020 |
@@ -25,4 +25,4 @@
 6. **Every rule in `docs/04-lld.md` 4.6 has a test on each side of its limit** (180 and 181 days; 0.79 and 0.80;
    $1,000.00 and $1,000.01).
 7. **Automated tests never call real Gemini or Google Cloud.** They use the fake provider and emulators.
-8. **Regenerate the sample documents before end-to-end tests.** Their dates go stale (`samples/README.md`).
+8. **Regenerate the sample documents before end-to-end tests.** Their dates go stale (`tests/samples/README.md`).

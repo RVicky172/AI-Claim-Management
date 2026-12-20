@@ -2,13 +2,13 @@
 FROM python:3.13-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
-# The same folders as in the repository, because pyproject.toml points to ../../libs/eventkit.
-COPY --from=eventkit . /repo/libs/eventkit
+# The same folders as in the repository, because pyproject.toml points to ../../shared/eventkit.
+COPY --from=eventkit . /repo/shared/eventkit
 WORKDIR /repo/services/adjudicator
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project --no-editable
-COPY src src
+COPY adjudicator adjudicator
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
 
 FROM python:3.13-slim

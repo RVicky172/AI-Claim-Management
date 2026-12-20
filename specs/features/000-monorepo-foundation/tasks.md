@@ -20,7 +20,7 @@ Legend: `[P]` = can run in parallel with the previous task. Each task lists file
       **Result (2026-12-20):** same shape as claims-api.
 - [x] **T023** `[P]` — adjudicator skeleton · files: `services/adjudicator/` · test: `tests/unit/test_service.py`
       **Result (2026-12-20):** lint caught blocking file calls in async code; moved to `asyncio.to_thread`.
-- [x] **T024** `[P]` — Web skeleton · files: `apps/web/` · test: `src/App.test.tsx`
+- [x] **T024** `[P]` — Web skeleton · files: `services/web/` · test: `src/App.test.tsx`
       **Result (2026-12-20):** Biome added for lint and format (D-011). Page opened in Chrome with no console errors.
 
 ## Integration

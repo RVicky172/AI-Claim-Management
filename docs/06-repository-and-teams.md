@@ -1,93 +1,103 @@
 # 6. Repository structure and team ownership
 
-One repository, independent services. Each service folder is complete in itself: a team can open only that folder,
-build it, test it, deploy it and, later, move it to its own repository.
+One repository, independent services. A team can build, test and deploy its service without touching another one.
 
-## 6.1 Target layout
+## 6.1 Structure
 
-```
+```text
 claims-data-uploader/
-├── contracts/                  Shared API and event definitions. The only meeting point.
-│   ├── openapi/
-│   └── events/                 JSON Schemas + examples
-├── services/
-│   ├── claims-api/             Claims team
-│   │   ├── src/claims_api/
-│   │   │   ├── api/            Routes, request models, authentication
-│   │   │   ├── application/    Use cases: create, submit, apply outcome
-│   │   │   ├── domain/         Claim states and rules. No I/O.
-│   │   │   ├── adapters/       SQL, Cloud Storage, Firebase
-│   │   │   ├── main.py         API entry point
-│   │   │   └── worker.py       Outbox relay + results consumer entry point
-│   │   ├── migrations/         Alembic, for this service's database only
-│   │   ├── tests/              unit/ contract/ integration/
-│   │   ├── pyproject.toml      Own dependencies
-│   │   ├── uv.lock             Own versions
-│   │   ├── Dockerfile
-│   │   ├── compose.yaml        This service + only what it needs
-│   │   ├── CLAUDE.md           Service-specific rules for AI agents
-│   │   └── README.md           Purpose, owner, how to run
-│   ├── adjudicator/            Adjudication team. Same shape.
-│   └── ai-agent/               AI team. Same shape, plus prompts/ and evals/, no migrations.
-├── apps/
-│   └── web/                    Web team. React, TypeScript, Vite. src/features/{auth,claims,reviews}
-├── libs/
-│   └── eventkit/               Small Python library: Kafka sign-in, consumer loop, outbox, JSON logs
-├── infra/                      Platform team
-│   ├── gcloud/                 Cloud scripts
-│   └── local/                  Emulator images and setup
-├── tests/
-│   ├── e2e/                    Whole system, through public interfaces only
-│   └── load/                   k6
-├── samples/claims/             Fictional documents with expected outcomes
-├── scripts/                    check.py, document generator
-├── docs/  specs/  memory/      Design, feature specs, project memory
-├── .github/workflows/          One per service + reusable ones
-└── compose.yaml                Includes every service's compose.yaml
+├── services/         Everything that runs. One folder, one image, one team.
+│   ├── web/              React website
+│   ├── claims-api/       Public API, and the worker that talks to Kafka
+│   ├── adjudicator/      Decides claims
+│   └── ai-agent/         Reads documents
+├── shared/           The only things services have in common
+│   ├── contracts/        API and event definitions
+│   └── eventkit/         Small Python library for Kafka
+├── infra/            local/ now; gcloud/ from feature 030
+├── tests/            e2e/ whole system · repo/ rules of this repository · samples/ fictional claims
+├── docs/             How the system is designed
+├── specs/            What we build next: roadmap, one folder per feature, memory/ with decisions and progress
+├── scripts/          check.py and two generators
+└── compose.yaml      The whole system on one machine
 ```
 
-`src/` inside a service keeps tests honest: they import the installed package, as production does.
+**Where do I put it?**
 
-## 6.2 Who owns what
+| It is | Put it in |
+| --- | --- |
+| Code of one service | That service |
+| Something two services need | `shared/contracts` if it is data. Otherwise write it twice; `shared/eventkit` is only for Kafka. |
+| A test of one service | `services/<name>/tests` |
+| A test of several services together | `tests/e2e` |
+| A new top-level folder | Better not. A test fails until it is added on purpose. |
+
+## 6.2 Inside a service
+
+Plain files, no nested layers. This is claims-api when it is finished; the others have fewer files.
+
+```text
+claims-api/
+├── claims_api/
+│   ├── main.py         Starts the API
+│   ├── worker.py       Starts the Kafka worker
+│   ├── routes.py       HTTP: check the request, call claims.py, return the answer
+│   ├── auth.py         Who is calling, and what they may do
+│   ├── claims.py       What the service does: create, submit, apply outcome
+│   ├── rules.py        Claim states and limits. No database, no network.
+│   ├── database.py     Tables and queries
+│   └── storage.py      Cloud Storage
+├── migrations/         Changes to this service's database
+├── tests/              Fast tests; integration/ for those that need Docker
+├── pyproject.toml, uv.lock, Dockerfile
+└── README.md           Purpose, owner, rules
+```
+
+- **`rules.py` imports none of the others**, so it can be tested without anything running.
+- Create a file when it is needed, not before. Split one when it passes about 400 lines.
+
+## 6.3 Who owns what
 
 | Team | Owns | Depends on |
 | --- | --- | --- |
-| Claims | `services/claims-api`, `claims` database, `claims-api.v1`, `claim.submitted.v1` | `claim.adjudicated.v1` |
-| Adjudication | `services/adjudicator`, `adjudication` database, `claim.adjudicated.v1` | `claim.submitted.v1`, `ai-agent.v1` |
+| Claims | `services/claims-api`, `claims` database, `claims-api.v1`, `claim.submitted.v1`, `claim.reviewed.v1` | `claim.adjudicated.v1` |
+| Adjudication | `services/adjudicator`, `adjudication` database, `claim.adjudicated.v1` | `claim.submitted.v1`, `claim.reviewed.v1`, `ai-agent.v1` |
 | AI | `services/ai-agent`, prompts, evaluations, `ai-agent.v1` | Document bucket (read) |
-| Web | `apps/web` | `claims-api.v1` |
-| Platform | `infra`, `libs/eventkit`, `.github`, root `compose.yaml` | – |
+| Web | `services/web` | `claims-api.v1` |
+| Platform | `infra`, `shared/eventkit`, `scripts`, `.github`, `compose.yaml` | – |
 
 One person can hold every role. The boundaries still help, because each change stays small.
 
-## 6.3 Rules that keep teams independent
+## 6.4 Rules that keep teams independent
 
 1. **No imports between services.** Not even for a constant.
 2. **No reading another service's database.** Use its API or events.
-3. **Contract first.** A feature that crosses services starts with a pull request to `contracts/`. Then all teams work
-   at the same time against it. See [the rules](../contracts/README.md).
+3. **Contract first.** A feature that crosses services starts with a change to `shared/contracts/`. Then all teams work at
+   the same time against it. See [the rules](../shared/contracts/README.md).
 4. **Own lockfile per service.** One team can upgrade a library without asking the others.
-5. **`eventkit` stays small and has no business logic.** It may know Kafka and the outbox, never "claim". A change
-   runs the tests of every service that uses it. If it starts slowing teams down, copy it into the services.
+5. **`eventkit` stays small and has no business logic.** A change runs the tests of every service that uses it. If it
+   starts slowing teams down, copy it into the services.
 6. **Deploy alone.** If two services must be released together, the contract change was not compatible.
 
-Rules 1 and 2 are enforced, not just written: an import check in each service's gate, and separate database users.
+Rules 1 and 2 are enforced, not just written: by a test in `tests/repo`, and by separate database users.
 
-## 6.4 Working without the other teams
+## 6.5 Working on one service
 
-| Team | Uses instead of the real thing |
+From the root folder:
+
+```bash
+python scripts/check.py adjudicator                 # only its checks
+docker compose up --build --wait adjudicator        # only this service and what it needs
+```
+
+| Team | Uses instead of the other services |
 | --- | --- |
 | Web | A mock server generated from `claims-api.v1.yaml` |
 | Claims | Publishes the example `claim.adjudicated.v1` message to local Kafka |
-| Adjudication | Publishes the example `claim.submitted.v1` message; a stub of `ai-agent.v1` |
-| AI | Calls its own endpoint with files from `samples/claims/`; no Kafka or database |
+| Adjudication | Publishes the example `claim.submitted.v1` message; the agent's fake provider |
+| AI | Calls its own endpoint with files from `tests/samples/`; no Kafka or database |
 
-```powershell
-cd services/adjudicator
-docker compose up --build     # adjudicator, its database, Kafka, agent stub. Nothing else.
-```
-
-## 6.5 Branches and reviews
+## 6.6 Branches and reviews
 
 - `main` is always deployable. Work in short branches named `<service>/<feature-number>-<name>`, for example
   `adjudicator/021-rules`. The current redesign branch, `feature/claims-reimbursement-gcp-redesign`, merges after
@@ -97,8 +107,8 @@ docker compose up --build     # adjudicator, its database, Kafka, agent stub. No
 - A `CODEOWNERS` file maps folders to reviewers. On a private repository GitHub enforces it only on paid plans, so
   until then the ownership table above is the agreement.
 
-## 6.6 When to split into separate repositories
+## 6.7 When to split into separate repositories
 
 Stay together while contracts change often and teams are small. Move a service out when its team needs different access
-rights or a different release process. Because it has its own dependencies, tests, image and contracts, only the
-contract files need to be published as a package.
+rights or a different release process. Because it has its own dependencies, tests and image, only the contracts and
+eventkit need to be published as packages.

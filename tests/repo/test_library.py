@@ -7,7 +7,7 @@ BUSINESS = re.compile(r"claim|adjudicat", re.IGNORECASE)
 
 
 def test_library_has_no_business_terms(root):
-    files = [f for f in (root / "libs").glob("*/src/**/*") if f.suffix == ".py"]
+    files = [f for f in (root / "shared/eventkit/eventkit").rglob("*.py")]
     assert files
     assert [f.name for f in files if BUSINESS.search(f.read_text(encoding="utf-8"))] == []
 

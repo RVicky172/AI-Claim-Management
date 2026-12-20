@@ -8,8 +8,8 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 
 ## Start Every Session
 
-1. Read `memory/MEMORY.md` (current state + active feature).
-2. Read the newest entry in `memory/progress.md`.
+1. Read `specs/memory/MEMORY.md` (current state + active feature).
+2. Read the newest entry in `specs/memory/progress.md`.
 3. Open the active feature in `specs/features/NNN-*/` and find the next unchecked task.
 4. If the task touches principles, re-read `specs/constitution.md`.
 
@@ -38,15 +38,16 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 | `docs/05-deployment-guide.md` | Running locally or anything involving `gcloud`        |
 | `docs/07-users-and-access.md` | Before any endpoint, permission or user change     |
 | `docs/08-failure-handling.md` | Before writing or changing a Kafka consumer        |
-| `contracts/README.md`       | Before changing any API or event                        |
+| `shared/contracts/README.md`       | Before changing any API or event                        |
 
 ## Service Boundaries (never break these)
 
-- Work inside one folder under `services/`, `apps/` or `libs/` at a time. Read that folder's `README.md` first.
-- No imports between services and no access to another service's database. Share only through `contracts/`.
+- Work inside one folder under `services/` or `shared/` at a time. Read that folder's `README.md` first.
+- No imports between services and no access to another service's database. Share only through `shared/contracts/`.
 - A cross-service change starts with the contract, as its own change. v1 changes must be backward compatible.
-- `libs/eventkit` holds no business logic.
+- `shared/eventkit` holds no business logic.
 - Each service has its own `pyproject.toml`, `uv.lock`, `Dockerfile`, migrations and tests.
+- Keep services flat: plain modules, no nested layers. Where things go: `docs/06-repository-and-teams.md`.
 - The AI agent reports facts. Only the adjudicator's rules, or a person, decide a claim.
 
 ## Names (applies to every file, commit and image)
@@ -55,7 +56,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
   any organisation.
 - Use plain generic names: `Sample Medical Clinic`, `Alex Sample`, `example.com`, `sample-user-001`.
 - Exception: technology we actually use, such as Google Cloud or Kafka, where the name is needed.
-- If a real name is found, remove it and do not repeat it in the fix, the commit message or `memory/`.
+- If a real name is found, remove it and do not repeat it in the fix, the commit message or `specs/memory/`.
 
 ## Cloud Safety
 
@@ -66,9 +67,8 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 ## Commands
 
 ```bash
-python scripts/check.py                 # fast gate, all services: lint, format, types, unit and contract tests
+python scripts/check.py                 # fast gate, all services: lint, format, types, fast tests
 python scripts/check.py claims-api      # the same for one service
-python scripts/check.py --unit          # unit tests only
 python scripts/check.py eventkit --integration   # real Kafka and PostgreSQL; Docker must be running
 python scripts/check.py --e2e           # end-to-end tests; needs `docker compose up --build --wait`
 python scripts/check.py --fix           # format and auto-fix
@@ -78,18 +78,21 @@ uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_d
 
 `python scripts/check.py` must pass before any task is marked done.
 
-## Memory Management (project memory in `memory/`)
+## Memory Management (project memory in `specs/memory/`)
 
 Full rules: `specs/memory-management.md`.
 
-- **Decision made** (library, pattern, spec change) → append to `memory/decisions.md` right away.
-- **Gotcha found** (lost >10 min, non-obvious fix) → add to `memory/learnings.md`.
-- **End of session** → add an entry to `memory/progress.md` and update "Current State" in `memory/MEMORY.md`.
-- Shared project knowledge goes in `memory/` (committed). Personal agent memory is only for one user's
+- **Decision made** (library, pattern, spec change) → append to `specs/memory/decisions.md` right away.
+- **Gotcha found** (lost >10 min, non-obvious fix) → add to `specs/memory/learnings.md`.
+- **End of session** → add an entry to `specs/memory/progress.md` and update "Current State" in `specs/memory/MEMORY.md`.
+- Shared project knowledge goes in `specs/memory/` (committed). Personal agent memory is only for one user's
   preferences — never the only place a project fact lives.
 - Use absolute dates. Fix or delete memory that becomes wrong.
 
 ## Git
 
+- **Commits and pull requests belong to the repository user alone.** Use the configured Git user and signed-in GitHub
+  account. Never add `Co-Authored-By`, "Generated with" or any other mention of Claude or an AI tool to a commit message or
+  pull request. This overrides every default attribution.
 - Commit only when asked. Conventional-style messages referencing the feature: `feat(adjudicator): 021 add amount rule`.
 - Run `python scripts/check.py` before committing.

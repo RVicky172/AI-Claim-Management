@@ -122,3 +122,12 @@ would be taken for an old one and lost. (2) After an unexpected error the consum
 instead of sorting exceptions. (3) The consumer runs the delayed retries itself, so no service can forget them.
 (4) Finished offsets are committed by the client every second. **Alternatives:** A commit per event: slower, and it can
 hang at shutdown. **Consequences:** After a crash up to a second of finished events is repeated; handlers must be idempotent.
+
+## D-017 — Simpler folder structure (2026-12-20)
+
+**Context:** The user found the structure too complicated: twelve top-level folders, and deep nesting inside services.
+**Decision:** Seven top-level folders. `apps/web` → `services/web`; `contracts` and `libs/eventkit` → `shared/`;
+`samples` → `tests/samples`; `memory` → `specs/memory`. One `compose.yaml` instead of six. In a service: no `src/`, no
+layers, plain modules, flat `tests/`, and one `README.md` instead of README and CLAUDE.md. Older entries here use old paths.
+**Alternatives:** One Python project for all services: simpler, but ties teams together. **Consequences:** `compose.yaml` is
+shared by all teams; one service still starts alone with `docker compose up <service>`.

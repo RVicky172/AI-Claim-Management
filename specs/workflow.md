@@ -44,7 +44,7 @@ Work one task at a time. After each task:
 1. Run `python scripts/check.py` (and `python scripts/check.py --e2e` if the change affects UI or integration). Fix until green.
 2. Tick the task in `tasks.md` and add a short dated **Result** note under it: what was done, what was measured,
    anything surprising. These notes are the evidence Stage 5 checks.
-3. Record decisions in `memory/decisions.md` and gotchas in `memory/learnings.md` as they happen.
+3. Record decisions in `specs/memory/decisions.md` and gotchas in `specs/memory/learnings.md` as they happen.
 
 For an important test, prove it can fail: break the code briefly, see the test fail, restore.
 
@@ -53,12 +53,12 @@ For an important test, prove it can fail: break the code briefly, see the test f
 Run every gate in the Definition of Done (`constitution.md`): `python scripts/check.py`, `python scripts/check.py --e2e`, `docker compose build`. Then:
 
 - Check each AC against its test or measurement; tick only the proven ones. Set `Status: Implemented`.
-- Update `roadmap.md`, add a `memory/progress.md` entry, refresh "Current State" in `memory/MEMORY.md`.
+- Update `roadmap.md`, add a `specs/memory/progress.md` entry, refresh "Current State" in `specs/memory/MEMORY.md`.
 - Report honestly anything that failed, was flaky, or was skipped.
 
 ## Changing a spec mid-flight
 
-Stop. Edit `spec.md`, add a line to its **Changelog**, log the decision in `memory/decisions.md`, and re-check
+Stop. Edit `spec.md`, add a line to its **Changelog**, log the decision in `specs/memory/decisions.md`, and re-check
 `plan.md`/`tasks.md` for impact (add tasks if needed) — then write the code. Never silently diverge code from spec.
 
 ## Slash commands (Claude Code)

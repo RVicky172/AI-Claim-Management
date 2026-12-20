@@ -6,7 +6,7 @@ import yaml
 
 from claims_api.main import create_app
 
-CONTRACT = Path(__file__).resolve().parents[4] / "contracts/openapi/claims-api.v1.yaml"
+CONTRACT = Path(__file__).resolve().parents[3] / "shared/contracts/openapi/claims-api.v1.yaml"
 
 
 def operations(document: dict[str, dict[str, dict[str, object]]]) -> set[tuple[str, str, object]]:

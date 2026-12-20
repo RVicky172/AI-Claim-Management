@@ -13,5 +13,5 @@ Read in this order.
 | 7 | [Users, roles and groups](07-users-and-access.md) | Who may do what, and how is it checked? |
 | 8 | [Failure handling](08-failure-handling.md) | What happens when something breaks, and how do we replay it? |
 
-Diagrams and their sources are in [diagrams/](diagrams/README.md). API and event definitions live in [contracts/](../contracts/README.md). Work is tracked in
+Diagrams and their sources are in [diagrams/](diagrams/README.md). API and event definitions live in [shared/contracts/](../shared/contracts/README.md). Work is tracked in
 [specs/roadmap.md](../specs/roadmap.md).

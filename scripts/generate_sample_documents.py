@@ -1,4 +1,4 @@
-"""Generate the synthetic claim documents and scenarios in samples/claims/.
+"""Generate the synthetic claim documents and scenarios in tests/samples/.
 
 Run:  uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import pymupdf
 from fpdf import FPDF
 
-OUT = Path(__file__).resolve().parent.parent / "samples" / "claims"
+OUT = Path(__file__).resolve().parent.parent / "tests" / "samples"
 PATIENT = "Alex Sample"
 TODAY = date.today()
 RECENT = (TODAY - timedelta(days=14)).isoformat()

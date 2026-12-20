@@ -11,6 +11,12 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — chore: simpler folder structure
+
+**Done:** 001 pushed. Structure simplified (D-017); gate, integration and end-to-end tests pass.
+**Next:** user reviews spec 010.
+**Blockers:** waiting for approval
+
 ## 2026-12-20 — 001-local-platform
 
 **Done:** three roles, human review with AI feedback and replayable failures designed (docs 07, 08; D-012 to D-015).

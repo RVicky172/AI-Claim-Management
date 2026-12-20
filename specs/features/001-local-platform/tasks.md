@@ -15,7 +15,7 @@
 
 ## eventkit
 
-- [x] **T030** — Settings, events, logs, tracing · test: `libs/eventkit/tests/unit`
+- [x] **T030** — Settings, events, logs, tracing · test: `shared/eventkit/tests/unit`
       _Result 2026-12-20: 26 unit tests. Google's token format taken from Google's own source code._
 - [x] **T031** — Tables, outbox, relay · test: `test_outbox.py`
       _Result 2026-12-20: 5 tests. Events above 900 KB are refused when saved, because Kafka would refuse them for ever._

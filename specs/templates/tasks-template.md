@@ -26,8 +26,8 @@ anything surprising or deferred.
 
 - [ ] **T090** — Update `specs/architecture.md` with what this feature established.
 - [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`); record the numbers.
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `memory/progress.md`,
-      `memory/MEMORY.md`.
+- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
+      `specs/memory/MEMORY.md`.
 
 ## AC coverage
 

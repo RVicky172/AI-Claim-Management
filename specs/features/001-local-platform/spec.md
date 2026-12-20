@@ -84,7 +84,7 @@ feature depends on them.
       _(unit)_
 - [x] **AC-20:** The adjudicator skeleton uses eventkit for its logs, and its image still builds, runs as a normal user
       and stays under 300 MB. _(e2e, manual measurement)_
-- [x] **AC-21:** The example `claim.submitted.v1` event from `contracts/` travels from a saved database row, through
+- [x] **AC-21:** The example `claim.submitted.v1` event from `shared/contracts/` travels from a saved database row, through
       Kafka, to a test handler. _(integration)_
 
 ## Non-Functional Requirements
@@ -116,3 +116,5 @@ None. Answered by the user on 2026-12-20:
 - 2026-12-20 — Created.
 - 2026-12-20 — Approved with the user's changes: three roles and five users, local password file, failing events set
   aside and replayable (AC-5, AC-13 to AC-15, AC-22 to AC-24), topic `claim.reviewed.v1`.
+- 2026-12-20 — Folders renamed by D-017. Paths in this feature were updated where the file still exists; its Compose
+  files per service, `src/` folders, `--unit` and `CLAUDE.md` per service no longer do.

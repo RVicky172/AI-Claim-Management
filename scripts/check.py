@@ -1,8 +1,7 @@
 """The quality gate. Uses only the standard library, so it runs before anything is installed.
 
-python scripts/check.py                  lint, format, types, unit and contract tests, for everything
+python scripts/check.py                  lint, format, types and fast tests, for everything
 python scripts/check.py claims-api       the same for one service
-python scripts/check.py --unit           unit tests only
 python scripts/check.py --integration    integration tests (each service with its real dependencies)
 python scripts/check.py --e2e            end-to-end tests; start the system first: docker compose up --build --wait
 python scripts/check.py --fix            format and auto-fix
@@ -19,8 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODES = ("unit", "integration", "e2e", "fix")
-PYTEST_FOLDERS = {"default": ("unit", "contract"), "unit": ("unit",), "integration": ("integration",)}
+MODES = ("integration", "e2e", "fix")
 
 
 @dataclass
@@ -62,9 +60,9 @@ def python_steps(path: Path, mode: str) -> list[Step]:
             Step("format", [*uv, "ruff", "format", "--check", "."]),
             Step("types", [*uv, "mypy"]),
         ]
-    folders = [f"tests/{f}" for f in PYTEST_FOLDERS.get(mode, ()) if (path / "tests" / f).is_dir()]
-    if folders:
-        steps.append(Step("tests", [*uv, "pytest", "-q", *folders]))
+        steps.append(Step("tests", [*uv, "pytest", "-q", "tests", "--ignore=tests/integration"]))
+    if mode == "integration" and (path / "tests/integration").is_dir():
+        steps.append(Step("tests", [*uv, "pytest", "-q", "tests/integration"]))
     return steps
 
 
@@ -77,15 +75,18 @@ def web_steps(path: Path, mode: str) -> list[Step]:
         steps.append(Step("install", ["npm", "ci", "--no-audit", "--no-fund"]))
     if mode == "fix":
         return [*steps, Step("format", ["npm", "run", "fix"])]
-    if mode == "default":
-        steps += [Step("lint and format", ["npm", "run", "lint"]), Step("types", ["npm", "run", "types"])]
-    return [*steps, Step("tests", ["npm", "test"])]
+    return [
+        *steps,
+        Step("lint and format", ["npm", "run", "lint"]),
+        Step("types", ["npm", "run", "types"]),
+        Step("tests", ["npm", "test"]),
+    ]
 
 
 def plan(root: Path, only: str | None, mode: str) -> list[Project]:
     """Find the projects by folder, so that a new service is checked without changing this file."""
     projects = [Project("repository", root, repository_steps(root, mode))]
-    for parent in ("services", "libs", "apps"):
+    for parent in ("services", "shared"):
         for path in sorted((root / parent).glob("*/")):
             if (path / "pyproject.toml").exists():
                 projects.append(Project(path.name, path, python_steps(path, mode)))

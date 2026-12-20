@@ -1,7 +1,7 @@
 # For scripts/ and tests/. Each service has its own settings in pyproject.toml.
 line-length = 120
 target-version = "py313"
-extend-exclude = ["services", "apps", "libs"]
+extend-exclude = ["services", "shared"]
 
 [lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

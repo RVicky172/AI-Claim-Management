@@ -1,9 +1,164 @@
-# The whole system on one machine: docker compose up --build --wait
-# Each service owns its part. Run one alone from its own folder.
+# The whole system on one machine:   docker compose up --build --wait
+# One service and what it needs:     docker compose up --build --wait adjudicator
 name: claims-platform
-include:
-  - infra/local/compose.yaml
-  - services/claims-api/compose.yaml
-  - services/adjudicator/compose.yaml
-  - services/ai-agent/compose.yaml
-  - apps/web/compose.yaml
+
+services:
+  # ---- Our services ----
+
+  web:
+    build: ./services/web
+    ports: ["127.0.0.1:5173:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/live"]
+      interval: 5s
+      timeout: 2s
+      retries: 12
+      start_period: 20s
+      start_interval: 1s
+
+  claims-api:
+    build: ./services/claims-api
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck: &api-health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 20s
+      start_interval: 1s
+
+  adjudicator:
+    build:
+      context: ./services/adjudicator
+      additional_contexts:
+        eventkit: ./shared/eventkit
+    environment:
+      READY_FILE: /tmp/ready
+    stop_grace_period: 10s  # Cloud Run also allows 10 seconds
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 12
+      start_period: 20s
+      start_interval: 1s
+
+  ai-agent:
+    build: ./services/ai-agent
+    ports: ["127.0.0.1:8090:8080"]
+    healthcheck: *api-health
+
+  # ---- Local stand-ins for Google Cloud, see infra/local/README.md ----
+  # Development only. The passwords protect nothing: every port is open on this machine only.
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: local-only
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./infra/local/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # TCP, because during the first start the server is up without it while init.sql still runs.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # Containers use kafka:19092. Programs on this machine use 127.0.0.1:9092; with the name localhost,
+      # Windows tries IPv6 first and loses 2 seconds per connection.
+      KAFKA_LISTENERS: INTERNAL://:19092,HOST://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,HOST://127.0.0.1:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports: ["127.0.0.1:9092:9092"]
+    volumes: ["kafka:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/19092"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  kafka-topics:
+    image: apache/kafka:3.9.1
+    entrypoint: ["bash", "/create-topics.sh"]
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx256m
+    volumes: ["./infra/local/create-topics.sh:/create-topics.sh:ro"]
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  storage:
+    image: fsouza/fake-gcs-server:1.52.3
+    command:
+      - -scheme=http
+      - -port=4443
+      - -backend=filesystem
+      - -filesystem-root=/storage
+      - -external-url=http://localhost:4443
+      - -public-host=localhost:4443
+      - -cors-headers=Content-Type,x-goog-content-length-range,x-goog-if-generation-match
+    ports: ["127.0.0.1:4443:4443"]
+    volumes: ["storage:/storage"]
+
+  auth:
+    build: ./infra/local/auth
+    ports: ["127.0.0.1:9099:9099"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9099/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  setup:
+    image: python:3.13-slim
+    command: ["python", "/setup.py"]
+    environment:
+      STORAGE_URL: http://storage:4443
+      AUTH_URL: http://auth:9099
+      GCP_PROJECT: demo-claims
+      DOCUMENTS_BUCKET: claims-documents
+      USERS_FILE: /private/users.json
+    volumes:
+      - ./infra/local/setup.py:/setup.py:ro
+      - ./.local:/private
+    depends_on:
+      auth: { condition: service_healthy }
+      storage: { condition: service_started }
+
+  kafka-ui:
+    image: kafbat/kafka-ui:v1.4.2
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
+      JAVA_OPTS: -Xmx256m
+    ports: ["127.0.0.1:8085:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    # Waiting for both one-shot containers here keeps `docker compose up --wait` from reporting them as failed.
+    depends_on:
+      kafka-topics: { condition: service_completed_successfully }
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  postgres:
+  kafka:
+  storage:

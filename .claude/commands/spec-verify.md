@@ -10,5 +10,5 @@ Verify feature $ARGUMENTS against the Definition of Done in `specs/constitution.
 2. Check every acceptance criterion in `spec.md` against its test or recorded measurement; tick only the ones
    proven. If an AC has no real proof, add the missing test or say so — don't tick it.
 3. If all pass: set spec Status to `Implemented` and the roadmap status to ✔️ (note a completed phase).
-4. Add a `memory/progress.md` entry and update "Current State" in `memory/MEMORY.md` (next feature from the roadmap).
+4. Add a `specs/memory/progress.md` entry and update "Current State" in `specs/memory/MEMORY.md` (next feature from the roadmap).
 5. Report anything that failed or was skipped.

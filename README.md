@@ -34,5 +34,5 @@ More: [local platform](infra/local/README.md).
 - **Understand it:** [documentation](docs/README.md), in reading order
 - **Build it:** [roadmap](specs/roadmap.md) and [workflow](specs/workflow.md)
 - **Work on one service:** [repository structure and teams](docs/06-repository-and-teams.md)
-- **APIs and events:** [contracts](contracts/README.md)
-- **Test data:** [sample claims](samples/README.md)
+- **APIs and events:** [contracts](shared/contracts/README.md)
+- **Test data:** [sample claims](tests/samples/README.md)

@@ -13,7 +13,7 @@ from eventkit.tracing import current_trace_id, use_trace
 
 from .conftest import Bench, until
 
-EXAMPLE = Path(__file__).resolve().parents[4] / "contracts/events/examples/claim.submitted.v1.json"
+EXAMPLE = Path(__file__).resolve().parents[4] / "shared/contracts/events/examples/claim.submitted.v1.json"
 log = logging.getLogger("test")
 
 

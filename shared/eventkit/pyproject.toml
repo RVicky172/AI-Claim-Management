@@ -16,6 +16,9 @@ dependencies = [
 requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-root = ""
+
 [tool.ruff]
 line-length = 120
 
@@ -24,7 +27,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["eventkit", "tests"]
 
 [[tool.mypy.overrides]]
 module = ["google.*", "testcontainers.*", "jsonschema.*"]

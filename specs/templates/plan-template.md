@@ -27,7 +27,7 @@ Algorithms, libraries, patterns. Note anything with performance, security or com
 
 | AC   | Test file        | Type |
 | ---- | ---------------- | ---- |
-| AC-1 | `tests/unit/...` | unit |
+| AC-1 | `tests/...` | unit |
 
 ## Risks & Mitigations
 
