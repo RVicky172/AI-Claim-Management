@@ -131,3 +131,9 @@ hang at shutdown. **Consequences:** After a crash up to a second of finished eve
 layers, plain modules, flat `tests/`, and one `README.md` instead of README and CLAUDE.md. Older entries here use old paths.
 **Alternatives:** One Python project for all services: simpler, but ties teams together. **Consequences:** `compose.yaml` is
 shared by all teams; one service still starts alone with `docker compose up <service>`.
+
+## D-018 — No public registration (2026-12-20)
+
+**Context:** Open registration on a public demo would let strangers use its credit. **Decision:** Switched off; the operator
+creates accounts. **Alternatives:** Open registration, or a list of allowed addresses.
+**Consequences:** Feature 014 has no "create account"; feature 030 switches registration off in Firebase.

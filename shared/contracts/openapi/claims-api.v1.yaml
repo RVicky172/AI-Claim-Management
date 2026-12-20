@@ -260,6 +260,8 @@ components:
         amount_cents: { type: integer, minimum: 1, maximum: 10000000, description: USD cents }
         description: { type: string, maxLength: 500 }
     ClaimCreate:
+      description: Unknown fields are refused with 422
+      unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/ClaimFields"
         - type: object
@@ -272,6 +274,7 @@ components:
               description: At most 10 MiB in total
               items:
                 type: object
+                additionalProperties: false
                 required: [filename, content_type, size_bytes]
                 properties:
                   filename: { type: string, minLength: 1, maxLength: 120 }

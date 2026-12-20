@@ -29,4 +29,6 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - On Windows use `127.0.0.1`, not `localhost`, for ports of containers. IPv6 is tried first and costs 2 s per connection.
 - In Git Bash, `docker compose exec ... /opt/...` needs `MSYS_NO_PATHCONV=1`, or the path is rewritten.
 - `google-cloud-storage` adds `Host` to the `headers` dictionary given to `generate_signed_url`. Pass a copy.
+- With the Firebase emulator, `firebase-admin` accepts expired tokens and changed roles. Test sign-in against the real
+  verification with a key made in the test. Never set `FIREBASE_AUTH_EMULATOR_HOST` in the cloud.
 - `confluent_kafka.aio.AIOProducer` cannot send headers. Use the normal `Producer`; its `produce` does not block.

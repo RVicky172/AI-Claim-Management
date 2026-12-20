@@ -26,10 +26,10 @@ _Goal:_ a signed-in user submits a claim with documents, and an event appears in
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 010 | Sign-in and draft claims | Claims | [spec](features/010-sign-in-and-draft-claims/spec.md) | 📝 |
+| 010 | Sign-in and draft claims | Claims | [spec](features/010-sign-in-and-draft-claims/spec.md) | 🚧 |
 | 011 | Direct document upload with signed URLs | Claims | — | ⬜ |
 | 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | — | ⬜ |
-| 013 | List and read own claims | Claims | — | ⬜ |
+| 013 | List own claims, download documents | Claims | — | ⬜ |
 | 014 | Web app: sign in, form, upload, claim list | Web | — | ⬜ |
 
 **Exit criteria:** FR-1 to FR-6 pass locally. Stopping Kafka during submit loses nothing.

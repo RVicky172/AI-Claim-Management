@@ -1,6 +1,6 @@
 # 010 — Sign-in and Draft Claims
 
-**Status:** Draft <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 1 · **Created:** 2026-12-20 · **Owner:** Claims
 
 ## Summary
@@ -78,17 +78,17 @@ follow in 011 to 014 and build on this.
 - Upload URLs and the renewal endpoint (011). Submitting (012). Listing and downloading (013). The website (014).
 - Endpoints for adjudicators (023) and admins (044). Their permissions are defined here.
 - Changing or deleting a draft. Drafts never submitted are deleted after 30 days in Phase 3.
-- Registration and forgotten passwords: these are Firebase features, see Q1.
+- Registration (switched off, see Q1) and forgotten passwords (a Firebase feature).
 
 ## Open Questions
 
-- **Q1** [NEEDS CLARIFICATION] Who may get an account on Google Cloud? If anyone can register, strangers could use the
-  public demo and its credit. _Proposed:_ registration is switched off. You create the accounts, as the test users are
-  created locally. The website then has sign-in, but no "create account".
-- **Q2** [NEEDS CLARIFICATION] The contract says that creating a claim also returns upload addresses. Those belong to
-  011. _Proposed:_ until then `uploads` is an empty list, which the contract allows. Reading **one** claim moves from 013 to
-  here, because privacy cannot be tested without it.
+None. Answered by the user on 2026-12-20:
+
+- **Q1** Registration is switched off on Google Cloud. The operator creates the accounts. The website has no "create
+  account".
+- **Q2** `uploads` is an empty list until 011. Reading one claim moves from 013 to here.
 
 ## Changelog
 
 - 2026-12-20 — Created.
+- 2026-12-20 — Approved; Q1 and Q2 answered as proposed.
