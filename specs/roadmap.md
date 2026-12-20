@@ -26,7 +26,7 @@ _Goal:_ a signed-in user submits a claim with documents, and an event appears in
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 010 | Sign-in and draft claims | Claims | — | ⬜ |
+| 010 | Sign-in and draft claims | Claims | [spec](features/010-sign-in-and-draft-claims/spec.md) | 📝 |
 | 011 | Direct document upload with signed URLs | Claims | — | ⬜ |
 | 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | — | ⬜ |
 | 013 | List and read own claims | Claims | — | ⬜ |
@@ -45,7 +45,7 @@ _Goal:_ every sample claim gets its expected outcome locally.
 | 022 | Outcome saved and shown; stuck-claim check; end-to-end test of all samples | Claims, Web | — | ⬜ |
 | 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | — | ⬜ |
 
-**Exit criteria:** all eight scenarios in `samples/claims/` give the expected result with `--e2e`, and the path through
+**Exit criteria:** all eight scenarios in `tests/samples/` give the expected result with `--e2e`, and the path through
 all roles in `docs/07-users-and-access.md` 7.7 passes.
 
 020 and 021 can run in parallel with Phase 1, because the contracts already exist.
