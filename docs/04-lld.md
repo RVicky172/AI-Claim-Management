@@ -113,7 +113,8 @@ offsets every second and at shutdown, never the offset of an event still being h
 | Event cannot be parsed | Keep it in `failed_events` as dead, send a copy to `claims.dead-letter.v1`, commit the offset |
 | Unexpected error for one event | Three quick attempts, then set aside, commit, continue. Tried again after 1, 5 and 30 minutes. |
 | Agent returns 429, 5xx or times out | 3 attempts, waiting about 2 s then 8 s, with jitter. Then outcome `NEEDS_REVIEW`. |
-| Agent returns 422 | No retry. `NEEDS_REVIEW`. |
+| Agent returns 422, or an answer in the wrong form | No retry. `NEEDS_REVIEW`. |
+| Agent returns 401, 403 or 404 | Our own setup is wrong. Pause and try the same event again, as for the database. |
 | Crash after the agent answered | The assessment was saved first, so redelivery reuses it and does not pay twice |
 | Database unavailable | Pause and try the same event again with growing delay. Nothing is committed or skipped. |
 | Shutdown signal | Stop fetching and close the consumer within 10 s. Unfinished work is redelivered. |

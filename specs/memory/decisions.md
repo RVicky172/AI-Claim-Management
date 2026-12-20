@@ -176,3 +176,12 @@ drafts; stay signed in for weeks, risky on shared computers. **Consequences:** C
 **Decision:** At most 20 pages per claim. Two different invoices count as no valid invoice. Real Gemini is first called in 032;
 until then the Gemini reader is tested against a pretended network. The model reports amounts as printed, our code turns them
 into cents. **Consequences:** How well Gemini reads the samples, and the real cost per claim, are unknown until 032.
+
+## D-025 — Adjudicator: wrong setup, provider names, suspicious documents (2026-12-20)
+
+**Context:** Feature 021; the design left these open. **Decision:** (1) If the AI agent answers 401, 403 or 404, the consumer
+pauses and repeats, because every claim would fail. (2) Provider names must match apart from case, punctuation and spaces; any
+other difference goes to a person. (3) For a suspicious document the claimant reads only a neutral sentence.
+**Alternatives:** Send all claims to a person when the setup is wrong; a looser name match, which could approve a claim for the
+wrong provider; name the suspicion. **Consequences:** A wrong setup delays all claims until it is fixed, so the warning must be
+noticed. Feature 022 must hide the code `SUSPICIOUS_CONTENT` from claimants.
