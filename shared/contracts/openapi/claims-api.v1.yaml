@@ -53,6 +53,8 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ClaimPage" }
         "401": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /v1/claims/{claim_id}:
     parameters:
       - $ref: "#/components/parameters/ClaimId"
@@ -125,6 +127,9 @@ paths:
       tags: [claims]
       operationId: getDownloadUrl
       summary: Get a 5-minute download URL (claim owner, adjudicator or admin)
+      description: >-
+        The URL opens the document in the browser under its original name. Adjudicators get documents of submitted claims of
+        the types assigned to them, admins of all submitted claims. 409 CLAIM_NOT_SUBMITTED while the own claim is a draft.
       responses:
         "200":
           description: Signed URL
@@ -138,6 +143,8 @@ paths:
                   expires_at: { type: string, format: date-time }
         "401": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /v1/reviews/claims:
     get:
       tags: [reviews]

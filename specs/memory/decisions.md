@@ -150,3 +150,9 @@ claimant starts a new claim. **Alternatives:** A range up to 5 MiB; a "replace" 
 **Context:** Feature 012. Nothing said whether a submitted claim can be withdrawn or changed. **Decision:** Not for now; the
 question is in the backlog. **Alternatives:** Build it in 012: needs a new status, a new event and a rule for claims being
 decided at that moment. **Consequences:** Feature 014 asks for confirmation before submitting.
+
+## D-021 — Documents open in the browser, and only after submit (2026-12-20)
+
+**Context:** Feature 013. **Decision:** A link shows the file in the browser under its original name, for 5 minutes, in the version
+checked at submit. Documents of a draft cannot be opened. **Alternatives:** Always save as a file; allow drafts, whose files nobody
+has checked. **Consequences:** Feature 023 can show documents beside the claim.
