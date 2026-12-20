@@ -13,7 +13,7 @@ _Goal:_ every team has a place to work and one command that checks its work.
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 000 | Monorepo foundation: folders, service skeletons, `check.py` | Platform | [spec](features/000-monorepo-foundation/spec.md) | ✅ |
+| 000 | Monorepo foundation: folders, service skeletons, `check.py` | Platform | [spec](features/000-monorepo-foundation/spec.md) | ✔️ |
 | 001 | Local platform: Kafka, PostgreSQL, storage and sign-in emulators; `eventkit` | Platform | — | ⬜ |
 | 002 | Continuous integration, one workflow per service | Platform | — | ⬜ |
 

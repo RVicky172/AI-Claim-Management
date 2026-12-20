@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-20 — 000-monorepo-foundation
+
+**Done:** plan approved and built: gate, repository checks, three Python skeletons, web skeleton, images, Compose files,
+end-to-end test. All criteria proven; numbers in the feature's `tasks.md`.
+**Not done:** nothing left in scope. `claims_api/worker.py` waits for feature 012.
+**Next:** spec for 001.
+**Blockers:** none
+
 ## 2026-12-20 — chore: redesign documents and spec-driven development
 
 **Done:** SDD set up (D-001). Wrote `docs/` 01 to 06, `contracts/` (validated), service READMEs, sample claims and

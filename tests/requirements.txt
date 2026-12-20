@@ -1,0 +1,6 @@
+# Tools for repository-wide checks. Services pin their own in uv.lock.
+jsonschema[format]==4.*
+openapi-spec-validator==0.*
+pytest==9.*
+pyyaml==6.*
+ruff==0.*

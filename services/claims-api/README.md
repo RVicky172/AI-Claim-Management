@@ -1,6 +1,6 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** not built yet (features 010 to 013, 022)
+**Owner:** Claims team · **Status:** skeleton only; built in features 010 to 013, 022
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
 `claim.submitted.v1` and saves the outcome from `claim.adjudicated.v1`.

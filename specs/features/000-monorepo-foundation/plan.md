@@ -1,6 +1,6 @@
 # 000 — Monorepo Foundation · Implementation Plan
 
-**Spec:** `./spec.md` · **Status:** Draft <!-- Draft | Approved -->
+**Spec:** `./spec.md` · **Status:** Approved <!-- Draft | Approved -->
 
 ## Approach
 

@@ -17,3 +17,8 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 
 - Service dates in `samples/claims/` are relative to generation day. After about 160 days "approve" cases turn into
   `SERVICE_DATE_TOO_OLD`. Regenerate them.
+
+## Local development
+
+- Run one copy of the system at a time: a service started alone and the full system use the same ports.
+- `python scripts/check.py --fix` before the gate saves a round trip on formatting.

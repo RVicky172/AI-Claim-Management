@@ -1,6 +1,6 @@
 # ai-agent
 
-**Owner:** AI team · **Status:** not built yet (feature 020)
+**Owner:** AI team · **Status:** skeleton only; built in feature 020
 
 Private REST service that reads claim documents with Gemini and returns structured facts.
 

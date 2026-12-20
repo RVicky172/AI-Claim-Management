@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (design only; no service code exists yet)
+**Last updated:** 2026-12-20 (after feature 000: skeletons only)
 
 ## Directory Layout
 
@@ -32,6 +32,15 @@ Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/0
 
 Inside a service, dependencies point inwards: `routes/consumers → application → domain`. `adapters` implement what
 `application` needs. `domain` imports no framework and does no I/O.
+
+## What exists (feature 000)
+
+- claims-api and ai-agent: FastAPI app from `create_app()`, with `GET /health/live`.
+- adjudicator: `service.run(stop, ready_file)`; healthy while the ready file exists; stops on SIGTERM.
+- web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself.
+- Local ports, on 127.0.0.1 only: web 5173, claims-api 8080, ai-agent 8090. All containers listen on 8080.
+- `scripts/check.py` finds projects by folder under `services/`, `libs/` and `apps/`. The root `compose.yaml` includes
+  each part; a test fails if one is forgotten.
 
 ## Conventions
 

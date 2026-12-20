@@ -151,8 +151,12 @@ def events():
         d.arrow([(190, y), (250, y)])
         d.arrow([(450, y), (485, y), (485, y - 28), (520, y - 28)])
         d.arrow([(450, y), (485, y), (485, y + 28), (520, y + 28)], dash=True)
-    for y, line in ((66, "Decides the claim"), (122, "Keeps a permanent record"),
-                    (186, "Updates the claim the user sees"), (242, "Keeps a permanent record")):
+    for y, line in (
+        (66, "Decides the claim"),
+        (122, "Keeps a permanent record"),
+        (186, "Updates the claim the user sees"),
+        (242, "Keeps a permanent record"),
+    ):
         d.text(765, y, line, 13, anchor="start")
     d.text(465, 301, "Events that no consumer can read go here for a person to inspect.", 13, anchor="start")
     d.save("04-events")
@@ -224,8 +228,15 @@ def processing():
     d.box(x, 697, w, 50, "data", "Save outcome + event together")
     d.box(750, 697, 220, 50, "good", "Commit Kafka offset", "event is finished")
     d.box(750, 105, 220, 54, "bad", "Copy to dead-letter topic")
-    for a, b, label in ((65, 105, ""), (159, 205, "yes"), (259, 305, "no"), (359, 405, "yes"),
-                        (459, 505, "no"), (571, 611, ""), (661, 697, "")):
+    for a, b, label in (
+        (65, 105, ""),
+        (159, 205, "yes"),
+        (259, 305, "no"),
+        (359, 405, "yes"),
+        (459, 505, "no"),
+        (571, 611, ""),
+        (661, 697, ""),
+    ):
         d.arrow([(mid, a), (mid, b)], label, (mid + 10, (a + b) / 2 + 4), anchor="start")
     d.arrow([(650, 132), (750, 132)], "no", (700, 124))
     d.arrow([(900, 159), (900, 697)])
@@ -233,8 +244,16 @@ def processing():
     d.arrow([(650, 722), (750, 722)])
     d.arrow([(330, 332), (130, 332), (130, 645), (330, 645)], "no: skip the AI", (230, 324))
     d.arrow([(330, 432), (190, 432), (190, 627), (330, 627)], "yes: reuse them", (258, 424))
-    d.text(20, 780, "If the process stops before the offset is committed, Kafka delivers the event again and the saved "
-           "steps are skipped.", 12, 400, "#3c4043", "start")
+    d.text(
+        20,
+        780,
+        "If the process stops before the offset is committed, Kafka delivers the event again and the saved "
+        "steps are skipped.",
+        12,
+        400,
+        "#3c4043",
+        "start",
+    )
     d.save("15-adjudicator-processing")
 
 
@@ -278,8 +297,24 @@ def mermaid():
         for source in sorted(OUT.glob("*.mmd")):
             target = source.with_suffix(".svg")
             subprocess.run(
-                [npx, "-y", "-p", "@mermaid-js/mermaid-cli@12.2.0", "mmdc", "-q", "-b", "white",
-                 "-c", str(config), "-I", source.stem, "-i", str(source), "-o", str(target)],
+                [
+                    npx,
+                    "-y",
+                    "-p",
+                    "@mermaid-js/mermaid-cli@12.2.0",
+                    "mmdc",
+                    "-q",
+                    "-b",
+                    "white",
+                    "-c",
+                    str(config),
+                    "-I",
+                    source.stem,
+                    "-i",
+                    str(source),
+                    "-o",
+                    str(target),
+                ],
                 check=True,
             )
             svg = target.read_text(encoding="utf-8")

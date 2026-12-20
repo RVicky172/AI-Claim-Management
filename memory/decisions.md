@@ -76,3 +76,9 @@ application until this branch is merged; commits keep it even then unless histor
 **Context:** Open questions Q2 and Q3 of feature 000. **Decision:** `NEEDS_REVIEW` is a third outcome. Currency USD,
 180-day claim window, automatic approval up to $1,000.00. **Alternatives:** none requested.
 **Consequences:** All three are configuration in the adjudicator except currency, which the contracts fix.
+
+## D-011 — Biome for web lint and format (2026-12-20)
+
+**Context:** The plan requires lint and format checks for the web app but named no tool.
+**Decision:** Biome, development only. **Alternatives:** ESLint with Prettier: two tools and several plugins.
+**Consequences:** It also formats Markdown in `apps/web`.

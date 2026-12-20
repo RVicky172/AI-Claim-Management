@@ -63,13 +63,11 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 
 ## Commands
 
-> `scripts/check.py` and the Compose file are created by feature 000. Until then only the last command works.
-
 ```bash
 python scripts/check.py                 # fast gate, all services: lint, format, types, unit and contract tests
 python scripts/check.py claims-api      # the same for one service
 python scripts/check.py --unit          # unit tests only
-python scripts/check.py --e2e           # end-to-end tests; needs `docker compose up -d`
+python scripts/check.py --e2e           # end-to-end tests; needs `docker compose up --build --wait`
 python scripts/check.py --fix           # format and auto-fix
 docker compose build                    # build all images
 uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py   # refresh samples

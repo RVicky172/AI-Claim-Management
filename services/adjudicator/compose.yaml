@@ -1,0 +1,13 @@
+services:
+  adjudicator:
+    build: .
+    environment:
+      READY_FILE: /tmp/ready
+    stop_grace_period: 10s  # Cloud Run also allows 10 seconds
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 12
+      start_period: 20s
+      start_interval: 1s

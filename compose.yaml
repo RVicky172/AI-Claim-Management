@@ -1,0 +1,8 @@
+# The whole system on one machine: docker compose up --build --wait
+# Each service owns its part. Run one alone from its own folder.
+name: claims-platform
+include:
+  - services/claims-api/compose.yaml
+  - services/adjudicator/compose.yaml
+  - services/ai-agent/compose.yaml
+  - apps/web/compose.yaml

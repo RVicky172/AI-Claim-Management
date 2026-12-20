@@ -3,7 +3,7 @@
 A learning project: an event-driven claims system on Google Cloud. A person submits a claim with one to three
 documents, an AI agent reads them, and clear rules approve the claim, reject it or send it to a reviewer.
 
-**Status:** design complete, service code not started. See the [roadmap](specs/roadmap.md).
+**Status:** design complete; the services start but have no features yet. See the [roadmap](specs/roadmap.md).
 
 All people, providers and documents here are fictional. The project is not connected to any real organisation, and
 must not receive real medical or personal data.
@@ -14,6 +14,17 @@ must not receive real medical or personal data.
 | Services | Python with `asyncio`: claims-api, adjudicator, ai-agent |
 | Events | Apache Kafka |
 | Google Cloud | Cloud Run, Managed Kafka, Cloud SQL, Cloud Storage, Gemini, Firebase Authentication |
+
+## Run it
+
+You need Docker. The check also needs [uv](https://docs.astral.sh/uv/) and Node.js.
+
+```bash
+docker compose up --build --wait   # web http://localhost:5173, APIs on 8080/docs and 8090/docs
+python scripts/check.py            # check every service
+python scripts/check.py --e2e      # check the running system
+docker compose down
+```
 
 ## Where to start
 

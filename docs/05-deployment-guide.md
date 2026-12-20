@@ -17,10 +17,13 @@
 
 The same images run in both. Only configuration changes.
 
-## 5.2 Run locally († features 000 to 022)
+## 5.2 Run locally
+
+> These commands work today, but the services are only skeletons. Kafka UI arrives with feature 001, and the sample
+> claims run in `--e2e` from feature 022.
 
 ```powershell
-docker compose up --build -d      # everything
+docker compose up --build --wait  # everything
 docker compose logs -f adjudicator
 python scripts/check.py --e2e     # submit the sample claims and check the outcomes
 docker compose down               # stop; add -v to erase data
