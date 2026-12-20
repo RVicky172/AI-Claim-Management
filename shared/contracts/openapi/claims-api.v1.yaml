@@ -99,7 +99,10 @@ paths:
       tags: [claims]
       operationId: submitClaim
       summary: Verify the uploaded documents and submit the claim
-      description: Safe to repeat. A claim that is already submitted returns its current state and no second event.
+      description: >-
+        Safe to repeat. A claim that is already submitted returns its current state and no second event. 409
+        DOCUMENTS_MISSING and 422 DOCUMENT_CONTENT_MISMATCH name each document in `errors`, for example `documents.0` for
+        the first one. Both leave the claim a draft.
       responses:
         "202":
           description: Submitted. Adjudication continues in the background; poll GET /v1/claims/{claim_id}.
@@ -110,6 +113,7 @@ paths:
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /v1/claims/{claim_id}/documents/{document_id}/download-url:
     parameters:
       - $ref: "#/components/parameters/ClaimId"
@@ -420,7 +424,7 @@ components:
         trace_id: { type: string }
         errors:
           type: array
-          description: Field errors for 422
+          description: Wrong fields or documents, for 422 and DOCUMENTS_MISSING
           items:
             type: object
             required: [field, message]

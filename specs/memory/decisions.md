@@ -144,3 +144,9 @@ creates accounts. **Alternatives:** Open registration, or a list of allowed addr
 **Decision:** The address is signed for exactly the declared size. A stored file cannot be replaced; after a wrong upload the
 claimant starts a new claim. **Alternatives:** A range up to 5 MiB; a "replace" endpoint, possible later.
 **Consequences:** The website must declare the real file size.
+
+## D-020 — Submitting is final for now (2026-12-20)
+
+**Context:** Feature 012. Nothing said whether a submitted claim can be withdrawn or changed. **Decision:** Not for now; the
+question is in the backlog. **Alternatives:** Build it in 012: needs a new status, a new event and a rule for claims being
+decided at that moment. **Consequences:** Feature 014 asks for confirmation before submitting.
