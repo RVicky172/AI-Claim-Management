@@ -26,10 +26,11 @@ from sqlalchemy import (
     and_,
     or_,
     select,
+    text,
     update,
 )
 from sqlalchemy import insert as plain_insert
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
 from claims_api.rules import ClaimStatus, ClaimType, object_name
@@ -66,12 +67,19 @@ claims = Table(
     Column("request_hash", Text, nullable=False),
     Column("created_at", _Time, nullable=False),
     Column("submitted_at", _Time),
+    # The outcome as the claimant's Decision, with every reason code and the adjudication_id. Null until decided.
+    Column("decision", JSONB(none_as_null=True)),
+    Column("assessment", JSONB(none_as_null=True)),  # what the AI agent reported, as received; for staff only
     UniqueConstraint("claimant_id", "idempotency_key"),
     CheckConstraint(_one_of("status", ClaimStatus), name="ck_claims_status"),
     CheckConstraint(_one_of("claim_type", ClaimType), name="ck_claims_claim_type"),
     CheckConstraint("amount_cents > 0", name="ck_claims_amount"),
+    CheckConstraint("(status IN ('DRAFT', 'SUBMITTED')) = (decision IS NULL)", name="ck_claims_decision"),
+    CheckConstraint("assessment IS NULL OR jsonb_typeof(assessment) = 'object'", name="ck_claims_assessment"),
 )
 Index("ix_claims_list", claims.c.claimant_id, claims.c.created_at.desc(), claims.c.id)
+# For the stuck-claim check. Small, because claims leave this status quickly.
+Index("ix_claims_waiting", claims.c.submitted_at, postgresql_where=text("status = 'SUBMITTED'"))
 
 documents = Table(
     "documents",
