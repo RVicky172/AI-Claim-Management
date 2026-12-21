@@ -9,9 +9,9 @@ import yaml
 from google.api_core.exceptions import NotFound
 from pypdf import PdfWriter
 
-from ai_agent.documents import DocumentStore
-from ai_agent.main import Reader, create_app
-from ai_agent.settings import Settings
+from ai_pre_adjudication.documents import DocumentStore
+from ai_pre_adjudication.main import Reader, create_app
+from ai_pre_adjudication.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[3]
 SAMPLES = ROOT / "tests/samples"
@@ -78,6 +78,6 @@ def client(bucket: Bucket, reader: Reader | None = None) -> httpx.AsyncClient:
 
 @pytest.fixture(scope="session")
 def contract() -> dict[str, Any]:
-    text = (ROOT / "shared/contracts/openapi/ai-agent.v1.yaml").read_text(encoding="utf-8")
+    text = (ROOT / "shared/contracts/openapi/ai-pre-adjudication.v1.yaml").read_text(encoding="utf-8")
     document: dict[str, Any] = yaml.safe_load(text)
     return document

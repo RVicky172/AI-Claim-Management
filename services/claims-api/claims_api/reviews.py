@@ -1,6 +1,6 @@
 """Human review (023): what staff see and a person's decision.
 
-See docs/gcp/03-low-level-design.md 4.12 and docs/system/03-users-and-access.md.
+See docs/system/05-detailed-design.md 4.12 and docs/system/03-users-and-access.md.
 """
 
 import logging

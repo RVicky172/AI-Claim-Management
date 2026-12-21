@@ -1,6 +1,7 @@
 # Diagrams
 
-The SVG files are shown in the [high-level](../02-high-level-design.md) and [low-level](../03-low-level-design.md) design. Do not edit them by
+The SVG files are shown in the [high-level design](../02-high-level-design.md) and the shared
+[detailed design](../../system/05-detailed-design.md). Do not edit them by
 hand; change the source and create them again.
 
 | Diagrams | Source |

@@ -48,7 +48,7 @@ def test_one_service_can_be_selected(check, root):
 
 def test_everything_is_selected_by_default(check, root):
     names = {p.name for p in check.plan(root, None, "default")}
-    assert {"repository", "claims-api", "adjudicator", "ai-agent", "web"} <= names
+    assert {"repository", "claims-api", "adjudicator", "ai-pre-adjudication", "web"} <= names
 
 
 def test_unknown_service_is_refused(check, root):

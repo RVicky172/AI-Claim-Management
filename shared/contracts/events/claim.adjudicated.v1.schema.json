@@ -89,7 +89,7 @@
             "object",
             "null"
           ],
-          "description": "What the AI agent reported, kept exactly as received. For staff only, never shown to claimants. Null or absent when the agent was not called or failed.",
+          "description": "What the AI pre-adjudication service reported, kept exactly as received. For staff only, never shown to claimants. Null or absent when the service was not called or failed.",
           "required": [
             "has_valid_invoice",
             "confidence",

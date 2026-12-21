@@ -45,7 +45,7 @@ export function SignIn({ session }: { session: Session }) {
               PDF, JPEG or PNG, straight from your device.
             </Point>
             <Point icon={<ScanText aria-hidden="true" />} title="Read for you">
-              An AI agent reads the invoice; clear rules or a person decide.
+              AI pre-adjudication reads the invoice; clear rules or a person decide.
             </Point>
             <Point icon={<History aria-hidden="true" />} title="Every step in view">
               The status and history of each claim, as it happens.

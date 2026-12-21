@@ -68,7 +68,7 @@ We use `us-central1` because the Cloud Storage free allowance applies only to US
 lowest price tier. Samples are fictional, so data location is not a constraint here.
 
 There are two separate sign-ins. `gcloud auth login` is for commands you type. The next one gives programs on your
-machine, such as a locally running AI agent, your identity:
+machine, such as AI pre-adjudication running locally, your identity:
 
 ```powershell
 gcloud auth application-default login

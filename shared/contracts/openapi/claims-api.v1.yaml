@@ -417,7 +417,7 @@ components:
                 For showing the form only; the decision endpoint checks again.
             assessment:
               type: [object, "null"]
-              description: What the AI reported, unchanged. Same shape as Assessment in ai-agent.v1.yaml. Null if there is none.
+              description: What the AI reported, unchanged. Same shape as Assessment in ai-pre-adjudication.v1.yaml. Null if there is none.
             review:
               type: [object, "null"]
               required: [adjudicator_id, previous_outcome, previous_reason_codes, note, reviewed_at]

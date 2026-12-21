@@ -1,6 +1,6 @@
 {
   "scenario": "04-medical-too-old",
-  "why": "Service date is outside the 180-day window. Rejected by a rule, without calling the AI agent.",
+  "why": "Service date is outside the 180-day window. Rejected by a rule, without calling AI pre-adjudication.",
   "claim": {
     "claim_type": "MEDICAL",
     "provider_name": "Sample Medical Clinic",

@@ -1,4 +1,7 @@
-"""Handling one claim, with a store in memory and a pretended AI agent. The SQL itself is checked by hand and in 045."""
+"""Handling one claim, with a store in memory and a pretended AI pre-adjudication.
+
+The SQL itself is checked by hand and in 045.
+"""
 
 import json
 import logging
@@ -51,7 +54,7 @@ class Memory:
         return decision
 
 
-class FakeAgent:
+class FakePreAdjudication:
     def __init__(self, *answers: dict[str, Any] | None | Exception) -> None:
         self.answers, self.asked = list(answers), 0
 
@@ -65,7 +68,7 @@ class FakeAgent:
 
 class NeverAsk:
     async def ask(self, claim: Claim) -> dict[str, Any] | None:
-        pytest.fail("the AI agent was asked")
+        pytest.fail("the AI pre-adjudication service was asked")
 
 
 def submitted(days_ago: int = 14, **change: Any) -> Event:
@@ -73,14 +76,14 @@ def submitted(days_ago: int = 14, **change: Any) -> Event:
     return Event.new(SUBMITTED, {**EXAMPLE["data"], "service_date": day.isoformat(), **change})
 
 
-def handler(store: Memory, agent: Any) -> Callable[[Event], Any]:
-    return Adjudication(store, agent, Limits(), now=lambda: NOW).handle
+def handler(store: Memory, pre_adjudication: Any) -> Callable[[Event], Any]:
+    return Adjudication(store, pre_adjudication, Limits(), now=lambda: NOW).handle
 
 
 async def test_a_clear_claim_is_approved_with_the_facts_as_received() -> None:
     store, received = Memory(), {**FACTS, "unknown": {"kept": True}}
-    agent = FakeAgent(received)
-    await handler(store, agent)(submitted())
+    pre_adjudication = FakePreAdjudication(received)
+    await handler(store, pre_adjudication)(submitted())
     assert store.steps == ["open", "keep_facts", "finish"]
     assert store.facts[CLAIM.claim_id] == received
     (event,) = store.events
@@ -92,7 +95,7 @@ async def test_a_clear_claim_is_approved_with_the_facts_as_received() -> None:
     assert event.data["decided_at"] == "2026-12-21T09:30:00Z"
 
 
-async def test_a_claim_too_old_never_reaches_the_ai_agent() -> None:
+async def test_a_claim_too_old_never_reaches_ai_pre_adjudication() -> None:
     store = Memory()
     await handler(store, NeverAsk())(submitted(days_ago=181))
     assert store.steps == ["open", "finish"]
@@ -104,7 +107,7 @@ async def test_a_claim_too_old_never_reaches_the_ai_agent() -> None:
 
 async def test_without_a_usable_answer_a_person_decides() -> None:
     store = Memory()
-    await handler(store, FakeAgent(None))(submitted())
+    await handler(store, FakePreAdjudication(None))(submitted())
     assert store.steps == ["open", "finish"]
     assert store.facts == {}
     assert store.decided[CLAIM.claim_id] == Decision(Outcome.NEEDS_REVIEW, Reason.ASSESSMENT_UNAVAILABLE)
@@ -113,11 +116,11 @@ async def test_without_a_usable_answer_a_person_decides() -> None:
 
 @pytest.mark.parametrize("again", ["same event", "another event"])
 async def test_a_decided_claim_is_left_alone(again: str) -> None:
-    store, agent = Memory(), FakeAgent(FACTS)
+    store, pre_adjudication = Memory(), FakePreAdjudication(FACTS)
     first = submitted()
-    await handler(store, agent)(first)
+    await handler(store, pre_adjudication)(first)
     await handler(store, NeverAsk())(first if again == "same event" else submitted())
-    assert (agent.asked, len(store.events)) == (1, 1)
+    assert (pre_adjudication.asked, len(store.events)) == (1, 1)
     assert store.steps[3:] == ["open"]
 
 
@@ -125,7 +128,7 @@ async def test_saved_facts_are_used_after_a_stop() -> None:
     store, event = Memory(), submitted()
     store.crash_before_finish = True
     with pytest.raises(ConnectionError):
-        await handler(store, FakeAgent(FACTS))(event)
+        await handler(store, FakePreAdjudication(FACTS))(event)
     store.crash_before_finish = False
     await handler(store, NeverAsk())(event)
     assert store.events[0].data["assessment"] == FACTS
@@ -144,7 +147,7 @@ async def test_the_saved_facts_decide_when_another_instance_was_first() -> None:
         return saved
 
     store.open = open_while_another_saves  # type: ignore[method-assign]
-    await handler(store, FakeAgent(ours))(submitted())
+    await handler(store, FakePreAdjudication(ours))(submitted())
     assert store.facts[CLAIM.claim_id] == theirs
     assert store.decided[CLAIM.claim_id].reason is Reason.LOW_CONFIDENCE
     assert store.events[0].data["assessment"] == theirs
@@ -153,7 +156,7 @@ async def test_the_saved_facts_decide_when_another_instance_was_first() -> None:
 async def test_a_wrong_setup_decides_nothing() -> None:
     store = Memory()
     with pytest.raises(DependencyUnavailable):
-        await handler(store, FakeAgent(DependencyUnavailable("HTTP 403")))(submitted())
+        await handler(store, FakePreAdjudication(DependencyUnavailable("HTTP 403")))(submitted())
     assert (store.decided, store.events, store.steps) == ({}, [], ["open"])
 
 
@@ -178,7 +181,7 @@ async def test_logs_say_what_happened_and_nothing_private(capsys: pytest.Capture
     facts = {**FACTS, "provider_name": f"Other {marker}", "notes": marker, "line_items": [item]}
     event = submitted(provider_name=f"{marker} Clinic", claimant_id=marker)
     store = Memory()
-    await handler(store, FakeAgent(facts))(event)
+    await handler(store, FakePreAdjudication(facts))(event)
     await handler(store, NeverAsk())(event)
     with pytest.raises(PermanentError):
         await handler(Memory(), NeverAsk())(submitted(provider_name=marker * 50))

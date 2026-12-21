@@ -13,7 +13,7 @@ Local setup and daily development: [local documentation](../../docs/local/README
 | `claims-api` | REST API, upload URLs and claim reads/writes | Cloud Run service |
 | `claims-worker` | Publishes the claims-api outbox and saves claim outcomes | Cloud Run worker pool |
 | `adjudicator` | Consumes submitted claims, applies rules and emits outcomes | Cloud Run worker pool |
-| `ai-agent` | Returns document facts using the fake provider by default | Private Cloud Run service; Gemini is optional locally |
+| `ai-pre-adjudication` | Returns document facts using the fake provider by default | Private Cloud Run service; Gemini is optional locally |
 | `claims-migrate`, `adjudication-migrate` | One-shot database migrations | Cloud Run jobs |
 | `postgres` | `claims` and `adjudication` databases | Cloud SQL for PostgreSQL |
 | `kafka`, `kafka-topics` | Single-node Kafka and topic setup | Managed Service for Apache Kafka |
@@ -22,16 +22,24 @@ Local setup and daily development: [local documentation](../../docs/local/README
 | `setup` | Creates the local bucket and test users | No separate cloud service |
 | `kafka-ui` | Local topic and consumer inspection | Cloud console and observability tools |
 
+## Addresses
+
+This is the one list of local addresses; other documents link here. A test checks that every port published in
+`compose.yaml` is in it. Every port is open on this machine only, and the passwords protect nothing.
+
 | Address | What | Sign in |
 | --- | --- | --- |
+| http://localhost:5173 | Web app (`127.0.0.1:5173` works too, but is a separate session) | Users in `.local/users.json` |
+| http://localhost:8080/docs | Claims API, OpenAPI page | Firebase token from the emulator |
+| http://localhost:8090/docs | AI pre-adjudication, OpenAPI page | None locally |
+| http://localhost:8085 | Kafka UI: topics, messages, consumer groups | None |
 | `127.0.0.1:5432` | PostgreSQL 16: databases `claims` and `adjudication` | User = database name, password `local-only` |
 | `127.0.0.1:9092` | Kafka (containers use `kafka:19092`) | None |
 | `127.0.0.1:4443` | Cloud Storage stand-in, bucket `claims-documents` | None |
 | `127.0.0.1:9099` | Firebase Auth emulator, project `demo-claims` | Users in `.local/users.json` |
-| http://localhost:8085 | Kafka UI | None |
 
 Three containers run once and stop, which is normal: `kafka-topics` creates the topics, `setup` the bucket and the users,
-and `claims-migrate` the tables.
+and `claims-migrate` / `adjudication-migrate` the tables.
 
 ## Users
 

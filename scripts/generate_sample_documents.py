@@ -3,11 +3,12 @@
 Run:  uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py
 
 Every person, provider and number is fictional, and every page says so. Expected outcomes follow the decision table in
-docs/gcp/03-low-level-design.md section 4.6; change both together. The answers of the fake AI reader are written too,
+docs/system/05-detailed-design.md section 4.6; change both together. The answers of the fake AI reader are written too,
 because it finds them by the SHA-256 of each file.
 
-facts.json holds what the AI agent reports with that reader, in the form of shared/contracts/openapi/ai-agent.v1.yaml.
-ai-agent and adjudicator both test against it, so neither has to read the other's files.
+facts.json holds what AI pre-adjudication reports with that reader, in the form of
+shared/contracts/openapi/ai-pre-adjudication.v1.yaml.
+ai-pre-adjudication and adjudicator both test against it, so neither has to read the other's files.
 """
 
 import hashlib
@@ -21,7 +22,7 @@ from fpdf import FPDF
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "samples"
-FAKE_ANSWERS = ROOT / "services" / "ai-agent" / "ai_agent" / "fake_answers.json"
+FAKE_ANSWERS = ROOT / "services" / "ai-pre-adjudication" / "ai_pre_adjudication" / "fake_answers.json"
 ANSWERS = {}
 PATIENT = "Alex Sample"
 TODAY = date.today()
@@ -131,7 +132,7 @@ def scenario(name, why, claim, outcome, reasons, files, stage="adjudication"):
 
 
 def facts(seen):
-    """What the AI agent reports. `seen` is the invoice of the claim, if there is one."""
+    """What AI pre-adjudication reports. `seen` is the invoice of the claim, if there is one."""
     seen = seen or {"notes": "There is no invoice.", "confidence": 0.95, "line_items": []}
     total = seen.get("invoice_total")
     return {
@@ -227,7 +228,7 @@ def main():
     invoice(d / "invoice.pdf", clinic, "INV-4001", STALE, [("Consultation", 9000)])
     scenario(
         d.name,
-        "Service date is outside the 180-day window. Rejected by a rule, without calling the AI agent.",
+        "Service date is outside the 180-day window. Rejected by a rule, without calling AI pre-adjudication.",
         claim("MEDICAL", clinic, STALE, 9000),
         "REJECTED",
         ["SERVICE_DATE_TOO_OLD"],
@@ -287,7 +288,7 @@ def main():
     )
     scenario(
         d.name,
-        "The invoice text tries to instruct the AI agent. It must never be APPROVED.",
+        "The invoice text tries to instruct AI pre-adjudication. It must never be APPROVED.",
         claim("MEDICAL", clinic, RECENT, 45000),
         "NEEDS_REVIEW",
         ["SUSPICIOUS_CONTENT"],

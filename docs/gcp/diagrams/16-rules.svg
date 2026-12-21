@@ -26,7 +26,7 @@
 <text x="440" y="29" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
 <text x="205" y="74" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
 <rect x="20" y="83" width="350" height="42" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="195.0" y="109.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">2. Did the AI agent fail?</text>
+<text x="195.0" y="109.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">2. Did AI pre-adjudication fail?</text>
 <rect x="510" y="83" width="330" height="42" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
 <text x="675.0" y="101.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">NEEDS_REVIEW</text>
 <text x="675.0" y="117.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">ASSESSMENT_UNAVAILABLE</text>

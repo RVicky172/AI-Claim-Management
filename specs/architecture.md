@@ -8,7 +8,7 @@
 ## Directory Layout
 
 ```
-services/             web, claims-api (including claims-worker), adjudicator, ai-agent: everything that runs
+services/             web, claims-api (including claims-worker), adjudicator, ai-pre-adjudication: everything that runs
 shared/contracts/     API and event definitions: the only data services share
 shared/eventkit/      Kafka, outbox and logging helpers; no business logic
 infra/                local stand-ins, later gcloud scripts
@@ -21,9 +21,9 @@ Full tree, ownership and team rules: [docs/system/02-repository-and-teams.md](..
 
 ## Documentation Tracks
 
-The documentation entry point is [docs/README.md](../docs/README.md). Shared requirements, roles, repository rules and
-failure behavior stay in `docs/`. Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
-Cloud target architecture, HLD, LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). The GCP
+The documentation entry point is [docs/README.md](../docs/README.md). Shared requirements, roles, repository rules,
+failure behavior and the detailed design (API, states, tables, events, rules) are in [`docs/system/`](../docs/system/README.md). Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
+Cloud target architecture, HLD, cloud-only LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). The GCP
 documents describe the planned Phase 3 deployment; local Docker Compose is the implemented and tested runtime.
 
 ## Main Modules and Contracts
@@ -32,7 +32,7 @@ documents describe the planned Phase 3 deployment; local Docker Compose is the i
 | --- | --- |
 | web → claims-api | `shared/contracts/openapi/claims-api.v1.yaml` |
 | claims-worker → Kafka → adjudicator | `shared/contracts/events/claim.submitted.v1.schema.json` |
-| adjudicator → ai-agent | `shared/contracts/openapi/ai-agent.v1.yaml` |
+| adjudicator → ai-pre-adjudication | `shared/contracts/openapi/ai-pre-adjudication.v1.yaml` |
 | adjudicator → Kafka → claims-worker | `shared/contracts/events/claim.adjudicated.v1.schema.json` |
 | claims-api → Kafka → adjudicator (`ai-feedback`) | `shared/contracts/events/claim.reviewed.v1.schema.json` |
 
@@ -50,11 +50,11 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
 - claims-worker: same image, `python -m claims_api.worker`. Three parts: eventkit's outbox relay, eventkit's consumer of
   `claim.adjudicated.v1` with `results.py` (check, then save outcome, history and AI report in one transaction through
   `Database.save`), and `stuck.py`, which logs claims waiting too long. Only it talks to Kafka, never the API.
-- ai-agent: `main.py` (endpoint) → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
+- ai-pre-adjudication: `main.py` (endpoint) → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
   `AI_PROVIDER`) → `facts.py` (cents, valid invoice). Both readers fill in the same form, `Seen`. It does not use eventkit,
   so it has its own `logs.py` with the same format.
 - adjudicator: `service.py` runs eventkit's consumer and outbox relay. Per claim, `adjudication.py` opens the row, asks the
-  AI agent (`agent.py`) only if rule 1 does not match and no facts are saved, keeps the facts, then decides with the pure
+  AI pre-adjudication (`pre_adjudication.py`) only if rule 1 does not match and no facts are saved, keeps the facts, then decides with the pure
   `rules.py` from the facts in the row. Each step is one short transaction in `database.py`; none is open during the AI
   call. `messages.py` checks what arrives and builds `claim.adjudicated.v1`. Migrations run in `adjudication-migrate`.
   Healthy while the ready file exists; stops on SIGTERM.
@@ -68,7 +68,7 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   CSS file. Shared page parts (`Page`, `ErrorBox`, `Status`, `Loading`) are in `parts.tsx`; `Section`, `History`,
   `Documents` and `ClaimCards` are reused by claimant and staff pages.
 - web: the browser talks only to claims-api, Firebase and storage. Only `session.ts` knows Firebase, only `api.ts` the API.
-- Local ports, on 127.0.0.1 only: web 5173, claims-api 8080, ai-agent 8090. All containers listen on 8080.
+- Local ports, on 127.0.0.1 only: web 5173, claims-api 8080, ai-pre-adjudication 8090. All containers listen on 8080.
 - `shared/eventkit`: outbox relay, consumer, failed events with replay, logs and traces. How to use it: its `README.md`.
   The consumer runs its own delayed retries. Dead-letter copies go through the outbox, so run a relay beside it.
 - `infra/local/`: Kafka, PostgreSQL, storage and sign-in stand-ins, test users. Addresses: its `README.md`.

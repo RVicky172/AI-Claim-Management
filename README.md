@@ -1,7 +1,7 @@
 # Claims Reimbursement Platform
 
 A learning project: an event-driven claims system on Google Cloud. A person submits a claim with one to three
-documents, an AI agent reads them, and clear rules approve the claim, reject it or send it to a person.
+documents, an AI pre-adjudication service reads them, and clear rules approve the claim, reject it or send it to a person.
 
 **Status:** the local system supports claim submission and outcomes; staff can review claims and provide feedback on the
 AI result. The flow is built and tested locally. Google Cloud deployment is planned and has not been performed. See
@@ -13,7 +13,7 @@ must not receive real medical or personal data.
 | Part | Built with |
 | --- | --- |
 | Web app | React, TypeScript |
-| Services | Python with `asyncio`: claims-api (including claims-worker), adjudicator, ai-agent |
+| Services | Python with `asyncio`: claims-api (including claims-worker), adjudicator, ai-pre-adjudication |
 | Events | Apache Kafka |
 | Google Cloud | Cloud Run, Managed Kafka, Cloud SQL, Cloud Storage, Gemini, Firebase Authentication |
 
@@ -22,7 +22,7 @@ must not receive real medical or personal data.
 You need Docker. The check also needs [uv](https://docs.astral.sh/uv/) and Node.js.
 
 ```bash
-docker compose up --build --wait   # web http://localhost:5173, APIs on 8080/docs and 8090/docs, Kafka UI on 8085
+docker compose up --build --wait   # web http://localhost:5173; all addresses: infra/local/README.md
 python scripts/check.py            # check every service
 python scripts/check.py --e2e      # check the running system
 docker compose down

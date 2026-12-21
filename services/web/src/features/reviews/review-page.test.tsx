@@ -89,7 +89,7 @@ test("without an AI result the page says so", async () => {
   api.getReviewClaim.mockResolvedValueOnce(reviewClaim({ assessment: null }));
   open(api);
   expect(
-    await screen.findByText("No AI result. The AI agent did not answer for this claim."),
+    await screen.findByText("No AI result. AI pre-adjudication did not answer for this claim."),
   ).toBeDefined();
   expect(screen.queryByRole("table")).toBeNull();
 });

@@ -10,9 +10,9 @@ Public REST API for claims, plus the **claims-worker**, which runs from the same
 | Provides | [claims-api.v1.yaml](../../shared/contracts/openapi/claims-api.v1.yaml), [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json) |
 | Consumes | [claim.adjudicated.v1](../../shared/contracts/events/claim.adjudicated.v1.schema.json), consumer group `claims-results` |
 | Data | `claims` database, documents bucket |
-| Does not | Decide claims, call the AI agent, handle file bytes from users |
+| Does not | Decide claims, call AI pre-adjudication, handle file bytes from users |
 
-Design: [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.1 to 4.5. The local service workflow is in the
+Design: [detailed design](../../docs/system/05-detailed-design.md) 4.1 to 4.5, on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.13 to 4.16. The local service workflow is in the
 [local development guide](../../docs/local/01-development-and-testing.md#95-working-on-a-python-service). Folder layout:
 [repository guide](../../docs/system/02-repository-and-teams.md).
 
@@ -26,6 +26,7 @@ Design: [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.1 to 4.5. The local s
 | `DOCUMENTS_BUCKET` | Bucket for the documents |
 | `STORAGE_EMULATOR_HOST`, `STORAGE_PUBLIC_URL` | Local only: how this service, and how the browser, reach the storage stand-in |
 | `FIREBASE_AUTH_EMULATOR_HOST` | Local only. The service refuses to start with any local setting on Cloud Run. |
+| `PORT` | HTTP port, default 8080. Cloud Run sets it. |
 
 claims-worker needs only `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` (`none` or `google`), and optionally:
 
@@ -55,6 +56,19 @@ anything else is 404. A decision locks the claim, saves one `claim_reviews` row,
 
 Edit `claims_api/database.py`, then with `DATABASE_URL` set: `uv run alembic revision --autogenerate -m "what changed"`.
 Read the new file in `migrations/versions/`. Never edit a migration that others may already have used.
+
+## On Google Cloud
+
+Target values; nothing is deployed yet (features 030 to 032). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
+
+| | claims-api | claims-worker |
+| --- | --- | --- |
+| Runs as | Cloud Run service, public; the API checks every token | Cloud Run worker pool, no URL |
+| Size | 1 CPU, 512 MiB; 0 to 2 instances; concurrency 80; timeout 30 s | 1 CPU, 512 MiB; 1 instance, 0 when idle |
+| Network | No VPC access | Direct VPC egress, for Kafka |
+| Identity | `sa-claims-api`: Cloud SQL Client, Storage Object Creator and Viewer on the bucket, Token Creator on itself | `sa-claims-worker`: Cloud SQL Client, Managed Kafka Client |
+| Settings | `GCP_PROJECT`, `ALLOWED_ORIGINS`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT`; no emulator settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `GOOGLE_CLOUD_PROJECT` |
+| Secrets | `DATABASE_URL` from `claims-database-url` | `DATABASE_URL` from `claims-database-url` |
 
 ## Rules
 

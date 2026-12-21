@@ -75,7 +75,7 @@ claims = Table(
     Column("submitted_at", _Time),
     # The outcome as the claimant's Decision, with every reason code and the adjudication_id. Null until decided.
     Column("decision", JSONB(none_as_null=True)),
-    Column("assessment", JSONB(none_as_null=True)),  # what the AI agent reported, as received; for staff only
+    Column("assessment", JSONB(none_as_null=True)),  # what AI pre-adjudication reported, as received; for staff only
     UniqueConstraint("claimant_id", "idempotency_key"),
     CheckConstraint(_one_of("status", ClaimStatus), name="ck_claims_status"),
     CheckConstraint(_one_of("claim_type", ClaimType), name="ck_claims_claim_type"),

@@ -83,7 +83,7 @@ async def test_ends_if_a_part_fails(parts: type[Part], broken: str) -> None:
 
 
 def test_a_missing_setting_stops_it_at_start(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("DATABASE_URL", "AI_AGENT_URL", "AI_AGENT_AUTH"):
+    for name in ("DATABASE_URL", "AI_PRE_ADJUDICATION_URL", "AI_PRE_ADJUDICATION_AUTH"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(__main__, "setup_logging", lambda _: None)
     with pytest.raises(ValueError, match="DATABASE_URL"):

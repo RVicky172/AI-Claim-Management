@@ -12,7 +12,7 @@ def services(root):
 
 
 def test_expected_services_exist(root):
-    assert {"claims-api", "adjudicator", "ai-agent", "web"} <= {p.name for p in services(root)}
+    assert {"claims-api", "adjudicator", "ai-pre-adjudication", "web"} <= {p.name for p in services(root)}
 
 
 def test_services_are_complete(root):

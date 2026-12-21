@@ -8,8 +8,8 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
-from ai_agent.documents import Document
-from ai_agent.facts import Seen
+from ai_pre_adjudication.documents import Document
+from ai_pre_adjudication.facts import Seen
 
 ANSWERS: dict[str, dict[str, Any]] = json.loads(Path(__file__).with_name("fake_answers.json").read_text("utf-8"))
 

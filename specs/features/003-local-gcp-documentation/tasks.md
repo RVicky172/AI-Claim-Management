@@ -101,6 +101,37 @@ anything surprising or deferred.
       **Result (2026-12-21):** AC-1–AC-9 verified; `python scripts/check.py` passed (6.1 s), `docker compose build`
       built all 8 images, `git diff --check` passed, and no files are staged. No cloud actions or commit.
 
+## Follow-up: shared detailed design and GCP-only LLD
+
+- [x] **T200** — Split the GCP LLD: sections 4.1–4.8 and 4.12 into `docs/system/05-detailed-design.md`; keep 4.9–4.11
+      in the GCP LLD and add 4.13 Cloud Storage, 4.14 Cloud SQL, 4.15 Managed Kafka, 4.16 configuration and secrets,
+      4.17 Gemini. · files: `docs/system/05-detailed-design.md`, `docs/gcp/03-low-level-design.md` · test: manual review
+      that every original paragraph is in exactly one of the two documents.
+      **Result (2026-12-21):** Split done by script; the Cloud SQL connection budget, signing and lifecycle text moved to
+      the GCP LLD. The deployment guide now mounts `DATABASE_URL` as one secret, matching the code.
+- [x] **T210** — Repoint references and indexes, update the Definition of Done and contributor rules, and verify.
+      · files: `docs/README.md`, `docs/system/README.md`, `docs/gcp/README.md`, `docs/gcp/02-high-level-design.md`,
+      `docs/gcp/04-deployment-guide.md`, `docs/gcp/diagrams/README.md`, service READMEs, `shared/eventkit/README.md`,
+      code comments, `CLAUDE.md`, `specs/constitution.md`, `specs/testing-strategy.md`, `specs/architecture.md`
+      · test: repository-wide link and anchor check, `python scripts/check.py`.
+      **Result (2026-12-21):** 94 Markdown files, 0 broken links or anchors. Definition of Done now requires the doc
+      updates named in `docs/README.md`. No cloud actions or commit.
+
+## Follow-up: documentation review items
+
+- [x] **T300** — One local address list in `infra/local/README.md#addresses`; the local guide and root README link to
+      it. · test: `test_every_local_port_is_in_the_address_list`.
+      **Result (2026-12-21):** Added web, claims API and AI agent rows; removed the duplicate table from the local guide.
+- [x] **T310** — Glossary `docs/system/06-glossary.md`, listed in both indexes. · test: link check.
+      **Result (2026-12-21):** 21 terms, each linked to its full explanation.
+- [x] **T320** — Markdown link and anchor check in the fast gate. · files: `tests/repo/test_docs.py` · test: a test on
+      a temporary folder proves the checker reports a missing file and a missing heading.
+      **Result (2026-12-21):** Runs in the repository step (2.4 s for all repository checks).
+- [x] **T330** — "On Google Cloud" section in each service README (runtime, size, network, identity, settings,
+      secrets), with GCP LLD 4.9, 4.10 and 4.16 named as canonical. · test:
+      `test_service_readme_identities_match_the_gcp_design`.
+      **Result (2026-12-21):** Four READMEs; claims-api covers claims-worker in a second column.
+
 ## AC coverage
 
 | AC | Tasks |
@@ -114,3 +145,4 @@ anything surprising or deferred.
 | AC-7 | T040, T050, T120, T130 |
 | AC-8 | T100, T130 |
 | AC-9 | T110, T120, T130 |
+| AC-10 | T200, T210 |

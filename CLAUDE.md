@@ -4,7 +4,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 
 ## Project
 
-**Claims Reimbursement Platform** — A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI agent reads them, and clear rules approve it, reject it or send it to a person. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
+**Claims Reimbursement Platform** — A claims reimbursement system on Google Cloud: people submit a claim with documents, an AI pre-adjudication service reads them, and clear rules approve it, reject it or send it to a person. It is a learning project built from independent, event-driven Python services and a React app, using fictional data only.
 
 ## Start Every Session
 
@@ -21,6 +21,8 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 - Never plan from a spec that still has `[NEEDS CLARIFICATION]` markers — ask the user.
 - Work one task from `tasks.md` at a time; tick it only after its tests pass.
 - If code must diverge from the spec, update the spec (and its Changelog) first.
+- Docs follow the code: before ticking a task, update the documents that `docs/README.md` "Keeping the documents
+  current" names for that change (local track in `docs/local/`, cloud track in `docs/gcp/`, shared in `docs/system/`).
 - Slash commands: `/spec-new`, `/spec-plan`, `/spec-tasks`, `/spec-implement`, `/spec-verify`.
 
 ## Key Docs
@@ -34,7 +36,8 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 | `specs/roadmap.md`          | Choosing what's next                                    |
 | `docs/system/01-requirements.md`   | Checking scope (FR-x, NFR-x)                            |
 | `docs/gcp/02-high-level-design.md`        | Understanding the Google Cloud services, products and cost |
-| `docs/gcp/03-low-level-design.md`        | Before implementing states, tables, rules or retries    |
+| `docs/system/05-detailed-design.md` | Before implementing states, tables, rules or retries    |
+| `docs/gcp/03-low-level-design.md`        | Cloud Run, identities, Storage, Cloud SQL, Kafka, secrets on Google Cloud |
 | `docs/local/01-development-and-testing.md` | Running locally, developing and testing           |
 | `docs/gcp/04-deployment-guide.md` | Anything involving Google Cloud deployment or `gcloud` |
 | `docs/system/03-users-and-access.md` | Before any endpoint, permission or user change     |
@@ -49,7 +52,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 - `shared/eventkit` holds no business logic.
 - Each service has its own `pyproject.toml`, `uv.lock`, `Dockerfile`, migrations and tests.
 - Keep services flat: plain modules, no nested layers. Where things go: `docs/system/02-repository-and-teams.md`.
-- The AI agent reports facts. Only the adjudicator's rules, or a person, decide a claim.
+- The AI pre-adjudication service reports facts. Only the adjudicator's rules, or a person, decide a claim.
 
 ## Names (applies to every file, commit and image)
 

@@ -6,7 +6,7 @@ Small Python library for the services that use Kafka. You write the code that ha
 lost connections, repeated events, retries, bad messages and shutdown. It contains no business logic, and a test checks
 that. Why it works this way: [failure handling](../../docs/system/04-failure-handling.md). For local setup, see the
 [local development guide](../../docs/local/01-development-and-testing.md); the cloud target is in the
-[GCP LLD](../../docs/gcp/03-low-level-design.md#45-event-processing).
+[detailed design](../../docs/system/05-detailed-design.md#45-event-processing).
 
 ## Add it to a service
 
@@ -19,6 +19,8 @@ that. Why it works this way: [failure handling](../../docs/system/04-failure-han
 | --- | --- |
 | `KAFKA_BOOTSTRAP` | `kafka:19092` in containers; the address of the cluster on Google Cloud |
 | `KAFKA_AUTH` | `none` (default) or `google` |
+| `GOOGLE_MANAGED_KAFKA_AUTH_PRINCIPAL` | Only with `google`, and only if the identity's email cannot be found by itself |
+| `GOOGLE_CLOUD_PROJECT` | Optional. When set, log lines carry `logging.googleapis.com/trace`, which links them to their trace in Cloud Logging. Cloud Run does not set it. |
 
 ## Use it
 

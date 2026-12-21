@@ -11,6 +11,45 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 005-four-systems-and-ai-pre-adjudication (commit A: the rename)
+
+**Done:** Spec, plan and tasks approved (Q1 to Q6, P1 to P4 as proposed). T001 to T027: `ai-agent` is now
+`ai-pre-adjudication` everywhere: service folder, package `ai_pre_adjudication`, compose service, contract
+`ai-pre-adjudication.v1.yaml`, adjudicator settings `AI_PRE_ADJUDICATION_URL`/`_AUTH` (old names refused) and module
+`pre_adjudication.py`, website text, docs, six diagrams, constitution 1.3.1. `tests/repo/test_names.py` keeps the old
+name out (history and coding-assistant uses allowed; spec AC-9 changed). The contract structure is unchanged (10 files
+compared), and no migration or column changed. `docker compose up` was healthy, and sample 01 was `APPROVED` 2.1 s
+after submit. `python scripts/check.py`: 5.8 s. Mermaid output was random for three diagrams; a fixed seed (T044) cures it.
+**Next:** commit A after the user's go-ahead (T029), then commit B: four system sections and diagrams (T030 on).
+**Blockers:** None.
+
+## 2026-12-21 — 003-local-gcp-documentation (review follow-ups)
+
+**Done:** One local address list (`infra/local/README.md#addresses`); glossary `docs/system/06-glossary.md`;
+`tests/repo/test_docs.py` checks links, anchors, compose ports and README identities in the fast gate; "On Google
+Cloud" section in every service README. Fixed a stale rule-test path in `specs/testing-strategy.md`.
+`python scripts/check.py` passed (5.9 s).
+**Next:** 002 (continuous integration).
+**Blockers:** None.
+
+## 2026-12-21 — chore (documentation review)
+
+**Done:** Requirements now show feature and status per FR and how each NFR is proven (NFR-12 reordered). Documented
+eventkit's `GOOGLE_CLOUD_PROJECT` and `GOOGLE_MANAGED_KAFKA_AUTH_PRINCIPAL` and `PORT`; GCP LLD 4.16 sets
+`GOOGLE_CLOUD_PROJECT`, which Cloud Run does not. Added local guide 9.11 (follow one claim). Fixed stale migrate and
+samples-folder wording. 94 Markdown files, 0 broken links; `python scripts/check.py` passed.
+**Next:** 002 (continuous integration).
+**Blockers:** None.
+
+## 2026-12-21 — 003-local-gcp-documentation (detailed design split)
+
+**Done:** Shared behaviour (LLD 4.1–4.8, 4.12) moved to `docs/system/05-detailed-design.md`; the GCP LLD now holds only
+Cloud Run, identities, observability and new 4.13–4.17 (Storage, Cloud SQL, Kafka, configuration and secrets, Gemini).
+Deployment guide mounts `DATABASE_URL` as one secret. Definition of Done and CLAUDE.md require the doc updates listed
+in `docs/README.md` (D-034). 94 Markdown files, 0 broken links; `python scripts/check.py` passed.
+**Next:** 002 (continuous integration).
+**Blockers:** None.
+
 ## 2026-12-21 — 004-documentation-source-of-truth
 
 **Done:** Added a six-topic canonical-source map and six change-to-document guidance rows. Audited service READMEs,

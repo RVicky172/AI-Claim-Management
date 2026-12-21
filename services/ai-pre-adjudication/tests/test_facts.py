@@ -1,6 +1,6 @@
 import pytest
 
-from ai_agent.facts import Facts, Seen, to_cents, to_facts
+from ai_pre_adjudication.facts import Facts, Seen, to_cents, to_facts
 
 SEEN = {
     "invoice_count": 1,

@@ -1,4 +1,4 @@
-"""The nine rules that decide a claim, see docs/gcp/03-low-level-design.md 4.6. No input or output here."""
+"""The nine rules that decide a claim, see docs/system/05-detailed-design.md 4.6. No input or output here."""
 
 import unicodedata
 from dataclasses import dataclass
@@ -59,12 +59,12 @@ def text_for(reason: Reason, limits: Limits) -> str:
 
 
 def too_old(claim: Claim, limits: Limits) -> bool:
-    """Rule 1. Also asked before the AI agent, to save that call."""
+    """Rule 1. Also asked before the AI pre-adjudication service, to save that call."""
     return (claim.submitted_at.astimezone(UTC).date() - claim.service_date).days > limits.window_days
 
 
 def decide(claim: Claim, facts: Facts | None, limits: Limits) -> Decision:
-    """The first rule that matches decides. `facts` is None if the AI agent gave no usable answer."""
+    """The first rule that matches decides. `facts` is None if the AI pre-adjudication service gave no usable answer."""
     if too_old(claim, limits):
         return Decision(Outcome.REJECTED, Reason.SERVICE_DATE_TOO_OLD)
     if facts is None:

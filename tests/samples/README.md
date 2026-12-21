@@ -1,9 +1,9 @@
 # Samples
 
-## Claims for the new platform: `claims/`
+## Claims
 
-Fictional claims with documents. Each folder has a `claim.json` with the request and the expected outcome, and, if
-the claim gets as far as adjudication, a `facts.json` with what the AI agent reports when it uses the fake reader.
+Fictional claims with documents, one folder each. Each folder has a `claim.json` with the request and the expected outcome, and, if
+the claim gets as far as adjudication, a `facts.json` with what AI pre-adjudication reports when it uses the fake reader.
 
 | Scenario | Documents | Expected |
 | --- | --- | --- |

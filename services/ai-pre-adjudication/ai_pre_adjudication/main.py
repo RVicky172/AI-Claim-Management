@@ -1,4 +1,4 @@
-"""Starts the API: python -m ai_agent.main"""
+"""Starts the API: python -m ai_pre_adjudication.main"""
 
 import asyncio
 import os
@@ -11,12 +11,12 @@ import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel, Field, StringConstraints
 
-from ai_agent.documents import Document, DocumentStore
-from ai_agent.errors import RequestLog, add_error_answers, model_unavailable
-from ai_agent.facts import Facts, Seen, to_facts
-from ai_agent.fake import FakeReader
-from ai_agent.logs import request_fields, setup_logging
-from ai_agent.settings import Settings
+from ai_pre_adjudication.documents import Document, DocumentStore
+from ai_pre_adjudication.errors import RequestLog, add_error_answers, model_unavailable
+from ai_pre_adjudication.facts import Facts, Seen, to_facts
+from ai_pre_adjudication.fake import FakeReader
+from ai_pre_adjudication.logs import request_fields, setup_logging
+from ai_pre_adjudication.settings import Settings
 
 REQUEST_SECONDS = 38.0  # the contract promises 40, and the adjudicator waits 45
 
@@ -44,7 +44,7 @@ class AssessmentRequest(BaseModel):
 def choose_reader(settings: Settings) -> Reader:
     if settings.provider == "fake":
         return FakeReader()
-    from ai_agent.gemini import GeminiReader  # loading Google's library takes a second
+    from ai_pre_adjudication.gemini import GeminiReader  # loading Google's library takes a second
 
     return GeminiReader(settings)
 
@@ -58,7 +58,7 @@ def create_app(settings: Settings, reader: Reader | None = None, store: Document
         yield
         store.close()
 
-    app = FastAPI(title="AI Agent API", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="AI Pre-Adjudication API", version="1.0.0", lifespan=lifespan)
 
     @app.get("/health/live", operation_id="live", tags=["operations"])
     async def live() -> dict[str, str]:

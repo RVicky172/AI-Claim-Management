@@ -263,3 +263,33 @@ production. **Decision:** Keep Markdown in the repository canonical; document ow
 the docs landing page and link to service READMEs, shared contracts and environment guidance rather than duplicating
 their detailed content. **Alternatives:** Publish a separate documentation site or copy the same details into a central
 guide. **Consequences:** Documentation changes remain reviewable with code; no new platform or dependency is needed.
+
+## D-034 — Documentation updates are part of the Definition of Done (2026-12-21)
+
+**Context:** The user asked for docs to stay current as the application grows, across the system, local and GCP
+tracks. **Decision:** The constitution's Definition of Done now requires updating every document that the
+"Keeping the documents current" table in `docs/README.md` names for a change; CLAUDE.md repeats it before a task is
+ticked. **Alternatives:** Leave it to `/spec-verify` only, or add a link-check test. **Consequences:** Each feature
+carries its doc changes; the table in `docs/README.md` is the single map of which change touches which doc.
+
+## D-035 — Documentation is checked by tests, with one source per fact (2026-12-21)
+
+**Context:** The documentation review found facts repeated in several places (local addresses, cloud settings) and links
+that only a manual check would catch. **Decision:** `infra/local/README.md#addresses` is the only list of local
+addresses and GCP LLD 4.9, 4.10 and 4.16 the only source of cloud runtime values; copies in service READMEs say so.
+`tests/repo/test_docs.py` runs in the fast gate and checks links, anchors, compose ports and README identities.
+**Alternatives:** A separate link-check tool in CI (002), or no copies in service READMEs. **Consequences:** A broken
+link or a missing port fails `python scripts/check.py`; the remaining copied values (sizes, settings) are still checked
+by hand.
+
+## D-036 — Four systems, and the AI agent becomes AI pre-adjudication (2026-12-21)
+
+**Context:** The user asked for the documentation to show the platform as separate systems and for the AI service's
+name to say that it works before adjudication and never decides. **Decision:** Feature 005 documents four systems
+(Claims, Integration, AI pre-adjudication, Adjudication) and renames `ai-agent` everywhere, code included: folder
+`services/ai-pre-adjudication`, package `ai_pre_adjudication`, settings `AI_PRE_ADJUDICATION_URL` and
+`AI_PRE_ADJUDICATION_AUTH`. Wire formats, topics and database columns stay the same. claims-worker belongs to Claims;
+Integration owns Kafka, contracts and `eventkit`, no running service. The team keeps the name "AI team".
+**Alternatives:** Rename only in the docs, or group AI pre-adjudication and Adjudication as one system.
+**Consequences:** One cross-service change, done as its own commit before the documentation redesign. Earlier feature
+specs and dated memory keep the old name as history.

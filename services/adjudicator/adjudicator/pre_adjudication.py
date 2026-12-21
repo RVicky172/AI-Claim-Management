@@ -1,4 +1,4 @@
-"""Asks the AI agent what the documents of a claim say (shared/contracts/openapi/ai-agent.v1.yaml)."""
+"""Asks AI pre-adjudication what the documents of a claim say (shared/contracts/openapi/ai-pre-adjudication.v1.yaml)."""
 
 import asyncio
 import logging
@@ -16,20 +16,20 @@ from adjudicator.messages import Claim, InvalidFacts, parse_facts
 log = logging.getLogger(__name__)
 
 WAITS = (2.0, 8.0)  # seconds between the three attempts
-ATTEMPT_SECONDS = 45.0  # the agent promises an answer within 40
+ATTEMPT_SECONDS = 45.0  # the service promises an answer within 40
 TOKEN_SECONDS = 10.0
 LARGEST_ANSWER = 500_000  # bytes; with the facts inside, our own event must stay below Kafka's limit
 
 
 class _TryAgain(Exception):
-    """Quota reached, or the agent is down for the moment."""
+    """Quota reached, or the service is down for the moment."""
 
 
 def _about_one() -> float:
     return random.uniform(0.8, 1.2)  # so that several instances do not ask again at the same moment
 
 
-class Agent:
+class PreAdjudication:
     """`token` returns the value for the Authorization header; it may block. None: no token, local only."""
 
     def __init__(
@@ -53,9 +53,11 @@ class Agent:
             try:
                 return await self._ask_once(claim)
             except _TryAgain as problem:
-                log.warning("ai_agent_unavailable", extra={"problem": str(problem), "last_attempt": wait is None})
+                log.warning(
+                    "ai_pre_adjudication_unavailable", extra={"problem": str(problem), "last_attempt": wait is None}
+                )
             except InvalidFacts as problem:
-                log.warning("ai_agent_answer_unusable", extra={"problem": str(problem)})
+                log.warning("ai_pre_adjudication_answer_unusable", extra={"problem": str(problem)})
                 return None
             if wait is not None:
                 await self._sleep(wait * self.jitter())
@@ -63,7 +65,7 @@ class Agent:
 
     async def _ask_once(self, claim: Claim) -> dict[str, Any]:
         headers = await self._headers()
-        # Never the claimed amount, date or provider: the agent could repeat them instead of reading.
+        # Never the claimed amount, date or provider: the service could repeat them instead of reading.
         question = claim.model_dump(
             mode="json",
             include={
@@ -98,7 +100,9 @@ class Agent:
                 async with asyncio.timeout(TOKEN_SECONDS):
                     headers["Authorization"] = f"Bearer {await asyncio.to_thread(self._token)}"
             except (google.auth.exceptions.GoogleAuthError, TimeoutError) as error:
-                raise DependencyUnavailable(f"No Google token for the AI agent: {type(error).__name__}") from None
+                raise DependencyUnavailable(
+                    f"No Google token for the AI pre-adjudication service: {type(error).__name__}"
+                ) from None
         return headers
 
 
@@ -111,9 +115,9 @@ def _check(status: int) -> None:
         raise InvalidFacts("HTTP 422")
     if status in (401, 403, 404):
         raise DependencyUnavailable(
-            f"The AI agent refuses us with HTTP {status}. Check its address and our permission."
+            f"The AI pre-adjudication service refuses us with HTTP {status}. Check its address and our permission."
         )
-    raise RuntimeError(f"Unexpected answer of the AI agent: HTTP {status}")
+    raise RuntimeError(f"Unexpected answer of the AI pre-adjudication service: HTTP {status}")
 
 
 def google_token(audience: str) -> Callable[[], str]:

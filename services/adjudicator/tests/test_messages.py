@@ -9,10 +9,10 @@ from eventkit.events import PermanentError
 
 from adjudicator.messages import Claim, InvalidFacts, Reviewed, adjudicated, parse_facts
 from adjudicator.rules import Limits, Outcome, Reason, decide, text_for
-from tests.conftest import CLAIM, CONTRACTS, FACTS, SUBMITTED, agent_schema, claim, event_schema, facts
+from tests.conftest import CLAIM, CONTRACTS, FACTS, SUBMITTED, claim, event_schema, facts, pre_adjudication_schema
 
 SUBMITTED_SCHEMA, ADJUDICATED_SCHEMA = event_schema("claim.submitted.v1"), event_schema("claim.adjudicated.v1")
-FACTS_SCHEMA = agent_schema("components", "schemas", "Assessment")
+FACTS_SCHEMA = pre_adjudication_schema("components", "schemas", "Assessment")
 DATA, DOCUMENT = SUBMITTED["data"], SUBMITTED["data"]["documents"][0]
 
 

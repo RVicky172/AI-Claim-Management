@@ -5,9 +5,9 @@ from hashlib import sha256
 
 import pytest
 
-from ai_agent.documents import Document
-from ai_agent.facts import Facts, to_facts
-from ai_agent.fake import ANSWERS, FakeReader
+from ai_pre_adjudication.documents import Document
+from ai_pre_adjudication.facts import Facts, to_facts
+from ai_pre_adjudication.fake import ANSWERS, FakeReader
 from tests.conftest import SAMPLES
 
 CLAIMS = {p.parent.name: json.loads(p.read_text("utf-8")) for p in sorted(SAMPLES.glob("*/claim.json"))}

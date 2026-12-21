@@ -31,6 +31,18 @@ The target cloud service is described in the [GCP HLD](../../docs/gcp/02-high-le
 Environment variables of the container, all public: `API_URL`, `STORAGE_URL`, `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID` and
 `FIREBASE_EMULATOR_URL` (empty on Google Cloud, but it must be set).
 
+## On Google Cloud
+
+Target values; nothing is deployed yet (features 030 to 032). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
+
+|          |                                                                                                            |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| Runs as  | Cloud Run service, public, nginx                                                                           |
+| Size     | 1 CPU, 256 MiB; 0 to 2 instances; concurrency 200; timeout 10 s                                            |
+| Identity | `sa-web`, no roles                                                                                         |
+| Settings | `API_URL`, `STORAGE_URL`, `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`; `FIREBASE_EMULATOR_URL` set but empty |
+| Secrets  | None: everything in this app is public                                                                     |
+
 ## Rules
 
 - React and TypeScript, built by Vite, served by nginx. Work only in this folder.

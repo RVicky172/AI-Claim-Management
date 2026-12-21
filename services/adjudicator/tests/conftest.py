@@ -17,9 +17,9 @@ def event_schema(name: str) -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
 
 
-def agent_schema(*path: str) -> Draft202012Validator:
-    """A part of ai-agent.v1.yaml."""
-    part: Any = yaml.safe_load((CONTRACTS / "openapi/ai-agent.v1.yaml").read_text("utf-8"))
+def pre_adjudication_schema(*path: str) -> Draft202012Validator:
+    """A part of ai-pre-adjudication.v1.yaml."""
+    part: Any = yaml.safe_load((CONTRACTS / "openapi/ai-pre-adjudication.v1.yaml").read_text("utf-8"))
     for step in path:
         part = part[step]
     return Draft202012Validator(part, format_checker=Draft202012Validator.FORMAT_CHECKER)

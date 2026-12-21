@@ -13,8 +13,8 @@ from google.auth.credentials import AnonymousCredentials
 from google.cloud import storage
 from pypdf import PdfReader
 
-from ai_agent.errors import Problem, storage_unavailable, wrong_document
-from ai_agent.settings import Settings
+from ai_pre_adjudication.errors import Problem, storage_unavailable, wrong_document
+from ai_pre_adjudication.settings import Settings
 
 MAX_BYTES = 5 * 1024 * 1024  # the API accepts no larger file
 MAX_PAGES = 20

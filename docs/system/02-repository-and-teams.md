@@ -10,7 +10,7 @@ claims-data-uploader/
 │   ├── web/              React website
 │   ├── claims-api/       Public API, and the worker that talks to Kafka
 │   ├── adjudicator/      Decides claims
-│   └── ai-agent/         Reads documents
+│   └── ai-pre-adjudication/  Reads documents
 ├── shared/           The only things services have in common
 │   ├── contracts/        API and event definitions
 │   └── eventkit/         Small Python library for Kafka
@@ -61,8 +61,8 @@ claims-api/
 | Team | Owns | Depends on |
 | --- | --- | --- |
 | Claims | `services/claims-api`, `claims` database, `claims-api.v1`, `claim.submitted.v1`, `claim.reviewed.v1` | `claim.adjudicated.v1` |
-| Adjudication | `services/adjudicator`, `adjudication` database, `claim.adjudicated.v1` | `claim.submitted.v1`, `claim.reviewed.v1`, `ai-agent.v1` |
-| AI | `services/ai-agent`, prompts, evaluations, `ai-agent.v1` | Document bucket (read) |
+| Adjudication | `services/adjudicator`, `adjudication` database, `claim.adjudicated.v1` | `claim.submitted.v1`, `claim.reviewed.v1`, `ai-pre-adjudication.v1` |
+| AI | `services/ai-pre-adjudication`, prompts, evaluations, `ai-pre-adjudication.v1` | Document bucket (read) |
 | Web | `services/web` | `claims-api.v1` |
 | Platform | `infra`, `shared/eventkit`, `scripts`, `.github`, `compose.yaml` | – |
 

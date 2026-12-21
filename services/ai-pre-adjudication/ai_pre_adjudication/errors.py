@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from ai_agent.logs import current_trace_id, request_fields, trace_id_from
+from ai_pre_adjudication.logs import current_trace_id, request_fields, trace_id_from
 
 log = logging.getLogger(__name__)
 

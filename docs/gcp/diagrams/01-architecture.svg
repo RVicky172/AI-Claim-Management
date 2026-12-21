@@ -59,7 +59,7 @@
 <text x="1015.0" y="707.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudication database</text>
 <text x="1015.0" y="723.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud SQL</text>
 <rect x="520" y="568" width="190" height="64" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
-<text x="615.0" y="597.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-agent</text>
+<text x="615.0" y="597.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
 <text x="615.0" y="613.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">private Cloud Run service</text>
 <rect x="235" y="568" width="130" height="64" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="300.0" y="597.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini</text>

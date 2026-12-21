@@ -43,11 +43,15 @@ current guidance without mixing local stand-ins with cloud deployment design.
 - [x] **AC-7:** The documentation landing page records which docs must change when service behavior, contracts,
       local infrastructure, or Google Cloud architecture changes. _(manual review)_
 - [x] **AC-8:** Shared requirements, repository ownership, user/access and failure-handling documents live in
-      `docs/system/`, with filenames numbered `01` to `04` and a system README listing them in that order.
+      `docs/system/`, with filenames numbered consecutively from `01` and a system README listing them in that order.
       _(manual review and link check)_
 - [x] **AC-9:** Local and GCP document filenames and their track README lists are consecutively numbered from `01`
       within each track, with no gaps; all cross-links resolve. Existing section anchors remain stable and are
       documented as section references, separate from track file numbering. _(manual review and link check)_
+- [x] **AC-10:** Behaviour that is the same in every environment (API, upload, states, tables, events, rules, AI
+      agent, human review) is in `docs/system/05-detailed-design.md`; the GCP LLD holds only Google Cloud specifics
+      (Cloud Run, identities, observability, Cloud Storage, Cloud SQL, Managed Kafka, configuration and secrets,
+      Gemini). Section numbers 4.1 to 4.12 keep their meaning. _(manual review and link check)_
 
 ## Non-Functional Requirements
 
@@ -84,3 +88,6 @@ current guidance without mixing local stand-ins with cloud deployment design.
 - 2026-12-21 — Moved shared docs to the numbered system track, renumbered local/GCP files, updated current references,
   and verified all nine criteria. Repository Markdown destinations/anchors, fast checks and all Compose image builds
   passed; no cloud actions or commit.
+- 2026-12-21 — Reopened at the user's request ("continue") to split the LLD: shared behaviour into
+  `docs/system/05-detailed-design.md`, Google Cloud specifics (new sections 4.13 to 4.17) in the GCP LLD. AC-8
+  reworded for the fifth system document; AC-10 added and verified.

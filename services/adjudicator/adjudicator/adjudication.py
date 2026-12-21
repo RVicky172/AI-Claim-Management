@@ -1,4 +1,4 @@
-"""Handles one submitted claim in the steps of plan §1: open, ask the AI agent, keep the facts, decide."""
+"""Handles one submitted claim in the steps of plan §1: open, ask AI pre-adjudication, keep the facts, decide."""
 
 import json
 import logging
@@ -28,7 +28,7 @@ class Saved:
 
 
 class Store(Protocol):
-    """database.py. Each method is one short transaction; none is open while the AI agent works."""
+    """database.py. Each method is one short transaction; none is open while the AI pre-adjudication service works."""
 
     async def open(self, claim_id: UUID, event_id: UUID) -> Saved:
         """Adds a row for the claim if there is none."""
@@ -51,12 +51,18 @@ class Adjudication:
     def __init__(
         self,
         store: Store,
-        agent: Asks,
+        pre_adjudication: Asks,
         limits: Limits,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self._store, self._agent, self._limits, self._now, self._clock = store, agent, limits, now, clock
+        self._store, self._pre_adjudication, self._limits, self._now, self._clock = (
+            store,
+            pre_adjudication,
+            limits,
+            now,
+            clock,
+        )
 
     async def handle(self, event: Event) -> None:
         """For eventkit's consumer. Repeated events and repeated attempts are harmless."""
@@ -70,7 +76,7 @@ class Adjudication:
                 log.info("claim_already_decided")
                 return
             if saved.facts is None and not too_old(claim, self._limits):
-                facts = await self._agent.ask(claim)
+                facts = await self._pre_adjudication.ask(claim)
                 if facts is not None:
                     await self._store.keep_facts(claim.claim_id, facts)
             decision = await self._store.finish(claim, lambda facts, row_id: self._conclude(claim, facts, row_id))

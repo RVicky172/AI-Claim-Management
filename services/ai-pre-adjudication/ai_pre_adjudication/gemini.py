@@ -10,13 +10,13 @@ from google import genai
 from google.genai import errors, types
 from pydantic import ValidationError
 
-from ai_agent.documents import Document
-from ai_agent.errors import Problem, model_unavailable
-from ai_agent.facts import Seen
-from ai_agent.settings import Settings
+from ai_pre_adjudication.documents import Document
+from ai_pre_adjudication.errors import Problem, model_unavailable
+from ai_pre_adjudication.facts import Seen
+from ai_pre_adjudication.settings import Settings
 
 PROMPT_VERSION = "v1"
-PROMPT = files("ai_agent").joinpath(f"prompts/{PROMPT_VERSION}.md").read_text("utf-8")
+PROMPT = files("ai_pre_adjudication").joinpath(f"prompts/{PROMPT_VERSION}.md").read_text("utf-8")
 CALL_SECONDS = 25.0
 SECOND_CALL_NEEDS = 10.0  # seconds left, otherwise it is not worth starting
 MAX_ANSWER_TOKENS = 4096

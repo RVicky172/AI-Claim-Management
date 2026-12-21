@@ -32,7 +32,7 @@ class JsonFormatter(logging.Formatter):
         line: dict[str, Any] = {
             "time": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "severity": record.levelname,
-            "service": "ai-agent",
+            "service": "ai-pre-adjudication",
             "logger": record.name,
             "message": record.getMessage(),
         }
@@ -49,7 +49,7 @@ def setup_logging() -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=logging.WARNING, handlers=[handler], force=True)
-    logging.getLogger("ai_agent").setLevel(logging.INFO)
+    logging.getLogger("ai_pre_adjudication").setLevel(logging.INFO)
     logging.getLogger("uvicorn").setLevel(logging.INFO)
     # These could quote the documents or the model's answer.
     for name in ("pypdf", "google_genai"):

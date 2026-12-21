@@ -54,7 +54,7 @@ adjudications = Table(
     Column("id", Uuid, primary_key=True),
     Column("claim_id", Uuid, nullable=False, unique=True),  # one outcome per claim, also with two instances
     Column("source_event_id", Uuid, nullable=False),
-    Column("assessment", JSONB(none_as_null=True)),  # the AI agent's answer as received; never changed
+    Column("assessment", JSONB(none_as_null=True)),  # the answer of AI pre-adjudication as received; never changed
     Column("model", Text),
     Column("prompt_version", Text),
     Column("outcome", Text),  # null while in progress
@@ -97,7 +97,7 @@ add_tables(metadata)
 
 
 def accuracy() -> Select[Any, Any, Any, int]:
-    """docs/gcp/03-low-level-design.md 4.12: how often the AI was judged right, per model and prompt version."""
+    """docs/system/05-detailed-design.md 4.12: how often the AI was judged right, per model and prompt version."""
     return (
         select(
             adjudications.c.model,
@@ -114,7 +114,7 @@ def accuracy() -> Select[Any, Any, Any, int]:
 def create_engine(url: str) -> AsyncEngine:
     return create_async_engine(
         url,
-        pool_size=2,  # the share of one instance, LLD 4.4; no connection is held while the AI agent works
+        pool_size=2,  # the share of one instance, LLD 4.4; no connection is held while AI pre-adjudication works
         max_overflow=0,
         pool_timeout=10,
         pool_pre_ping=True,  # recovers by itself after the database was away

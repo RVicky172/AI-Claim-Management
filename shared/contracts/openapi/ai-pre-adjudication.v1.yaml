@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: AI Agent API
+  title: AI Pre-Adjudication API
   version: 1.0.0
-  description: Private API that reads claim documents and reports facts. It never decides a claim. Owned by the AI team (services/ai-agent).
+  description: Private API that reads claim documents and reports facts. It never decides a claim. Owned by the AI team (services/ai-pre-adjudication).
 servers:
   - url: http://localhost:8090
     description: Local Docker Compose

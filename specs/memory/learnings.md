@@ -68,3 +68,10 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 `pathlib.Path.read_text()` without `encoding=` uses the Windows code page (cp1252), so "·" and "…" in a `.tsx` file came
 back as "Â·" and "â€¦" after a scripted edit written as UTF-8. Tests did not notice. Always pass `encoding="utf-8"` to
 `read_text`/`open` in edit scripts; repair with `text.encode("cp1252").decode("utf-8")`.
+
+## 2026-12-21 — Mermaid diagrams change on every drawing
+
+mermaid-cli 12.2.0 draws some shapes (the context flowchart and the ER diagrams) with a random generator even without the
+hand-drawn look, so the SVG changes on every run and `git status` never settles. `"handDrawnSeed": 1` in the mmdc config
+makes the output identical between runs. Also: ruff formats Python code blocks inside Markdown files, so a sketch in a
+plan can fail `python scripts/check.py`.

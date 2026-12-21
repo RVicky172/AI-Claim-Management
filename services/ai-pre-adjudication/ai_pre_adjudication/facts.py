@@ -74,7 +74,7 @@ class LineItem(BaseModel):
 
 
 class Facts(BaseModel):
-    """The answer in shared/contracts/openapi/ai-agent.v1.yaml."""
+    """The answer in shared/contracts/openapi/ai-pre-adjudication.v1.yaml."""
 
     has_valid_invoice: bool
     provider_name: str | None

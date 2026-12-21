@@ -7,7 +7,7 @@ export type Claim = Schemas["Claim"];
 export type NewClaim = Schemas["ClaimCreate"];
 export type Upload = Schemas["Upload"];
 export type ClaimPage = Schemas["ClaimPage"];
-/** The contract leaves the AI report open (its shape is the AI agent's); read it with care, as untrusted data. */
+/** The contract leaves the AI report open (its shape is set by AI pre-adjudication); read it with care, as untrusted data. */
 export type ReviewClaim = Omit<Schemas["ReviewClaim"], "assessment"> & {
   assessment: Record<string, unknown> | null;
 };

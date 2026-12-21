@@ -12,8 +12,9 @@ the [local development and testing track](../local/README.md).
 1. [01 — Account and CLI setup](01-account-and-cli-setup.md) — prepare an account, project, budget and CLI when Phase 3
    begins.
 2. [02 — High-level design](02-high-level-design.md) — cloud products, service roles, data flow, security, scale and cost.
-3. [03 — Low-level design](03-low-level-design.md) — API and event processing, persistence, rules, Cloud Run settings, identities and
-   observability.
+3. [03 — Low-level design](03-low-level-design.md) — Cloud Run settings, identities, observability, Cloud Storage,
+   Cloud SQL, Managed Kafka, configuration and secrets, Gemini. Behaviour shared with local is in the
+   [detailed design](../system/05-detailed-design.md).
 4. [04 — Deployment guide](04-deployment-guide.md) — planned cloud setup, deploy, demo, rollback and teardown steps.
 
 Shared behavior and service boundaries are in the [system documentation](../system/README.md).

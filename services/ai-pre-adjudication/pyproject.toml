@@ -1,5 +1,5 @@
 [project]
-name = "ai-agent"
+name = "ai-pre-adjudication"
 version = "0.1.0"
 description = "Private API that extracts facts from claim documents."
 requires-python = ">=3.13,<3.14"
@@ -26,7 +26,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 
 [tool.mypy]
 strict = true
-files = ["ai_agent", "tests"]
+files = ["ai_pre_adjudication", "tests"]
 untyped_calls_exclude = ["google"]
 
 [[tool.mypy.overrides]]

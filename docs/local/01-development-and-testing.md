@@ -29,18 +29,9 @@ The first start creates five test users with random passwords in `.local/users.j
 [7.5 Test users](../system/03-users-and-access.md#75-test-users)). Git ignores that file. Sign in with them at
 http://localhost:5173.
 
-| Address | What |
-| --- | --- |
-| http://localhost:5173 | Web app |
-| http://localhost:8080/docs | Claims API (OpenAPI page) |
-| http://localhost:8090/docs | AI agent (OpenAPI page) |
-| http://localhost:8085 | Kafka UI: topics, messages, consumer groups |
-| `127.0.0.1:5432` | PostgreSQL: databases `claims` and `adjudication`, user = database name, password `local-only` |
-| `127.0.0.1:9092` | Kafka for programs on this machine (containers use `kafka:19092`) |
-| `127.0.0.1:4443` | Cloud Storage stand-in, bucket `claims-documents` |
-| `127.0.0.1:9099` | Firebase Auth emulator, project `demo-claims` |
-
-Every port is open on this machine only. The passwords protect nothing and are for local use only.
+Web app http://localhost:5173, claims API http://localhost:8080/docs, AI pre-adjudication http://localhost:8090/docs, Kafka UI
+http://localhost:8085. Every address, with databases, Kafka, storage and sign-in:
+[local platform addresses](../../infra/local/README.md#addresses).
 
 Three containers run once and stop, which is normal: `kafka-topics` creates the topics, `setup` the bucket and the
 users, and `claims-migrate` / `adjudication-migrate` the tables.
@@ -124,13 +115,13 @@ and `auth` to the `127.0.0.1` addresses in 9.2. A wrong or missing setting stops
 | --- | --- | --- |
 | claims-api | `uv run python -m claims_api.main` | HTTP on 8080 |
 | claims-worker | `uv run python -m claims_api.worker` | Same folder as claims-api; sends saved events to Kafka |
-| adjudicator | `uv run python -m adjudicator` | Kafka consumer; `AI_AGENT_AUTH=none` locally |
-| ai-agent | `uv run python -m ai_agent.main` | HTTP; set `$env:PORT = "8090"` if 8080 is taken; `AI_PROVIDER=fake` |
+| adjudicator | `uv run python -m adjudicator` | Kafka consumer; `AI_PRE_ADJUDICATION_AUTH=none` locally |
+| ai-pre-adjudication | `uv run python -m ai_pre_adjudication.main` | HTTP; set `$env:PORT = "8090"` if 8080 is taken; `AI_PROVIDER=fake` |
 
 **Database changes:** edit the service's `database.py`, then with `DATABASE_URL` set run
 `uv run alembic revision --autogenerate -m "what changed"`. Migrations run at start in the `*-migrate` containers.
 
-## 9.6 The AI agent locally
+## 9.6 AI pre-adjudication locally
 
 Locally `AI_PROVIDER` is `fake`. The fake reader does not read: it knows the sample documents in `tests/samples/` by
 their SHA-256 and reports "no valid invoice" for any other file, so such a claim goes to a person. `gemini` needs a
@@ -166,7 +157,7 @@ API contract change, run `npm run api-types` in `services/web`.
 
 | Problem | Fix |
 | --- | --- |
-| `docker compose up --wait` fails on a one-shot container | Read its log: `docker compose logs setup` (or `kafka-topics`, `claims-migrate`) |
+| `docker compose up --wait` fails on a one-shot container | Read its log: `docker compose logs setup` (or `kafka-topics`, `claims-migrate`, `adjudication-migrate`) |
 | A port is already in use | Stop the other program, or the container of the service you run with `uv` |
 | Connections take 2 seconds each | Use `127.0.0.1` instead of `localhost` |
 | Signed in at one address but not the other | `localhost:5173` and `127.0.0.1:5173` are different origins with separate sessions; stay on one |
@@ -179,3 +170,31 @@ API contract change, run `npm run api-types` in `services/web`.
 - Fictional data only. Never use real people, companies or medical data.
 - Never commit `.local/`, `.env` files or keys.
 - Follow the spec workflow in [specs/workflow.md](../../specs/workflow.md): no feature code without an approved spec.
+
+## 9.11 Follow one claim through the system
+
+The quickest way to see how the services work together. Start the system first (9.2).
+
+1. Sign in at http://localhost:5173 as `claimant@example.com` (password in `.local/users.json`).
+2. Create a claim with the values in `tests/samples/01-dental-approve/claim.json`, attach its two PDFs, and submit.
+   Copy the claim ID from the address bar.
+3. Watch the event travel in the Kafka UI (http://localhost:8085): `claim.submitted.v1`, then `claim.adjudicated.v1`,
+   and the consumer groups `adjudicator` and `claims-results` with zero lag.
+4. Find every log line for the claim, across services:
+
+   ```powershell
+   docker compose logs claims-api claims-worker adjudicator ai-pre-adjudication | Select-String "<claim ID>"
+   ```
+
+5. Look at what each service stored. Each has its own database and user:
+
+   ```powershell
+   docker compose exec postgres psql -U claims claims -c "select id, status, decision->'reason_codes' from claims"
+   docker compose exec postgres psql -U adjudication adjudication -c "select claim_id, outcome from adjudications"
+   ```
+
+6. The claim page shows **Approved** within seconds. Try samples 03 (rejected), 05 (needs review) and 07 (prompt
+   injection) the same way, then sign in as `adjudicator@example.com` to review sample 05.
+
+To watch failure handling, stop the adjudicator (`docker compose stop adjudicator`), submit a claim, see lag grow in
+the Kafka UI, and start it again: the claim is decided, nothing is lost.

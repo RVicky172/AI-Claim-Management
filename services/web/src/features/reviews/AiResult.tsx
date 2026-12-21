@@ -26,7 +26,7 @@ export function AiResult({ claim }: { claim: ReviewClaim }) {
       <div className="space-y-4">
         {!claim.assessment || !facts ? (
           <p className="m-0 text-muted-foreground">
-            No AI result. The AI agent did not answer for this claim.
+            No AI result. AI pre-adjudication did not answer for this claim.
           </p>
         ) : (
           <>

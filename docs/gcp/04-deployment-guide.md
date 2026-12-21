@@ -52,20 +52,20 @@ docker build -t $IMAGE services/claims-api && docker push $IMAGE
 gcloud run deploy claims-api --image=$IMAGE --region=us-central1 --allow-unauthenticated \
   --service-account=sa-claims-api@$PROJECT_ID.iam.gserviceaccount.com \
   --add-cloudsql-instances=$PROJECT_ID:us-central1:claims-pg \
-  --set-secrets=DB_PASSWORD=claims-db-password:latest \
+  --set-secrets=DATABASE_URL=claims-database-url:latest \
   --min-instances=0 --max-instances=2 --concurrency=80
 
 gcloud run worker-pools deploy adjudicator --image=$ADJUDICATOR_IMAGE --region=us-central1 \
   --service-account=sa-adjudicator@$PROJECT_ID.iam.gserviceaccount.com \
   --set-cloudsql-instances=$PROJECT_ID:us-central1:claims-pg \
-  --set-secrets=DB_PASSWORD=adjudication-db-password:latest \
+  --set-secrets=DATABASE_URL=adjudication-database-url:latest \
   --network=default --subnet=default --vpc-egress=private-ranges-only --instances=1
 ```
 
 `--allow-unauthenticated` on claims-api lets requests reach it; the API itself then checks the user's token. The
-ai-agent is deployed with `--no-allow-unauthenticated`.
+ai-pre-adjudication is deployed with `--no-allow-unauthenticated`.
 
-First deployment order: ai-agent → database migrations → claims-api → claims-worker and adjudicator → web.
+First deployment order: ai-pre-adjudication → database migrations → claims-api → claims-worker and adjudicator → web.
 Afterwards each service deploys alone.
 
 ## 5.5 CI/CD with GitHub Actions († features 002 and 031)

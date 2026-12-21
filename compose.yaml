@@ -90,18 +90,18 @@ services:
     environment:
       DATABASE_URL: *adjudication-database
       KAFKA_BOOTSTRAP: kafka:19092
-      AI_AGENT_URL: http://ai-agent:8080
-      AI_AGENT_AUTH: none  # "google" on Google Cloud: a Google-signed token for the AI agent
+      AI_PRE_ADJUDICATION_URL: http://ai-pre-adjudication:8080
+      AI_PRE_ADJUDICATION_AUTH: none  # "google" on Google Cloud: a Google-signed token for AI pre-adjudication
       READY_FILE: /tmp/ready
     depends_on:
       adjudication-migrate: { condition: service_completed_successfully }
       kafka-topics: { condition: service_completed_successfully }
-      ai-agent: { condition: service_healthy }
+      ai-pre-adjudication: { condition: service_healthy }
     stop_grace_period: 10s  # Cloud Run also allows 10 seconds
     healthcheck: *worker-health
 
-  ai-agent:
-    build: ./services/ai-agent
+  ai-pre-adjudication:
+    build: ./services/ai-pre-adjudication
     ports: ["127.0.0.1:8090:8080"]
     environment:
       AI_PROVIDER: fake  # knows only tests/samples; "gemini" needs a Google account and costs money

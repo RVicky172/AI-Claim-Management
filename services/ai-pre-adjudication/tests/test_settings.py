@@ -1,6 +1,6 @@
 import pytest
 
-from ai_agent.settings import Settings
+from ai_pre_adjudication.settings import Settings
 
 FAKE = {"AI_PROVIDER": "fake", "DOCUMENTS_BUCKET": "b", "GCP_PROJECT": "p"}
 
@@ -12,7 +12,7 @@ FAKE = {"AI_PROVIDER": "fake", "DOCUMENTS_BUCKET": "b", "GCP_PROJECT": "p"}
         ({"AI_PROVIDER": "Gemini"}, "AI_PROVIDER"),
         ({"AI_PROVIDER": "gemini"}, "AI_MODEL"),
         ({"DOCUMENTS_BUCKET": ""}, "DOCUMENTS_BUCKET"),
-        ({"STORAGE_EMULATOR_HOST": "http://x", "K_SERVICE": "ai-agent"}, "Cloud Run"),
+        ({"STORAGE_EMULATOR_HOST": "http://x", "K_SERVICE": "ai-pre-adjudication"}, "Cloud Run"),
     ],
 )
 def test_it_does_not_start_with_wrong_settings(change: dict[str, str], message: str) -> None:

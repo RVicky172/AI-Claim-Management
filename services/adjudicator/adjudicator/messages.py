@@ -1,4 +1,4 @@
-"""What arrives and what is sent: the submitted claim, the facts of the AI agent, the event with the outcome."""
+"""What arrives and what is sent: the submitted claim, the facts from AI pre-adjudication, the outcome event."""
 
 import json
 import math
@@ -19,7 +19,7 @@ _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 class InvalidFacts(Exception):
-    """The AI agent's answer cannot be used."""
+    """The AI pre-adjudication service's answer cannot be used."""
 
 
 def _only_a_day(value: Any) -> Any:
@@ -76,7 +76,7 @@ class LineItem(_Form):
 
 
 class Facts(_Form):
-    """Assessment in ai-agent.v1.yaml."""
+    """Assessment in ai-pre-adjudication.v1.yaml."""
 
     has_valid_invoice: bool
     provider_name: str | None

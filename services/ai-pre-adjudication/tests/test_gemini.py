@@ -9,12 +9,12 @@ import httpx2
 import pytest
 from google.oauth2.credentials import Credentials
 
-import ai_agent.gemini
-from ai_agent.documents import Document
-from ai_agent.errors import Problem
-from ai_agent.facts import Seen
-from ai_agent.gemini import PROMPT, PROMPT_VERSION, GeminiReader
-from ai_agent.settings import Settings
+import ai_pre_adjudication.gemini
+from ai_pre_adjudication.documents import Document
+from ai_pre_adjudication.errors import Problem
+from ai_pre_adjudication.facts import Seen
+from ai_pre_adjudication.gemini import PROMPT, PROMPT_VERSION, GeminiReader
+from ai_pre_adjudication.settings import Settings
 from tests.test_facts import SEEN
 
 # A changed prompt or form is a new version: add prompts/vN.md, set PROMPT_VERSION, add its fingerprint here.
@@ -100,7 +100,7 @@ async def test_no_second_call_without_enough_time() -> None:
 async def test_failures_are_not_repeated_here(
     monkeypatch: pytest.MonkeyPatch, answer: str | int, status: int, code: str
 ) -> None:
-    monkeypatch.setattr(ai_agent.gemini, "CALL_SECONDS", 0.05)
+    monkeypatch.setattr(ai_pre_adjudication.gemini, "CALL_SECONDS", 0.05)
     google = Google(answer, GOOD)
     with pytest.raises(Problem, match=code) as problem:
         await ask(google)
@@ -115,6 +115,6 @@ async def test_costs_are_logged_but_no_text(caplog: pytest.LogCaptureFixture) ->
         await ask(Google(403))
     answered = next(r for r in caplog.records if r.message == "model_answered")
     assert (vars(answered)["input_tokens"], vars(answered)["output_tokens"]) == (1200, 150)
-    logged = " ".join(str(vars(r)) for r in caplog.records if r.name.startswith("ai_agent"))
+    logged = " ".join(str(vars(r)) for r in caplog.records if r.name.startswith("ai_pre_adjudication"))
     assert "Sample Dental" not in logged
     assert "SECRET" not in logged

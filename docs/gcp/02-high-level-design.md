@@ -18,18 +18,18 @@ Blue = web service, green = Kafka worker, yellow = stored data, purple = Kafka t
 
 | Step | What happens | Details |
 | --- | --- | --- |
-| 1 to 2 | The browser loads the app, sends the claim fields and receives one upload URL per file | [4.1](03-low-level-design.md#41-rest-api) |
-| 3 | The browser uploads the files straight to Cloud Storage | [4.2](03-low-level-design.md#42-upload-and-submit) |
-| 4 to 6 | The user submits. claims-api checks the files, then saves the claim and its event together | [4.2](03-low-level-design.md#42-upload-and-submit) |
-| 7 to 8 | claims-worker reads the saved event and publishes it to Kafka | [4.5](03-low-level-design.md#45-event-processing) |
-| 9 | The adjudicator receives the event | [4.5](03-low-level-design.md#45-event-processing) |
-| 10 to 12 | The AI agent reads the files and returns facts, not a decision | [4.7](03-low-level-design.md#47-ai-agent) |
-| 13 | Fixed rules decide. The outcome and its event are saved together | [4.6](03-low-level-design.md#46-adjudication-rules) |
-| 14 to 16 | The outcome travels back through Kafka and updates the claim | [4.5](03-low-level-design.md#45-event-processing) |
+| 1 to 2 | The browser loads the app, sends the claim fields and receives one upload URL per file | [4.1](../system/05-detailed-design.md#41-rest-api) |
+| 3 | The browser uploads the files straight to Cloud Storage | [4.2](../system/05-detailed-design.md#42-upload-and-submit) |
+| 4 to 6 | The user submits. claims-api checks the files, then saves the claim and its event together | [4.2](../system/05-detailed-design.md#42-upload-and-submit) |
+| 7 to 8 | claims-worker reads the saved event and publishes it to Kafka | [4.5](../system/05-detailed-design.md#45-event-processing) |
+| 9 | The adjudicator receives the event | [4.5](../system/05-detailed-design.md#45-event-processing) |
+| 10 to 12 | AI pre-adjudication reads the files and returns facts, not a decision | [4.7](../system/05-detailed-design.md#47-ai-pre-adjudication) |
+| 13 | Fixed rules decide. The outcome and its event are saved together | [4.6](../system/05-detailed-design.md#46-adjudication-rules) |
+| 14 to 16 | The outcome travels back through Kafka and updates the claim | [4.5](../system/05-detailed-design.md#45-event-processing) |
 
 **Where the AI result is kept, and how a person checks it.** The original is stored in the adjudication database and
 never changed. A copy travels with the outcome, so that adjudicators can see it. Their decision and feedback go back and
-are stored beside the original. The details are in [4.12](03-low-level-design.md#412-human-review-and-ai-feedback).
+are stored beside the original. The details are in [4.12](../system/05-detailed-design.md#412-human-review-and-ai-feedback).
 
 ![Storing the AI result, human review and feedback](diagrams/19-human-review.svg)
 
@@ -44,7 +44,7 @@ step 2.
 | **claims-api** | Cloud Run service | Public REST API, permissions, upload URLs, submit | `claims` database, document bucket |
 | **claims-worker** | Cloud Run worker pool | Publishes the outbox to Kafka; saves outcomes. Same code and image as claims-api, different start command. | Part of claims-api |
 | **adjudicator** | Cloud Run worker pool | Consumes submitted claims, applies rules, calls the agent, publishes the outcome | `adjudication` database |
-| **ai-agent** | Cloud Run service, private | Reads documents with Gemini and returns facts | Prompts. Stores nothing. |
+| **ai-pre-adjudication** | Cloud Run service, private | Reads documents with Gemini and returns facts | Prompts. Stores nothing. |
 
 Why two kinds of Cloud Run: a **service** scales on HTTP requests and can drop to zero. A Kafka consumer receives no
 requests; it has to stay running and pull. Cloud Run **worker pools**, generally available since April 2026, exist for
@@ -68,7 +68,7 @@ The user waits only for stage 1. Stage 2 runs in the background, so a slow AI an
 | **Third outcome, "needs review"** | "AI is down" or "photo is blurry" is neither a yes nor a no | Only approve/reject, which would reject valid claims during an outage |
 | **Agent is a separate REST service** | Its team can change model and prompts, and it scales separately from consumers | Calling Gemini inside the adjudicator |
 | **Outcome returns by event**, not a call into claims-api | The adjudicator works while claims-api is down, and other services can listen too | Adjudicator writing to the claims database |
-| **Kafka** | You asked for it, and it gives replay and independent consumer groups | Pub/Sub: much cheaper here and the usual choice for a small GCP system |
+| **Kafka** | A learning goal of the project, and it gives replay and independent consumer groups | Pub/Sub: much cheaper here and the usual choice for a small GCP system |
 
 ## 3.5 Events
 
@@ -100,7 +100,7 @@ the picture readable.
 | Browser → claims-api | Firebase ID token verified on every request; CORS allows only the web origin |
 | Access to a claim | Owner, adjudicator of that group, or admin. Anyone else gets 404, so IDs cannot be probed. See [users and access](../system/03-users-and-access.md). |
 | Browser → Cloud Storage | URL signed for one object, type and exact size; valid 10 minutes; cannot overwrite |
-| Adjudicator → ai-agent | Google-signed ID token; Cloud Run rejects every caller except the adjudicator identity |
+| Adjudicator → ai-pre-adjudication | Google-signed ID token; Cloud Run rejects every caller except the adjudicator identity |
 | Services → Kafka | TLS and the service's own Google identity; the cluster is reachable only inside the VPC |
 | Services → Cloud SQL | Cloud SQL connector (encrypted, IAM-checked); passwords in Secret Manager |
 | GitHub → Google Cloud | Workload Identity Federation, limited to this repository; no stored key |
@@ -113,7 +113,7 @@ limits the damage but does not make fraud impossible. A forged, consistent invoi
 
 | Part | How it scales | Demo setting |
 | --- | --- | --- |
-| web, claims-api, ai-agent | Automatically with requests, down to zero | Max 2, 2, 3 |
+| web, claims-api, ai-pre-adjudication | Automatically with requests, down to zero | Max 2, 2, 3 |
 | claims-worker | Manually. Safe to run several. | 1 |
 | adjudicator | Manually, up to the number of partitions | 1; 3 for the load test |
 | Kafka | More vCPU and partitions | 3 vCPU (minimum), 3 partitions |

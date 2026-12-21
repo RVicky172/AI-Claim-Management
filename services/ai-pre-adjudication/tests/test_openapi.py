@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from ai_agent.main import create_app
+from ai_pre_adjudication.main import create_app
 from tests.conftest import SETTINGS, Bucket
 
 

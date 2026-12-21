@@ -111,7 +111,7 @@ def architecture():
     d.box(1015, 423, 175, 50, "event", "claim.adjudicated.v1")
     d.box(920, 568, 190, 64, "worker", "adjudicator", "Cloud Run worker pool")
     d.box(920, 682, 190, 56, "data", "adjudication database", "Cloud SQL")
-    d.box(520, 568, 190, 64, "service", "ai-agent", "private Cloud Run service")
+    d.box(520, 568, 190, 64, "service", "ai-pre-adjudication", "private Cloud Run service")
     d.box(235, 568, 130, 64, "external", "Gemini", "Google AI model")
 
     d.arrow([(130, 115), (330, 115)], "open the app", (232, 107), 1)
@@ -175,7 +175,7 @@ def security():
     d.box(340, 340, 180, 80, "data", "Cloud Storage", "signed URLs only")
     d.box(670, 90, 180, 80, "worker", "claims-worker", "has no URL")
     d.box(670, 215, 180, 80, "worker", "adjudicator", "has no URL")
-    d.box(670, 340, 180, 80, "service", "ai-agent", "adjudicator identity only")
+    d.box(670, 340, 180, 80, "service", "ai-pre-adjudication", "adjudicator identity only")
     d.box(1002, 90, 150, 105, "event", "Managed Kafka", "private address")
     d.box(1002, 288, 150, 70, "data", "Cloud SQL", "two databases", "two users")
     d.box(1002, 372, 150, 62, "data", "Secret Manager", "passwords")
@@ -223,7 +223,7 @@ def processing():
     d.box(x, 205, w, 54, "step", "Is the claim already decided?")
     d.box(x, 305, w, 54, "step", "Service date within 180 days?")
     d.box(x, 405, w, 54, "step", "Are facts already saved?")
-    d.box(x, 505, w, 66, "service", "Ask ai-agent, up to 3 attempts", "save facts, or mark as unavailable")
+    d.box(x, 505, w, 66, "service", "Ask ai-pre-adjudication, up to 3 attempts", "save facts, or mark as unavailable")
     d.box(x, 611, w, 50, "worker", "Apply the rules (4.6)")
     d.box(x, 697, w, 50, "data", "Save outcome + event together")
     d.box(750, 697, 220, 50, "good", "Commit Kafka offset", "event is finished")
@@ -259,7 +259,7 @@ def processing():
 def rules():
     rows = [
         ("Service date more than 180 days old?", "yes", "bad", "REJECTED", "SERVICE_DATE_TOO_OLD"),
-        ("Did the AI agent fail?", "yes", "review", "NEEDS_REVIEW", "ASSESSMENT_UNAVAILABLE"),
+        ("Did AI pre-adjudication fail?", "yes", "review", "NEEDS_REVIEW", "ASSESSMENT_UNAVAILABLE"),
         ("Suspicious content in a document?", "yes", "review", "NEEDS_REVIEW", "SUSPICIOUS_CONTENT"),
         ("Is there a valid invoice?", "no", "review", "NEEDS_REVIEW", "NO_VALID_INVOICE"),
         ("Is confidence at least 0.80?", "no", "review", "NEEDS_REVIEW", "LOW_CONFIDENCE"),

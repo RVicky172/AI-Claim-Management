@@ -37,7 +37,7 @@
 <text x="760.0" y="252.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
 <text x="760.0" y="268.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">has no URL</text>
 <rect x="670" y="340" width="180" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
-<text x="760.0" y="377.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-agent</text>
+<text x="760.0" y="377.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
 <text x="760.0" y="393.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">adjudicator identity only</text>
 <rect x="1002" y="90" width="150" height="105" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
 <text x="1077.0" y="139.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>

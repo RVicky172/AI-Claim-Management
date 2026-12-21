@@ -10,11 +10,11 @@ import httpx
 import pytest
 from jsonschema import Draft202012Validator
 
-import ai_agent.documents
-import ai_agent.main
-from ai_agent.documents import Document
-from ai_agent.facts import Seen
-from ai_agent.logs import setup_logging
+import ai_pre_adjudication.documents
+import ai_pre_adjudication.main
+from ai_pre_adjudication.documents import Document
+from ai_pre_adjudication.facts import Seen
+from ai_pre_adjudication.logs import setup_logging
 from tests.conftest import CLAIM_ID, SAMPLES, Bucket, client, pdf
 from tests.test_facts import SEEN
 
@@ -109,14 +109,14 @@ async def test_what_can_be_wrong_with_the_second_file(
 
 
 async def test_the_whole_request_has_a_time_limit(bucket: Bucket, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ai_agent.main, "REQUEST_SECONDS", 0.05)
+    monkeypatch.setattr(ai_pre_adjudication.main, "REQUEST_SECONDS", 0.05)
     async with client(bucket, Scripted(wait=5)) as api:
         response = await api.post(URL, json=bucket.request(INVOICE))
     assert (response.status_code, response.json()["code"]) == (503, "MODEL_UNAVAILABLE")
 
 
 async def test_a_slow_request_holds_nobody_up(bucket: Bucket, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ai_agent.documents, "DOWNLOAD_SECONDS", 0.3)
+    monkeypatch.setattr(ai_pre_adjudication.documents, "DOWNLOAD_SECONDS", 0.3)
     body, go_on = bucket.request(INVOICE), threading.Event()
 
     def hang() -> bytes:

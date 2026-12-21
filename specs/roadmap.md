@@ -18,6 +18,7 @@ _Goal:_ every team has a place to work and one command that checks its work.
 | 002 | Continuous integration, one workflow per service | Platform | — | ⬜ |
 | 003 | Separate system, local and Google Cloud documentation; align service docs and numbering | Platform | [spec](features/003-local-gcp-documentation/spec.md) | ✔️ |
 | 004 | Documentation source of truth and ownership map | Platform | [spec](features/004-documentation-source-of-truth/spec.md) | ✔️ |
+| 005 | Four systems (Claims, Integration, AI pre-adjudication, Adjudication) in docs and diagrams; rename the AI service to AI pre-adjudication | Platform | [spec](features/005-four-systems-and-ai-pre-adjudication/spec.md) | 🚧 |
 
 **Exit criteria:** on a clean clone, `python scripts/check.py` and `docker compose up` succeed, and an example event
 passes through local Kafka.
@@ -43,7 +44,7 @@ _Goal:_ every sample claim gets its expected outcome locally.
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 020 | AI agent with fake and Gemini providers | AI | [spec](features/020-ai-agent/spec.md) | ✔️ |
+| 020 | AI pre-adjudication service with fake and Gemini providers | AI | [spec](features/020-ai-agent/spec.md) | ✔️ |
 | 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | [spec](features/021-adjudicator/spec.md) | ✔️ |
 | 022 | Outcome saved and shown, without the code `SUSPICIOUS_CONTENT` for claimants (021); stuck-claim check; all samples checked once by hand (repeatable test in 045) | Claims, Web | [spec](features/022-outcome-saved-and-shown/spec.md) | ✔️ |
 | 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | [spec](features/023-human-review/spec.md) | ✔️ |
@@ -109,4 +110,4 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 - Scale the adjudicator from consumer lag (Kafka autoscaler or CREMA)
 - Duplicate-claim detection; email notifications
 - Terraform in place of `gcloud` scripts
-- Database sign-in with IAM in place of passwords; internal-only ingress for the AI agent
+- Database sign-in with IAM in place of passwords; internal-only ingress for AI pre-adjudication
