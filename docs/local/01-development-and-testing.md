@@ -26,7 +26,7 @@ python scripts/check.py            # lint, format, types and fast tests for ever
 ```
 
 The first start creates five test users with random passwords in `.local/users.json` (see
-[7.5 Test users](../system/03-users-and-access.md#75-test-users)). Git ignores that file. Sign in with them at
+[7.5 Test users](../shared/03-users-and-access.md#75-test-users)). Git ignores that file. Sign in with them at
 http://localhost:5173.
 
 Web app http://localhost:5173, claims API http://localhost:8080/docs, AI pre-adjudication http://localhost:8090/docs, Kafka UI

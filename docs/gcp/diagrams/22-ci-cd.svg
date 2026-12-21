@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 260" width="1050" height="260" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>CI/CD with GitHub Actions</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1050" height="260" fill="#ffffff"/>
+<polyline points="190,70 230,70" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="230,200 190,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="400,70 440,70" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="440,200 400,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="610,70 650,70" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,200 610,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="820,70 860,70" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="860,200 820,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="945,110 945,160" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="20" y="30" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="105.0" y="75.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Pull request</text>
+<rect x="230" y="30" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="315.0" y="67.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Which folder</text>
+<text x="315.0" y="83.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">changed?</text>
+<rect x="440" y="30" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="525.0" y="59.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">That service only</text>
+<text x="525.0" y="75.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">lint, types, unit,</text>
+<text x="525.0" y="91.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">contract, integration</text>
+<rect x="650" y="30" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="735.0" y="75.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Merge to main</text>
+<rect x="860" y="30" width="170" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="945.0" y="67.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Build image</text>
+<text x="945.0" y="83.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">tag = commit</text>
+<rect x="860" y="160" width="170" height="80" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="945.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Artifact Registry</text>
+<rect x="650" y="160" width="170" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="735.0" y="197.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run job</text>
+<text x="735.0" y="213.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">migrations</text>
+<rect x="440" y="160" width="170" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="525.0" y="197.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Deploy with</text>
+<text x="525.0" y="213.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">no traffic</text>
+<rect x="230" y="160" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="315.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Smoke test</text>
+<rect x="20" y="160" width="170" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="105.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Send traffic</text>
+</svg>

@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-21 (after features 021–023 and documentation track separation)
+**Last updated:** 2026-12-21 (after feature 005: four systems, AI pre-adjudication name, diagrams without Mermaid)
 
 ## Directory Layout
 
@@ -17,14 +17,21 @@ specs/                features, roadmap, memory/
 compose.yaml          The whole system on one machine
 ```
 
-Full tree, ownership and team rules: [docs/system/02-repository-and-teams.md](../docs/system/02-repository-and-teams.md).
+Full tree, ownership and team rules: [docs/shared/02-repository-and-teams.md](../docs/shared/02-repository-and-teams.md).
 
 ## Documentation Tracks
 
-The documentation entry point is [docs/README.md](../docs/README.md). Shared requirements, roles, repository rules,
-failure behavior and the detailed design (API, states, tables, events, rules) are in [`docs/system/`](../docs/system/README.md). Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
+The documentation entry point is [docs/README.md](../docs/README.md). The platform is four systems (Claims, Integration,
+AI pre-adjudication, Adjudication), each with one page in [`docs/systems/`](../docs/systems/README.md) that holds its design
+(API, states, tables, events, rules; section numbers 4.1 to 4.7 and 4.12 are stable). Shared requirements, roles,
+repository rules, failure behavior and the glossary are in [`docs/shared/`](../docs/shared/README.md). Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
 Cloud target architecture, HLD, cloud-only LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). The GCP
 documents describe the planned Phase 3 deployment; local Docker Compose is the implemented and tested runtime.
+
+Systems and their services: Claims = web, claims-api, claims-worker; Integration = Kafka topics, `shared/contracts`,
+`shared/eventkit`; AI pre-adjudication = ai-pre-adjudication (reports facts only); Adjudication = adjudicator. Each service
+README names its system; `tests/repo/test_systems.py` checks this. Every diagram in `docs/gcp/diagrams/` is drawn by
+`scripts/draw_diagrams.py` (Python standard library only); `tests/repo/test_diagrams.py` refuses Mermaid (D-037).
 
 ## Main Modules and Contracts
 

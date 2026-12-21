@@ -11,7 +11,7 @@ Private REST service that reads claim documents with Gemini and returns structur
 | Data | None. Prompts are versioned files in this folder. |
 | Does not | Approve or reject, use Kafka, store or log document text |
 
-Design: [detailed design](../../docs/system/05-detailed-design.md) 4.7, on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.17; local run instructions are in the
+**System:** [AI pre-adjudication](../../docs/systems/ai-pre-adjudication/README.md). Design: 4.7 there; on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.17; local run instructions are in the
 [local development guide](../../docs/local/01-development-and-testing.md#96-ai-pre-adjudication-locally).
 
 ## Settings

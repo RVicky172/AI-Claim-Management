@@ -4,6 +4,8 @@
 
 React app for submitting and following claims, and for adjudicators and admins.
 
+**System:** [Claims](../../docs/systems/claims/README.md)
+
 |            |                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------ |
 | Consumes   | [claims-api.v1.yaml](../../shared/contracts/openapi/claims-api.v1.yaml), Firebase Authentication |
@@ -49,7 +51,7 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 - Build pages from `src/components/ui/` and Tailwind classes; the theme colours are in `src/styles.css`. Add a shadcn
   component by copying its code there, using native controls where they exist. No inline `<style>` and no web fonts:
   the Content-Security-Policy forbids them (`src/csp.test.ts`).
-- Put each feature in `src/features/<name>/`. Keep the form to the fields in `docs/system/01-requirements.md` FR-2 and FR-3.
+- Put each feature in `src/features/<name>/`. Keep the form to the fields in `docs/shared/01-requirements.md` FR-2 and FR-3.
 - Permissions are enforced by the API. Hiding a button is not security.
 - Everything in this app is public. Never put a secret in it.
 - Check: `python scripts/check.py web` from the root. Local development: start the system, run

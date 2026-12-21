@@ -1,4 +1,4 @@
-"""The nine rules that decide a claim, see docs/system/05-detailed-design.md 4.6. No input or output here."""
+"""The nine rules that decide a claim, see docs/systems/adjudication/README.md 4.6. No input or output here."""
 
 import unicodedata
 from dataclasses import dataclass

@@ -97,7 +97,7 @@ add_tables(metadata)
 
 
 def accuracy() -> Select[Any, Any, Any, int]:
-    """docs/system/05-detailed-design.md 4.12: how often the AI was judged right, per model and prompt version."""
+    """docs/systems/adjudication/README.md 4.12: how often the AI was judged right, per model and prompt version."""
     return (
         select(
             adjudications.c.model,

@@ -12,9 +12,9 @@ Public REST API for claims, plus the **claims-worker**, which runs from the same
 | Data | `claims` database, documents bucket |
 | Does not | Decide claims, call AI pre-adjudication, handle file bytes from users |
 
-Design: [detailed design](../../docs/system/05-detailed-design.md) 4.1 to 4.5, on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.13 to 4.16. The local service workflow is in the
+**System:** [Claims](../../docs/systems/claims/README.md). Design: 4.1 to 4.4 there, events in [Integration 4.5](../../docs/systems/integration/README.md#45-event-processing); on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.13 to 4.16. The local service workflow is in the
 [local development guide](../../docs/local/01-development-and-testing.md#95-working-on-a-python-service). Folder layout:
-[repository guide](../../docs/system/02-repository-and-teams.md).
+[repository guide](../../docs/shared/02-repository-and-teams.md).
 
 ## Settings
 
@@ -74,7 +74,7 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 
 - A new endpoint needs `Depends(allowed("..."))` or `@public`; the gate fails without. Permissions are in `auth.py`.
 - Package `claims_api`, Python 3.13. Work only in this folder; a contract change is a separate, earlier change.
-- Plain modules, listed in the [repository guide](../../docs/system/02-repository-and-teams.md#62-inside-a-service). `rules.py` does no I/O.
+- Plain modules, listed in the [repository guide](../../docs/shared/02-repository-and-teams.md#62-inside-a-service). `rules.py` does no I/O.
 - Every endpoint must exist in `shared/contracts/openapi/claims-api.v1.yaml` with the same `operationId`; a test checks it.
 - Never accept file bytes. Never put a file name in an object path. Never log tokens or signed URLs.
 - Check: `python scripts/check.py claims-api` from the root. Add a library: `uv add NAME` here, and record it in

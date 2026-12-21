@@ -18,22 +18,22 @@ Blue = web service, green = Kafka worker, yellow = stored data, purple = Kafka t
 
 | Step | What happens | Details |
 | --- | --- | --- |
-| 1 to 2 | The browser loads the app, sends the claim fields and receives one upload URL per file | [4.1](../system/05-detailed-design.md#41-rest-api) |
-| 3 | The browser uploads the files straight to Cloud Storage | [4.2](../system/05-detailed-design.md#42-upload-and-submit) |
-| 4 to 6 | The user submits. claims-api checks the files, then saves the claim and its event together | [4.2](../system/05-detailed-design.md#42-upload-and-submit) |
-| 7 to 8 | claims-worker reads the saved event and publishes it to Kafka | [4.5](../system/05-detailed-design.md#45-event-processing) |
-| 9 | The adjudicator receives the event | [4.5](../system/05-detailed-design.md#45-event-processing) |
-| 10 to 12 | AI pre-adjudication reads the files and returns facts, not a decision | [4.7](../system/05-detailed-design.md#47-ai-pre-adjudication) |
-| 13 | Fixed rules decide. The outcome and its event are saved together | [4.6](../system/05-detailed-design.md#46-adjudication-rules) |
-| 14 to 16 | The outcome travels back through Kafka and updates the claim | [4.5](../system/05-detailed-design.md#45-event-processing) |
+| 1 to 2 | The browser loads the app, sends the claim fields and receives one upload URL per file | [4.1](../systems/claims/README.md#41-rest-api) |
+| 3 | The browser uploads the files straight to Cloud Storage | [4.2](../systems/claims/README.md#42-upload-and-submit) |
+| 4 to 6 | The user submits. claims-api checks the files, then saves the claim and its event together | [4.2](../systems/claims/README.md#42-upload-and-submit) |
+| 7 to 8 | claims-worker reads the saved event and publishes it to Kafka | [4.5](../systems/integration/README.md#45-event-processing) |
+| 9 | The adjudicator receives the event | [4.5](../systems/integration/README.md#45-event-processing) |
+| 10 to 12 | AI pre-adjudication reads the files and returns facts, not a decision | [4.7](../systems/ai-pre-adjudication/README.md#47-ai-pre-adjudication) |
+| 13 | Fixed rules decide. The outcome and its event are saved together | [4.6](../systems/adjudication/README.md#46-adjudication-rules) |
+| 14 to 16 | The outcome travels back through Kafka and updates the claim | [4.5](../systems/integration/README.md#45-event-processing) |
 
 **Where the AI result is kept, and how a person checks it.** The original is stored in the adjudication database and
 never changed. A copy travels with the outcome, so that adjudicators can see it. Their decision and feedback go back and
-are stored beside the original. The details are in [4.12](../system/05-detailed-design.md#412-human-review-and-ai-feedback).
+are stored beside the original. The details are in [4.12](../systems/adjudication/README.md#412-human-review-and-ai-feedback).
 
 ![Storing the AI result, human review and feedback](diagrams/19-human-review.svg)
 
-The app asks claims-api for the claim every 3 seconds until it has an outcome. Sign-in with Firebase happens before
+The app asks claims-api for the claim every 5 seconds until it has an outcome. Sign-in with Firebase happens before
 step 2.
 
 ## 3.2 Services
@@ -79,7 +79,7 @@ The user waits only for stage 1. Stage 2 runs in the background, so a slow AI an
 | `claim.submitted.v1` | claim ID | claims-worker | `adjudicator`; later `audit` |
 | `claim.adjudicated.v1` | claim ID | adjudicator | `claims-results`; later `audit`, notifications |
 | `claim.reviewed.v1` | claim ID | claims-worker | `ai-feedback`, in the adjudicator service; later `audit` |
-| `claims.dead-letter.v1` | original key | any consumer | None. Alerts and people. See [failure handling](../system/04-failure-handling.md). |
+| `claims.dead-letter.v1` | original key | any consumer | None. Alerts and people. See [failure handling](../shared/04-failure-handling.md). |
 
 Each group receives every event, and inside a group each partition is read by one instance. With 3 partitions, at most
 3 adjudicator instances do useful work. Adding a new reaction to a claim means adding a new group, with no change to
@@ -98,7 +98,7 @@ the picture readable.
 | Path | Protection |
 | --- | --- |
 | Browser → claims-api | Firebase ID token verified on every request; CORS allows only the web origin |
-| Access to a claim | Owner, adjudicator of that group, or admin. Anyone else gets 404, so IDs cannot be probed. See [users and access](../system/03-users-and-access.md). |
+| Access to a claim | Owner, adjudicator of that group, or admin. Anyone else gets 404, so IDs cannot be probed. See [users and access](../shared/03-users-and-access.md). |
 | Browser → Cloud Storage | URL signed for one object, type and exact size; valid 10 minutes; cannot overwrite |
 | Adjudicator → ai-pre-adjudication | Google-signed ID token; Cloud Run rejects every caller except the adjudicator identity |
 | Services → Kafka | TLS and the service's own Google identity; the cluster is reachable only inside the VPC |

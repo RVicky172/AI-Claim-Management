@@ -11,6 +11,19 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 005-four-systems-and-ai-pre-adjudication (commit B: four systems and diagrams)
+
+**Done:** Commit A (the rename) pushed as 970bbb2. `docs/system/` renamed to `docs/shared/`; the detailed design split
+into one page per system in `docs/systems/` (Claims, Integration, AI pre-adjudication, Adjudication), each with the same
+nine headings, plus a context page with every connection. Every service README names its system
+(`tests/repo/test_systems.py`). Diagrams reviewed against the code: 03, 13, 14, 18, 21 and 01 corrected; new 00 (four
+systems) and 22 (CI/CD). The user asked for no Mermaid (D-037): all ten Mermaid diagrams are now drawn by
+`scripts/draw_diagrams.py` (new table, link and sequence helpers), the `.mmd` files and `--mermaid` are gone, and
+`tests/repo/test_diagrams.py` refuses Mermaid. Drawing twice changes nothing. `python scripts/check.py`: 5.8 s;
+`docker compose build`: green.
+**Next:** commit B after the user's go-ahead, then 002 (continuous integration).
+**Blockers:** None.
+
 ## 2026-12-21 — 005-four-systems-and-ai-pre-adjudication (commit A: the rename)
 
 **Done:** Spec, plan and tasks approved (Q1 to Q6, P1 to P4 as proposed). T001 to T027: `ai-agent` is now

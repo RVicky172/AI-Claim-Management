@@ -12,7 +12,7 @@ consumer keeps what a person said about the AI result, beside that result, which
 | Data | `adjudication` database |
 | Does not | Read documents, call Gemini, write to the claims database |
 
-Design: [detailed design](../../docs/system/05-detailed-design.md) 4.5 and 4.6, on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 and 4.16; local run instructions are in the
+**System:** [Adjudication](../../docs/systems/adjudication/README.md). Design: 4.4, 4.6 and 4.12 there, events in [Integration 4.5](../../docs/systems/integration/README.md#45-event-processing); on Google Cloud [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 and 4.16; local run instructions are in the
 [local development guide](../../docs/local/01-development-and-testing.md#95-working-on-a-python-service).
 [Feature 021](../../specs/features/021-adjudicator/plan.md). Expected outcomes: [samples](../../tests/samples/README.md).
 

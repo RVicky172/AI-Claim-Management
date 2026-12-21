@@ -1,19 +1,29 @@
 # Documentation
 
-The documents fall into three groups. Read **System** first, then the track you need: **Local** to run, change and
-test the platform on your own machine (free, no Google account), or **Google Cloud** to deploy and run it there.
+The platform is four separate systems: **Claims**, **Integration**, **AI pre-adjudication** and **Adjudication**.
+Start with the systems, then read the shared documents, then the track you need: **Local** to run, change and test the
+platform on your own machine (free, no Google account), or **Google Cloud** to deploy and run it there.
 
-## System: what it does, for both tracks
+## The four systems
+
+| System | Answers |
+| --- | --- |
+| [Overview and connections](systems/README.md) | Which systems exist, and which events and APIs connect them? |
+| [Claims](systems/claims/README.md) | How do people submit claims and documents, and see outcomes? |
+| [Integration](systems/integration/README.md) | How do events travel, and what happens when one fails? |
+| [AI pre-adjudication](systems/ai-pre-adjudication/README.md) | How are documents read, and what facts come back? |
+| [Adjudication](systems/adjudication/README.md) | How is a claim decided, and how does a person's review count? |
+
+## Shared: requirements and rules for every system
 
 | Document | Answers |
 | --- | --- |
-| [System documentation index](system/README.md) | Shared requirements, ownership, access, failure handling and detailed design in reading order |
-| [01 Requirements](system/01-requirements.md) | What must the system do, and what is out of scope? |
-| [02 Repository structure and team ownership](system/02-repository-and-teams.md) | Where does code live, and how do teams work independently? |
-| [03 Users, roles and groups](system/03-users-and-access.md) | Who may do what, and how is it checked? |
-| [04 Failure handling](system/04-failure-handling.md) | What happens when something breaks, and how do we replay it? |
-| [05 Detailed design](system/05-detailed-design.md) | API, upload, states, tables, events, rules, AI pre-adjudication, human review |
-| [06 Glossary](system/06-glossary.md) | What does a project term mean? |
+| [Shared documentation index](shared/README.md) | Shared requirements, ownership, access, failure handling and glossary in reading order |
+| [01 Requirements](shared/01-requirements.md) | What must the system do, and what is out of scope? |
+| [02 Repository structure and team ownership](shared/02-repository-and-teams.md) | Where does code live, and how do teams work independently? |
+| [03 Users, roles and groups](shared/03-users-and-access.md) | Who may do what, and how is it checked? |
+| [04 Failure handling](shared/04-failure-handling.md) | What happens when something breaks, and how do we replay it? |
+| [05 Glossary](shared/05-glossary.md) | What does a project term mean? |
 | [Contracts](../shared/contracts/README.md) | Exact API and event shapes |
 
 ## Local: develop and test on your machine
@@ -41,13 +51,13 @@ test the platform on your own machine (free, no Google account), or **Google Clo
 Each service's README is the canonical record of its responsibility, settings, modules and check command. **claims-worker**
 runs from the claims-api image and is documented in the claims-api README.
 
-| Service | Documentation |
-| --- | --- |
-| web | [services/web](../services/web/README.md) |
-| claims-api and claims-worker | [services/claims-api](../services/claims-api/README.md) |
-| adjudicator | [services/adjudicator](../services/adjudicator/README.md) |
-| ai-pre-adjudication | [services/ai-pre-adjudication](../services/ai-pre-adjudication/README.md) |
-| Shared Kafka runtime | [shared/eventkit](../shared/eventkit/README.md) |
+| Service | System | Documentation |
+| --- | --- | --- |
+| web | Claims | [services/web](../services/web/README.md) |
+| claims-api and claims-worker | Claims | [services/claims-api](../services/claims-api/README.md) |
+| ai-pre-adjudication | AI pre-adjudication | [services/ai-pre-adjudication](../services/ai-pre-adjudication/README.md) |
+| adjudicator | Adjudication | [services/adjudicator](../services/adjudicator/README.md) |
+| Shared Kafka runtime | Integration | [shared/eventkit](../shared/eventkit/README.md) |
 
 ## Source of truth
 
@@ -55,7 +65,9 @@ When a summary and a detailed document differ, use the canonical source below an
 
 | Topic | Canonical source | Authority |
 | --- | --- | --- |
-| System requirements, access and failure policies | [System documentation](system/README.md) | Applies to both local and cloud environments |
+| What each system does, owns and must never do; its design (states, tables, rules, events) | The [system's page](systems/README.md) | One page per system; section numbers such as 4.6 are stable |
+| How the systems connect | [Connections](systems/README.md#connections) | Every topic and API, with its contract |
+| Requirements, access and failure policies | [Shared documentation](shared/README.md) | Applies to every system, locally and on Google Cloud |
 | Exact API and event definitions | [Shared contracts](../shared/contracts/README.md) | OpenAPI and JSON Schema files under `shared/contracts/` |
 | Service behavior, settings, modules and check commands | The service README listed above | `claims-worker` is part of claims-api |
 | Local runtime topology, ports and active configuration | [Compose configuration](../compose.yaml) | The file defines what starts and how containers are configured |
@@ -70,12 +82,13 @@ When a change alters any of these, update the document in the same change:
 | --- | --- |
 | A service setting, module or start command | That service's README; the local guide if its workflow changes |
 | A local container, port or stand-in | `compose.yaml` and [local platform](../infra/local/README.md) (the one address list; a test checks ports), and the local guide if its workflow changes |
-| A feature is finished | The Feature and Status columns in [requirements](system/01-requirements.md) 2.3 and 2.4 |
-| A shared requirement, role or failure policy | The corresponding document in [system docs](system/README.md) |
-| A table, state, rule, retry or event flow | [Detailed design](system/05-detailed-design.md) and its diagram source |
+| A feature is finished | The Feature and Status columns in [requirements](shared/01-requirements.md) 2.3 and 2.4 |
+| A shared requirement, role or failure policy | The corresponding document in [shared docs](shared/README.md) |
+| A table, state, rule, retry or event flow, or what a system owns or must never do | The Design section of the system that owns it ([four systems](systems/README.md)) and its diagram source |
 | A GCP product, identity, Cloud Run setting or price | [GCP LLD](gcp/03-low-level-design.md) first, then the service's "On Google Cloud" section, [GCP HLD](gcp/02-high-level-design.md) and [deployment guide](gcp/04-deployment-guide.md) |
-| A project term | [Glossary](system/06-glossary.md) |
-| An API or event | `shared/contracts/` first, then the producer/consumer service READMEs and [detailed design](system/05-detailed-design.md) |
+| A project term | [Glossary](shared/05-glossary.md) |
+| A new service or connection between systems | The [system's page](systems/README.md) (a test checks that every service has one), and [Connections](systems/README.md#connections) |
+| An API or event | `shared/contracts/` first, then the producer/consumer service READMEs and the Design sections of their [systems](systems/README.md) |
 
 GCP diagrams and their sources are in [gcp/diagrams/](gcp/diagrams/README.md). Work is tracked in
 [specs/roadmap.md](../specs/roadmap.md).

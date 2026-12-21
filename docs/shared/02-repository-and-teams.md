@@ -112,3 +112,13 @@ docker compose up --build --wait adjudicator        # only this service and what
 Stay together while contracts change often and teams are small. Move a service out when its team needs different access
 rights or a different release process. Because it has its own dependencies, tests and image, only the contracts and
 eventkit need to be published as packages.
+
+## 6.8 Code structure inside a service
+
+This is claims-api: plain modules in one folder. The adjudicator has the same shape, with one consumer and no REST routes.
+
+![Modules inside claims-api](../gcp/diagrams/18-claims-components.svg)
+
+`asyncpg` and `httpx` are asynchronous. The Kafka, Cloud Storage and Firebase libraries are not, so their calls run in
+threads; for Kafka, eventkit does this. claims-worker runs the relay and the results consumer in one `TaskGroup`:
+if either fails, the process exits and is restarted.

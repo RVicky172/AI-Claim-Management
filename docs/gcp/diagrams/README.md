@@ -1,19 +1,15 @@
 # Diagrams
 
-The SVG files are shown in the [high-level design](../02-high-level-design.md) and the shared
-[detailed design](../../system/05-detailed-design.md). Do not edit them by
-hand; change the source and create them again.
+The SVG files are shown in the [high-level design](../02-high-level-design.md), the [four systems](../../systems/README.md)
+and each system's page. They serve every track, not only Google Cloud. Do not edit them by hand; change the source and
+create them again.
 
-| Diagrams | Source |
-| --- | --- |
-| 01, 04, 05, 15, 16, 18, 20, 21 (boxes) | [`scripts/draw_diagrams.py`](../../../scripts/draw_diagrams.py) |
-| 02, 03, 10 to 14, 17, 19 (sequence, state, database) | The `.mmd` file with the same name ([Mermaid](https://mermaid.js.org)) |
+Every diagram, 00 to 22, is drawn by [`scripts/draw_diagrams.py`](../../../scripts/draw_diagrams.py): boxes, sequences,
+states and database tables, in one style. The script uses only the Python standard library. The project does not use
+Mermaid.
 
 ```powershell
-python scripts/draw_diagrams.py             # box diagrams only (run from the repository root)
-$env:PUPPETEER_SKIP_DOWNLOAD = "1"
-$env:PUPPETEER_EXECUTABLE_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-python scripts/draw_diagrams.py --mermaid   # all; run from the repository root; needs Node.js and Chrome
+python scripts/draw_diagrams.py   # run from the repository root; running it twice changes nothing
 ```
 
 **Colours:** blue = web service, green = Kafka worker, yellow = stored data, purple = Kafka, dashed = external or later.

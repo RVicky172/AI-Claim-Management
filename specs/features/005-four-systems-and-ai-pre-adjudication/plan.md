@@ -104,6 +104,22 @@ get the new paths, and `docs/shared/README.md` replaces `docs/system/README.md`.
 3. Each system README embeds the diagrams that belong to it. Diagrams stay in `docs/gcp/diagrams/` (decision P2).
 4. Draw everything again, run the drawing a second time, and expect `git status` to show no SVG change (AC-8).
 
+### §5 No Mermaid (AC-15, added 2026-12-21)
+
+The user asked for no Mermaid diagrams. All ten are redrawn by `scripts/draw_diagrams.py`, which already draws the box
+diagrams with plain SVG and only the standard library:
+
+| Kind | Diagrams | How |
+| --- | --- | --- |
+| Flow | 02 context, new 22 CI/CD (deployment guide 5.5) | Existing `box` and `arrow` |
+| Sequence | 03, 10, 11, 17, 19 | New `Diagram.sequence(...)`: participant boxes, dashed lifelines, numbered messages (solid; dashed for answers), shaded stages, `alt` frames and notes |
+| State | 12 | Existing `box` and `arrow`, states in the colours of their outcome |
+| Tables | 13, 14 | New `Diagram.table(...)`: one box per table, a row per column (type, name, key, note), relationship lines |
+
+Each keeps its number and file name (`NN-name.svg`), so no link changes. Then the `.mmd` files, `mermaid()`, `--mermaid`,
+the seed setting and the README's Node and Chrome steps are deleted. A repository test fails on any `.mmd` file or
+```` ```mermaid ```` block. The Mermaid learning of 2026-12-21 is deleted, because it is no longer true.
+
 ## Files
 
 | File | Change | Purpose |
@@ -241,7 +257,7 @@ The old names are not accepted as a fallback: nothing is deployed, and a silent 
 | IX. Secure and fictional | ✅ | No names, secrets or data added; Cloud identity names change on paper only |
 | X. Asynchronous Python | ✅ | No new I/O |
 
-## Decisions (approved 2026-12-21: P1 to P4 as proposed)
+## Decisions (approved 2026-12-21: P1 to P4 as proposed; §5 added at the user's request)
 
 - **P1:** Should the adjudicator's module `agent.py` become `pre_adjudication.py`? _Proposed:_ yes, so that "agent" is no
   longer used for this service anywhere.

@@ -43,7 +43,7 @@ and `claims-migrate` / `adjudication-migrate` the tables.
 
 ## Users
 
-The first start writes [five test users](../../docs/system/03-users-and-access.md#75-test-users) with random passwords to
+The first start writes [five test users](../../docs/shared/03-users-and-access.md#75-test-users) with random passwords to
 `.local/users.json`. Git ignores the file. Edit it and start again to change them.
 
 ## Data

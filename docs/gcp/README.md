@@ -14,10 +14,10 @@ the [local development and testing track](../local/README.md).
 2. [02 — High-level design](02-high-level-design.md) — cloud products, service roles, data flow, security, scale and cost.
 3. [03 — Low-level design](03-low-level-design.md) — Cloud Run settings, identities, observability, Cloud Storage,
    Cloud SQL, Managed Kafka, configuration and secrets, Gemini. Behaviour shared with local is in the
-   [detailed design](../system/05-detailed-design.md).
+   [detailed design](../systems/README.md).
 4. [04 — Deployment guide](04-deployment-guide.md) — planned cloud setup, deploy, demo, rollback and teardown steps.
 
-Shared behavior and service boundaries are in the [system documentation](../system/README.md).
+Shared behavior and service boundaries are in the [system documentation](../shared/README.md).
 Current implementation details are in each [service README](../../services/).
 
 The leading numbers indicate reading order within this track. Existing section numbers inside the documents remain

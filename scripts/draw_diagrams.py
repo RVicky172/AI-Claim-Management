@@ -1,16 +1,8 @@
 """Create every SVG in docs/gcp/diagrams/.
 
-python scripts/draw_diagrams.py             box diagrams, defined below (standard library only)
-python scripts/draw_diagrams.py --mermaid   also the .mmd files (needs Node.js and Chrome;
-                                             see docs/gcp/diagrams/README.md)
+python scripts/draw_diagrams.py   every diagram is defined below (standard library only; no Mermaid)
 """
 
-import json
-import re
-import shutil
-import subprocess
-import sys
-import tempfile
 from html import escape
 from pathlib import Path
 
@@ -64,10 +56,11 @@ class Diagram:
         """Draw a line through points. `at` places the label; `step` adds a numbered badge before it."""
         path = " ".join(f"{x},{y}" for x, y in points)
         style = ' stroke-dasharray="5 4"' if dash else ""
-        self.lines.append(
-            f'<polyline points="{path}" fill="none" stroke="#3c4043" stroke-width="1.6" '
-            f'marker-end="url(#head)"{style}/>'
-        )
+        if points:  # no points: only the label and badge
+            self.lines.append(
+                f'<polyline points="{path}" fill="none" stroke="#3c4043" stroke-width="1.6" '
+                f'marker-end="url(#head)"{style}/>'
+            )
         if at is None:
             return
         x, y = at
@@ -78,6 +71,39 @@ class Diagram:
             self.text(left, y, str(step), 11, 700, "#ffffff")
             x, anchor = left + 15, "start"
         self.text(x, y, label, 12, 400, "#202124", anchor, halo=True)
+
+    def link(self, points, label="", at=None):
+        """A line without an arrow head, for relationships between tables."""
+        path = " ".join(f"{x},{y}" for x, y in points)
+        self.lines.append(f'<polyline points="{path}" fill="none" stroke="#5f6368" stroke-width="1.4"/>')
+        if at is not None:
+            self.text(*at, label, 12, 400, "#202124", halo=True)
+
+    def table(self, x, y, name, columns, widths=(95, 165, 50, 175)):
+        """A database table: one row per column as (type, name, key, note). Returns (x, y, width, height)."""
+        row, head = 22, 30
+        w, h = sum(widths), head + row * len(columns)
+        fill, border = KINDS["data"]
+        self.front.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#ffffff"'
+            f' stroke="{border}" stroke-width="1.4"/>'
+        )
+        self.front.append(f'<path d="M{x},{y + head} h{w}" stroke="{border}"/>')
+        self.front.append(
+            f'<rect x="{x + 0.7}" y="{y + 0.7}" width="{w - 1.4}" height="{head - 1.4}" rx="6" fill="{fill}"/>'
+        )
+        self.text(x + w / 2, y + 20, name, 14, 700)
+        for n, values in enumerate(columns):
+            top = y + head + n * row
+            if n % 2:
+                self.back.append(f'<rect x="{x}" y="{top}" width="{w}" height="{row}" fill="#fafafa"/>')
+            left = x
+            for width, value, weight, color in zip(
+                widths, values, (400, 600, 700, 400), ("#5f6368", "#202124", "#b06000", "#5f6368"), strict=True
+            ):
+                self.text(left + 8, top + 15, value, 12, weight, color, "start")
+                left += width
+        return x, y, w, h
 
     def save(self, name):
         w, h = self.size
@@ -93,13 +119,525 @@ class Diagram:
         )
 
 
+def sequence(name, title, actors, steps, gap=200, box_w=170, right=40):
+    """A sequence diagram drawn like the others.
+
+    actors: (key, label, kind). steps, in order:
+      ("msg", from, to, text)        numbered message      ("reply", from, to, text)  numbered answer, dashed
+      ("self", who, text)            a step inside one participant
+      ("frame", label, kind)         opens a frame: kind "stage" (shaded), "alt" or "loop" (outlined); nests
+      ("else", label)                divides an "alt" frame             ("end",)  closes the last frame
+    """
+    x_of = {key: 30 + box_w / 2 + n * gap for n, (key, _, _) in enumerate(actors)}
+    width = int(30 * 2 + box_w + gap * (len(actors) - 1) + right)
+    drawn, frames, number, y = [], [], 0, 100
+    for step in steps:
+        kind = step[0]
+        if kind in ("msg", "reply"):
+            number += 1
+            y += 40
+            drawn.append((kind, step, y, number))
+        elif kind == "self":
+            number += 1
+            y += 48
+            drawn.append((kind, step, y, number))
+        elif kind == "frame":
+            y += 16
+            depth = sum(1 for f in frames if f[3] is None)  # frames still open around this one
+            frames.append([step[1], step[2], y, None, depth, []])
+            y += 18
+        elif kind == "else":
+            y += 16
+            open_frames = [f for f in frames if f[3] is None]
+            open_frames[-1][5].append((step[1], y))
+            y += 10
+        elif kind == "end":
+            y += 16
+            [f for f in frames if f[3] is None][-1][3] = y
+    height = int(y + 40)
+    d = Diagram(width, height, title)
+    for label, kind, top, bottom, depth, splits in frames:
+        inset = 12 + 14 * depth
+        x, w = inset, width - 2 * inset
+        if kind == "stage":
+            d.back.append(f'<rect x="{x}" y="{top}" width="{w}" height="{bottom - top}" rx="10" fill="#f3f7fe"/>')
+            d.text(x + 12, top + 16, label, 12, 700, "#1a73e8", "start", d.back)
+        else:
+            d.back.append(
+                f'<rect x="{x}" y="{top}" width="{w}" height="{bottom - top}" rx="6" fill="none" stroke="#9aa0a6"/>'
+            )
+            d.text(x + 10, top + 16, label, 12, 700, "#5f6368", "start", d.back)
+            for split, at in splits:
+                d.back.append(f'<path d="M{x},{at} h{w}" stroke="#9aa0a6" stroke-dasharray="5 4"/>')
+                d.text(x + 10, at + 15, split, 12, 700, "#5f6368", "start", d.back)
+    for key, label, kind in actors:
+        x = x_of[key]
+        d.lines.append(f'<path d="M{x},66 V{height - 20}" stroke="#bdc1c6" stroke-dasharray="4 4"/>')
+        d.box(x - box_w / 2, 20, box_w, 46, kind, label)
+    for kind, step, y, number in drawn:
+        if kind == "self":
+            x = x_of[step[1]]
+            d.arrow([(x + 2, y - 16), (x + 34, y - 16), (x + 34, y + 6), (x + 6, y + 6)])
+            d.arrow([], step[2], (x + 44, y - 1), number, "start")
+        else:
+            start, end = x_of[step[1]], x_of[step[2]]
+            shift = 6 if end > start else -6
+            d.arrow([(start, y), (end - shift, y)], dash=kind == "reply")
+            d.arrow([], step[3], (min(start, end) + (14 if end > start else 26), y - 8), number, "start")
+    d.save(name)
+
+
+def journey():
+    sequence(
+        "03-claim-journey",
+        "One claim from submit to outcome",
+        [
+            ("U", "Browser", "person"),
+            ("A", "claims-api", "service"),
+            ("G", "Cloud Storage", "data"),
+            ("W", "claims-worker", "worker"),
+            ("K", "Kafka", "event"),
+            ("J", "adjudicator", "worker"),
+            ("I", "ai-pre-adjudication", "service"),
+        ],
+        [
+            ("frame", "STAGE 1 · Submit (the person waits)", "stage"),
+            ("msg", "U", "A", "Create claim"),
+            ("reply", "A", "U", "Draft + upload URLs"),
+            ("msg", "U", "G", "Upload 1 to 3 files"),
+            ("msg", "U", "A", "Submit claim"),
+            ("msg", "A", "G", "Check files arrived"),
+            ("self", "A", "Save SUBMITTED + event"),
+            ("reply", "A", "U", "202 Accepted"),
+            ("end",),
+            ("frame", "STAGE 2 · Adjudicate (in the background)", "stage"),
+            ("msg", "W", "K", "claim.submitted.v1"),
+            ("msg", "K", "J", "Deliver event"),
+            ("msg", "J", "I", "Assess documents"),
+            ("reply", "I", "J", "Facts"),
+            ("self", "J", "Apply rules, save outcome"),
+            ("msg", "J", "K", "claim.adjudicated.v1"),
+            ("end",),
+            ("frame", "STAGE 3 · Show the outcome", "stage"),
+            ("msg", "K", "W", "Deliver event"),
+            ("self", "W", "Update claim status"),
+            ("msg", "U", "A", "Read claim (every 5 s)"),
+            ("reply", "A", "U", "APPROVED, REJECTED or NEEDS_REVIEW"),
+            ("end",),
+        ],
+        gap=190,
+        right=150,
+    )
+
+
+def submit():
+    sequence(
+        "10-submit",
+        "Create, upload and submit, with error cases",
+        [
+            ("U", "Browser", "person"),
+            ("A", "claims-api", "service"),
+            ("D", "claims database", "data"),
+            ("G", "Cloud Storage", "data"),
+        ],
+        [
+            ("msg", "U", "A", "POST /v1/claims + Idempotency-Key"),
+            ("self", "A", "Verify token, validate fields"),
+            ("msg", "A", "D", "Insert claim (DRAFT) and documents"),
+            ("self", "A", "Sign one PUT URL per file, 10 min"),
+            ("reply", "A", "U", "201 claim + uploads[]"),
+            ("frame", "loop: each file, 1 to 3", "loop"),
+            ("msg", "U", "G", "PUT file with the signed headers"),
+            ("reply", "G", "U", "200, or 4xx if too large or already there"),
+            ("end",),
+            ("msg", "U", "A", "POST /v1/claims/{id}/submit"),
+            ("msg", "A", "G", "Read metadata and first bytes"),
+            ("frame", "if a file is missing", "alt"),
+            ("reply", "A", "U", "409 DOCUMENTS_MISSING"),
+            ("else", "else if the content is wrong"),
+            ("reply", "A", "U", "422 DOCUMENT_CONTENT_MISMATCH"),
+            ("else", "else, all files valid"),
+            ("frame", "One transaction", "stage"),
+            ("msg", "A", "D", "DRAFT → SUBMITTED, save generations"),
+            ("msg", "A", "D", "Insert history row"),
+            ("msg", "A", "D", "Insert outbox row (claim.submitted.v1)"),
+            ("end",),
+            ("reply", "A", "U", "202 claim SUBMITTED"),
+            ("end",),
+        ],
+        gap=270,
+        right=200,
+    )
+
+
+def outbox():
+    sequence(
+        "11-outbox",
+        "Outbox relay loop",
+        [("D", "Database", "data"), ("R", "Outbox relay", "worker"), ("K", "Kafka", "event")],
+        [
+            ("frame", "loop: until shutdown", "loop"),
+            ("msg", "R", "D", "Select 50 unsent rows, lock, skip locked"),
+            ("msg", "R", "K", "Produce each row, key = claim ID"),
+            ("frame", "if acknowledged", "alt"),
+            ("reply", "K", "R", "Stored on the brokers"),
+            ("msg", "R", "D", "Set sent_at, commit"),
+            ("else", "else, Kafka unavailable"),
+            ("msg", "R", "D", "Roll back, rows stay unsent"),
+            ("self", "R", "Wait, then try again"),
+            ("end",),
+            ("end",),
+        ],
+        gap=300,
+        right=60,
+    )
+
+
+def assessment():
+    sequence(
+        "17-ai-pre-adjudication",
+        "One assessment request",
+        [
+            ("J", "adjudicator", "worker"),
+            ("R", "Cloud Run IAM", "step"),
+            ("I", "ai-pre-adjudication", "service"),
+            ("G", "Cloud Storage", "data"),
+            ("M", "Gemini", "external"),
+        ],
+        [
+            ("msg", "J", "R", "POST /v1/assessments + ID token"),
+            ("self", "R", "Is the caller the adjudicator?"),
+            ("msg", "R", "I", "Forward request"),
+            ("self", "I", "Is every URI in our bucket?"),
+            ("frame", "loop: each document", "loop"),
+            ("msg", "I", "G", "Download the exact generation"),
+            ("reply", "G", "I", "File bytes"),
+            ("end",),
+            ("msg", "I", "M", "Prompt + files + output schema"),
+            ("reply", "M", "I", "Structured answer"),
+            ("frame", "if the answer fits the schema", "alt"),
+            ("reply", "I", "J", "200 facts"),
+            ("else", "else, still invalid after one retry"),
+            ("reply", "I", "J", "503, caller retries later"),
+            ("end",),
+        ],
+        gap=230,
+        right=110,
+    )
+
+
+def review():
+    sequence(
+        "19-human-review",
+        "Human review and AI feedback",
+        [
+            ("S", "adjudicator service", "worker"),
+            ("SD", "adjudication database", "data"),
+            ("K", "Kafka", "event"),
+            ("A", "claims-api and worker", "service"),
+            ("AD", "claims database", "data"),
+            ("P", "Adjudicator (person)", "person"),
+        ],
+        [
+            ("frame", "The AI result is stored twice: the original, and a copy for staff", "stage"),
+            ("msg", "S", "SD", "Save AI result + outcome (original, never changed)"),
+            ("msg", "S", "K", "claim.adjudicated.v1 with the AI result"),
+            ("msg", "K", "A", "Deliver"),
+            ("msg", "A", "AD", "Save outcome + copy of the AI result"),
+            ("end",),
+            ("frame", "A person checks it", "stage"),
+            ("msg", "P", "A", "Open claim"),
+            ("reply", "A", "P", "Claim, documents, AI result, reason"),
+            ("msg", "P", "A", "Decision + note + AI feedback"),
+            ("self", "A", "In their group? Not their own claim? Not reviewed yet?"),
+            ("msg", "A", "AD", "Save review, new status, history, outbox row"),
+            ("reply", "A", "P", "Final decision"),
+            ("end",),
+            ("frame", "The feedback returns to the AI side", "stage"),
+            ("msg", "A", "K", "claim.reviewed.v1"),
+            ("msg", "K", "S", "Deliver"),
+            ("msg", "S", "SD", "Save feedback beside the original AI result"),
+            ("end",),
+        ],
+        gap=230,
+        right=40,
+    )
+
+
+def context():
+    d = Diagram(1060, 420, "Who uses the platform, and what it uses")
+    d.box(20, 40, 170, 70, "person", "Claimant")
+    d.box(20, 175, 170, 70, "person", "Adjudicator")
+    d.box(20, 310, 170, 70, "person", "Admin")
+    d.box(420, 150, 240, 120, "service", "Claims Reimbursement", "Platform", "four systems")
+    d.box(450, 20, 180, 60, "external", "GitHub Actions", "build and deploy")
+    d.box(830, 90, 210, 70, "external", "Firebase Authentication", "who is the user?")
+    d.box(830, 260, 210, 70, "external", "Gemini", "what do the documents say?")
+    d.arrow([(190, 75), (300, 75), (300, 180), (420, 180)], "submits claims, sees outcome", (305, 128), anchor="start")
+    d.arrow([(190, 210), (420, 210)], "checks AI results, decides", (305, 202))
+    admin = "manages users, sees all claims"
+    d.arrow([(190, 345), (300, 345), (300, 240), (420, 240)], admin, (305, 300), anchor="start")
+    d.arrow([(540, 80), (540, 150)])
+    d.arrow([(660, 185), (745, 185), (745, 125), (830, 125)])
+    d.arrow([(660, 235), (745, 235), (745, 295), (830, 295)])
+    d.save("02-context")
+
+
+def states():
+    d = Diagram(1040, 380, "Claim states")
+    d.front.append('<circle cx="40" cy="190" r="10" fill="#202124"/>')
+    d.box(90, 160, 140, 60, "step", "DRAFT")
+    d.box(320, 160, 160, 60, "step", "SUBMITTED")
+    d.box(600, 30, 180, 60, "good", "APPROVED")
+    d.box(600, 160, 180, 60, "review", "NEEDS_REVIEW")
+    d.box(600, 290, 180, 60, "bad", "REJECTED")
+    d.arrow([(50, 190), (90, 190)], "create", (70, 180))
+    d.arrow([(230, 190), (320, 190)], "submit", (275, 180))
+    d.arrow([(400, 160), (400, 60), (600, 60)], "rules", (500, 52))
+    d.arrow([(480, 190), (600, 190)], "rules", (540, 182))
+    d.arrow([(400, 220), (400, 320), (600, 320)], "rules", (500, 312))
+    d.arrow([(660, 160), (660, 90)], "adjudicator", (668, 130), anchor="start")
+    d.arrow([(660, 220), (660, 290)], "adjudicator", (668, 258), anchor="start")
+    d.arrow([(780, 70), (830, 70), (830, 310), (780, 310)])
+    d.arrow([(780, 330), (870, 330), (870, 50), (780, 50)])
+    d.text(880, 186, "adjudicator", 12, 400, "#202124", "start", halo=True)
+    d.text(880, 202, "corrects", 12, 400, "#202124", "start", halo=True)
+    d.save("12-claim-states")
+
+
+EVENTKIT_NOTE = (
+    "outbox, processed_events and failed_events come from eventkit. failed_events is shortened: see failure handling."
+)
+EVENTKIT_OUTBOX = [
+    ("bigint", "id", "PK", ""),
+    ("uuid", "event_id", "UK", ""),
+    ("text", "topic", "", ""),
+    ("text", "key", "", ""),
+    ("jsonb", "payload", "", ""),
+    ("text", "trace_context", "", ""),
+    ("timestamptz", "created_at", "", ""),
+    ("timestamptz", "sent_at", "", "null until sent"),
+]
+EVENTKIT_PROCESSED = [
+    ("text", "consumer_group", "PK", ""),
+    ("uuid", "event_id", "PK", ""),
+    ("timestamptz", "processed_at", "", ""),
+]
+EVENTKIT_FAILED = [
+    ("uuid", "id", "PK", ""),
+    ("text", "source", "", "group, topic, partition, offset"),
+    ("bytea", "payload", "", "original event"),
+    ("text", "error_type", "", ""),
+    ("text", "error_message", "", ""),
+    ("int", "attempts", "", ""),
+    ("text", "status", "", ""),
+    ("timestamptz", "next_attempt_at", "", ""),
+    ("text", "handled_by", "", ""),
+    ("text", "note", "", ""),
+]
+
+
+def claims_database():
+    d = Diagram(1090, 1040, "Tables of the claims database")
+    claims = d.table(
+        20,
+        20,
+        "claims",
+        [
+            ("uuid", "id", "PK", ""),
+            ("text", "claimant_id", "", ""),
+            ("text", "claim_type", "", ""),
+            ("text", "provider_name", "", ""),
+            ("date", "service_date", "", ""),
+            ("bigint", "amount_cents", "", ""),
+            ("char", "currency", "", ""),
+            ("text", "description", "", ""),
+            ("text", "status", "", ""),
+            ("uuid", "idempotency_key", "UK", "unique per claimant"),
+            ("text", "request_hash", "", ""),
+            ("jsonb", "decision", "", "null until decided"),
+            ("jsonb", "assessment", "", "copy of the AI result"),
+            ("timestamptz", "created_at", "", ""),
+            ("timestamptz", "submitted_at", "", ""),
+        ],
+    )
+    d.table(
+        585,
+        20,
+        "documents",
+        [
+            ("uuid", "id", "PK", ""),
+            ("uuid", "claim_id", "FK", ""),
+            ("smallint", "position", "", ""),
+            ("text", "filename", "", ""),
+            ("text", "content_type", "", ""),
+            ("bigint", "size_bytes", "", ""),
+            ("text", "object_name", "UK", ""),
+            ("bigint", "generation", "", "null until submit"),
+        ],
+    )
+    d.table(
+        585,
+        260,
+        "claim_history",
+        [
+            ("bigint", "id", "PK", ""),
+            ("uuid", "claim_id", "FK", ""),
+            ("text", "status", "", ""),
+            ("text", "actor", "", ""),
+            ("text", "note", "", ""),
+            ("timestamptz", "at", "", ""),
+        ],
+    )
+    d.table(
+        585,
+        455,
+        "claim_reviews",
+        [
+            ("uuid", "id", "PK", ""),
+            ("uuid", "claim_id", "UK", "one per claim"),
+            ("text", "adjudicator_id", "", ""),
+            ("text", "previous_outcome", "", ""),
+            ("jsonb", "previous_decision", "", "every reason code"),
+            ("text", "outcome", "", ""),
+            ("bigint", "approved_amount_cents", "", ""),
+            ("text", "note", "", ""),
+            ("jsonb", "ai_feedback", "", "verdict, corrections"),
+            ("timestamptz", "reviewed_at", "", ""),
+        ],
+    )
+    d.table(20, 420, "outbox", EVENTKIT_OUTBOX)
+    d.table(20, 650, "processed_events", EVENTKIT_PROCESSED)
+    d.table(585, 740, "failed_events", EVENTKIT_FAILED)
+    right = claims[0] + claims[2]
+    d.link([(right, 50), (585, 50)], "has 1 to 3", (545, 42))
+    d.link([(right, 290), (585, 290)], "records", (545, 282))
+    d.link([(right - 40, claims[1] + claims[3]), (right - 40, 485), (585, 485)], "checked by", (545, 477))
+    d.text(20, 1020, EVENTKIT_NOTE, 12, 400, "#5f6368", "start")
+    d.save("13-claims-database")
+
+
+def adjudication_database():
+    d = Diagram(1090, 690, "Tables of the adjudication database")
+    adjudications = d.table(
+        20,
+        20,
+        "adjudications",
+        [
+            ("uuid", "id", "PK", ""),
+            ("uuid", "claim_id", "UK", "one per claim"),
+            ("uuid", "source_event_id", "", ""),
+            ("jsonb", "assessment", "", "AI result, never changed"),
+            ("text", "model", "", ""),
+            ("text", "prompt_version", "", ""),
+            ("text", "outcome", "", "null while in progress"),
+            ("text[]", "reason_codes", "", ""),
+            ("bigint", "approved_amount_cents", "", ""),
+            ("timestamptz", "created_at", "", ""),
+            ("timestamptz", "decided_at", "", ""),
+        ],
+    )
+    d.table(
+        20,
+        360,
+        "assessment_feedback",
+        [
+            ("uuid", "review_id", "PK", ""),
+            ("uuid", "claim_id", "FK, UK", "one per claim"),
+            ("text", "adjudicator_id", "", ""),
+            ("text", "previous_outcome", "", ""),
+            ("text", "outcome", "", ""),
+            ("text", "verdict", "", "null if there was no AI result"),
+            ("jsonb", "corrections", "", ""),
+            ("text", "comment", "", ""),
+            ("timestamptz", "reviewed_at", "", ""),
+            ("timestamptz", "received_at", "", ""),
+        ],
+    )
+    d.table(585, 20, "outbox", EVENTKIT_OUTBOX)
+    d.table(585, 250, "processed_events", EVENTKIT_PROCESSED)
+    d.table(585, 380, "failed_events", EVENTKIT_FAILED)
+    x = adjudications[0] + 60
+    d.link([(x, adjudications[1] + adjudications[3]), (x, 360)], "judged by", (x + 50, 335))
+    d.text(20, 670, EVENTKIT_NOTE, 12, 400, "#5f6368", "start")
+    d.save("14-adjudication-database")
+
+
+def ci_cd():
+    """22: how a change reaches Cloud Run (docs/gcp/04-deployment-guide.md 5.5)."""
+    d = Diagram(1050, 260, "CI/CD with GitHub Actions")
+    xs = [20 + i * 210 for i in range(5)]
+    top = [
+        ("step", "Pull request"),
+        ("step", "Which folder", "changed?"),
+        ("step", "That service only", "lint, types, unit,", "contract, integration"),
+        ("step", "Merge to main"),
+        ("service", "Build image", "tag = commit"),
+    ]
+    bottom = [
+        ("data", "Artifact Registry"),
+        ("worker", "Cloud Run job", "migrations"),
+        ("service", "Deploy with", "no traffic"),
+        ("step", "Smoke test"),
+        ("good", "Send traffic"),
+    ]
+    for x, (kind, *lines) in zip(xs, top, strict=True):
+        d.box(x, 30, 170, 80, kind, *lines)
+    for x, (kind, *lines) in zip(reversed(xs), bottom, strict=True):
+        d.box(x, 160, 170, 80, kind, *lines)
+    for x in xs[:-1]:
+        d.arrow([(x + 170, 70), (x + 210, 70)])
+        d.arrow([(x + 210, 200), (x + 170, 200)])
+    d.arrow([(xs[-1] + 85, 110), (xs[-1] + 85, 160)])
+    d.save("22-ci-cd")
+
+
+def systems():
+    """00: the four systems and every connection between them (docs/systems/README.md, Connections)."""
+    d = Diagram(1240, 640, "The four systems and how they connect")
+    d.zone(20, 20, 380, 600, "CLAIMS SYSTEM", "#1a73e8", "#f3f7fe", dash=True)
+    d.zone(450, 20, 330, 600, "INTEGRATION", "#8430ce", "#fbf5ff", dash=True)
+    d.zone(830, 20, 390, 330, "ADJUDICATION SYSTEM", "#188038", "#f2faf4", dash=True)
+    d.zone(830, 380, 390, 240, "AI PRE-ADJUDICATION", "#1a73e8", "#f3f7fe", dash=True)
+
+    d.box(60, 70, 300, 60, "service", "web", "React app for people")
+    d.box(60, 180, 300, 60, "service", "claims-api", "public REST API")
+    d.box(60, 300, 300, 70, "worker", "claims-worker", "sends the outbox, saves outcomes")
+    d.box(60, 420, 140, 60, "data", "claims", "database")
+    d.box(220, 420, 140, 60, "data", "documents", "bucket")
+
+    d.box(480, 90, 270, 50, "event", "claim.submitted.v1")
+    d.box(480, 210, 270, 50, "event", "claim.adjudicated.v1")
+    d.box(480, 330, 270, 50, "event", "claim.reviewed.v1")
+    d.box(480, 450, 270, 50, "bad", "claims.dead-letter.v1", "from any consumer")
+    d.text(615, 545, "contracts · eventkit", 13, 700, "#8430ce")
+    d.text(615, 565, "no business logic", 12, color="#5f6368")
+
+    d.box(870, 90, 310, 70, "worker", "adjudicator", "rules decide; groups adjudicator, ai-feedback")
+    d.box(870, 230, 200, 60, "data", "adjudication", "database")
+    d.box(870, 430, 310, 60, "service", "ai-pre-adjudication", "private REST, reports facts")
+    d.box(870, 530, 310, 60, "external", "Gemini", "or the fake reader locally")
+
+    d.arrow([(210, 130), (210, 180)], "REST", (220, 160), 1, "start")
+    d.arrow([(360, 310), (410, 310), (410, 115), (480, 115)], "publish", (420, 165), 2, "start")
+    d.arrow([(750, 115), (870, 115)], "consume", (810, 107))
+    d.arrow([(1130, 160), (1130, 430)], "ask for facts", (1068, 395), 3)
+    d.arrow([(1025, 490), (1025, 530)])
+    d.arrow([(870, 480), (820, 480), (820, 595), (290, 595), (290, 480)], "read the exact files", (555, 587), 4)
+    d.arrow([(870, 135), (790, 135), (790, 235), (750, 235)], "publish", (800, 190), 5, "start")
+    d.arrow([(480, 235), (440, 235), (440, 345), (360, 345)], "consume", (450, 290), None, "start")
+    d.arrow([(360, 360), (480, 360)], "publish", (435, 385), 6)
+    d.arrow([(750, 355), (820, 355), (820, 155), (870, 155)], "consume", (830, 300), None, "start")
+    d.save("00-systems")
+
+
 def architecture():
     d = Diagram(1240, 790, "Architecture: the numbered path of one claim through Google Cloud")
     d.zone(195, 12, 1030, 766, "GOOGLE CLOUD", "#80868b", "#ffffff", dash=True)
-    d.zone(215, 45, 990, 310, "CLAIMS · submit a claim, show the outcome", "#1a73e8", "#f3f7fe")
-    d.zone(795, 385, 410, 110, "MANAGED KAFKA", "#8430ce", "#fbf5ff")
-    d.zone(215, 530, 520, 125, "AI · read the documents", "#1a73e8", "#f3f7fe")
-    d.zone(795, 530, 410, 225, "ADJUDICATION", "#188038", "#f2faf4")
+    d.zone(215, 45, 990, 310, "CLAIMS SYSTEM · submit a claim, show the outcome", "#1a73e8", "#f3f7fe")
+    d.zone(795, 385, 410, 110, "INTEGRATION · Managed Kafka", "#8430ce", "#fbf5ff")
+    d.zone(215, 530, 520, 125, "AI PRE-ADJUDICATION · read the documents", "#1a73e8", "#f3f7fe")
+    d.zone(795, 530, 410, 225, "ADJUDICATION SYSTEM · decide", "#188038", "#f2faf4")
 
     d.box(15, 85, 115, 245, "person", "Browser", "claimant", "adjudicator", "admin")
     d.box(330, 85, 170, 60, "service", "web", "Cloud Run service")
@@ -198,18 +736,23 @@ def components():
     d.zone(20, 330, 960, 130, "TALKS TO THE OUTSIDE", "#f29900", "#fffbf0")
     d.box(40, 48, 260, 70, "service", "routes.py", "REST · process claims-api")
     d.box(380, 48, 260, 70, "worker", "worker.py", "Kafka · process claims-worker")
-    d.box(40, 212, 600, 56, "service", "claims.py", "create · submit · list · apply outcome · review")
+    d.box(40, 212, 150, 56, "service", "claims.py", "create · submit · list")
+    d.box(205, 212, 150, 56, "service", "reviews.py", "staff list · decision")
+    d.box(370, 212, 130, 56, "service", "results.py", "save outcome")
+    d.box(515, 212, 125, 56, "service", "stuck.py", "late claims")
     d.box(740, 212, 220, 56, "good", "rules.py", "states, limits · no I/O")
     d.box(40, 370, 200, 60, "person", "auth.py", "Firebase, permissions")
-    d.box(270, 370, 200, 60, "data", "database.py", "Cloud SQL")
-    d.box(500, 370, 200, 60, "data", "storage.py", "Cloud Storage")
+    d.box(270, 370, 200, 60, "data", "storage.py", "Cloud Storage")
+    d.box(500, 370, 200, 60, "data", "database.py", "Cloud SQL")
     d.box(740, 370, 220, 60, "event", "eventkit", "Kafka, outbox, retries")
-    d.arrow([(230, 118), (230, 212)], "call", (240, 162), anchor="start")
-    d.arrow([(510, 118), (510, 212)], "call", (520, 162), anchor="start")
+    d.arrow([(115, 118), (115, 212)], "call", (125, 162), anchor="start")
+    d.arrow([(260, 118), (260, 212)])
+    d.arrow([(435, 118), (435, 212)], "call", (445, 162), anchor="start")
+    d.arrow([(577, 118), (577, 212)])
     d.arrow([(640, 240), (740, 240)], "ask", (690, 232))
-    d.arrow([(100, 118), (100, 157), (10, 157), (10, 400), (40, 400)], "who?", (28, 308), anchor="start")
-    d.arrow([(370, 268), (370, 370)], "load, save", (380, 322), anchor="start")
-    d.arrow([(600, 268), (600, 370)], "sign, check files", (610, 322), anchor="start")
+    d.arrow([(70, 118), (70, 157), (10, 157), (10, 400), (40, 400)], "who?", (28, 308), anchor="start")
+    d.arrow([(170, 268), (170, 300), (330, 300), (330, 370)], "sign, check files", (250, 314))
+    d.arrow([(600, 268), (600, 370)], "load, save", (610, 322), anchor="start")
     d.arrow([(640, 83), (990, 83), (990, 400), (960, 400)], "send, receive", (895, 75))
     d.save("18-claims-components")
 
@@ -318,7 +861,7 @@ def access():
     checks = [
         (230, "1. Who is it?", "valid Firebase token", "401", "not signed in"),
         (480, "2. May this role do it?", "role to permission table", "403", "not permitted"),
-        (730, "3. May they, to this claim?", "owner, or in their group", "404", "nothing to see"),
+        (730, "3. May they, to this claim?", "owner; staff: group, not own", "404", "nothing to see"),
     ]
     for n, (x, title, subtitle, code, meaning) in enumerate(checks):
         d.box(x, 60, 200, 70, "step", title, subtitle)
@@ -330,49 +873,26 @@ def access():
     d.save("21-access-check")
 
 
-def mermaid():
-    """Render each .mmd file and give the SVG a fixed size, so that it displays well inside an <img>."""
-    npx = shutil.which("npx") or sys.exit("Node.js is required for --mermaid")
-    settings = {
-        "theme": "neutral",
-        "fontFamily": "Segoe UI, Roboto, Arial, sans-serif",
-        "htmlLabels": False,
-        "themeVariables": {"noteBkgColor": "#3c4043", "noteTextColor": "#ffffff"},
-    }
-    with tempfile.TemporaryDirectory() as tmp:
-        config = Path(tmp) / "config.json"
-        config.write_text(json.dumps(settings), encoding="utf-8")
-        for source in sorted(OUT.glob("*.mmd")):
-            target = source.with_suffix(".svg")
-            subprocess.run(
-                [
-                    npx,
-                    "-y",
-                    "-p",
-                    "@mermaid-js/mermaid-cli@12.2.0",
-                    "mmdc",
-                    "-q",
-                    "-b",
-                    "white",
-                    "-c",
-                    str(config),
-                    "-I",
-                    source.stem,
-                    "-i",
-                    str(source),
-                    "-o",
-                    str(target),
-                ],
-                check=True,
-            )
-            svg = target.read_text(encoding="utf-8")
-            width, height = re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"', svg).groups()
-            svg = svg.replace('width="100%"', f'width="{width}" height="{height}"', 1)
-            target.write_text(svg, encoding="utf-8", newline="\n")
-
-
 if __name__ == "__main__":
-    for draw in (architecture, events, security, components, processing, rules, failures, access):
+    for draw in (
+        systems,
+        architecture,
+        context,
+        journey,
+        submit,
+        outbox,
+        states,
+        claims_database,
+        adjudication_database,
+        assessment,
+        review,
+        ci_cd,
+        events,
+        security,
+        components,
+        processing,
+        rules,
+        failures,
+        access,
+    ):
         draw()
-    if "--mermaid" in sys.argv[1:]:
-        mermaid()

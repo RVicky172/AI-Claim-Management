@@ -4,9 +4,11 @@
 
 Small Python library for the services that use Kafka. You write the code that handles one event; eventkit takes care of
 lost connections, repeated events, retries, bad messages and shutdown. It contains no business logic, and a test checks
-that. Why it works this way: [failure handling](../../docs/system/04-failure-handling.md). For local setup, see the
-[local development guide](../../docs/local/01-development-and-testing.md); the cloud target is in the
-[detailed design](../../docs/system/05-detailed-design.md#45-event-processing).
+that. Why it works this way: [failure handling](../../docs/shared/04-failure-handling.md). For local setup, see the
+[local development guide](../../docs/local/01-development-and-testing.md); the design is in
+[Integration 4.5](../../docs/systems/integration/README.md#45-event-processing).
+
+**System:** [Integration](../../docs/systems/integration/README.md)
 
 ## Add it to a service
 

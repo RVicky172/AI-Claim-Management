@@ -4,7 +4,7 @@
 > deployment arrive in features 030 to 032. Nothing here has been created yet.
 
 This document holds only what is specific to Google Cloud. How the services behave (API, states, tables, events, rules,
-AI pre-adjudication, human review) is the same everywhere and lives in the [detailed design](../system/05-detailed-design.md),
+AI pre-adjudication, human review) is the same everywhere and lives in the [detailed design](../systems/README.md),
 sections 4.1 to 4.8 and 4.12. The products and why they were chosen are in the [HLD](02-high-level-design.md); the
 commands that create them are in the [deployment guide](04-deployment-guide.md).
 
@@ -64,7 +64,7 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 | --- | --- |
 | Bucket | `$PROJECT_ID-claims-documents` in `us-central1`, uniform bucket-level access, public access prevention on |
 | Objects | `claims/{claim_id}/{document_id}`; never a user's file name |
-| Upload | V4 signed `PUT` URL, 10 minutes, fixing `Content-Type`, `x-goog-content-length-range: n,n` and `x-goog-if-generation-match: 0` ([4.2](../system/05-detailed-design.md#42-upload-and-submit)) |
+| Upload | V4 signed `PUT` URL, 10 minutes, fixing `Content-Type`, `x-goog-content-length-range: n,n` and `x-goog-if-generation-match: 0` ([4.2](../systems/claims/README.md#42-upload-and-submit)) |
 | Download | V4 signed `GET` URL, 5 minutes, for the generation saved at submit |
 | Signing | claims-api signs with its own identity through the IAM `signBlob` API (Token Creator on itself). No key file exists. |
 | CORS | Only the web origin; methods `PUT` and `GET`; the three upload headers allowed |

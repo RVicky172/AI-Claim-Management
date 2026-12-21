@@ -1,6 +1,6 @@
 # 005 — Four Systems and the AI Pre-Adjudication Service
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 0 · **Created:** 2026-12-21 · **Owner:** Platform
 
 ## Summary
@@ -36,31 +36,36 @@ The four systems, as proposed (Q1):
 
 ### Documentation as four systems
 
-- [ ] **AC-1:** The documentation index (`docs/README.md`) names the four systems, gives each a one-line purpose, and
+- [x] **AC-1:** The documentation index (`docs/README.md`) names the four systems, gives each a one-line purpose, and
       links to one section per system. Shared documents (requirements, users and access, failure handling, glossary) and
       the local and Google Cloud tracks of 003 are still reachable from the index. _(repository test: every link resolves)_
-- [ ] **AC-2:** Each system's section states, in the same headings for all four: purpose; services and containers it
+- [x] **AC-2:** Each system's section states, in the same headings for all four: purpose; services and containers it
       contains; data it owns; events and APIs it produces and consumes (linking `shared/contracts/`); what it must never
       do; settings; local and Google Cloud notes; diagrams. _(repository test checks the headings; manual review of the
       content)_
-- [ ] **AC-3:** One system-context page shows all four systems and every connection between them (each Kafka topic and
+- [x] **AC-3:** One system-context page shows all four systems and every connection between them (each Kafka topic and
       each HTTP call), labelled with the contract that defines it. Every topic in `infra/local/create-topics.sh` and every
       contract file in `shared/contracts/` appears on it. _(repository test compares the lists; manual review)_
-- [ ] **AC-4:** Each service README states which of the four systems it belongs to and links to that system's section.
+- [x] **AC-4:** Each service README states which of the four systems it belongs to and links to that system's section.
       _(repository test)_
-- [ ] **AC-5:** No content is lost: every heading of the 003 documents survives in the new layout, or the changelog of
+- [x] **AC-5:** No content is lost: every heading of the 003 documents survives in the new layout, or the changelog of
       this spec says where it went or why it was removed. _(manual review against the 003 headings list)_
 
 ### Diagrams
 
-- [ ] **AC-6:** Every diagram in `docs/gcp/diagrams/` (01 to 21) is reviewed against the current code. Each one that is
+- [x] **AC-6:** Every diagram in `docs/gcp/diagrams/` (01 to 21) is reviewed against the current code. Each one that is
       wrong, or uses the old name, is corrected in its source (`scripts/draw_diagrams.py` or the `.mmd` file) and drawn
       again. The review result for each diagram (kept, changed, removed) is recorded in this feature's tasks.
       _(manual review)_
-- [ ] **AC-7:** A new diagram shows the four systems as separate groups, with the services inside them and the
+- [x] **AC-7:** A new diagram shows the four systems as separate groups, with the services inside them and the
       connections of AC-3. It follows the existing colour key. _(manual review)_
-- [ ] **AC-8:** Every SVG matches its source: drawing them all again changes no SVG file. _(manual: run the drawing
+- [x] **AC-8:** Every SVG matches its source: drawing them all again changes no SVG file. _(manual: run the drawing
       script and check `git status`)_
+
+- [x] **AC-15:** No diagram uses Mermaid. Every diagram, including the CI/CD flow in GCP deployment guide 5.5, is drawn
+      by `scripts/draw_diagrams.py` in the one box style, which needs only Python. No `.mmd` file, `--mermaid` option or
+      ```` ```mermaid ```` block remains, and each converted diagram shows the same content as before (with the corrections
+      of AC-6). _(repository test; manual look at each converted diagram)_
 
 ### Rename to AI pre-adjudication
 
@@ -75,22 +80,22 @@ Names, as approved (Q2):
 | Contract `shared/contracts/openapi/ai-agent.v1.yaml` | `ai-pre-adjudication.v1.yaml` |
 | Text "AI agent" in documents, comments, logs and pages | "AI pre-adjudication" (or "the AI pre-adjudication service") |
 
-- [ ] **AC-9:** After the rename, a search for `ai-agent`, `ai_agent`, `AI_AGENT` and `AI agent` (any case) finds no
+- [x] **AC-9:** After the rename, a search for `ai-agent`, `ai_agent`, `AI_AGENT` and `AI agent` (any case) finds no
       match in the repository. The exceptions are this spec, the dated history (`specs/memory/decisions.md`,
       `progress.md`, `learnings.md`, changelogs and result notes of earlier features), one glossary line giving the
       former name, links to the earlier feature folder `specs/features/020-ai-agent/`, and "AI agent" where it means a
       coding assistant such as Claude Code (`CLAUDE.md`, `specs/memory-management.md`), not this service. A repository test enforces this with an explicit allow-list. _(repository test)_
-- [ ] **AC-10:** No message on the wire changes. Every event and API field name, path, value and Kafka topic stays the
+- [x] **AC-10:** No message on the wire changes. Every event and API field name, path, value and Kafka topic stays the
       same, and only descriptions change. Diffing the contracts' JSON Schema and OpenAPI structure, with descriptions
       ignored, shows no difference. No database table or column changes. _(repository test or manual diff)_
-- [ ] **AC-11:** `python scripts/check.py` passes for every service, including the renamed one, and takes no longer than
+- [x] **AC-11:** `python scripts/check.py` passes for every service, including the renamed one, and takes no longer than
       before (under 10 seconds). _(check run)_
-- [ ] **AC-12:** `docker compose build` succeeds. `docker compose up --build --wait` reports every service healthy,
+- [x] **AC-12:** `docker compose build` succeeds. `docker compose up --build --wait` reports every service healthy,
       including `ai-pre-adjudication` on `127.0.0.1:8090`. Sample `01-dental-approve` submitted by hand ends `APPROVED`.
       _(manual, once; the repeatable end-to-end run is in 045)_
-- [ ] **AC-13:** The adjudicator refuses to start when `AI_PRE_ADJUDICATION_URL` or `AI_PRE_ADJUDICATION_AUTH` is
+- [x] **AC-13:** The adjudicator refuses to start when `AI_PRE_ADJUDICATION_URL` or `AI_PRE_ADJUDICATION_AUTH` is
       missing, and the error names the new setting. _(unit test)_
-- [ ] **AC-14:** The glossary defines "AI pre-adjudication" and notes the former name "AI agent". The decision is
+- [x] **AC-14:** The glossary defines "AI pre-adjudication" and notes the former name "AI agent". The decision is
       recorded in `specs/memory/decisions.md`. _(manual review)_
 
 ## Non-Functional Requirements
@@ -137,3 +142,12 @@ Names, as approved (Q2):
 - 2026-12-21 — Approved; the user accepted the proposed answers to Q1 to Q6.
 - 2026-12-21 — AC-9: two more exceptions found in T020 to T024. Links to the kept folder `020-ai-agent`, and "AI agent"
   meaning a coding assistant (Claude Code), which is not this service.
+- 2026-12-21 — AC-15 added: the user asked for no Mermaid diagrams and chose to convert all ten (02, 03, 10 to 14, 17,
+  19 and the CI/CD flow) to the Python box style, removing Mermaid with its Node.js and Chrome step.
+- 2026-12-21 — AC-5, where content went: `docs/system/` became `docs/shared/`. `05-detailed-design.md` was split and
+  deleted; its title "4. Detailed design" is the only heading removed. Its intro and step table went to
+  `docs/systems/README.md`. 4.1 to 4.3 went to Claims and 4.5 to Integration. 4.4 became "4.4 Claims database" (Claims)
+  and "4.4 Adjudication database" (Adjudication). 4.6 and 4.12 went to Adjudication. 4.7 went to AI pre-adjudication, as
+  "4.7 AI pre-adjudication". 4.8 became "6.8 Code structure inside a service" in `docs/shared/02-repository-and-teams.md`.
+  Renamed: "9.6 AI pre-adjudication locally" and "Shared documentation". The glossary became `05-glossary.md` to close
+  the gap. 105 of 106 headings matched.

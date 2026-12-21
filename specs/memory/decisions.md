@@ -293,3 +293,12 @@ Integration owns Kafka, contracts and `eventkit`, no running service. The team k
 **Alternatives:** Rename only in the docs, or group AI pre-adjudication and Adjudication as one system.
 **Consequences:** One cross-service change, done as its own commit before the documentation redesign. Earlier feature
 specs and dated memory keep the old name as history.
+
+## D-037 — Diagrams are drawn by our own script only, no Mermaid (2026-12-21)
+
+**Context:** The user asked for no Mermaid diagrams. Mermaid also needed Node.js, Chrome and a fixed seed to draw the
+same SVG twice. **Decision:** All diagrams, sequences, states and tables included, are drawn by
+`scripts/draw_diagrams.py` with plain SVG and only the Python standard library. The ten Mermaid diagrams (02, 03, 10 to
+14, 17, 19 and the CI/CD flow) are converted in feature 005, and a repository test refuses `.mmd` files and
+```` ```mermaid ```` blocks. **Alternatives:** Keep the existing Mermaid diagrams and only stop adding new ones. **Consequences:**
+More drawing code to maintain; one style, one command, and no Node.js or browser needed for diagrams.

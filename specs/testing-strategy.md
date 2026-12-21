@@ -28,7 +28,7 @@ tests, outages, speed, and faults made on purpose. The slow tests that exist sta
    flaky test is a bug: find the race, don't add retries.
 4. **Prove important tests can fail** by briefly breaking the code they cover. Done in feature 045.
 5. **Every consumer has a test that delivers the same event twice** and one that crashes before the offset commit.
-6. **Every rule in `docs/system/05-detailed-design.md` 4.6 has a test on each side of its limit** (180 and 181 days; 0.79 and 0.80;
+6. **Every rule in `docs/systems/adjudication/README.md` 4.6 has a test on each side of its limit** (180 and 181 days; 0.79 and 0.80;
    $1,000.00 and $1,000.01).
 7. **Automated tests never call real Gemini or Google Cloud.** They use the fake provider and emulators.
 8. **Regenerate the sample documents before end-to-end tests.** Their dates go stale (`tests/samples/README.md`).

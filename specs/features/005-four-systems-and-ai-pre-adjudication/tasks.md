@@ -93,76 +93,116 @@ systems and diagrams). Commit A is finished, checked and committed before T030 s
 - [x] **T028** — Memory for commit A: `progress.md` entry, a `learnings.md` note if something cost >10 min · files:
       `specs/memory/*` · test: none
       **Result (2026-12-21):** `progress.md` entry; `MEMORY.md` current state. Learnings were added in T003 (Mermaid randomness, ruff formats Markdown code blocks); nothing new cost more than 10 minutes.
-- [ ] **T029** — **Commit A** after the user's go-ahead: `refactor: 005 rename ai-agent to AI pre-adjudication` (it
+- [x] **T029** — **Commit A** after the user's go-ahead: `refactor: 005 rename ai-agent to AI pre-adjudication` (it
       also carries the uncommitted 003 changes in the same files; say so in the body) · test: `python scripts/check.py`
       green before committing
+      **Result (2026-12-21):** Committed as `970bbb2` (105 files, with the uncommitted 003 work, said in the body) and pushed to `feature/claims-reimbursement-gcp-redesign`. `python scripts/check.py` green before (6.1 s).
 
 ## Commit B — four systems (plan §3) and diagrams (plan §4)
 
 ### Tests first
 
-- [ ] **T030** — `tests/repo/test_systems.py`: `test_index_links_every_system` (AC-1),
+- [x] **T030** — `tests/repo/test_systems.py`: `test_index_links_every_system` (AC-1),
       `test_each_system_has_the_fixed_headings` (AC-2, order checked), `test_context_page_names_every_topic_and_contract`
       (AC-3, topics from `infra/local/create-topics.sh`, files from `shared/contracts/{openapi,events}`) and
       `test_each_service_readme_names_its_system` (AC-4). All fail now · files: `tests/repo/test_systems.py` · test:
       the four fail, naming the missing pieces
+      **Result (2026-12-21):** `tests/repo/test_systems.py` has the four planned tests plus `test_every_service_has_a_system`, a guard that every folder in `services/` is placed in a system. The 4 planned tests failed with the missing pages, headings and lines (0.05 s); the guard passed.
 
 ### Core
 
-- [ ] **T031** — `git mv docs/system docs/shared` and fix every inbound link (44 files: docs, READMEs, specs,
+- [x] **T031** — `git mv docs/system docs/shared` and fix every inbound link (44 files: docs, READMEs, specs,
       `CLAUDE.md`, code comments). Update `tests/repo/test_docs.py` if it names the path · files: as found by
       `grep docs/system` · test: `test_docs.py` green; `grep -r "docs/system/"` finds only history files
-- [ ] **T032** — Skeletons: `docs/systems/README.md` and the four `docs/systems/<system>/README.md` files with the nine
+      **Result (2026-12-21):** `git mv docs/system docs/shared`. Replaced `docs/system/`, `../system/` and `](system/` in 25 files (docs, READMEs, specs, CLAUDE.md, code comments in `rules.py`, `reviews.py`, `database.py`, `auth.py`, `test_auth.py`). History files untouched. `test_docs.py` green.
+- [x] **T032** — Skeletons: `docs/systems/README.md` and the four `docs/systems/<system>/README.md` files with the nine
       fixed headings and a one-line purpose each; link them from `docs/README.md` (the four systems first, then
       shared, local, gcp) · files: `docs/systems/**`, `docs/README.md` · test: AC-1 and AC-2 tests pass
-- [ ] **T033** — Move sections 4.1, 4.2, 4.3 and the claims tables of 4.4 into `docs/systems/claims/README.md` under
+      **Result (2026-12-21):** Context page and four system pages with a one-line purpose and the nine headings. `docs/README.md` now starts with "The four systems" and calls the shared group "Shared". `docs/shared/README.md` is titled "Shared documentation" (the first edit missed it because of CRLF). AC-1 and AC-2 tests pass.
+- [x] **T033** — Move sections 4.1, 4.2, 4.3 and the claims tables of 4.4 into `docs/systems/claims/README.md` under
       `## Design`, whole and unchanged (`###` headings keep their numbers). Repoint their inbound links · files:
       `docs/shared/05-detailed-design.md`, `docs/systems/claims/README.md`, referrers · test: `test_docs.py` green
-- [ ] **T034** — Move the adjudication tables of 4.4, plus 4.6 and 4.12, to `docs/systems/adjudication/README.md`, and
+      **Result (2026-12-21):** Done with T034 and T035 in one scripted pass (scratchpad `split_design.py`). Sections were moved whole, with headings one level lower (`### 4.1 REST API`, which keeps the GitHub anchor `#41-rest-api`), and every relative link was recalculated for the new folder. Claims got 4.1, 4.2, 4.3 and "4.4 Claims database" (with the shared intro of 4.4 and the connections paragraph).
+- [x] **T034** — Move the adjudication tables of 4.4, plus 4.6 and 4.12, to `docs/systems/adjudication/README.md`, and
       repoint the links (code comments in `rules.py`, `reviews.py`, `testing-strategy.md` rule 6) · files: as before ·
       test: `test_docs.py` green
-- [ ] **T035** — Move 4.5 to `docs/systems/integration/README.md`, 4.7 to `docs/systems/ai-pre-adjudication/README.md`, and
+      **Result (2026-12-21):** Adjudication got "4.4 Adjudication database" (with a two-line pointer to the shared intro), plus 4.6 and 4.12. Wording fixed while moving: "Agent failed" became "AI pre-adjudication failed", and the same for three rows of the 4.5 problem table ("Agent returns ...").
+- [x] **T035** — Move 4.5 to `docs/systems/integration/README.md`, 4.7 to `docs/systems/ai-pre-adjudication/README.md`, and
       4.8 to `docs/shared/02-repository-and-teams.md`. Delete `05-detailed-design.md` and repoint the remaining links;
       renumber `docs/shared/06-glossary.md` → `05-glossary.md` only if the shared index needs it (otherwise leave it) ·
       files: as before, `docs/shared/README.md` · test: `test_docs.py` green; the file is gone
-- [ ] **T036** — Fill the other headings of each system README (Purpose, Services, Data it owns, Produces and consumes,
+      **Result (2026-12-21):** Integration got 4.5 and AI pre-adjudication got 4.7. 4.8 became "6.8 Code structure inside a service" at the end of `docs/shared/02-repository-and-teams.md`. The intro and step table went to the context page ("Where each step is described"). `05-detailed-design.md` deleted. Inbound references were repointed by anchor, or by section number in code comments; general links now go to the context page. The glossary labels became e.g. "Adjudication 4.6". The glossary was renamed `06` → `05` to close the gap (2 links).
+- [x] **T036** — Fill the other headings of each system README (Purpose, Services, Data it owns, Produces and consumes,
       Never, Settings as links to the service READMEs, Local and Google Cloud as links, Diagrams) from the existing
       documents, without copying settings tables (D-035) · files: `docs/systems/*/README.md` · test: manual read;
       `test_docs.py` green
-- [ ] **T037** — Context page `docs/systems/README.md`: a table of the four systems and every connection (each topic,
+      **Result (2026-12-21):** Filled Services, Data it owns, Produces and consumes, Never, Settings, and Local and Google Cloud for all four. Settings and cloud values are links, not copies (D-035). Checked against the code: the adjudicator does use the outbox (`add_tables`, `add_event`). Corrected my own draft: claims-api also reads the bucket (GCP LLD 4.13), not only AI pre-adjudication. `test_docs.py`: all links and anchors resolve.
+- [x] **T037** — Context page `docs/systems/README.md`: a table of the four systems and every connection (each topic,
       each HTTP call, with the contract that defines it), and the producer and consumer for each · files:
       `docs/systems/README.md` · test: AC-3 test passes
-- [ ] **T038** [P] — A `**System:**` line in each service README and in `shared/eventkit/README.md` (Integration).
+      **Result (2026-12-21):** "Connections" on the context page: 7 numbered connections (REST, 4 topics, the private assessment call, the storage read), each with from, to and contract. The AC-3 test passes.
+- [x] **T038** [P] — A `**System:**` line in each service README and in `shared/eventkit/README.md` (Integration).
       `docs/README.md` "Source of truth" and "Keeping the documents current" point at the system sections. `CLAUDE.md`
       Key Docs, `specs/architecture.md` "Documentation Tracks", and `docs/shared/README.md` · files: as listed · test: AC-4
       test passes; `test_docs.py` green
-- [ ] **T039** — AC-5: compare `headings-before.txt` with the new headings. Every heading is found, or its move or
+      **Result (2026-12-21):** `**System:**` line in the web, claims-api, adjudicator, ai-pre-adjudication and eventkit READMEs (it replaces their "Design: detailed design 4.x" line). `docs/README.md`: a System column in "Per service", three new source-of-truth rows, and a "Keeping current" row for a new service or connection. `CLAUDE.md` Key Docs got `docs/systems/README.md`. Updated `specs/architecture.md` "Documentation Tracks". `python scripts/check.py`: all 6 green, 5.8 s.
+- [x] **T039** — AC-5: compare `headings-before.txt` with the new headings. Every heading is found, or its move or
       removal is noted in the spec Changelog. Then delete `headings-before.txt` · files: `spec.md`,
       `headings-before.txt` · test: manual; Result lists the count matched
+      **Result (2026-12-21):** 105 of 106 headings found in the new layout (5 under recorded new names). The only one removed is the title "# 4. Detailed design" of the deleted file. Every move is listed in the spec Changelog. `headings-before.txt` deleted.
 
 ### Diagrams (plan §4)
 
-- [ ] **T040** — Review diagrams 01 to 11 against the code (services, topics, tables, states, names). Correct their
+- [x] **T040** — Review diagrams 01 to 11 against the code (services, topics, tables, states, names). Correct their
       sources, never the SVG. Record kept, changed or removed for each in the Result · files: `scripts/draw_diagrams.py`,
       `docs/gcp/diagrams/*.mmd` · test: manual (AC-6)
-- [ ] **T041** [P] — The same for diagrams 12 to 21 · files: as before · test: manual (AC-6)
-- [ ] **T042** — New box diagram `00-systems` in `draw_diagrams.py`: four dashed group frames with their services,
+      **Result (2026-12-21):** Checked against the code. Kept: 02, 04 (producers shown as claims-worker, which relays the outbox), 05, 10 (error codes, one transaction with generations, history and outbox), 11 (batch 50, key = claim ID). Changed: 01, whose group labels now name the four systems; 03, whose page poll is every 5 s (`ASK_EVERY_MS = 5000`), not 3 s, also corrected in GCP HLD 3.3 text. None removed.
+- [x] **T041** [P] — The same for diagrams 12 to 21 · files: as before · test: manual (AC-6)
+      **Result (2026-12-21):** Kept: 12 (review once, from any decided state), 15, 16, 17, 19, 20 (pauses 1, 2, 4 ... 30 s from eventkit settings). Changed: 13 got `claim_reviews.previous_decision`; 14 got `assessment_feedback.previous_outcome`, `outcome` and `received_at`, the keys corrected (`review_id` PK, `claim_id` FK and unique), and the missing `processed_events` table (a scratchpad script compared every ER table with the SQLAlchemy definitions). `failed_events` stays summarised as `source` on purpose. 18 was outdated: it now shows `claims.py`, `reviews.py`, `results.py` and `stuck.py`. 21's step 3 now says "owner; staff: group, not own". None removed. Noticed, not in scope: the `stuck.py` docstring cites "LLD 4.8", which no longer points anywhere meaningful.
+- [x] **T042** — New box diagram `00-systems` in `draw_diagrams.py`: four dashed group frames with their services,
       Kafka and the contracts in Integration, arrows labelled with topic or contract, the existing colours. Add it to
       `docs/gcp/diagrams/README.md` and show it on `docs/systems/README.md` · files: `scripts/draw_diagrams.py`,
       `docs/gcp/diagrams/00-systems.svg`, `README.md` files · test: manual look (AC-7)
-- [ ] **T043** — Embed each system's diagrams under its `## Diagrams` heading · files: `docs/systems/*/README.md` ·
+      **Result (2026-12-21):** New box diagram `00-systems` in `draw_diagrams.py` (not Mermaid): four dashed frames, topics and "contracts · eventkit" in Integration, arrows numbered 1 to 6 like the Connections table; the dead-letter topic is labelled "from any consumer". Rendered with headless Chrome and checked by eye; three labels moved so nothing overlaps. Added to the diagrams README.
+- [x] **T043** — Embed each system's diagrams under its `## Diagrams` heading · files: `docs/systems/*/README.md` ·
       test: `test_docs.py` green
-- [ ] **T044** — Redraw all (`python scripts/draw_diagrams.py --mermaid`), then redraw again: `git status` shows no SVG
+      **Result (2026-12-21):** Each system's Diagrams section embeds its diagrams that live elsewhere (Claims: 18, 21; Integration: 04, 20; AI pre-adjudication: 05; Adjudication: 19) and links the ones already in its Design. The context page shows 00 and points to 01 to 03. The diagrams README says the SVGs serve every track.
+- [x] **T044** — Redraw all (`python scripts/draw_diagrams.py --mermaid`), then redraw again: `git status` shows no SVG
       change after the second run (AC-8) · files: `docs/gcp/diagrams/*.svg` · test: `git status`
+      **Result (2026-12-21):** `"handDrawnSeed": 1` in the Mermaid settings. Drew all diagrams twice: 0 of 22 SVGs changed between the runs. `02-context` changed once, from the seed. The other changed SVGs match the source changes in T040 to T042. `python scripts/check.py`: all 6 green, 5.9 s. **Pending (2026-12-21):** the user then said "don't create mermaid diagrams". No new Mermaid diagram was made; asked whether the existing ones should be converted.
+
+### No Mermaid (plan §5, AC-15, added 2026-12-21)
+
+- [x] **T045** — Test first: `tests/repo/test_diagrams.py` fails on any `.mmd` file or ```` ```mermaid ```` block in a Markdown
+      file, and checks that every `docs/gcp/diagrams/*.svg` is drawn by a function in `draw_diagrams.py` · files:
+      `tests/repo/test_diagrams.py` · test: fails now, listing the 9 `.mmd` files and the deployment guide
+      **Result (2026-12-21):** `tests/repo/test_diagrams.py` written first; it failed with the 9 `.mmd` files and the deployment guide listed. Its checker test proves it finds both a `.mmd` file and a ```` ```mermaid ```` block. Now green; a stray `99-x.mmd` made it fail again (then removed). The script check accepts names given to `save("…")` or `sequence("…")`.
+- [x] **T046** — `Diagram.sequence(...)` and `Diagram.table(...)` in `draw_diagrams.py` · files: `scripts/draw_diagrams.py` ·
+      test: draw 11 (the simplest) and look at it
+      **Result (2026-12-21):** `Diagram.table` (header, typed rows with PK/FK/UK and notes), `Diagram.link` (a line without an arrowhead) and the `sequence(...)` function (actors, messages, replies, self-calls, numbered steps, loop/alt/else frames). `arrow()` now accepts a label without a line. Drew 11 first and checked it.
+- [x] **T047** — Sequences 03, 10, 11, 17, 19 · files: as before · test: each rendered and compared with the Mermaid version
+      **Result (2026-12-21):** 03, 10, 11, 17 and 19 drawn with `sequence`. Each rendered with headless Chrome and checked against the Mermaid version: same steps in the same order, same frames. Two fixes: frame depth counts only open frames, leftward labels start after the arrowhead.
+- [x] **T048** [P] — 02 context and 12 states with boxes; 13 and 14 with `table` · files: as before · test: as before
+      **Result (2026-12-21):** 02 context and 12 states drawn with boxes; 12 sends the three `rules` arrows from different sides of SUBMITTED and shows `adjudicator corrects` once for both directions. 13 and 14 drawn with `table` and `link`, with the same columns as the `.mmd` files including the T041 corrections; the shared eventkit tables come from one list and a note says `failed_events` is shortened.
+- [x] **T049** — New 22 CI/CD flow replaces the block in deployment guide 5.5 · files: `scripts/draw_diagrams.py`,
+      `docs/gcp/04-deployment-guide.md` · test: link test; look at it
+      **Result (2026-12-21):** New `22-ci-cd` (two rows of five steps, the second row runs right to left) replaces the Mermaid block in deployment guide 5.5. Link test green.
+- [x] **T050** — Delete the `.mmd` files, `mermaid()`, `--mermaid` and the seed setting; update the diagrams README (one
+      command, Python only); delete the Mermaid learning. Draw twice: no SVG changes · files: as listed · test: T045
+      passes; `python scripts/check.py` green
+      **Result (2026-12-21):** Deleted 9 `.mmd` files, `mermaid()`, `--mermaid`, the seed setting and the imports only it used (json, re, shutil, subprocess, sys, tempfile). Diagrams README: one Python-only command. The Mermaid learning is replaced by the ruff-formats-Markdown note. Drew twice: 0 of 23 SVGs changed between runs. `python scripts/check.py`: all 6 green, 5.8 s.
 
 ## Verify
 
-- [ ] **T090** — Update `specs/architecture.md` with what this feature established: the four systems and the new names.
-- [ ] **T091** — Every Definition-of-Done gate green: `python scripts/check.py` (time), `docker compose build`. Record
+- [x] **T090** — Update `specs/architecture.md` with what this feature established: the four systems and the new names.
+      **Result (2026-12-21):** `specs/architecture.md`: last-updated line, the services of each system, the two repository tests and D-037.
+- [x] **T091** — Every Definition-of-Done gate green: `python scripts/check.py` (time), `docker compose build`. Record
       the numbers. Search for `docs/system/` and the old name once more.
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
+      **Result (2026-12-21):** `python scripts/check.py`: all 6 green, 5.8 s. `docker compose build`: all images built, 8 s. `docs/system/` is found only in 005's own spec, plan and tasks (history); the old name only in the allowed history files and Git-ignored caches. Compose health and sample 01 were checked after the rename (T027); since then only docs, diagrams and code comments changed.
+- [x] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`, `learnings.md` if needed. **Commit B** after the user's go-ahead:
       `docs: 005 describe the platform as four systems and redraw the diagrams`.
+      **Result (2026-12-21):** All 15 ACs ticked, spec `Implemented`, roadmap ✔️, progress and MEMORY updated; the Mermaid learning was replaced in T050. Commit B waits for the user's go-ahead.
 
 ## AC coverage
 
@@ -182,3 +222,4 @@ systems and diagrams). Commit A is finished, checked and committed before T030 s
 | AC-12 | T027 |
 | AC-13 | T011, T022 |
 | AC-14 | T025 |
+| AC-15 | T045 to T050 |

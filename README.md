@@ -37,6 +37,6 @@ For Google Cloud, start with the [GCP documentation](docs/gcp/README.md). Cloud 
 
 - **Understand it:** [documentation](docs/README.md), in reading order
 - **Build it:** [roadmap](specs/roadmap.md) and [workflow](specs/workflow.md)
-- **Work on one service:** [repository structure and teams](docs/system/02-repository-and-teams.md)
+- **Work on one service:** [repository structure and teams](docs/shared/02-repository-and-teams.md)
 - **APIs and events:** [contracts](shared/contracts/README.md)
 - **Test data:** [sample claims](tests/samples/README.md)

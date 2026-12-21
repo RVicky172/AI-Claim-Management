@@ -22,7 +22,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 - Work one task from `tasks.md` at a time; tick it only after its tests pass.
 - If code must diverge from the spec, update the spec (and its Changelog) first.
 - Docs follow the code: before ticking a task, update the documents that `docs/README.md` "Keeping the documents
-  current" names for that change (local track in `docs/local/`, cloud track in `docs/gcp/`, shared in `docs/system/`).
+  current" names for that change (each system in `docs/systems/`, local track in `docs/local/`, cloud track in `docs/gcp/`, shared in `docs/shared/`).
 - Slash commands: `/spec-new`, `/spec-plan`, `/spec-tasks`, `/spec-implement`, `/spec-verify`.
 
 ## Key Docs
@@ -34,14 +34,15 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 | `specs/tech-stack.md`       | Before adding any dependency                            |
 | `specs/testing-strategy.md` | Before writing tests                                    |
 | `specs/roadmap.md`          | Choosing what's next                                    |
-| `docs/system/01-requirements.md`   | Checking scope (FR-x, NFR-x)                            |
+| `docs/systems/README.md`           | The four systems and how they connect; start here      |
+| `docs/shared/01-requirements.md`   | Checking scope (FR-x, NFR-x)                            |
 | `docs/gcp/02-high-level-design.md`        | Understanding the Google Cloud services, products and cost |
-| `docs/system/05-detailed-design.md` | Before implementing states, tables, rules or retries    |
+| `docs/systems/<system>/README.md`  | Before implementing states, tables, rules or retries    |
 | `docs/gcp/03-low-level-design.md`        | Cloud Run, identities, Storage, Cloud SQL, Kafka, secrets on Google Cloud |
 | `docs/local/01-development-and-testing.md` | Running locally, developing and testing           |
 | `docs/gcp/04-deployment-guide.md` | Anything involving Google Cloud deployment or `gcloud` |
-| `docs/system/03-users-and-access.md` | Before any endpoint, permission or user change     |
-| `docs/system/04-failure-handling.md` | Before writing or changing a Kafka consumer        |
+| `docs/shared/03-users-and-access.md` | Before any endpoint, permission or user change     |
+| `docs/shared/04-failure-handling.md` | Before writing or changing a Kafka consumer        |
 | `shared/contracts/README.md`       | Before changing any API or event                        |
 
 ## Service Boundaries (never break these)
@@ -51,7 +52,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 - A cross-service change starts with the contract, as its own change. v1 changes must be backward compatible.
 - `shared/eventkit` holds no business logic.
 - Each service has its own `pyproject.toml`, `uv.lock`, `Dockerfile`, migrations and tests.
-- Keep services flat: plain modules, no nested layers. Where things go: `docs/system/02-repository-and-teams.md`.
+- Keep services flat: plain modules, no nested layers. Where things go: `docs/shared/02-repository-and-teams.md`.
 - The AI pre-adjudication service reports facts. Only the adjudicator's rules, or a person, decide a claim.
 
 ## Names (applies to every file, commit and image)

@@ -122,7 +122,7 @@ def for_claimant(codes: list[str]) -> list[str]:
     return [code for code in codes if code != HIDDEN_FROM_CLAIMANT]
 
 
-# Human review (023): docs/system/05-detailed-design.md 4.12
+# Human review (023): docs/systems/adjudication/README.md 4.12
 
 NOTE = (3, 500)  # length of a reviewer's note
 COMMENT_MAX = 500  # length of the comment on the AI

@@ -5,13 +5,13 @@
 <rect x="195" y="12" width="1030" height="766" rx="12" fill="#ffffff" stroke="#80868b" stroke-dasharray="6 4"/>
 <text x="209" y="34" font-size="12" font-weight="700" fill="#80868b" text-anchor="start">GOOGLE CLOUD</text>
 <rect x="215" y="45" width="990" height="310" rx="12" fill="#f3f7fe" stroke="#1a73e8"/>
-<text x="229" y="67" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">CLAIMS · submit a claim, show the outcome</text>
+<text x="229" y="67" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">CLAIMS SYSTEM · submit a claim, show the outcome</text>
 <rect x="795" y="385" width="410" height="110" rx="12" fill="#fbf5ff" stroke="#8430ce"/>
-<text x="809" y="407" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">MANAGED KAFKA</text>
+<text x="809" y="407" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">INTEGRATION · Managed Kafka</text>
 <rect x="215" y="530" width="520" height="125" rx="12" fill="#f3f7fe" stroke="#1a73e8"/>
-<text x="229" y="552" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">AI · read the documents</text>
+<text x="229" y="552" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">AI PRE-ADJUDICATION · read the documents</text>
 <rect x="795" y="530" width="410" height="225" rx="12" fill="#f2faf4" stroke="#188038"/>
-<text x="809" y="552" font-size="12" font-weight="700" fill="#188038" text-anchor="start">ADJUDICATION</text>
+<text x="809" y="552" font-size="12" font-weight="700" fill="#188038" text-anchor="start">ADJUDICATION SYSTEM · decide</text>
 <polyline points="130,115 330,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="130,190 330,190" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="130,300 330,300" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>

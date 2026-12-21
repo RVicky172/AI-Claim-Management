@@ -3,7 +3,8 @@
 Run:  uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py
 
 Every person, provider and number is fictional, and every page says so. Expected outcomes follow the decision table in
-docs/system/05-detailed-design.md section 4.6; change both together. The answers of the fake AI reader are written too,
+docs/systems/adjudication/README.md section 4.6;
+change both together. The answers of the fake AI reader are written too,
 because it finds them by the SHA-256 of each file.
 
 facts.json holds what AI pre-adjudication reports with that reader, in the form of

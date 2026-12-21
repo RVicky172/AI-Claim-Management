@@ -70,18 +70,7 @@ Afterwards each service deploys alone.
 
 ## 5.5 CI/CD with GitHub Actions († features 002 and 031)
 
-```mermaid
-flowchart LR
-    pr[Pull request] --> changed{Which folder<br/>changed?}
-    changed --> check[That service only:<br/>lint, types, unit,<br/>contract, integration]
-    check --> merge[Merge to main]
-    merge --> build[Build image<br/>tag = commit]
-    build --> push[Artifact Registry]
-    push --> mig[Cloud Run job:<br/>migrations]
-    mig --> dep[Deploy with<br/>no traffic]
-    dep --> smoke[Smoke test]
-    smoke --> live[Send traffic]
-```
+![CI/CD: pull request checks, then build, migrate, deploy with no traffic, smoke test and send traffic](diagrams/22-ci-cd.svg)
 
 - One small workflow per service, started only by changes to its folder, to `shared/contracts/`, or to `shared/eventkit/`.
   All call the same reusable workflows.

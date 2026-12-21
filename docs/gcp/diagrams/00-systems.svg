@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" width="1240" height="640" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>The four systems and how they connect</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1240" height="640" fill="#ffffff"/>
+<rect x="20" y="20" width="380" height="600" rx="12" fill="#f3f7fe" stroke="#1a73e8" stroke-dasharray="6 4"/>
+<text x="34" y="42" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">CLAIMS SYSTEM</text>
+<rect x="450" y="20" width="330" height="600" rx="12" fill="#fbf5ff" stroke="#8430ce" stroke-dasharray="6 4"/>
+<text x="464" y="42" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">INTEGRATION</text>
+<rect x="830" y="20" width="390" height="330" rx="12" fill="#f2faf4" stroke="#188038" stroke-dasharray="6 4"/>
+<text x="844" y="42" font-size="12" font-weight="700" fill="#188038" text-anchor="start">ADJUDICATION SYSTEM</text>
+<rect x="830" y="380" width="390" height="240" rx="12" fill="#f3f7fe" stroke="#1a73e8" stroke-dasharray="6 4"/>
+<text x="844" y="402" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">AI PRE-ADJUDICATION</text>
+<polyline points="210,130 210,180" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="360,310 410,310 410,115 480,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="750,115 870,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1130,160 1130,430" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1025,490 1025,530" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="870,480 820,480 820,595 290,595 290,480" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="870,135 790,135 790,235 750,235" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="480,235 440,235 440,345 360,345" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="360,360 480,360" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="750,355 820,355 820,155 870,155" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="60" y="70" width="300" height="60" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="210.0" y="97.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">web</text>
+<text x="210.0" y="113.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">React app for people</text>
+<rect x="60" y="180" width="300" height="60" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="210.0" y="207.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-api</text>
+<text x="210.0" y="223.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">public REST API</text>
+<rect x="60" y="300" width="300" height="70" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="210.0" y="332.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
+<text x="210.0" y="348.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">sends the outbox, saves outcomes</text>
+<rect x="60" y="420" width="140" height="60" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="130.0" y="447.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims</text>
+<text x="130.0" y="463.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">database</text>
+<rect x="220" y="420" width="140" height="60" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="290.0" y="447.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">documents</text>
+<text x="290.0" y="463.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">bucket</text>
+<rect x="480" y="90" width="270" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="615.0" y="120.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.submitted.v1</text>
+<rect x="480" y="210" width="270" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="615.0" y="240.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.adjudicated.v1</text>
+<rect x="480" y="330" width="270" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="615.0" y="360.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.reviewed.v1</text>
+<rect x="480" y="450" width="270" height="50" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="615.0" y="472.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims.dead-letter.v1</text>
+<text x="615.0" y="488.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">from any consumer</text>
+<text x="615" y="545" font-size="13" font-weight="700" fill="#8430ce" text-anchor="middle">contracts · eventkit</text>
+<text x="615" y="565" font-size="12" font-weight="400" fill="#5f6368" text-anchor="middle">no business logic</text>
+<rect x="870" y="90" width="310" height="70" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="1025.0" y="122.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<text x="1025.0" y="138.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">rules decide; groups adjudicator, ai-feedback</text>
+<rect x="870" y="230" width="200" height="60" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="970.0" y="257.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudication</text>
+<text x="970.0" y="273.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">database</text>
+<rect x="870" y="430" width="310" height="60" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="1025.0" y="457.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
+<text x="1025.0" y="473.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">private REST, reports facts</text>
+<rect x="870" y="530" width="310" height="60" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="1025.0" y="557.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini</text>
+<text x="1025.0" y="573.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">or the fake reader locally</text>
+<circle cx="230" cy="156" r="10" fill="#202124"/>
+<text x="230" y="160" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="245" y="160" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">REST</text>
+<circle cx="430" cy="161" r="10" fill="#202124"/>
+<text x="430" y="165" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="445" y="165" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
+<text x="810" y="107" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
+<circle cx="1015.3499999999999" cy="391" r="10" fill="#202124"/>
+<text x="1015.3499999999999" y="395" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1030.35" y="395" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">ask for facts</text>
+<circle cx="481.0" cy="583" r="10" fill="#202124"/>
+<text x="481.0" y="587" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="496.0" y="587" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">read the exact files</text>
+<circle cx="810" cy="186" r="10" fill="#202124"/>
+<text x="810" y="190" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="825" y="190" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
+<text x="450" y="290" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
+<circle cx="400.65" cy="381" r="10" fill="#202124"/>
+<text x="400.65" y="385" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="415.65" y="385" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
+<text x="830" y="300" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
+</svg>
