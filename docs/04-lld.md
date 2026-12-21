@@ -136,7 +136,7 @@ Pure functions, checked in this order. The first match decides.
 | | *The AI agent is called here* | | |
 | 2 | Agent failed | NEEDS_REVIEW | `ASSESSMENT_UNAVAILABLE` |
 | 3 | Suspicious content reported | NEEDS_REVIEW | `SUSPICIOUS_CONTENT` |
-| 4 | No valid invoice | NEEDS_REVIEW | `NO_VALID_INVOICE` |
+| 4 | No valid invoice, or no invoice total | NEEDS_REVIEW | `NO_VALID_INVOICE` |
 | 5 | Confidence below 0.80 | NEEDS_REVIEW | `LOW_CONFIDENCE` |
 | 6 | Provider, date or currency differ from the claim or are missing; or line items do not add up to the total | NEEDS_REVIEW | `DETAILS_MISMATCH` |
 | 7 | Claimed amount above the invoice total | REJECTED | `AMOUNT_EXCEEDS_INVOICE` |
@@ -145,6 +145,11 @@ Pure functions, checked in this order. The first match decides.
 
 Provider names are compared after lower-casing and removing punctuation and extra spaces. The claimant sees fixed text
 for each reason code, never text written by the model.
+
+The three limits are settings of the adjudicator, checked at start: `CLAIM_WINDOW_DAYS` (default 180),
+`MIN_CONFIDENCE` (0.80) and `AUTO_APPROVAL_LIMIT_CENTS` (100000). It reaches the AI agent at `AI_AGENT_URL`;
+`AI_AGENT_AUTH` is `google` on Cloud Run (a Google-signed ID token) and `none` locally, with no default. The database and
+Kafka use `DATABASE_URL`, `KAFKA_BOOTSTRAP` and `KAFKA_AUTH`, as in claims-worker.
 
 ## 4.7 AI agent
 

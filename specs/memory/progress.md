@@ -11,6 +11,16 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 021-adjudicator
+
+**Done:** the adjudicator decides each submitted claim with the nine rules, asks the AI agent at most once per claim and
+sends `claim.adjudicated.v1`. Samples 01 to 07 decided in Docker as expected, 0.2 to 0.7 s each; a repeated event changed
+nothing. An earlier unrecorded session had left T011 to T024 failing; fixed (strict dates). 18 of 27 criteria proven.
+**Not done:** first real Google token (AC-13) in 032; two instances, outages, stop during a claim and repeatable runs (AC-14
+to AC-17, AC-23 to AC-26) in 045.
+**Next:** spec for 022: save and show the outcome.
+**Blockers:** none
+
 ## 2026-12-20 — 020-ai-agent
 
 **Done:** private API that reports facts from documents, with a fake reader for the samples and a Gemini reader. Tried once in

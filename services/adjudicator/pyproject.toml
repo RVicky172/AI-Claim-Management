@@ -3,7 +3,16 @@ name = "adjudicator"
 version = "0.1.0"
 description = "Kafka consumer that decides claims."
 requires-python = ">=3.13,<3.14"
-dependencies = ["eventkit"]
+dependencies = [
+    "alembic>=1.16",
+    "asyncpg>=0.30",
+    "eventkit",
+    "google-auth>=2.40",
+    "httpx>=0.28",
+    "pydantic>=2.11",
+    "requests>=2.32",
+    "sqlalchemy[asyncio]>=2.0.40",
+]
 
 [tool.uv.sources]
 eventkit = { path = "../../shared/eventkit", editable = true }
@@ -24,14 +33,23 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 [tool.mypy]
 strict = true
 files = ["adjudicator", "tests"]
+untyped_calls_exclude = ["google"]
+
+[[tool.mypy.overrides]]
+module = ["google.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 
 [dependency-groups]
 dev = [
+    "jsonschema[format]>=4.25",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "pyyaml>=6.0.5",
     "ruff>=0.17.8",
+    "types-jsonschema>=4.26.0.20261220",
+    "types-pyyaml>=6.0.12.20261220",
 ]

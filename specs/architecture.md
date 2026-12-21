@@ -44,7 +44,11 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
 - ai-agent: `main.py` (endpoint) → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
   `AI_PROVIDER`) → `facts.py` (cents, valid invoice). Both readers fill in the same form, `Seen`. It does not use eventkit,
   so it has its own `logs.py` with the same format.
-- adjudicator: `service.run(stop, ready_file)`; healthy while the ready file exists; stops on SIGTERM.
+- adjudicator: `service.py` runs eventkit's consumer and outbox relay. Per claim, `adjudication.py` opens the row, asks the
+  AI agent (`agent.py`) only if rule 1 does not match and no facts are saved, keeps the facts, then decides with the pure
+  `rules.py` from the facts in the row. Each step is one short transaction in `database.py`; none is open during the AI
+  call. `messages.py` checks what arrives and builds `claim.adjudicated.v1`. Migrations run in `adjudication-migrate`.
+  Healthy while the ready file exists; stops on SIGTERM.
 - web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself. It fills the public
   settings (`/config.json`) and the Content-Security-Policy from environment variables, so one image runs everywhere.
 - web: the browser talks only to claims-api, Firebase and storage. Only `session.ts` knows Firebase, only `api.ts` the API.

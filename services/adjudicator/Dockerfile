@@ -14,6 +14,10 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-edi
 
 FROM python:3.13-slim
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
+# The same image also changes the database: alembic upgrade head
+COPY alembic.ini ./
+COPY migrations migrations
 USER 10001:10001
 CMD ["python", "-m", "adjudicator"]

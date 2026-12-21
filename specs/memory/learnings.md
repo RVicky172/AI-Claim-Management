@@ -38,6 +38,10 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - `firebase-admin` fixes the `httpx` version. Keep our own requirement at or below it.
 - In tests, call `setup_logging` inside the test, not in a fixture: pytest resets logging after the setup phase.
 - `confluent_kafka.aio.AIOProducer` cannot send headers. Use the normal `Producer`; its `produce` does not block.
+- In a strict Pydantic model, a `BeforeValidator` on `date` hands the next check a Python text, and strict mode refuses it,
+  even in `model_validate_json`. Convert the value in the validator itself.
+- On Windows, `Path.write_text` writes CRLF. Edit repository files from Python with `write_bytes`, or Git shows every line
+  as changed. Git Bash's `grep` hides the `\r`; count with Python.
 
 ## Website
 

@@ -103,7 +103,11 @@ class Agent:
 class Store(Protocol):  # database.py; tests use one in memory
     async def open(self, claim_id: UUID, event_id: UUID) -> Saved: ...  # decided or not, facts
     async def keep_facts(self, claim_id: UUID, facts: dict[str, Any]) -> None: ...
-    async def finish(self, claim: Claim, decide: Callable[[Facts | None], Decision]) -> Decision | None: ...
+    async def finish(self, claim: Claim, conclude: Conclude) -> Decision | None: ...  # None: decided before
+
+
+# Saved facts and the row's ID in; outcome and the event to send out. finish calls it inside its transaction.
+type Conclude = Callable[[dict[str, Any] | None, UUID], tuple[Decision, Event]]
 ```
 
 `adjudications`: `id`, `claim_id` (unique), `source_event_id`, `assessment` (JSON), `model`, `prompt_version`, `outcome` (null while

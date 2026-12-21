@@ -74,13 +74,29 @@ services:
       start_period: 20s
       start_interval: 1s
 
-  adjudicator:
-    build:
+  adjudication-migrate:  # runs once: brings the adjudication database up to date
+    build: &adjudicator-build
       context: ./services/adjudicator
       additional_contexts:
         eventkit: ./shared/eventkit
+    command: ["alembic", "upgrade", "head"]
     environment:
+      DATABASE_URL: &adjudication-database postgresql+asyncpg://adjudication:local-only@postgres:5432/adjudication
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  adjudicator:
+    build: *adjudicator-build
+    environment:
+      DATABASE_URL: *adjudication-database
+      KAFKA_BOOTSTRAP: kafka:19092
+      AI_AGENT_URL: http://ai-agent:8080
+      AI_AGENT_AUTH: none  # "google" on Google Cloud: a Google-signed token for the AI agent
       READY_FILE: /tmp/ready
+    depends_on:
+      adjudication-migrate: { condition: service_completed_successfully }
+      kafka-topics: { condition: service_completed_successfully }
+      ai-agent: { condition: service_healthy }
     stop_grace_period: 10s  # Cloud Run also allows 10 seconds
     healthcheck: *worker-health
 

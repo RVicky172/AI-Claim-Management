@@ -43,3 +43,29 @@ def test_images_never_contain_old_code(root):
         ours += ["eventkit"] if "--from=eventkit" in "\n".join(lines) else []
         missing += [f"{service.name}: {name}" for name in ours if f"--refresh-package {name}" not in commands]
     assert missing == []
+
+
+def built_from(service):
+    build = service.get("build")
+    return build.get("context") if isinstance(build, dict) else build
+
+
+def test_migrations_run_before_their_service(root):
+    """A service with migrations has them in its image, and compose runs them once before the service starts."""
+    compose = yaml.safe_load((root / "compose.yaml").read_text(encoding="utf-8"))["services"]
+    problems = []
+    for service in (s for s in services(root) if (s / "migrations").is_dir()):
+        dockerfile = (service / "Dockerfile").read_text(encoding="utf-8")
+        problems += [
+            f"{service.name}: image lacks {f}" for f in ("alembic.ini", "migrations") if f"COPY {f}" not in dockerfile
+        ]
+        context = f"./services/{service.name}"
+        users = [n for n, s in compose.items() if built_from(s) == context]
+        migrate = [n for n in users if compose[n].get("command") == ["alembic", "upgrade", "head"]]
+        if len(migrate) != 1:
+            problems.append(f"{service.name}: no single one-shot migration in compose")
+            continue
+        for name in set(users) - set(migrate):
+            if compose[name].get("depends_on", {}).get(migrate[0]) != {"condition": "service_completed_successfully"}:
+                problems.append(f"{name}: does not wait for {migrate[0]}")
+    assert problems == []

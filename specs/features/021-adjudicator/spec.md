@@ -1,6 +1,6 @@
 # 021 — Adjudicator
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 2 · **Created:** 2026-12-20 · **Owner:** Adjudication
 
 ## Summary
@@ -40,31 +40,31 @@ The rules are checked in this order, and the first match decides. Each outcome h
 | 8 | Claimed amount above $1,000.00 | NEEDS_REVIEW | `ABOVE_AUTO_APPROVAL_LIMIT` |
 | 9 | None of the above | APPROVED | `ALL_CHECKS_PASSED` |
 
-- [ ] **AC-1:** Each of the nine rules gives the outcome and reason code in the table. When several conditions are true, the
+- [x] **AC-1:** Each of the nine rules gives the outcome and reason code in the table. When several conditions are true, the
       lowest number wins. _(unit)_
-- [ ] **AC-2:** Both sides of every limit are right: 180 days passes and 181 is rejected; confidence 0.80 passes and 0.79 does
+- [x] **AC-2:** Both sides of every limit are right: 180 days passes and 181 is rejected; confidence 0.80 passes and 0.79 does
       not; $1,000.00 is approved and $1,000.01 is not; a claim equal to the invoice total passes and one cent more is
       rejected. Days are counted from the service date to the UTC date of submission. _(unit)_
-- [ ] **AC-3:** An approval is for the claimed amount, also when the invoice total is higher. For every other outcome the
+- [x] **AC-3:** An approval is for the claimed amount, also when the invoice total is higher. For every other outcome the
       approved amount is 0. _(unit)_
-- [ ] **AC-4:** Provider names count as equal if they differ only in upper and lower case, punctuation or spaces. Any other
+- [x] **AC-4:** Provider names count as equal if they differ only in upper and lower case, punctuation or spaces. Any other
       difference is a mismatch (Q2). _(unit)_
-- [ ] **AC-5:** An invoice without line items is a mismatch, because its total cannot be checked. _(unit)_
-- [ ] **AC-6:** For samples 01 to 07, with the facts that the fake reader reports, the outcome and reason code are those in the
+- [x] **AC-5:** An invoice without line items is a mismatch, because its total cannot be checked. _(unit)_
+- [x] **AC-6:** For samples 01 to 07, with the facts that the fake reader reports, the outcome and reason code are those in the
       sample's `claim.json`. _(unit)_
-- [ ] **AC-7:** The limits 180 days, 0.80 and $1,000.00 are settings with these values as defaults. An invalid value stops the
+- [x] **AC-7:** The limits 180 days, 0.80 and $1,000.00 are settings with these values as defaults. An invalid value stops the
       service at start, with a message naming the setting. _(unit)_
 
 ### Asking the AI agent
 
-- [ ] **AC-8:** A claim rejected by rule 1 never reaches the AI agent. _(unit)_
-- [ ] **AC-9:** The agent receives only claim ID, claim type and documents with their exact versions; never the claimed amount,
+- [x] **AC-8:** A claim rejected by rule 1 never reaches the AI agent. _(unit)_
+- [x] **AC-9:** The agent receives only claim ID, claim type and documents with their exact versions; never the claimed amount,
       date or provider. _(unit)_
-- [ ] **AC-10:** After 429, any 5xx, a lost connection or no answer within 45 seconds, the agent is asked again: at most 3
+- [x] **AC-10:** After 429, any 5xx, a lost connection or no answer within 45 seconds, the agent is asked again: at most 3
       attempts, with waits of about 2 and 8 seconds. After the third failure rule 2 applies. _(unit, with a pretended clock)_
-- [ ] **AC-11:** After 422, or a 200 that does not fit `ai-agent.v1.yaml`, there is no second attempt and rule 2 applies.
+- [x] **AC-11:** After 422, or a 200 that does not fit `ai-agent.v1.yaml`, there is no second attempt and rule 2 applies.
       Nothing is guessed or repaired. _(unit)_
-- [ ] **AC-12:** After 401, 403 or 404 the service waits and repeats the same claim, and logs a warning, because our own
+- [x] **AC-12:** After 401, 403 or 404 the service waits and repeats the same claim, and logs a warning, because our own
       setup is wrong and every claim would fail (Q1). No outcome is saved. _(unit)_
 - [ ] **AC-13:** On Google Cloud each request carries a Google-signed token for the AI agent; locally none is needed. Which one
       applies is a setting. _(unit; first real use in 032)_
@@ -78,19 +78,19 @@ The rules are checked in this order, and the first match decides. Each outcome h
 - [ ] **AC-16:** Facts are saved as soon as they arrive. If the service stops before the outcome is saved, the repeated event
       uses the saved facts and does not ask the AI agent again. _(unit; 045)_
 - [ ] **AC-17:** Two instances handling the same claim at once produce one outcome and one event. _(045)_
-- [ ] **AC-18:** The saved facts are exactly what the agent reported, and are never changed afterwards. _(unit)_
+- [x] **AC-18:** The saved facts are exactly what the agent reported, and are never changed afterwards. _(unit)_
 
 ### The event
 
-- [ ] **AC-19:** The event fits `claim.adjudicated.v1.schema.json` for every reason code, has the claim ID as its key, and
+- [x] **AC-19:** The event fits `claim.adjudicated.v1.schema.json` for every reason code, has the claim ID as its key, and
       carries the facts, or null if there are none. _(unit)_
-- [ ] **AC-20:** The text for the claimant is a fixed sentence for each reason code. It contains no word from the documents or
+- [x] **AC-20:** The text for the claimant is a fixed sentence for each reason code. It contains no word from the documents or
       the AI, and the text for `SUSPICIOUS_CONTENT` does not mention the suspicion (Q3). _(unit)_
-- [ ] **AC-21:** The trace ID of the submit request is passed to the AI agent and to the new event. _(unit)_
+- [x] **AC-21:** The trace ID of the submit request is passed to the AI agent and to the new event. _(unit)_
 
 ### When something goes wrong
 
-- [ ] **AC-22:** An event that does not fit `claim.submitted.v1.schema.json` is set aside as dead, and the next claim is
+- [x] **AC-22:** An event that does not fit `claim.submitted.v1.schema.json` is set aside as dead, and the next claim is
       handled. Unknown extra fields are ignored. _(unit)_
 - [ ] **AC-23:** If the database is down, the service waits and continues by itself afterwards. No claim is skipped or lost.
       _(045)_
@@ -102,7 +102,7 @@ The rules are checked in this order, and the first match decides. Each outcome h
       account. It is reported healthy only while it is running. _(checked once by hand; repeatable test in 045)_
 - [ ] **AC-26:** On a stop signal the service ends by itself within 10 seconds. A claim in progress is handled again after the
       next start. _(045)_
-- [ ] **AC-27:** Logs contain claim ID, event ID, trace ID, outcome, reason code and duration; never provider names, amounts,
+- [x] **AC-27:** Logs contain claim ID, event ID, trace ID, outcome, reason code and duration; never provider names, amounts,
       document addresses, the claimant's ID or the AI's notes. _(unit)_
 
 ## Non-Functional Requirements
@@ -137,3 +137,5 @@ None. Answered by the user on 2026-12-20, all as proposed:
 
 - 2026-12-20 — Created.
 - 2026-12-20 — Approved; Q1 to Q3 answered.
+- 2026-12-21 — Implemented. AC-13 stays open until 032 (first real Google token); AC-14 to AC-17 and AC-23 to AC-26 until
+  045. AC-14 to AC-16 and AC-25 worked once by hand in Docker (T040).

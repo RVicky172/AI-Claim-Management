@@ -1,0 +1,152 @@
+import copy
+import json
+from datetime import UTC, datetime
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from eventkit.events import PermanentError
+
+from adjudicator.messages import Claim, InvalidFacts, adjudicated, parse_facts
+from adjudicator.rules import Limits, Outcome, Reason, decide, text_for
+from tests.conftest import CLAIM, FACTS, SUBMITTED, agent_schema, claim, event_schema, facts
+
+SUBMITTED_SCHEMA, ADJUDICATED_SCHEMA = event_schema("claim.submitted.v1"), event_schema("claim.adjudicated.v1")
+FACTS_SCHEMA = agent_schema("components", "schemas", "Assessment")
+DATA, DOCUMENT = SUBMITTED["data"], SUBMITTED["data"]["documents"][0]
+
+
+def changed(original: dict[str, Any], **change: Any) -> dict[str, Any]:
+    """Without a field if its new value is `...`."""
+    return {k: v for k, v in {**copy.deepcopy(original), **change}.items() if v is not ...}
+
+
+WRONG_CLAIMS = [
+    *(changed(DATA, **{field: ...}) for field in DATA),
+    *(changed(DATA, documents=[changed(DOCUMENT, **{field: ...})]) for field in DOCUMENT),
+    changed(DATA, claim_id="7"),
+    changed(DATA, claimant_id="x" * 129),
+    changed(DATA, claim_type="VISION"),
+    changed(DATA, provider_name="X"),
+    changed(DATA, provider_name="X" * 121),
+    changed(DATA, service_date="2026-13-01"),
+    changed(DATA, service_date="2026-12-06T00:00:00"),
+    changed(DATA, service_date="1765000000"),
+    changed(DATA, amount_cents=0),
+    changed(DATA, amount_cents=10_000_001),
+    changed(DATA, amount_cents="18000"),
+    changed(DATA, amount_cents=True),
+    changed(DATA, currency="EUR"),
+    changed(DATA, submitted_at="2026-12-20T10:15:30"),
+    changed(DATA, submitted_at="yesterday"),
+    changed(DATA, documents=[]),
+    changed(DATA, documents=[DOCUMENT] * 4),
+    changed(DATA, documents=[changed(DOCUMENT, uri="https://example.com/x")]),
+    changed(DATA, documents=[changed(DOCUMENT, generation="latest")]),
+    changed(DATA, documents=[changed(DOCUMENT, content_type="text/plain")]),
+    changed(DATA, documents=[changed(DOCUMENT, size_bytes=5_242_881)]),
+]
+
+
+@pytest.mark.parametrize("data", WRONG_CLAIMS)
+def test_a_claim_that_breaks_the_contract_is_refused(data: dict[str, Any]) -> None:
+    assert not SUBMITTED_SCHEMA.is_valid({**SUBMITTED, "data": data})
+    with pytest.raises(PermanentError):
+        Claim.of(data)
+
+
+def test_the_example_and_unknown_fields_are_accepted() -> None:
+    assert SUBMITTED_SCHEMA.is_valid(SUBMITTED)
+    assert Claim.of({**DATA, "new": 1, "documents": [{**DOCUMENT, "new": 1}]}) == CLAIM
+
+
+def test_error_texts_name_the_field_but_not_the_value() -> None:
+    with pytest.raises(PermanentError) as caught:
+        Claim.of(changed(DATA, provider_name="Secret" * 50, documents=[changed(DOCUMENT, uri="gs://secret")]))
+    assert "provider_name" in str(caught.value) and "documents.0.uri" in str(caught.value)
+    assert "secret" not in str(caught.value).lower()
+    assert caught.value.__cause__ is None and caught.value.__suppress_context__
+
+
+WRONG_FACTS = [
+    *(changed(FACTS, **{field: ...}) for field in FACTS),
+    changed(FACTS, confidence=1.01),
+    changed(FACTS, confidence=-0.01),
+    changed(FACTS, confidence="0.9"),
+    changed(FACTS, has_valid_invoice="yes"),
+    changed(FACTS, invoice_total_cents=-1),
+    changed(FACTS, invoice_total_cents=180.5),
+    changed(FACTS, service_date="6 December"),
+    changed(FACTS, line_items=[{"description": "Filling"}]),
+    changed(FACTS, notes="x" * 1001),
+]
+
+
+@pytest.mark.parametrize("data", WRONG_FACTS)
+def test_facts_that_break_the_contract_are_refused(data: dict[str, Any]) -> None:
+    assert not FACTS_SCHEMA.is_valid(data)
+    with pytest.raises(InvalidFacts):
+        parse_facts(json.dumps(data).encode())
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"",
+        b"<html>",
+        b"[]",
+        b"\xff",
+        b"[" * 100_000,
+        json.dumps({**FACTS, "confidence": float("nan")}).encode(),
+        json.dumps({**FACTS, "new": float("inf")}).encode(),
+        json.dumps({**FACTS, "new": 0}).replace('"new": 0', '"new": 1e999').encode(),
+        json.dumps({**FACTS, "notes": "a\x00b"}).encode(),
+        json.dumps({**FACTS, "notes": "\ud800"}).encode(),
+        json.dumps({**FACTS, "new": [{"\x00": 1}]}).encode(),
+    ],
+)
+def test_answers_the_database_could_not_store_are_refused(body: bytes) -> None:
+    with pytest.raises(InvalidFacts) as caught:
+        parse_facts(body)
+    assert caught.value.__cause__ is None
+
+
+def test_facts_are_kept_as_received() -> None:
+    received = {**FACTS, "new": {"a": [1, 2.5, None]}}
+    assert FACTS_SCHEMA.is_valid(FACTS)
+    assert parse_facts(json.dumps(received).encode()) == received
+
+
+NOW = datetime(2026, 12, 20, 10, 16, tzinfo=UTC)
+CASES = [
+    (claim(days_ago=181), None),
+    (claim(), None),
+    (claim(), {"suspicious_content": True}),
+    (claim(), {"has_valid_invoice": False, "provider_name": None, "service_date": None, "invoice_total_cents": None}),
+    (claim(), {"confidence": 0.5}),
+    (claim(), {"currency": "EUR"}),
+    (claim(amount_cents=20000), {}),
+    (
+        claim(amount_cents=200_000),
+        {"invoice_total_cents": 200_000, "line_items": [{"description": "Surgery", "amount_cents": 200_000}]},
+    ),
+    (claim(), {}),
+]
+
+
+def test_the_event_fits_the_contract_for_every_reason() -> None:
+    reasons = set()
+    for a_claim, change in CASES:
+        received = None if change is None else {**FACTS, **change}
+        decision = decide(a_claim, None if change is None else facts(**change), Limits())
+        identity = uuid4()
+        event = adjudicated(a_claim, decision, text_for(decision.reason, Limits()), received, identity, NOW)
+        ADJUDICATED_SCHEMA.validate(event.payload())
+        data = event.payload()["data"]
+        assert (data["claim_id"], data["adjudication_id"]) == (str(a_claim.claim_id), str(identity))
+        assert (data["outcome"], data["reason_codes"]) == (decision.outcome, [decision.reason])
+        assert data["approved_amount_cents"] == (18000 if decision.outcome is Outcome.APPROVED else 0)
+        assert data["assessment"] == received
+        assert data["decided_at"] == "2026-12-20T10:16:00Z"
+        reasons.add(decision.reason)
+    assert reasons == set(Reason)
