@@ -3,7 +3,7 @@
 > Each phase is a set of feature specs. Update statuses as work moves.
 > Status legend: ⬜ Not started · 📝 Spec drafted · ✅ Spec approved · 🚧 In progress · ✔️ Done
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-21
 
 ---
 
@@ -43,7 +43,7 @@ _Goal:_ every sample claim gets its expected outcome locally.
 | 020 | AI agent with fake and Gemini providers | AI | [spec](features/020-ai-agent/spec.md) | ✔️ |
 | 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | [spec](features/021-adjudicator/spec.md) | ✔️ |
 | 022 | Outcome saved and shown, without the code `SUSPICIOUS_CONTENT` for claimants (021); stuck-claim check; all samples checked once by hand (repeatable test in 045) | Claims, Web | [spec](features/022-outcome-saved-and-shown/spec.md) | ✔️ |
-| 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | — | ⬜ |
+| 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | [spec](features/023-human-review/spec.md) | 🚧 |
 
 **Exit criteria:** all eight scenarios in `tests/samples/` give the expected result with `--e2e`, and the path through
 all roles in `docs/07-users-and-access.md` 7.7 passes.

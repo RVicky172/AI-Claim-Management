@@ -205,3 +205,25 @@ characters) make the event dead too. The checks are copied from the adjudicator,
 (a broken report would reach staff in 023); a JSON schema library at run time (a new dependency). **Consequences:** The test
 compares every valid and wrong event with the JSON schema, so the two cannot drift apart. A new field in the AI report is
 ignored by the check and still stored.
+
+## D-028 — Human review: what claimants see, required feedback, contract additions (2026-12-21)
+
+**Context:** Spec 023, Q1 to Q7. **Decision:** After a review the claimant sees only the person's outcome, an empty list of
+reason codes and a fixed sentence; never the note, feedback, reviewer ID or earlier outcome. The rules' codes stay in the
+review record for staff. Feedback is required whenever an AI result exists, and absent otherwise. `claims-api.v1.yaml`
+gets two backward-compatible additions first (reviewed flag in staff list items, `may_decide` on the staff claim). An
+adjudicator's own claim is listed, marked, with no form. The path through all roles is walked once by hand; the repeatable
+test goes to 045. Feedback is stored by a second consumer group `ai-feedback` inside the adjudicator service.
+**Alternatives:** Show the note to the claimant (may reveal suspicion); optional feedback (incomplete accuracy numbers);
+let the web guess who may decide (would drift from the API's rules); a new feedback service (more to run for one table).
+**Consequences:** 023 spans three services: contract first, then one task group per service.
+
+## D-029 — Human review plan: own claims out of staff views, more contract fields (2026-12-21)
+
+**Context:** Plan 023, P1 to P4. **Decision:** (1) Staff views and staff document access never include the caller's own
+claims, for adjudicators and admins; they see them only as claimants (replaces Q5 of D-028). (2) `claims-api.v1.yaml` also
+gets `review.previous_reason_codes`, history `by` for everyone and `actor`/`note` for staff. (3) AC-23: the unit test checks
+the accuracy query is built from the real tables; counts are proven in 045. (4) Staff pages live in the same web app under
+`/reviews`, the link shown by the role in the token. **Alternatives:** Own claim listed without a form (leaks the suspicion
+to its owner); a separate staff app (second build and sign-in). **Consequences:** AR-4 holds through 404, not 403; docs 07
+7.2 gets one sentence.
