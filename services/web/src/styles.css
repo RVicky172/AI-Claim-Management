@@ -235,3 +235,8 @@ progress {
   width: 100%;
   accent-color: var(--accent);
 }
+
+/* Not hidden when empty: screen readers watch only a region they can see. */
+.announcement:empty {
+  margin: 0;
+}

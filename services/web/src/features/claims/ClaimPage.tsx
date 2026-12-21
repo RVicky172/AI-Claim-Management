@@ -4,6 +4,7 @@ import { day, ErrorBox, fileSize, moment, money, NotFound, Page, Status } from "
 import { Link } from "../../router";
 import { TYPES } from "./check-claim";
 import { FinishClaim } from "./FinishClaim";
+import { useOutcome } from "./use-outcome";
 
 export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
   const [claim, setClaim] = useState<Claim>();
@@ -14,10 +15,15 @@ export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
     api.getClaim(claimId).then(setClaim, setError);
   }, [api, claimId]);
   useEffect(load, [load]);
+  const { waitedTooLong, announcement } = useOutcome(api, claim, setClaim);
 
   if (error instanceof ApiError && error.status === 404) return <NotFound />;
   return (
     <Page title="Claim">
+      {/* There from the start, so that screen readers watch it. */}
+      <p role="status" className="announcement">
+        {announcement}
+      </p>
       {error !== undefined && (
         <ErrorBox error={error}>
           <button type="button" onClick={load}>
@@ -32,6 +38,8 @@ export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
             <Status status={claim.status} />
           </p>
           {claim.status === "DRAFT" && <FinishClaim api={api} claim={claim} done={setClaim} />}
+          {waitedTooLong && <p>This takes longer than usual. Look again later.</p>}
+          {claim.decision && <Outcome claim={claim} decision={claim.decision} />}
           <dl>
             <dt>Provider</dt>
             <dd>{claim.provider_name}</dd>
@@ -67,6 +75,26 @@ export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
         <Link href="/">Back to my claims</Link>
       </p>
     </Page>
+  );
+}
+
+/** Never the reason codes, who decided, or anything the AI wrote. */
+function Outcome({ claim, decision }: { claim: Claim; decision: NonNullable<Claim["decision"]> }) {
+  return (
+    <section aria-labelledby="outcome">
+      <h2 id="outcome">Outcome</h2>
+      <p>{decision.summary}</p>
+      <dl>
+        <dt>Decided</dt>
+        <dd>{moment(decision.decided_at)}</dd>
+        {claim.status === "APPROVED" && (
+          <>
+            <dt>Approved amount</dt>
+            <dd>{money(decision.approved_amount_cents)}</dd>
+          </>
+        )}
+      </dl>
+    </section>
   );
 }
 

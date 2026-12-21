@@ -34,6 +34,22 @@ test("the list shows each claim and loads more on request", async () => {
   expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 });
 
+test("the list shows each outcome by its name", async () => {
+  const api = fakeApi();
+  const statuses = ["APPROVED", "REJECTED", "NEEDS_REVIEW"] as const;
+  api.listClaims.mockResolvedValue({
+    items: statuses.map((status) => claim({ claim_id: status, status })),
+    next_cursor: null,
+  });
+  open("/", api);
+  const items = await screen.findAllByRole("listitem");
+  expect(items.map((item) => item.querySelector(".status")?.textContent)).toEqual([
+    "Approved",
+    "Rejected",
+    "In review",
+  ]);
+});
+
 test("without claims it invites to create one", async () => {
   const api = fakeApi();
   api.listClaims.mockResolvedValue({ items: [], next_cursor: null });

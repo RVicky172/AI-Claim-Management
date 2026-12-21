@@ -53,6 +53,8 @@ const STATUS: Record<Claim["status"], string> = {
   REJECTED: "Rejected",
 };
 
+export const statusName = (status: Claim["status"]) => STATUS[status];
+
 export function Status({ status }: { status: Claim["status"] }) {
   return <span className={`status ${status.toLowerCase()}`}>{STATUS[status]}</span>;
 }
