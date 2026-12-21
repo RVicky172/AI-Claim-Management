@@ -35,6 +35,7 @@ from sqlalchemy import (
 from sqlalchemy import insert as plain_insert
 from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+from sqlalchemy.sql.elements import ColumnElement
 
 from claims_api.results import GROUP, Change, Saved
 from claims_api.rules import ClaimStatus, ClaimType, object_name
@@ -110,6 +111,33 @@ claim_history = Table(
     Column("at", _Time, nullable=False),
 )
 
+# One human review per claim (023). Rows are only ever added: nothing updates or deletes them.
+claim_reviews = Table(
+    "claim_reviews",
+    metadata,
+    Column("id", Uuid, primary_key=True),  # the review_id of claim.reviewed.v1
+    Column("claim_id", Uuid, ForeignKey("claims.id"), nullable=False, unique=True),
+    Column("adjudicator_id", Text, nullable=False),
+    Column("previous_outcome", Text, nullable=False),
+    Column("previous_decision", JSONB, nullable=False),  # the automatic decision as it was, every reason code
+    Column("outcome", Text, nullable=False),
+    Column("approved_amount_cents", BigInteger, nullable=False),
+    Column("note", Text, nullable=False),
+    Column("ai_feedback", JSONB(none_as_null=True)),
+    Column("reviewed_at", _Time, nullable=False),
+    CheckConstraint("outcome IN ('APPROVED', 'REJECTED')", name="ck_claim_reviews_outcome"),
+    CheckConstraint(
+        "previous_outcome IN ('APPROVED', 'REJECTED', 'NEEDS_REVIEW')", name="ck_claim_reviews_previous_outcome"
+    ),
+    CheckConstraint(
+        "(outcome = 'APPROVED') = (approved_amount_cents > 0) AND approved_amount_cents >= 0",
+        name="ck_claim_reviews_amount",
+    ),
+    CheckConstraint("ai_feedback IS NULL OR jsonb_typeof(ai_feedback) = 'object'", name="ck_claim_reviews_feedback"),
+)
+# For the staff list: one status, oldest first.
+Index("ix_claims_review", claims.c.status, claims.c.submitted_at, claims.c.id)
+
 add_tables(metadata)
 
 
@@ -163,9 +191,11 @@ async def save_generations(connection: AsyncConnection, generations: dict[UUID, 
 
 
 async def add_history(
-    connection: AsyncConnection, claim_id: UUID, status: ClaimStatus, actor: str, at: datetime
+    connection: AsyncConnection, claim_id: UUID, status: ClaimStatus, actor: str, at: datetime, note: str | None = None
 ) -> None:
-    await connection.execute(plain_insert(claim_history).values(claim_id=claim_id, status=status, actor=actor, at=at))
+    await connection.execute(
+        plain_insert(claim_history).values(claim_id=claim_id, status=status, actor=actor, at=at, note=note)
+    )
 
 
 async def find_by_key(connection: AsyncConnection, claimant_id: str, key: UUID) -> tuple[UUID, str]:
@@ -211,11 +241,23 @@ async def find_details(
     return files, history
 
 
+def staff_may_see(user_id: str, reviews: Collection[ClaimType]) -> ColumnElement[bool]:
+    """The claims of others a staff member may see: submitted, of a type they review, never their own (D-029).
+
+    Every staff query uses this, so anything else is "not found". No types: an empty IN, false for every row.
+    """
+    return and_(
+        claims.c.status != ClaimStatus.DRAFT,
+        claims.c.claim_type.in_(sorted(reviews, key=list(ClaimType).index)),
+        claims.c.claimant_id != user_id,
+    )
+
+
 async def find_document(
     connection: AsyncConnection, user_id: str, reviews: Collection[ClaimType], claim_id: UUID, document_id: UUID
 ) -> Row[Any] | None:
-    """A document this person may open: of their own claim, or of a submitted claim of a type they review."""
-    may_review = and_(claims.c.status != ClaimStatus.DRAFT, claims.c.claim_type.in_(reviews))
+    """A document this person may open: of their own claim, or of a claim they may see as staff."""
+    may_review = staff_may_see(user_id, reviews)
     query: Select[Any] = (
         select(claims.c.status, documents.c.filename, documents.c.object_name, documents.c.generation)
         .join_from(documents, claims)
@@ -223,6 +265,64 @@ async def find_document(
         .where(or_(claims.c.claimant_id == user_id, may_review))
     )
     return (await connection.execute(query)).first()
+
+
+def _staff_select(user_id: str, reviews: Collection[ClaimType]) -> Select[Any]:
+    """Claims staff may see, each with `reviewed`: whether a person has reviewed it."""
+    reviewed = claim_reviews.c.id.is_not(None).label("reviewed")
+    return (
+        select(claims, reviewed)
+        .outerjoin(claim_reviews, claim_reviews.c.claim_id == claims.c.id)
+        .where(staff_may_see(user_id, reviews))
+    )
+
+
+async def list_for_staff(
+    connection: AsyncConnection,
+    user_id: str,
+    reviews: Collection[ClaimType],
+    status: ClaimStatus | None,
+    limit: int,
+    after: tuple[datetime, UUID] | None,
+) -> list[Row[Any]]:
+    """Oldest submitted first, starting behind the claim with this time and ID. ix_claims_review has this order."""
+    query = _staff_select(user_id, reviews)
+    if status is not None:
+        query = query.where(claims.c.status == status)
+    if after:
+        time, claim_id = after
+        query = query.where(claims.c.submitted_at >= time, or_(claims.c.submitted_at > time, claims.c.id > claim_id))
+    query = query.order_by(claims.c.submitted_at, claims.c.id).limit(limit)
+    return list((await connection.execute(query)).all())
+
+
+async def find_for_staff(
+    connection: AsyncConnection, user_id: str, reviews: Collection[ClaimType], claim_id: UUID, *, lock: bool = False
+) -> Row[Any] | None:
+    """One claim staff may see. `lock`: hold the claim's row until the transaction ends."""
+    query = _staff_select(user_id, reviews).where(claims.c.id == claim_id)
+    if lock:
+        query = query.with_for_update(of=claims)  # the review side of the join may be empty and cannot be locked
+    return (await connection.execute(query)).first()
+
+
+async def save_review(
+    connection: AsyncConnection, before: ClaimStatus, decision: dict[str, Any], review: dict[str, Any]
+) -> None:
+    """The person's outcome on the claim, and the review beside it. Raises IntegrityError if a review exists."""
+    updated = await connection.execute(
+        update(claims)
+        .where(claims.c.id == review["claim_id"], claims.c.status == before)
+        .values(status=review["outcome"], decision=decision)
+        .returning(claims.c.id)
+    )
+    if updated.first() is None:
+        raise RuntimeError("The claim changed while it was locked")
+    await connection.execute(plain_insert(claim_reviews).values(**review))
+
+
+async def find_review(connection: AsyncConnection, claim_id: UUID) -> Row[Any] | None:
+    return (await connection.execute(select(claim_reviews).where(claim_reviews.c.claim_id == claim_id))).first()
 
 
 class Database:

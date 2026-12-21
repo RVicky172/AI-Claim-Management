@@ -24,41 +24,87 @@ The web group (T040 to T046) needs T010, and needs claims-api running only for t
 
 ## claims-api (`services/claims-api/`)
 
-- [ ] **T020** — Pure rules: `may_decide`, `on_review`, `history_by`, fixed texts `REVIEWED_SUMMARY` · files:
+- [x] **T020** — Pure rules: `may_decide`, `on_review`, `history_by`, fixed texts `REVIEWED_SUMMARY` · files:
       `claims_api/rules.py` · test: `tests/test_review_rules.py`: every status × reviewed × role for `may_decide`; every
       status for `on_review`; `system`, own ID and another ID for `history_by`
-- [ ] **T021** `[P]` — Pure checks of a decision: `check_feedback` and `check_decision` (plan §5.1) · files:
+      **Result (2026-12-21):** `OnReview`, `on_review`, `may_decide` (takes "has review:decide" as a flag, so
+      `rules.py` still imports nothing of ours), `history_by`, `REVIEWED_SUMMARY`. 39 tests: every status ×
+      reviewed × permission. `python scripts/check.py claims-api` green, 3.0 s.
+- [x] **T021** `[P]` — Pure checks of a decision: `check_feedback` and `check_decision` (plan §5.1) · files:
       `claims_api/rules.py` · test: `tests/test_review_rules.py`: both sides of every limit (note 2 and 3, 500 and 501
       characters; amount 0, 1, claimed, claimed + 1; 0, 1, 10, 11 corrections; *correct* with one correction; a field
       twice; each field with a value of each wrong kind and with null; feedback missing with an AI result, present
       without)
-- [ ] **T022** — Table `claim_reviews` with its checks, index `ix_claims_review`, migration 0003 · files:
+      **Result (2026-12-21):** `Verdict`, `CORRECTABLE` (kind and "null allowed" per field), `check_feedback`,
+      `check_decision`. 43 tests, both sides of every limit. Only six fields exist, so with "each field once" more
+      than six corrections always fail; the 1-to-10 count is still checked first. The note limits (3 to 500) are
+      in `NOTE` and tested with the request model in T025. Caught when broken: `True` taken as cents, a repeated
+      field let through. claims-api green, 3.0 s.
+- [x] **T022** — Table `claim_reviews` with its checks, index `ix_claims_review`, migration 0003 · files:
       `claims_api/database.py`, `migrations/versions/0003_reviews.py` · test: `tests/test_database.py`: PostgreSQL DDL of
       table, checks and index; the migration repeats the same texts; `alembic check` against PostgreSQL in T050
-- [ ] **T023** — Access condition `staff_may_see` and own-claim rule in `find_document` (plan §3, P1) · files:
+      **Result (2026-12-21):** Table `claim_reviews` (unique `claim_id`, foreign key, four checks: outcome,
+      previous outcome, amount > 0 exactly for approval, feedback an object or null), index `ix_claims_review`
+      (status, submitted_at, id), migration 0003 written by hand. 3 tests on the PostgreSQL DDL and on the
+      migration, compared without spaces so the formatter does not matter. `alembic check` waits for T050. claims-
+      api green, 3.0 s.
+- [x] **T023** — Access condition `staff_may_see` and own-claim rule in `find_document` (plan §3, P1) · files:
       `claims_api/database.py` · test: `tests/test_review_access.py`: compiled SQL for adjudicator with groups, without
       groups (never "all"), admin; draft excluded; own claim excluded; `find_document` still lets owners open their own
       claim and refuses staff on their own claim
-- [ ] **T024** — Staff list and staff claim: queries, `ReviewClaim`, `ReviewClaimPage`, cursor, `reviewed`, unfiltered
+      **Result (2026-12-21):** `database.staff_may_see(user_id, reviews)`: not a draft, type in the groups, not
+      the caller's own claim. `find_document` uses it beside "owner", so owners still open their own documents,
+      and staff never open them through the staff path. No groups compiles to `1 != 1`, never to "all". 5 tests on
+      the compiled SQL; dropping the own-claim part was caught (3 tests). claims-api green, 3.2 s.
+- [x] **T024** — Staff list and staff claim: queries, `ReviewClaim`, `ReviewClaimPage`, cursor, `reviewed`, unfiltered
       decision, assessment as stored, history with `by`/`actor`/`note`, `may_decide`; two GET routes (plan §4) · files:
       `claims_api/reviews.py`, `claims_api/database.py`, `claims_api/routes.py` · test: `tests/test_reviews.py` with the
       recording `Engine`: order oldest first, 20 a page, cursor round trip, status filter, `reviewed` mark, every reason
       code kept, assessment unchanged, 404 when the access condition finds nothing; `tests/test_auth.py`: table 7.2 for
       both routes (claimant 403, adjudicator and admin allowed); `tests/test_openapi.py`: answers fit the contract
-- [ ] **T025** — Deciding: `ReviewDecision`, `decide` in one locked transaction (claim update with empty codes and fixed
+      **Result (2026-12-21):** `reviews.py`: `ReviewClaim`, `ReviewClaimItem` (a `Claim` with `reviewed`),
+      `ReviewClaimPage`, `list_for_staff`, `read_for_staff`; in `database.py` `list_for_staff`, `find_for_staff`
+      (optional row lock on `claims` only), `find_review`; two GET routes with `review:read`. `claims.py` shares
+      `claim_fields`, `claimant_history`, `decision_for_staff` and the cursor (now `make_cursor`/`read_cursor`);
+      history gained `by` here already (tested in T026). 11 tests in `test_reviews.py`, every answer validated
+      against the contract with `jsonschema`: it caught `description: null`, which the contract does not allow
+      (now left out). 8 route tests in `test_auth.py`. The old check "no `assessment` anywhere in the OpenAPI
+      document" now walks only what claimant endpoints can return, and looks for 7 staff-only names. Dropping the
+      access condition was caught (3 tests). claims-api green, 3.2 s.
+- [x] **T025** — Deciding: `ReviewDecision`, `decide` in one locked transaction (claim update with empty codes and fixed
       text, `claim_reviews` row with the previous decision, history with the note, `claim.reviewed.v1` in the outbox);
       unique violation → 409; POST route (plan §5) · files: `claims_api/reviews.py`, `claims_api/database.py`,
       `claims_api/routes.py`, `claims_api/errors.py` · test: `tests/test_reviews.py`: statement order in one
       transaction; event body valid against `claim.reviewed.v1.schema.json`, with `ai_feedback: null` when there is no AI
       result; `SUBMITTED` → 409; reviewed → 409; unique violation → 409 with nothing committed; a second request changes
       nothing; 422 names the field; `tests/test_auth.py`: admin and claimant 403
-- [ ] **T026** — Claimant view after a review: history `by` on the claimant's claim; no staff field can appear · files:
+      **Result (2026-12-21):** `ReviewDecision` (strict, unknown fields refused, note 3 to 500 characters after
+      trimming, printable), `AiFeedback`, `Correction`; `reviews.decide`: one transaction with the claim row
+      locked (`FOR UPDATE OF claims`), `on_review`, `check_decision`, then `save_review` (UPDATE only from the
+      status seen, INSERT `claim_reviews`), history with note, `claim.reviewed.v1` in the outbox, the staff view
+      as answer. IntegrityError → 409 `ALREADY_REVIEWED`; a claim without outcome → 409 `CLAIM_NOT_DECIDED`. The
+      event has no note. `add_history` takes an optional note. 32 new tests (43 in `test_reviews.py`): statement
+      order, the event against its JSON schema, every 409 and 422, the request model; POST route with
+      `review:decide` in `test_auth.py` (admin and claimant 403). Caught when broken: unique violation ignored,
+      codes kept for the claimant. One run hit a Windows socket-buffer error (WinError 10055) outside these tests;
+      the repeat was green. claims-api green, 3.2 s.
+- [x] **T026** — Claimant view after a review: history `by` on the claimant's claim; no staff field can appear · files:
       `claims_api/claims.py` · test: `tests/test_claim_view.py`: a reviewed claim as the claimant sees it has empty codes
       and the fixed text, and its JSON has no `note`, `actor`, `review`, `assessment`, `previous_*` or reviewer ID
-- [ ] **T027** — Logs and the never-changed rule: `review_saved` with claim ID, review ID and outcome only; no `UPDATE` or
+      **Result (2026-12-21):** History `by` was already built in T024 (`claimant_history`). 2 new tests in
+      `test_claim_view.py`: a reviewed claim shows empty codes, the fixed text, `ADJUDICATOR` and the amount,
+      without `review_id` or any of the 7 staff-only names; history says `CLAIMANT`, `SYSTEM`, `STAFF`, never the
+      ID or the note. Passed at once; `history_by` broken to always say `CLAIMANT` was caught. claims-api green,
+      3.3 s.
+- [x] **T027** — Logs and the never-changed rule: `review_saved` with claim ID, review ID and outcome only; no `UPDATE` or
       `DELETE` on `claim_reviews` or `claim_history` anywhere in the code · files: `claims_api/reviews.py` · test:
       `tests/test_reviews.py`: a marker note, amount, corrected value and user ID never in the log lines; a source search
       for changes to the two tables
+      **Result (2026-12-21):** `review_saved` holds `claim_id`, `review_id`, `outcome` (trace ID from the request,
+      as for every line). Test: a marker in note, comment and corrected value, an odd amount, the adjudicator's
+      and the claimant's IDs and the provider are in no part of the line; the note added to the line was caught. A
+      source search finds no `update(`/`delete(` and no raw `UPDATE`/`DELETE FROM` for `claim_reviews` or
+      `claim_history`. 45 tests in `test_reviews.py`. claims-api green, 3.5 s.
 
 ## adjudicator (`services/adjudicator/`)
 

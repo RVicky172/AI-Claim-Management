@@ -9,10 +9,11 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from claims_api import claims
+from claims_api import claims, reviews
 from claims_api.auth import Caller, allowed, public
 from claims_api.claims import Claim, ClaimPage, DownloadUrl, NewClaim
 from claims_api.errors import database_unavailable
+from claims_api.reviews import ReviewClaim, ReviewClaimPage, ReviewDecision, StaffStatus
 from claims_api.rules import ClaimStatus
 from claims_api.storage import DocumentStorage, Upload
 
@@ -98,6 +99,36 @@ async def get_download_url(
     request.scope["claim_id"] = str(claim_id)
     state = request.app.state
     return await claims.open_document(state.engine, state.storage, caller, claim_id, document_id)
+
+
+@router.get("/v1/reviews/claims", operation_id="listReviewClaims", tags=["reviews"])
+async def list_review_claims(
+    request: Request,
+    caller: Annotated[Caller, Depends(allowed("review:read"))],
+    status: StaffStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: str | None = None,
+) -> ReviewClaimPage:
+    return await reviews.list_for_staff(request.app.state.engine, caller, status, limit, cursor)
+
+
+@router.get("/v1/reviews/claims/{claim_id}", operation_id="getReviewClaim", tags=["reviews"])
+async def get_review_claim(
+    request: Request, claim_id: UUID, caller: Annotated[Caller, Depends(allowed("review:read"))]
+) -> ReviewClaim:
+    request.scope["claim_id"] = str(claim_id)
+    return await reviews.read_for_staff(request.app.state.engine, caller, claim_id)
+
+
+@router.post("/v1/reviews/claims/{claim_id}/decision", operation_id="reviewClaim", tags=["reviews"])
+async def review_claim(
+    request: Request,
+    claim_id: UUID,
+    decision: ReviewDecision,
+    caller: Annotated[Caller, Depends(allowed("review:decide"))],
+) -> ReviewClaim:
+    request.scope["claim_id"] = str(claim_id)
+    return await reviews.decide(request.app.state.engine, caller, claim_id, decision, datetime.now(UTC))
 
 
 @router.get("/health/live", operation_id="live", tags=["operations"])

@@ -22,7 +22,7 @@ from claims_api.storage import DocumentStorage
 SUBMITTED = "claim.submitted.v1"
 
 
-def _printable(value: str) -> str:
+def printable(value: str) -> str:
     if any(ord(c) < 32 and c not in "\n\t" for c in value):  # PostgreSQL cannot store some of them
         raise ValueError("Must not contain control characters")
     return value
@@ -43,7 +43,7 @@ def _not_future(value: date) -> date:
 class NewDocument(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    filename: Annotated[str, StringConstraints(min_length=1, max_length=rules.FILENAME_MAX), AfterValidator(_printable)]
+    filename: Annotated[str, StringConstraints(min_length=1, max_length=rules.FILENAME_MAX), AfterValidator(printable)]
     content_type: ContentType
     size_bytes: Annotated[StrictInt, Field(ge=1, le=rules.FILE_BYTES_MAX)]
 
@@ -57,7 +57,7 @@ def _total_size(files: list[NewDocument]) -> list[NewDocument]:
 ProviderName = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=rules.PROVIDER_NAME[0], max_length=rules.PROVIDER_NAME[1]),
-    AfterValidator(_printable),
+    AfterValidator(printable),
 ]
 
 
@@ -70,7 +70,7 @@ class NewClaim(BaseModel):
     provider_name: ProviderName
     service_date: Annotated[date, BeforeValidator(_iso_date), AfterValidator(_not_future)]
     amount_cents: Annotated[StrictInt, Field(ge=1, le=rules.AMOUNT_CENTS_MAX)]
-    description: Annotated[str, Field(max_length=rules.DESCRIPTION_MAX), AfterValidator(_printable)] = ""
+    description: Annotated[str, Field(max_length=rules.DESCRIPTION_MAX), AfterValidator(printable)] = ""
     documents: Annotated[
         list[NewDocument], Field(min_length=1, max_length=rules.DOCUMENTS_MAX), AfterValidator(_total_size)
     ]
@@ -86,6 +86,7 @@ class Document(BaseModel):
 class HistoryEntry(BaseModel):
     status: ClaimStatus
     at: datetime
+    by: Literal["CLAIMANT", "SYSTEM", "STAFF"]  # never which person
 
 
 _left_out_if_empty: Any = Field(exclude_if=lambda value: value is None)
@@ -105,9 +106,16 @@ def decision_for_claimant(stored: dict[str, Any] | None) -> Decision | None:
     """From claims.decision, which keeps every reason code: the claimant never sees the suspicion."""
     if stored is None:
         return None
+    return decision_for_staff({**stored, "reason_codes": rules.for_claimant(stored["reason_codes"])})
+
+
+def decision_for_staff(stored: dict[str, Any] | None) -> Decision | None:
+    """Every reason code; without the internal IDs (adjudication_id, review_id)."""
+    if stored is None:
+        return None
     return Decision(
         approved_amount_cents=stored["approved_amount_cents"],
-        reason_codes=rules.for_claimant(stored["reason_codes"]),
+        reason_codes=stored["reason_codes"],
         summary=stored["summary"],
         decided_by=stored["decided_by"],
         decided_at=stored["decided_at"],
@@ -246,24 +254,24 @@ def _submitted_event(
 
 
 async def list_claims(engine: AsyncEngine, caller: Caller, limit: int, cursor: str | None) -> ClaimPage:
-    after = _read_cursor(cursor) if cursor is not None else None
+    after = read_cursor(cursor) if cursor is not None else None
     async with engine.connect() as connection:
         rows = await database.list_own_claims(connection, caller.user_id, limit + 1, after)  # is there another page?
         items = await _complete(connection, rows[:limit])
     last = items[-1] if len(rows) > limit else None
-    return ClaimPage(items=items, next_cursor=_make_cursor(last.created_at, last.claim_id) if last else None)
+    return ClaimPage(items=items, next_cursor=make_cursor(last.created_at, last.claim_id) if last else None)
 
 
-def _make_cursor(created_at: datetime, claim_id: UUID) -> str:
-    """The place of one claim in the list. Not secret: the list always holds the caller's own claims only."""
+def make_cursor(created_at: datetime, claim_id: UUID) -> str:
+    """The place of one claim in a list: its time and ID. Not secret: it only names a claim the caller may see."""
     return urlsafe_b64encode(f"{created_at.astimezone(UTC).isoformat()} {claim_id}".encode()).decode()
 
 
-def _read_cursor(cursor: str) -> tuple[datetime, UUID]:
+def read_cursor(cursor: str) -> tuple[datetime, UUID]:
     try:
         time, claim_id = urlsafe_b64decode(cursor).decode().split(" ")
         place = datetime.fromisoformat(time).astimezone(UTC), UUID(claim_id)
-        if _make_cursor(*place) == cursor:
+        if make_cursor(*place) == cursor:
             return place
     except (ValueError, OverflowError):
         pass
@@ -295,22 +303,33 @@ async def _complete(connection: AsyncConnection, rows: list[Row[Any]]) -> list[C
     files, history = await database.find_details(connection, [row.id for row in rows])
     return [
         Claim(
-            claim_id=row.id,
-            status=row.status,
-            claim_type=row.claim_type,
-            provider_name=row.provider_name,
-            service_date=row.service_date,
-            amount_cents=row.amount_cents,
-            currency=row.currency,
-            description=row.description,
-            created_at=row.created_at,
-            submitted_at=row.submitted_at,
+            **claim_fields(row, files[row.id]),
             decision=decision_for_claimant(row.decision),
-            documents=[
-                Document(document_id=f.id, filename=f.filename, content_type=f.content_type, size_bytes=f.size_bytes)
-                for f in files[row.id]
-            ],
-            history=[HistoryEntry(status=h.status, at=h.at) for h in history[row.id]],
+            history=claimant_history(row, history[row.id]),
         )
         for row in rows
     ]
+
+
+def claim_fields(row: Row[Any], files: list[Row[Any]]) -> dict[str, Any]:
+    """What claimant and staff see alike: the claim's own fields and its documents."""
+    return {
+        "claim_id": row.id,
+        "status": row.status,
+        "claim_type": row.claim_type,
+        "provider_name": row.provider_name,
+        "service_date": row.service_date,
+        "amount_cents": row.amount_cents,
+        "currency": row.currency,
+        "description": row.description,
+        "created_at": row.created_at,
+        "submitted_at": row.submitted_at,
+        "documents": [
+            Document(document_id=f.id, filename=f.filename, content_type=f.content_type, size_bytes=f.size_bytes)
+            for f in files
+        ],
+    }
+
+
+def claimant_history(row: Row[Any], history: list[Row[Any]]) -> list[HistoryEntry]:
+    return [HistoryEntry(status=h.status, at=h.at, by=rules.history_by(h.actor, row.claimant_id)) for h in history]

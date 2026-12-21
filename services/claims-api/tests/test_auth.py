@@ -140,3 +140,30 @@ def test_emulator_is_refused_on_cloud_run() -> None:
 def test_every_website_at_once_is_refused() -> None:
     with pytest.raises(ValueError, match="each website"):
         Settings.from_env({**ENVIRONMENT, "ALLOWED_ORIGINS": "*"})
+
+
+# 023: which permission each staff route asks for. With TABLE above, this is table 7.2 for these routes.
+STAFF_ROUTES = {
+    ("GET", "/v1/reviews/claims"): "review:read",
+    ("GET", "/v1/reviews/claims/{claim_id}"): "review:read",
+    ("POST", "/v1/reviews/claims/{claim_id}/decision"): "review:decide",  # admin and claimant: 403
+}
+
+
+@pytest.mark.parametrize(("route", "permission"), STAFF_ROUTES.items())
+def test_staff_routes_ask_for_their_permission(route: tuple[str, str], permission: str) -> None:
+    method, path = route
+    found = [r for r in router.routes if isinstance(r, APIRoute) and r.path == path and method in (r.methods or set())]
+    assert [list(permissions_asked(r.dependant)) for r in found] == [[permission]]
+
+
+@pytest.mark.parametrize("permission", sorted(set(STAFF_ROUTES.values())))
+@pytest.mark.parametrize("role", list(Role))
+async def test_staff_routes_allow_and_refuse_as_the_table_says(permission: str, role: Role) -> None:
+    who = Caller("u", role, frozenset())
+    if TABLE[permission][list(Role).index(role)]:
+        assert await allowed(permission)(who) is who
+    else:
+        with pytest.raises(Problem) as caught:
+            await allowed(permission)(who)
+        assert caught.value.status == 403
