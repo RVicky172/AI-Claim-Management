@@ -181,7 +181,12 @@ class ReviewDecision(_Request):
 
     def feedback(self) -> dict[str, Any] | None:
         """As stored and sent: no comment field when there is no comment."""
-        return None if self.ai_feedback is None else self.ai_feedback.model_dump(mode="json", exclude_none=True)
+        if self.ai_feedback is None:
+            return None
+        feedback = self.ai_feedback.model_dump(mode="json")
+        if feedback["comment"] is None:  # left out; a correction to null keeps its null
+            del feedback["comment"]
+        return feedback
 
 
 def already_reviewed() -> Problem:

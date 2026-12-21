@@ -473,3 +473,11 @@ def test_reviews_and_history_are_only_ever_added() -> None:
         assert not re.search(rf"(UPDATE|DELETE\s+FROM)\s+{table}\b", source, re.IGNORECASE)  # nor in raw SQL
     assert "insert(claim_reviews)" in source
     assert "insert(claim_history)" in source
+
+
+async def test_a_correction_to_nothing_is_kept_with_its_null() -> None:
+    feedback = {"verdict": "PARTLY_CORRECT", "corrections": [{"field": "provider_name", "correct_value": None}]}
+    fake = engine(*after_saving(row()))
+    await decide(fake, ask(ai_feedback=feedback))
+    assert fake.params[2]["ai_feedback"] == feedback
+    assert outbox_event(fake)["data"]["ai_feedback"] == feedback

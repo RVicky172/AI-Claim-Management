@@ -40,6 +40,8 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - `confluent_kafka.aio.AIOProducer` cannot send headers. Use the normal `Producer`; its `produce` does not block.
 - In a strict Pydantic model, a `BeforeValidator` on `date` hands the next check a Python text, and strict mode refuses it,
   even in `model_validate_json`. Convert the value in the validator itself.
+- Pydantic's `model_dump(exclude_none=True)` drops `None` at every depth, not only at the top. A correction with
+  `correct_value: null` lost the field and later broke with a KeyError. Remove the one optional field by hand (2026-12-21).
 - On Windows, `Path.write_text` writes CRLF. Edit repository files from Python with `write_bytes`, or Git shows every line
   as changed. Git Bash's `grep` hides the `\r`; count with Python.
 
