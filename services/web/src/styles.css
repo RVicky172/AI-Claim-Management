@@ -240,3 +240,42 @@ progress {
 .announcement:empty {
   margin: 0;
 }
+
+/* Staff pages (023) */
+nav[aria-label="Staff"] {
+  margin-right: auto;
+}
+table {
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+  border-collapse: collapse;
+  background: var(--paper);
+}
+caption {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  text-align: left;
+}
+th,
+td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+/* Said in words too ("Differs"), so colour is never the only sign. */
+tr.differs td:last-child {
+  color: var(--bad);
+}
+.note,
+.untrusted {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.untrusted {
+  padding: 0.5rem;
+  background: var(--ground);
+  border-left: 3px solid var(--line);
+}

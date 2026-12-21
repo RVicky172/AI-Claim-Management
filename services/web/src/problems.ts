@@ -14,6 +14,8 @@ const WORDS: Record<string, string> = {
   CLAIM_NOT_SUBMITTED: "Documents can be opened after the claim is submitted.",
   STORAGE_UNAVAILABLE: "Documents are not available at the moment.",
   DATABASE_UNAVAILABLE: "The service is not available at the moment.",
+  CLAIM_NOT_DECIDED: "This claim has no outcome yet. Try again in a moment.",
+  ALREADY_REVIEWED: "Someone else has just reviewed this claim.",
 };
 
 export function inWords(error: unknown): string {

@@ -29,3 +29,21 @@ test.each(["auth/wrong-password", "auth/user-not-found", "auth/invalid-credentia
     await expect(session.signIn("a@example.com", "x")).rejects.toBeInstanceOf(WrongSignIn);
   },
 );
+
+test.each([
+  [{ role: "adjudicator" }, "adjudicator"],
+  [{ role: "admin" }, "admin"],
+  [{ role: "claimant" }, "claimant"],
+  [{ role: "root" }, "claimant"],
+  [{ role: ["admin"] }, "claimant"],
+  [{}, "claimant"],
+])("the role %j from the token is shown as %s", async (claims, role) => {
+  const getIdTokenResult = vi.fn(async () => ({ claims }));
+  vi.mocked(initializeAuth).mockReturnValueOnce({ currentUser: { getIdTokenResult } } as never);
+  expect(await firebaseSession(settings).role()).toBe(role);
+});
+
+test("nobody signed in is a claimant", async () => {
+  vi.mocked(initializeAuth).mockReturnValueOnce({ currentUser: null } as never);
+  expect(await firebaseSession(settings).role()).toBe("claimant");
+});

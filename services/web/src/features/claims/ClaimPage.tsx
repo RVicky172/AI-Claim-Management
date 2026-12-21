@@ -6,6 +6,9 @@ import { TYPES } from "./check-claim";
 import { FinishClaim } from "./FinishClaim";
 import { useOutcome } from "./use-outcome";
 
+/** Who changed the claim, never which person. */
+const BY = { CLAIMANT: "you", SYSTEM: "the system", STAFF: "staff" } as const;
+
 export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
   const [claim, setClaim] = useState<Claim>();
   const [error, setError] = useState<unknown>();
@@ -66,6 +69,7 @@ export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
             {claim.history.map((entry) => (
               <li key={entry.at + entry.status}>
                 <Status status={entry.status} /> <span className="small">{moment(entry.at)}</span>
+                {entry.by && <span className="small"> by {BY[entry.by]}</span>}
               </li>
             ))}
           </ol>
@@ -98,7 +102,14 @@ function Outcome({ claim, decision }: { claim: Claim; decision: NonNullable<Clai
   );
 }
 
-function Documents({ api, claim }: { api: Api; claim: Claim }) {
+/** Also on the staff page: the API lets staff open the documents of claims they may see. */
+export function Documents({
+  api,
+  claim,
+}: {
+  api: Api;
+  claim: Pick<Claim, "claim_id" | "status" | "documents">;
+}) {
   const [error, setError] = useState<unknown>();
 
   /** The address works for 5 minutes only, so it is fetched at the click. */

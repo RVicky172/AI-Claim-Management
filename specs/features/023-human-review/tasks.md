@@ -150,26 +150,72 @@ The web group (T040 to T046) needs T010, and needs claims-api running only for t
 
 ## web (`services/web/src/`)
 
-- [ ] **T040** `[P]` — Role from the token for showing links: `Session.role()`; header link "Review claims" for staff
+- [x] **T040** `[P]` — Role from the token for showing links: `Session.role()`; header link "Review claims" for staff
       only · files: `session.ts`, `App.tsx`, `testing/fakes.ts` · test: `session.test.ts` (claims read from the token,
       unknown or missing → claimant); `App.test.tsx` (link for adjudicator and admin, none for claimant). First check that
       the emulator's token carries the role; if not, use the fallback of the plan's risks
-- [ ] **T041** — API calls `listReviewClaims`, `getReviewClaim`, `decideClaim`; base path per call · files: `api.ts` ·
+      **Result (2026-12-21):** `Session.role()` reads `role` from `getIdTokenResult().claims`; only `adjudicator`
+      and `admin` count, anything else (missing, unknown, a list, nobody signed in) is `claimant`. The header
+      shows "Review claims" for staff, in a `nav` named "Staff"; the role is asked again for each new user, and a
+      failure leaves the link hidden. The local users carry their roles as custom claims, which claims-api already
+      reads from emulator tokens, so the fallback of the plan is not needed. 7 session tests, 3 app tests; the
+      link shown to everyone was caught. web green, 4.2 s.
+- [x] **T041** — API calls `listReviewClaims`, `getReviewClaim`, `decideClaim`; base path per call · files: `api.ts` ·
       test: `api.test.ts`: addresses, query, body, 401 retry still works for old and new calls
-- [ ] **T042** `[P]` — Pure helpers: `compare` (AI fact against claim field, differences, unknown or missing fields) and
+      **Result (2026-12-21):** `listReviewClaims(status, cursor)`, `getReviewClaim`, `decideClaim` (JSON body);
+      the base path is now `/v1` and each call names its own path. Types `ReviewClaim`, `ReviewClaimPage`,
+      `ReviewDecision`, `AiFeedback`, `StaffStatus`; `assessment` is typed `Record<string, unknown> | null`,
+      because the contract leaves it open and generated types made it `Record<string, never>`. Fakes for the staff
+      calls and a `reviewClaim()` sample. 2 new tests (addresses with encoded IDs, query, method, body; 401
+      renewal on staff calls) failed before; old address tests still pass. web green.
+- [x] **T042** `[P]` — Pure helpers: `compare` (AI fact against claim field, differences, unknown or missing fields) and
       `checkDecision` (the API's limits) · files: `features/reviews/compare.ts`, `features/reviews/check-decision.ts` ·
       test: `compare.test.ts`, `check-decision.test.ts`, with the same edge values as T021
-- [ ] **T043** — Staff list `/reviews`: filter (default *In review*), columns, "Reviewed" mark, "More" with cursor,
+      **Result (2026-12-21):** `compare.ts`: `compare` (provider, date, amount, currency side by side; names
+      compared without case and extra spaces; a missing or odd value is "Not found" and counts as a difference),
+      `readFacts` (every other fact read with care: a wrong kind becomes unknown, texts stay texts), `isDay`.
+      `check-decision.ts`: `toDecision` turns the form's texts into the request body with the API's limits and the
+      API's field names (so a 422 lands at the same place), `FIELDS` (kind and reading per correctable field),
+      `toCents`. 12 tests, the same edge values as T021. Caught when broken: an amount difference not marked, an
+      amount above the claim let through (3 tests failed). web green, 4.2 s.
+- [x] **T043** — Staff list `/reviews`: filter (default *In review*), columns, "Reviewed" mark, "More" with cursor,
       empty list, errors · files: `features/reviews/ReviewList.tsx`, `App.tsx` · test: `review-list.test.tsx`
-- [ ] **T044** — Staff page `/reviews/{id}`: claim, documents, history with who and note, all codes, review if any,
+      **Result (2026-12-21):** `ReviewList.tsx` at `/reviews`: filter "Show" (In review first, then Submitted,
+      Approved, Rejected, All), provider as link to `/reviews/{id}`, amount, type, service date, submitted time,
+      status, "Reviewed by a person"; "Show more" with the cursor; errors with "Try again"; "No claims here." when
+      empty; a 403 shows the API's refusal. `problems.ts` knows `CLAIM_NOT_DECIDED` and `ALREADY_REVIEWED`. 5
+      tests; the mark removed was caught. web green, 4.4 s.
+- [x] **T044** — Staff page `/reviews/{id}`: claim, documents, history with who and note, all codes, review if any,
       `AiResult` with differences marked in text; AI notes, line items and the note shown as text (a test feeds markup and
       a link) · files: `features/reviews/ReviewPage.tsx`, `features/reviews/AiResult.tsx` · test: `review-page.test.tsx`
-- [ ] **T045** — Decision form, shown only when `may_decide`: outcome, amount, note, verdict, corrections with inputs of
+      **Result (2026-12-21):** `ReviewPage.tsx` at `/reviews/{id}`: claim fields, outcome with every reason code
+      ("Automatic outcome" or "Outcome" by a person), the review (who, when, before with its codes, note, verdict,
+      corrections shown by kind, comment), the AI result, documents (the claimant page's `Documents`, now
+      exported), history with "by the claimant / the system / staff-ID" and notes; 404 shows "Not found".
+      `AiResult.tsx`: a table "What the AI read" with "Same"/"Differs" in words (colour only adds to it), then
+      valid invoice, suspicion, confidence, model, invoice lines and notes, all as text. A few styles; notes keep
+      their line breaks. 7 tests: one feeds an image tag and a link through notes and line items and finds neither
+      in the page; another fails if any page uses `dangerouslySetInnerHTML`, which was caught when tried. web
+      green, 4.5 s.
+- [x] **T045** — Decision form, shown only when `may_decide`: outcome, amount, note, verdict, corrections with inputs of
       the right kind; 422 at the field; 409 message and reload; success shows the review · files:
       `features/reviews/DecisionForm.tsx` · test: `decision-form.test.tsx`: hidden without `may_decide`; sends the right
       body for approve with corrections and reject without AI result; 409 and 422 paths; keyboard order of the controls
-- [ ] **T046** — Claimant page shows "by staff" / "by the system" from history `by` · files:
+      **Result (2026-12-21):** `DecisionForm.tsx`, shown only when `may_decide`: outcome (radios), amount for an
+      approval, note, and with an AI result the verdict, rows of field + right value (a yes/no list, a date or a
+      text box by the field's kind; empty means none), "Add a correction" (at most one row per field), a comment.
+      Mistakes found before sending, or named by a 422, are shown at their field (element IDs are the API's field
+      names with dots as dashes) and the focus moves to the first. 409 `ALREADY_REVIEWED`: the page announces
+      "Someone else has just reviewed this claim." and loads the claim again, which hides the form. 7 tests, one
+      of them for the order of all 13 controls. Caught when broken: form shown without `may_decide` (3 tests), 422
+      not mapped to fields (1). web green, 5.8 s; the whole gate stays under 10 s because projects run in
+      parallel.
+- [x] **T046** — Claimant page shows "by staff" / "by the system" from history `by` · files:
       `features/claims/ClaimPage.tsx` · test: `outcome.test.tsx`: both labels; never an ID
+      **Result (2026-12-21):** The claimant's history ends each step with "by you", "by the system" or "by staff",
+      from `by`; nothing else of the change is shown. 1 test in `outcome.test.tsx` (it needs the file's fake-timer
+      wait: `findByText` never resolves under fake timers and timed out after 5 s). A person's ID in place of
+      "staff" was caught. web green, 5.9 s.
 
 ## Integration
 

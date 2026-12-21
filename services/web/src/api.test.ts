@@ -69,3 +69,33 @@ test.each([
   expect(percents).toEqual([33]);
   expect(opened).toEqual(["PUT", upload().url, "Content-Type", "application/pdf"]);
 });
+
+test("staff calls go to the review addresses", async () => {
+  const page = { items: [], next_cursor: null };
+  const { fetch, api } = setUp(
+    answer(200, page),
+    answer(200, page),
+    answer(200, { claim_id: "c/1" }),
+    answer(200, { claim_id: "c/1" }),
+  );
+  await api.listReviewClaims();
+  await api.listReviewClaims("NEEDS_REVIEW", "a/b");
+  await api.getReviewClaim("c/1");
+  const decision = { outcome: "REJECTED", note: "No invoice." } as const;
+  await api.decideClaim("c/1", decision);
+  expect(fetch.mock.calls.map(([url, init]) => [init.method, url])).toEqual([
+    ["GET", "https://api.example.com/v1/reviews/claims"],
+    ["GET", "https://api.example.com/v1/reviews/claims?status=NEEDS_REVIEW&cursor=a%2Fb"],
+    ["GET", "https://api.example.com/v1/reviews/claims/c%2F1"],
+    ["POST", "https://api.example.com/v1/reviews/claims/c%2F1/decision"],
+  ]);
+  const sent = fetch.mock.calls[3]?.[1];
+  expect(JSON.parse(String(sent?.body))).toEqual(decision);
+  expect(new Headers(sent?.headers).get("Content-Type")).toBe("application/json");
+});
+
+test("a staff call also renews the token once after a 401", async () => {
+  const { fetch, api } = setUp(answer(401, {}), answer(200, { claim_id: "c1" }));
+  await api.getReviewClaim("c1");
+  expect(fetch).toHaveBeenCalledTimes(2);
+});

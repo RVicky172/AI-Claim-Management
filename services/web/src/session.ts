@@ -10,12 +10,18 @@ import {
 } from "firebase/auth";
 import type { Settings } from "./settings";
 
+/** Only for showing links and pages. The API checks every request itself (docs/07 7.3). */
+export type Role = "claimant" | "adjudicator" | "admin";
+const STAFF: readonly unknown[] = ["adjudicator", "admin"];
+
 export interface Session {
   /** Calls back now and after every change, with the email address or undefined. Returns a function that stops it. */
   onChange(report: (email: string | undefined) => void): () => void;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   token(renew: boolean): Promise<string | undefined>;
+  /** From the signed-in user's token; anything unknown means claimant. */
+  role(): Promise<Role>;
 }
 
 /** Wrong password or unknown address. Nobody learns which of the two it was. */
@@ -51,5 +57,9 @@ export function firebaseSession(settings: Settings): Session {
     },
     signOut: () => signOut(auth),
     token: async (renew) => auth.currentUser?.getIdToken(renew),
+    async role() {
+      const role = (await auth.currentUser?.getIdTokenResult())?.claims.role;
+      return STAFF.includes(role) ? (role as Role) : "claimant";
+    },
   };
 }

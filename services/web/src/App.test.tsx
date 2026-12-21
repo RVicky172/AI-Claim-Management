@@ -53,3 +53,15 @@ test("an unknown address says so", () => {
   open("/nonsense", "sample-user-001@example.com");
   expect(screen.getByRole("heading", { name: "Not found" })).toBeDefined();
 });
+
+test.each([
+  ["adjudicator", true],
+  ["admin", true],
+  ["claimant", false],
+] as const)("the link to staff work for a %s: %s", async (role, shown) => {
+  window.history.replaceState(null, "", "/");
+  const session = fakeSession("sample-user-001@example.com", role);
+  render(<App session={session} api={fakeApi()} />);
+  await screen.findByText("Sample Medical Clinic");
+  expect(screen.queryByRole("link", { name: "Review claims" }) !== null).toBe(shown);
+});

@@ -117,3 +117,25 @@ test("a claim decided before shows its outcome at once and does not ask again", 
   await pass(60_000);
   expect(api.getClaim).toHaveBeenCalledTimes(1);
 });
+
+test("the history says who changed the claim in words, never which person", async () => {
+  const api = fakeApi();
+  api.getClaim.mockResolvedValueOnce(
+    claim({
+      status: "APPROVED",
+      history: [
+        { status: "SUBMITTED", at: "2026-11-03T10:00:00Z", by: "CLAIMANT" },
+        { status: "NEEDS_REVIEW", at: "2026-11-03T10:01:00Z", by: "SYSTEM" },
+        { status: "APPROVED", at: "2026-11-04T09:00:00Z", by: "STAFF" },
+      ],
+    }),
+  );
+  open(api);
+  await pass(0);
+  const steps = screen.getAllByRole("listitem").filter((item) => item.closest(".history"));
+  expect(steps.map((step) => step.textContent?.split(" by ")[1])).toEqual([
+    "you",
+    "the system",
+    "staff",
+  ]);
+});
