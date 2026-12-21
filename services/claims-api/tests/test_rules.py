@@ -1,13 +1,25 @@
 """Limits of a new claim, on both sides."""
 
+import json
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
 from claims_api.claims import NewClaim
-from claims_api.rules import ContentType, StoredFile, is_as_declared, is_future
+from claims_api.rules import (
+    ClaimStatus,
+    ContentType,
+    OnOutcome,
+    Outcome,
+    StoredFile,
+    for_claimant,
+    is_as_declared,
+    is_future,
+    on_outcome,
+)
 
 MIB = 1024 * 1024
 
@@ -133,3 +145,40 @@ def test_stored_size_and_type_must_be_the_declared_ones() -> None:
     assert is_as_declared(ContentType.PDF, 1538, StoredFile(1538, "application/pdf", 1, pdf))
     assert not is_as_declared(ContentType.PDF, 1538, StoredFile(1539, "application/pdf", 1, pdf))
     assert not is_as_declared(ContentType.PDF, 1538, StoredFile(1538, "image/png", 1, pdf))
+
+
+EVENTS = Path(__file__).resolve().parents[3] / "shared/contracts/events"
+
+
+def test_the_outcomes_are_those_of_the_event_and_are_statuses() -> None:
+    schema = json.loads((EVENTS / "claim.adjudicated.v1.schema.json").read_text(encoding="utf-8"))
+    assert [o.value for o in Outcome] == schema["properties"]["data"]["properties"]["outcome"]["enum"]
+    assert {ClaimStatus(o) for o in Outcome} == {ClaimStatus.APPROVED, ClaimStatus.REJECTED, ClaimStatus.NEEDS_REVIEW}
+
+
+@pytest.mark.parametrize(
+    ("status", "action"),
+    [
+        (None, OnOutcome.FAULT),
+        (ClaimStatus.DRAFT, OnOutcome.FAULT),
+        (ClaimStatus.SUBMITTED, OnOutcome.SAVE),
+        (ClaimStatus.NEEDS_REVIEW, OnOutcome.IGNORE),
+        (ClaimStatus.APPROVED, OnOutcome.IGNORE),
+        (ClaimStatus.REJECTED, OnOutcome.IGNORE),
+    ],
+)
+def test_what_an_outcome_does_to_a_claim_in_each_status(status: ClaimStatus | None, action: OnOutcome) -> None:
+    assert on_outcome(status) is action
+
+
+@pytest.mark.parametrize(
+    ("codes", "shown"),
+    [
+        (["ALL_CHECKS_PASSED"], ["ALL_CHECKS_PASSED"]),
+        (["SUSPICIOUS_CONTENT"], []),
+        (["LOW_CONFIDENCE", "SUSPICIOUS_CONTENT", "DETAILS_MISMATCH"], ["LOW_CONFIDENCE", "DETAILS_MISMATCH"]),
+        ([], []),
+    ],
+)
+def test_the_claimant_never_sees_the_suspicion(codes: list[str], shown: list[str]) -> None:
+    assert for_claimant(codes) == shown

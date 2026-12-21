@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from enum import StrEnum
+from enum import Enum, StrEnum
+from typing import assert_never
 from uuid import UUID
 
 PROVIDER_NAME = (2, 120)
@@ -69,3 +70,38 @@ def is_future(day: date, now: datetime) -> bool:
 def object_name(claim_id: UUID, document_id: UUID) -> str:
     """Where a document is stored. The name of the user's file is only in the database."""
     return f"claims/{claim_id}/{document_id}"
+
+
+class Outcome(StrEnum):
+    """What the adjudicator decided. Each is also the claim's new status."""
+
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+
+
+class OnOutcome(Enum):
+    SAVE = "save"
+    IGNORE = "ignore"  # decided already, or by a person
+    FAULT = "fault"  # unknown claim or draft: the event goes to the dead letters
+
+
+def on_outcome(status: ClaimStatus | None) -> OnOutcome:
+    """What an outcome does to a claim in this status (None: no such claim). A decision is never overwritten."""
+    match status:
+        case None | ClaimStatus.DRAFT:
+            return OnOutcome.FAULT
+        case ClaimStatus.SUBMITTED:
+            return OnOutcome.SAVE
+        case ClaimStatus.NEEDS_REVIEW | ClaimStatus.APPROVED | ClaimStatus.REJECTED:
+            return OnOutcome.IGNORE
+        case _:
+            assert_never(status)
+
+
+HIDDEN_FROM_CLAIMANT = "SUSPICIOUS_CONTENT"
+
+
+def for_claimant(codes: list[str]) -> list[str]:
+    """The reason codes a claimant may see: a suspicion is for staff only."""
+    return [code for code in codes if code != HIDDEN_FROM_CLAIMANT]
