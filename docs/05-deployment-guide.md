@@ -36,6 +36,7 @@ docker compose down               # stop; add -v to erase data
 | http://localhost:8085 | Kafka UI: topics, messages, consumer groups |
 
 Databases, storage, test users and the differences from Google Cloud: [local platform](../infra/local/README.md).
+Day-to-day work, running one service outside Docker and troubleshooting: [local development guide](09-local-development.md).
 
 **Move to the cloud only when every sample scenario passes here.**
 
