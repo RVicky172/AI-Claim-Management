@@ -10,9 +10,8 @@ from uuid import uuid4
 
 import pytest
 from eventkit.logs import setup_logging
-from sqlalchemy import text
 
-from .conftest import Api, Storage, send_file
+from .conftest import SET_STATUS, Api, Storage, send_file
 
 THREE = [
     {"filename": "private-a.pdf", "content_type": "application/pdf", "size_bytes": 5},
@@ -33,7 +32,7 @@ def ids(items: list[dict[str, Any]]) -> list[str]:
 
 async def set_status(api: Api, status: str) -> None:
     async with api.app.state.engine.begin() as connection:
-        await connection.execute(text("UPDATE claims SET status = :status"), {"status": status})
+        await connection.execute(SET_STATUS, {"status": status, "id": None})
 
 
 @pytest.mark.parametrize("count", [1, 2, 3])

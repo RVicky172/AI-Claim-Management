@@ -1,19 +1,26 @@
 """Outcomes arriving from the adjudicator: claim.adjudicated.v1."""
 
 import json
+import logging
 import math
 import re
-from collections.abc import Iterator
-from datetime import date
-from typing import Annotated, Any, Literal
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from enum import Enum
+from typing import Annotated, Any, Literal, Protocol, assert_never
 from uuid import UUID
 
 from eventkit.events import Event, PermanentError
+from eventkit.logs import log_fields
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
-from claims_api.rules import Outcome, ReasonCode
+from claims_api.rules import ClaimStatus, OnOutcome, Outcome, ReasonCode, on_outcome
 
 ADJUDICATED = "claim.adjudicated.v1"
+GROUP = "claims-results"  # the consumer group of claims-worker
+
+log = logging.getLogger(__name__)
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -74,6 +81,76 @@ def read(event: Event) -> tuple[Adjudicated, dict[str, Any] | None]:
         return Adjudicated.model_validate_json(json.dumps(event.data)), raw
     except ValidationError as error:
         raise PermanentError(_problems(error)) from None
+
+
+@dataclass(frozen=True)
+class Change:
+    """What a SUBMITTED claim becomes."""
+
+    status: ClaimStatus
+    decision: dict[str, Any]
+    assessment: dict[str, Any] | None
+    at: datetime
+
+
+class Saved(Enum):
+    SAVED = "saved"
+    REPEATED = "repeated"  # this event was handled before
+    IGNORED = "ignored"  # the claim was decided already, or by a person
+
+
+class Store(Protocol):
+    """database.Database; the tests use one in memory."""
+
+    async def save(
+        self, event: Event, claim_id: UUID, apply: Callable[[ClaimStatus | None], Change | None]
+    ) -> tuple[Saved, ClaimStatus | None]:
+        """One transaction: remember the event, lock the claim, ask `apply` with its status (None: no such claim),
+        then save the change and a history entry. If `apply` raises, nothing is kept.
+        Returns what happened and the claim's status after it."""
+        ...
+
+
+class Results:
+    def __init__(self, store: Store) -> None:
+        self._store = store
+
+    async def handle(self, event: Event) -> None:
+        """For eventkit's consumer. Repeated events and repeated attempts are harmless."""
+        outcome, assessment = read(event)
+        with log_fields(claim_id=str(outcome.claim_id), event_id=str(event.event_id)):
+            saved, status = await self._store.save(
+                event, outcome.claim_id, lambda status: _change(outcome, assessment, status)
+            )
+            match saved:
+                case Saved.SAVED:
+                    log.info("outcome_saved", extra={"outcome": str(outcome.outcome)})
+                case Saved.REPEATED:
+                    log.info("event_already_processed")
+                case Saved.IGNORED:
+                    log.warning("outcome_ignored", extra={"status": str(status)})
+                case _:
+                    assert_never(saved)
+
+
+def _change(outcome: Adjudicated, assessment: dict[str, Any] | None, status: ClaimStatus | None) -> Change | None:
+    match on_outcome(status):
+        case OnOutcome.FAULT:
+            # Only a fault can send an outcome for a claim nobody submitted.
+            raise PermanentError("Unknown claim" if status is None else f"Claim is {status}")
+        case OnOutcome.IGNORE:
+            return None
+        case OnOutcome.SAVE:
+            decided_at = outcome.decided_at.astimezone(UTC)
+            decision = {
+                "approved_amount_cents": outcome.approved_amount_cents,
+                "reason_codes": [str(code) for code in outcome.reason_codes],
+                "summary": outcome.summary,
+                "decided_by": "SYSTEM",
+                "decided_at": decided_at.isoformat(),
+                "adjudication_id": str(outcome.adjudication_id),
+            }
+            return Change(ClaimStatus(outcome.outcome), decision, assessment, decided_at)
 
 
 def _problems(error: ValidationError) -> str:

@@ -1,16 +1,19 @@
 """The form of claim.adjudicated.v1: what the JSON schema refuses is a dead event, what it allows is read."""
 
 import json
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 import pytest
 from eventkit.events import Event, PermanentError
+from eventkit.logs import setup_logging
 from jsonschema import Draft202012Validator
 
-from claims_api.results import read
-from claims_api.rules import Outcome, ReasonCode
+from claims_api.results import Change, Results, Saved, read
+from claims_api.rules import ClaimStatus, Outcome, ReasonCode
 
 SCHEMA = json.loads(
     (Path(__file__).resolve().parents[3] / "shared/contracts/events/claim.adjudicated.v1.schema.json").read_text(
@@ -159,3 +162,139 @@ def test_an_ai_report_that_cannot_be_stored_is_dead(value: str) -> None:
     body = data(assessment=assessment(notes=value, extra={value: 1}))
     with pytest.raises(PermanentError, match="cannot be stored"):
         read(Event.model_validate({**event(data()).payload(), "data": body}))
+
+
+class MemoryStore:
+    """Database.save in memory: the changes of one call are kept only when every step succeeded."""
+
+    def __init__(self, status: ClaimStatus | None, fail_at_history: bool = False) -> None:
+        self.status, self.fail_at_history = status, fail_at_history
+        self.decision: dict[str, Any] | None = None
+        self.assessment: dict[str, Any] | None = None
+        self.history: list[tuple[ClaimStatus, str, datetime]] = []
+        self.processed: set[UUID] = set()
+        self.claim_ids: list[UUID] = []
+
+    async def save(
+        self, event: Event, claim_id: UUID, apply: Callable[[ClaimStatus | None], Change | None]
+    ) -> tuple[Saved, ClaimStatus | None]:
+        self.claim_ids.append(claim_id)
+        if event.event_id in self.processed:
+            return Saved.REPEATED, None
+        change = apply(self.status)
+        if change is None:
+            self.processed.add(event.event_id)
+            return Saved.IGNORED, self.status
+        history = [*self.history, (change.status, "system", change.at)]
+        if self.fail_at_history:
+            raise RuntimeError("the database went away")
+        self.status, self.decision, self.assessment, self.history = (
+            change.status,
+            change.decision,
+            change.assessment,
+            history,
+        )
+        self.processed.add(event.event_id)
+        return Saved.SAVED, change.status
+
+
+def logged(out: str) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in out.splitlines()]
+
+
+@pytest.mark.parametrize("outcome", ["APPROVED", "REJECTED", "NEEDS_REVIEW"])
+async def test_a_submitted_claim_gets_its_outcome(outcome: str) -> None:
+    store = MemoryStore(ClaimStatus.SUBMITTED)
+    report = assessment(extra={"kept": True})
+    await Results(store).handle(event(data(outcome=outcome, assessment=report)))
+    assert store.claim_ids == [CLAIM_ID]
+    assert store.status is ClaimStatus(outcome)
+    assert store.decision == {
+        "approved_amount_cents": 18000,
+        "reason_codes": ["ALL_CHECKS_PASSED"],
+        "summary": "Your claim is approved.",
+        "decided_by": "SYSTEM",
+        "decided_at": "2026-12-21T10:15:00+00:00",
+        "adjudication_id": "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",
+    }
+    assert store.assessment == report
+    assert store.history == [(ClaimStatus(outcome), "system", datetime(2026, 12, 21, 10, 15, tzinfo=UTC))]
+
+
+async def test_every_reason_code_is_kept_and_no_ai_report_is_none() -> None:
+    store = MemoryStore(ClaimStatus.SUBMITTED)
+    codes = ["SUSPICIOUS_CONTENT", "LOW_CONFIDENCE"]
+    await Results(store).handle(event(data(outcome="NEEDS_REVIEW", reason_codes=codes, assessment=None)))
+    assert store.decision is not None
+    assert store.decision["reason_codes"] == codes
+    assert store.assessment is None
+
+
+async def test_the_same_event_twice_changes_nothing(capsys: pytest.CaptureFixture[str]) -> None:
+    setup_logging("claims-worker")
+    store, same = MemoryStore(ClaimStatus.SUBMITTED), event(data())
+    await Results(store).handle(same)
+    await Results(store).handle(same)
+    assert len(store.history) == 1
+    assert [line["message"] for line in logged(capsys.readouterr().out)] == ["outcome_saved", "event_already_processed"]
+
+
+@pytest.mark.parametrize("status", [ClaimStatus.NEEDS_REVIEW, ClaimStatus.APPROVED, ClaimStatus.REJECTED])
+async def test_a_decided_claim_is_never_overwritten(status: ClaimStatus, capsys: pytest.CaptureFixture[str]) -> None:
+    setup_logging("claims-worker")
+    store = MemoryStore(status)
+    await Results(store).handle(event(data(outcome="REJECTED", approved_amount_cents=0)))
+    assert (store.status, store.decision, store.history) == (status, None, [])
+    [line] = logged(capsys.readouterr().out)
+    assert line["severity"] == "WARNING"
+    assert line["message"] == "outcome_ignored"
+    assert (line["claim_id"], line["event_id"], line["status"]) == (
+        str(CLAIM_ID),
+        "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+        str(status),
+    )
+
+
+@pytest.mark.parametrize("status", [None, ClaimStatus.DRAFT])
+async def test_an_unknown_claim_or_a_draft_is_a_fault(status: ClaimStatus | None) -> None:
+    store = MemoryStore(status)
+    with pytest.raises(PermanentError):
+        await Results(store).handle(event(data()))
+    assert (store.status, store.decision, store.history, store.processed) == (status, None, [], set())
+
+
+async def test_nothing_is_saved_when_a_step_fails() -> None:
+    store = MemoryStore(ClaimStatus.SUBMITTED, fail_at_history=True)
+    with pytest.raises(RuntimeError):
+        await Results(store).handle(event(data()))
+    assert (store.status, store.decision, store.assessment, store.history, store.processed) == (
+        ClaimStatus.SUBMITTED,
+        None,
+        None,
+        [],
+        set(),
+    )
+
+
+async def test_a_wrong_event_reaches_no_claim() -> None:
+    store = MemoryStore(ClaimStatus.SUBMITTED)
+    with pytest.raises(PermanentError):
+        await Results(store).handle(event(data(reason_codes=[])))
+    assert store.claim_ids == []
+
+
+async def test_the_log_holds_ids_and_outcome_only(capsys: pytest.CaptureFixture[str]) -> None:
+    setup_logging("claims-worker")
+    body = data(
+        approved_amount_cents=987654,
+        summary=f"Summary {MARKER}",
+        assessment=assessment(notes=f"Note {MARKER}", provider_name=f"Clinic {MARKER}"),
+        claimant_id=f"claimant-{MARKER}",
+    )
+    await Results(MemoryStore(ClaimStatus.SUBMITTED)).handle(event(body))
+    out = capsys.readouterr().out
+    [line] = logged(out)
+    assert line["message"] == "outcome_saved"
+    assert (line["claim_id"], line["outcome"]) == (str(CLAIM_ID), "APPROVED")
+    assert MARKER not in out
+    assert "987654" not in out

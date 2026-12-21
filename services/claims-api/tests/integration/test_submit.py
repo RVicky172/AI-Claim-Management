@@ -12,11 +12,10 @@ from uuid import uuid4
 import pytest
 from eventkit.logs import setup_logging
 from jsonschema import Draft202012Validator
-from sqlalchemy import text
 
 from claims_api import claims, database
 
-from .conftest import BUCKET, SERVICE, Api, Storage, log_lines, send_file
+from .conftest import BUCKET, SERVICE, SET_STATUS, Api, Storage, log_lines, send_file
 
 THREE = [
     {"filename": "private-a.pdf", "content_type": "application/pdf", "size_bytes": 100},
@@ -92,7 +91,7 @@ async def test_ten_clicks_submit_once(api: Api) -> None:
 async def test_decided_claim_stays_as_it_is(api: Api, storage: Storage, status: str) -> None:
     claim_id = (await api.create("claimant")).json()["claim"]["claim_id"]  # no files: storage must not matter
     async with api.app.state.engine.begin() as connection:
-        await connection.execute(text("UPDATE claims SET status = :status"), {"status": status})
+        await connection.execute(SET_STATUS, {"status": status, "id": None})
     answer = await api.submit("claimant", claim_id)
     assert (answer.status_code, answer.json()["status"]) == (202, status)
     assert [await api.count(t) for t in ("outbox", "claim_history")] == [0, 1]

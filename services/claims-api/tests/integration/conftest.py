@@ -33,6 +33,18 @@ from testcontainers.core.container import DockerContainer
 from claims_api.main import create_app
 from claims_api.settings import Settings
 
+# Sets a status directly, with a decision exactly when the status needs one (ck_claims_decision). No id: every claim.
+SET_STATUS = text(
+    """
+    UPDATE claims SET status = CAST(:status AS text),
+        decision = CASE WHEN CAST(:status AS text) IN ('DRAFT', 'SUBMITTED') THEN NULL ELSE jsonb_build_object(
+            'approved_amount_cents', 0, 'reason_codes', jsonb_build_array('DETAILS_MISMATCH'),
+            'summary', 'A person will check your claim.', 'decided_by', 'SYSTEM',
+            'decided_at', '2026-12-21T10:15:00+00:00', 'adjudication_id', '9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d') END
+    WHERE CAST(:id AS uuid) IS NULL OR id = CAST(:id AS uuid)
+    """
+)
+
 SERVICE = Path(__file__).resolve().parents[2]
 CONTRACT = yaml.safe_load((SERVICE.parents[1] / "shared/contracts/openapi/claims-api.v1.yaml").read_text("utf-8"))
 PROJECT = "demo-claims"

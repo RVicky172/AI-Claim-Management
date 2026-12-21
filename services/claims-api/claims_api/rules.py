@@ -13,6 +13,7 @@ DOCUMENTS_MAX = 3
 FILENAME_MAX = 120
 FILE_BYTES_MAX = 5 * 1024 * 1024
 TOTAL_BYTES_MAX = 10 * 1024 * 1024
+STUCK_LIST_MAX = 100  # claims named by one stuck-claim check; the rest are only counted
 
 FIRST_TIME_ZONE = timezone(timedelta(hours=14))  # where every day begins
 

@@ -4,7 +4,7 @@ import hashlib
 import re
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import UTC, date, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
 from eventkit.events import Event
@@ -91,6 +91,29 @@ class HistoryEntry(BaseModel):
 _left_out_if_empty: Any = Field(exclude_if=lambda value: value is None)
 
 
+class Decision(BaseModel):
+    """The outcome as the claimant sees it. The AI report has no place here, or anywhere a claimant can reach."""
+
+    approved_amount_cents: int
+    reason_codes: list[str]
+    summary: str
+    decided_by: Literal["SYSTEM", "ADJUDICATOR"]
+    decided_at: datetime
+
+
+def decision_for_claimant(stored: dict[str, Any] | None) -> Decision | None:
+    """From claims.decision, which keeps every reason code: the claimant never sees the suspicion."""
+    if stored is None:
+        return None
+    return Decision(
+        approved_amount_cents=stored["approved_amount_cents"],
+        reason_codes=rules.for_claimant(stored["reason_codes"]),
+        summary=stored["summary"],
+        decided_by=stored["decided_by"],
+        decided_at=stored["decided_at"],
+    )
+
+
 class Claim(BaseModel):
     """What the claimant sees."""
 
@@ -104,6 +127,7 @@ class Claim(BaseModel):
     description: str | None = _left_out_if_empty
     created_at: datetime
     submitted_at: datetime | None = _left_out_if_empty
+    decision: Decision | None = _left_out_if_empty
     documents: list[Document]
     history: list[HistoryEntry]
 
@@ -281,6 +305,7 @@ async def _complete(connection: AsyncConnection, rows: list[Row[Any]]) -> list[C
             description=row.description,
             created_at=row.created_at,
             submitted_at=row.submitted_at,
+            decision=decision_for_claimant(row.decision),
             documents=[
                 Document(document_id=f.id, filename=f.filename, content_type=f.content_type, size_bytes=f.size_bytes)
                 for f in files[row.id]

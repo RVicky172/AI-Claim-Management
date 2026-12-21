@@ -6,13 +6,13 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import event, text
+from sqlalchemy import event
 
 from claims_api import claims
 from claims_api.auth import Caller, Role
 from claims_api.claims import NewClaim
 
-from .conftest import BODY, Api
+from .conftest import BODY, SET_STATUS, Api
 
 START = datetime(2026, 12, 1, 8, tzinfo=UTC)
 
@@ -45,8 +45,7 @@ async def test_own_claims_in_every_status_as_when_read_alone(api: Api) -> None:
     await save(api, "claimant2", 2)
     async with api.app.state.engine.begin() as connection:
         for claim_id, status in zip(mine, ["DRAFT", "SUBMITTED", "NEEDS_REVIEW", "APPROVED", "REJECTED"], strict=True):
-            change = text("UPDATE claims SET status = :status WHERE id = CAST(:id AS uuid)")
-            await connection.execute(change, {"status": status, "id": claim_id})
+            await connection.execute(SET_STATUS, {"status": status, "id": claim_id})
     items = (await api.list_claims("claimant")).json()["items"]
     assert [c["claim_id"] for c in items] == mine
     assert len({c["status"] for c in items}) == 5

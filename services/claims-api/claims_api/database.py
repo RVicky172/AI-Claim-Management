@@ -1,10 +1,12 @@
 """Tables and queries. After changing a table: alembic revision --autogenerate -m "what changed" """
 
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from eventkit.events import Event
+from eventkit.handling import first_time
 from eventkit.tables import add_tables
 from sqlalchemy import (
     BigInteger,
@@ -24,6 +26,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     and_,
+    func,
     or_,
     select,
     text,
@@ -33,7 +36,9 @@ from sqlalchemy import insert as plain_insert
 from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
+from claims_api.results import GROUP, Change, Saved
 from claims_api.rules import ClaimStatus, ClaimType, object_name
+from claims_api.stuck import Stuck
 
 metadata = MetaData(
     naming_convention={
@@ -218,3 +223,50 @@ async def find_document(
         .where(or_(claims.c.claimant_id == user_id, may_review))
     )
     return (await connection.execute(query)).first()
+
+
+class Database:
+    """The Store of results.py."""
+
+    def __init__(self, engine: AsyncEngine) -> None:
+        self._engine = engine
+
+    async def save(
+        self, event: Event, claim_id: UUID, apply: Callable[[ClaimStatus | None], Change | None]
+    ) -> tuple[Saved, ClaimStatus | None]:
+        async with self._engine.begin() as connection:
+            if not await first_time(connection, GROUP, event):
+                return Saved.REPEATED, None
+            # The lock keeps a person's review (023) and a crossing event from changing the claim meanwhile.
+            found = (
+                await connection.execute(select(claims.c.status).where(claims.c.id == claim_id).with_for_update())
+            ).scalar_one_or_none()
+            status = None if found is None else ClaimStatus(found)
+            change = apply(status)  # an exception rolls everything back, the processed event included
+            if change is None:
+                return Saved.IGNORED, status
+            updated = await connection.execute(
+                update(claims)
+                .where(claims.c.id == claim_id, claims.c.status == ClaimStatus.SUBMITTED)
+                .values(status=change.status, decision=change.decision, assessment=change.assessment)
+                .returning(claims.c.id)
+            )
+            if updated.first() is None:
+                raise RuntimeError("The claim changed while it was locked")
+            await add_history(connection, claim_id, change.status, "system", change.at)
+            return Saved.SAVED, change.status
+
+    async def find_stuck(self, before: datetime, limit: int) -> tuple[list[Stuck], int]:
+        """The oldest claims SUBMITTED before this time, and how many there are in all. Uses ix_claims_waiting.
+
+        The window count is computed before LIMIT, so one query gives both.
+        """
+        query = (
+            select(claims.c.id, claims.c.submitted_at, func.count().over().label("total"))
+            .where(claims.c.status == ClaimStatus.SUBMITTED, claims.c.submitted_at < before)
+            .order_by(claims.c.submitted_at)
+            .limit(limit)
+        )
+        async with self._engine.connect() as connection:  # held for this one query only
+            rows = (await connection.execute(query)).all()
+        return [Stuck(row.id, row.submitted_at) for row in rows], rows[0].total if rows else 0
