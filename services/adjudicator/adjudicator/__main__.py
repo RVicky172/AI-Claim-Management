@@ -14,6 +14,7 @@ from eventkit.settings import Settings as KafkaSettings
 from adjudicator.adjudication import Adjudication
 from adjudicator.agent import Agent, google_token
 from adjudicator.database import Database, create_engine
+from adjudicator.feedback import Feedback
 from adjudicator.service import run
 from adjudicator.settings import Settings
 
@@ -31,8 +32,9 @@ async def main() -> None:
     engine = create_engine(settings.database_url)
     async with httpx.AsyncClient(follow_redirects=False) as client:
         agent = Agent(client, settings.agent_url, token)
-        handler = Adjudication(Database(engine), agent, settings.limits).handle
-        await run(stop, engine, kafka, handler, ready_file)
+        database = Database(engine)
+        handler = Adjudication(database, agent, settings.limits).handle
+        await run(stop, engine, kafka, handler, Feedback(database).handle, ready_file)
 
 
 if __name__ == "__main__":

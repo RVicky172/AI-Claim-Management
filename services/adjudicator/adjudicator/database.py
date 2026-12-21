@@ -4,14 +4,32 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from eventkit.events import Event, PermanentError
+from eventkit.handling import first_time
 from eventkit.outbox import add_event
 from eventkit.tables import add_tables
-from sqlalchemy import BigInteger, CheckConstraint, Column, DateTime, MetaData, Table, Text, Uuid, func, select, update
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    MetaData,
+    Select,
+    Table,
+    Text,
+    Uuid,
+    func,
+    select,
+    update,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from adjudicator.adjudication import Conclude, Saved
-from adjudicator.messages import ADJUDICATED, Claim
+from adjudicator.feedback import GROUP as FEEDBACK_GROUP
+from adjudicator.feedback import Kept
+from adjudicator.messages import ADJUDICATED, Claim, Reviewed
 from adjudicator.rules import Decision, Outcome, Reason
 
 metadata = MetaData(
@@ -58,7 +76,39 @@ adjudications = Table(
         name="ck_adjudications_assessment",
     ),
 )
+# A person's feedback on the AI result of one claim (023). Only ever added; `adjudications` is never changed by it.
+assessment_feedback = Table(
+    "assessment_feedback",
+    metadata,
+    Column("review_id", Uuid, primary_key=True),
+    Column("claim_id", Uuid, ForeignKey("adjudications.claim_id"), nullable=False, unique=True),
+    Column("adjudicator_id", Text, nullable=False),
+    Column("previous_outcome", Text, nullable=False),
+    Column("outcome", Text, nullable=False),
+    Column("verdict", Text),  # null: there was no AI result to judge
+    Column("corrections", JSONB(none_as_null=True)),
+    Column("comment", Text),
+    Column("reviewed_at", _Time, nullable=False),
+    Column("received_at", _Time, nullable=False, server_default=func.now()),
+    CheckConstraint("verdict IN ('CORRECT', 'PARTLY_CORRECT', 'INCORRECT')", name="ck_assessment_feedback_verdict"),
+    CheckConstraint("(verdict IS NULL) = (corrections IS NULL)", name="ck_assessment_feedback_judged"),
+)
 add_tables(metadata)
+
+
+def accuracy() -> Select[Any, Any, Any, int]:
+    """docs/04-lld.md 4.12: how often the AI was judged right, per model and prompt version."""
+    return (
+        select(
+            adjudications.c.model,
+            adjudications.c.prompt_version,
+            assessment_feedback.c.verdict,
+            func.count().label("reviews"),
+        )
+        .join_from(adjudications, assessment_feedback, adjudications.c.claim_id == assessment_feedback.c.claim_id)
+        .where(assessment_feedback.c.verdict.is_not(None))
+        .group_by(adjudications.c.model, adjudications.c.prompt_version, assessment_feedback.c.verdict)
+    )
 
 
 def create_engine(url: str) -> AsyncEngine:
@@ -131,3 +181,33 @@ class Database:
             )
             await add_event(connection, ADJUDICATED, str(claim.claim_id), event)
         return decision
+
+    async def keep(self, event: Event, reviewed: Reviewed) -> Kept:
+        """The Store of feedback.py."""
+        feedback = reviewed.feedback()
+        async with self._engine.begin() as connection:
+            if not await first_time(connection, FEEDBACK_GROUP, event):
+                return Kept.REPEATED
+            found = (
+                await connection.execute(
+                    select(adjudications.c.id).where(adjudications.c.claim_id == reviewed.claim_id)
+                )
+            ).scalar_one_or_none()
+            if found is None:  # only possible after a fault; the event can be replayed once it is fixed
+                raise PermanentError("No adjudication for this claim")
+            await connection.execute(
+                insert(assessment_feedback)
+                .values(
+                    review_id=reviewed.review_id,
+                    claim_id=reviewed.claim_id,
+                    adjudicator_id=reviewed.adjudicator_id,
+                    previous_outcome=reviewed.previous_outcome,
+                    outcome=reviewed.outcome,
+                    verdict=None if feedback is None else feedback["verdict"],
+                    corrections=None if feedback is None else feedback["corrections"],
+                    comment=None if feedback is None else feedback.get("comment"),
+                    reviewed_at=reviewed.reviewed_at,
+                )
+                .on_conflict_do_nothing(index_elements=["claim_id"])
+            )
+        return Kept.SAVED

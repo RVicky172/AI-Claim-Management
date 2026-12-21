@@ -7,9 +7,9 @@ from uuid import uuid4
 import pytest
 from eventkit.events import PermanentError
 
-from adjudicator.messages import Claim, InvalidFacts, adjudicated, parse_facts
+from adjudicator.messages import Claim, InvalidFacts, Reviewed, adjudicated, parse_facts
 from adjudicator.rules import Limits, Outcome, Reason, decide, text_for
-from tests.conftest import CLAIM, FACTS, SUBMITTED, agent_schema, claim, event_schema, facts
+from tests.conftest import CLAIM, CONTRACTS, FACTS, SUBMITTED, agent_schema, claim, event_schema, facts
 
 SUBMITTED_SCHEMA, ADJUDICATED_SCHEMA = event_schema("claim.submitted.v1"), event_schema("claim.adjudicated.v1")
 FACTS_SCHEMA = agent_schema("components", "schemas", "Assessment")
@@ -150,3 +150,97 @@ def test_the_event_fits_the_contract_for_every_reason() -> None:
         assert data["decided_at"] == "2026-12-20T10:16:00Z"
         reasons.add(decision.reason)
     assert reasons == set(Reason)
+
+
+# 023: claim.reviewed.v1, the feedback of a person on the AI
+
+REVIEWED_SCHEMA = event_schema("claim.reviewed.v1")
+REVIEWED_EVENT = json.loads((CONTRACTS / "events/examples/claim.reviewed.v1.json").read_text("utf-8"))
+REVIEW = REVIEWED_EVENT["data"]
+FEEDBACK = REVIEW["ai_feedback"]
+
+
+def fix(field: str, value: Any) -> dict[str, Any]:
+    return {"field": field, "correct_value": value}
+
+
+GOOD_REVIEWS = [
+    REVIEW,
+    changed(REVIEW, ai_feedback=None),
+    changed(REVIEW, outcome="REJECTED", approved_amount_cents=0),
+    changed(REVIEW, previous_outcome="APPROVED"),
+    changed(REVIEW, ai_feedback={"verdict": "CORRECT", "corrections": []}),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, verdict="INCORRECT", comment=...)),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, comment="x" * 500)),
+    *(
+        changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[fix(field, value)]))
+        for field, value in [
+            ("has_valid_invoice", False),
+            ("provider_name", "Sample Medical Clinic"),
+            ("provider_name", None),
+            ("invoice_total_cents", 18000),
+            ("currency", "USD"),
+            ("suspicious_content", True),
+        ]
+    ),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[fix("currency", "USD")] * 10)),
+    {**REVIEW, "later_field": 1, "ai_feedback": {**FEEDBACK, "later_field": 1}},
+]
+WRONG_REVIEWS = [
+    *(changed(REVIEW, **{field: ...}) for field in REVIEW),
+    changed(REVIEW, claim_id="7"),
+    changed(REVIEW, review_id="7"),
+    changed(REVIEW, adjudicator_id="x" * 129),
+    changed(REVIEW, previous_outcome="SUBMITTED"),
+    changed(REVIEW, outcome="NEEDS_REVIEW"),
+    changed(REVIEW, approved_amount_cents=-1),
+    changed(REVIEW, approved_amount_cents="18000"),
+    changed(REVIEW, approved_amount_cents=True),
+    changed(REVIEW, reviewed_at="2026-12-20T11:02:00"),
+    changed(REVIEW, ai_feedback="CORRECT"),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, verdict=...)),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=...)),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, verdict="MAYBE")),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, comment="x" * 501)),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[fix("currency", "USD")] * 11)),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[fix("model", "x")])),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[fix("currency", 1.5)])),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[fix("currency", ["USD"])])),
+    changed(REVIEW, ai_feedback=changed(FEEDBACK, corrections=[{"field": "currency"}])),
+]
+
+
+@pytest.mark.parametrize("data", GOOD_REVIEWS)
+def test_a_review_that_fits_the_contract_is_read(data: dict[str, Any]) -> None:
+    assert REVIEWED_SCHEMA.is_valid({**REVIEWED_EVENT, "data": data})
+    reviewed = Reviewed.of(data)
+    assert str(reviewed.claim_id) == data["claim_id"]
+
+
+@pytest.mark.parametrize("data", WRONG_REVIEWS)
+def test_a_review_that_breaks_the_contract_is_refused(data: dict[str, Any]) -> None:
+    assert not REVIEWED_SCHEMA.is_valid({**REVIEWED_EVENT, "data": data})
+    with pytest.raises(PermanentError):
+        Reviewed.of(data)
+
+
+def test_a_review_with_texts_postgresql_cannot_store_is_refused() -> None:
+    with pytest.raises(PermanentError):
+        Reviewed.of(changed(REVIEW, ai_feedback=changed(FEEDBACK, comment="a\x00b")))
+
+
+def test_review_errors_name_the_field_but_not_the_value() -> None:
+    with pytest.raises(PermanentError) as caught:
+        Reviewed.of(changed(REVIEW, adjudicator_id="Secret" * 30, ai_feedback=changed(FEEDBACK, comment="Secret" * 90)))
+    assert "adjudicator_id" in str(caught.value) and "ai_feedback.comment" in str(caught.value)
+    assert "secret" not in str(caught.value).lower()
+
+
+def test_the_feedback_is_kept_as_sent() -> None:
+    assert Reviewed.of(REVIEW).feedback() == FEEDBACK
+    assert Reviewed.of(changed(REVIEW, ai_feedback=None)).feedback() is None
+
+
+def test_a_correction_to_nothing_keeps_its_null() -> None:
+    feedback = {"verdict": "PARTLY_CORRECT", "corrections": [fix("provider_name", None)]}
+    assert Reviewed.of(changed(REVIEW, ai_feedback=feedback)).feedback() == feedback

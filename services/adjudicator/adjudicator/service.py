@@ -1,4 +1,4 @@
-"""The running service: the consumer decides claims, the relay sends the events it saved."""
+"""The running service: one consumer decides claims, one keeps a person's feedback on the AI, the relay sends events."""
 
 import asyncio
 import logging
@@ -10,7 +10,8 @@ from eventkit.outbox import OutboxRelay
 from eventkit.settings import Settings
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from adjudicator.messages import SUBMITTED
+from adjudicator.feedback import GROUP as FEEDBACK_GROUP
+from adjudicator.messages import REVIEWED, SUBMITTED
 
 GROUP = "adjudicator"
 DEAD_LETTER = "claims.dead-letter.v1"
@@ -18,16 +19,20 @@ DEAD_LETTER = "claims.dead-letter.v1"
 log = logging.getLogger(__name__)
 
 
-async def run(stop: asyncio.Event, engine: AsyncEngine, kafka: Settings, handler: Handler, ready_file: Path) -> None:
+async def run(
+    stop: asyncio.Event, engine: AsyncEngine, kafka: Settings, handler: Handler, feedback: Handler, ready_file: Path
+) -> None:
     """`ready_file` exists only while the service runs; the container health check looks for it.
 
-    If one part fails, both stop and the program ends, so that it is started again.
+    If one part fails, all stop and the program ends, so that it is started again. The parts share the pool of 2
+    connections (LLD 4.4); each holds one for a short transaction only.
     """
     try:
         await asyncio.to_thread(ready_file.touch)  # before the parts start, or a quick failure could leave it behind
         log.info("ready")
         async with asyncio.TaskGroup() as tasks:
             tasks.create_task(EventConsumer(engine, kafka, GROUP, [SUBMITTED], handler, DEAD_LETTER).run(stop))
+            tasks.create_task(EventConsumer(engine, kafka, FEEDBACK_GROUP, [REVIEWED], feedback, DEAD_LETTER).run(stop))
             tasks.create_task(OutboxRelay(engine, kafka).run(stop))
     finally:
         await asyncio.to_thread(ready_file.unlink, missing_ok=True)

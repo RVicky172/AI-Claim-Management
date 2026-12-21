@@ -108,21 +108,45 @@ The web group (T040 to T046) needs T010, and needs claims-api running only for t
 
 ## adjudicator (`services/adjudicator/`)
 
-- [ ] **T030** `[P]` — Form of `claim.reviewed.v1`: `Reviewed`, strict, extra fields ignored, errors with field names
+- [x] **T030** `[P]` — Form of `claim.reviewed.v1`: `Reviewed`, strict, extra fields ignored, errors with field names
       only · files: `adjudicator/messages.py` · test: `tests/test_messages.py`: valid events (with and without feedback,
       each verdict, each field) and wrong ones, each also judged by the JSON schema, which must agree; a marker value never
       in an error text
-- [ ] **T031** — Table `assessment_feedback`, `Database.keep` in one transaction, `accuracy()` query, migration 0002 ·
+      **Result (2026-12-21):** `Reviewed`, `AiFeedback`, `Correction` (strict, extra fields ignored, errors with
+      field names only, texts PostgreSQL cannot store refused); `REVIEWED` topic name; `feedback()` gives the
+      feedback as sent. 47 tests: 16 valid and 31 wrong events, each also judged by the JSON schema, which agrees
+      every time. Found here: `model_dump(exclude_none=True)` also dropped `correct_value: null` inside
+      corrections; the same code in claims-api (T025) would have answered 500. Fixed in both, with a test in each
+      (learnings). Full gate green, 3.8 s.
+- [x] **T031** — Table `assessment_feedback`, `Database.keep` in one transaction, `accuracy()` query, migration 0002 ·
       files: `adjudicator/database.py`, `migrations/versions/0002_feedback.py` · test: `tests/test_database.py` (new):
       DDL and migration agree; statement order (`processed_events`, look-up, insert `ON CONFLICT DO NOTHING`); no
       statement touches `adjudications` except the look-up; `accuracy()` compiles to the LLD 4.12 join and grouping
-- [ ] **T032** — Handler `Feedback.handle`: check, keep, unknown claim → `PermanentError`, repeat → nothing, log
+      **Result (2026-12-21):** Table `assessment_feedback` (primary key `review_id`, unique `claim_id` with a
+      foreign key to `adjudications.claim_id`, checks on verdict and "verdict and corrections together"),
+      `Database.keep` (`first_time` for group `ai-feedback`, look-up, INSERT `ON CONFLICT (claim_id) DO NOTHING`),
+      `accuracy()` (the 4.12 join, judged reviews only), migration 0002 by hand. `Kept` and `Store` live in the
+      new `feedback.py`. 7 tests with a small recording engine of its own (services share no code);
+      `postgresql.dialect()` is an untyped call for this service's stricter mypy, so it is made once with one
+      ignore. Dropping the unknown-claim check was caught. adjudicator green, 3.1 s.
+- [x] **T032** — Handler `Feedback.handle`: check, keep, unknown claim → `PermanentError`, repeat → nothing, log
       `feedback_saved` with the verdict only · files: `adjudicator/feedback.py` · test: `tests/test_feedback.py` with a
       fake store: saved, repeated, unknown claim, wrong form, no feedback; log lines have no comment, values or IDs other
       than claim, review and event
-- [ ] **T033** — Second consumer `ai-feedback` on `claim.reviewed.v1` in `service.py`; README · files:
+      **Result (2026-12-21):** `feedback.py`: `Feedback.handle` checks the event type and form, keeps through the
+      store, logs `feedback_saved` with `verdict` only (claim and review ID as log fields) or
+      `event_already_processed`. Written with T031; 5 tests in `test_feedback.py` with a store in memory passed at
+      once. Caught when broken: the feedback added to the log line (1 test), repeats not noticed (3). adjudicator
+      green, 2.4 s.
+- [x] **T033** — Second consumer `ai-feedback` on `claim.reviewed.v1` in `service.py`; README · files:
       `adjudicator/service.py`, `adjudicator/__main__.py`, `README.md` · test: `tests/test_service.py`: both consumers and
       the relay start, with the right groups, topics and dead-letter topic; one failing stops all
+      **Result (2026-12-21):** `service.run` takes a second handler and starts `EventConsumer` with group `ai-
+      feedback` on `claim.reviewed.v1` (same dead-letter topic) beside the first consumer and the relay; all three
+      share the pool of 2. `__main__` gives it `Feedback(Database(engine)).handle`. `test_service.py`: both
+      consumers with their groups, topics, handlers and dead-letter topic, one relay, ready only while running; a
+      failing part still ends all (3 tests failed before the change). README: consumers, modules, accuracy query.
+      Full gate green.
 
 ## web (`services/web/src/`)
 

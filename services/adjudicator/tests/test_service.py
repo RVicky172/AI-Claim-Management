@@ -19,6 +19,9 @@ KAFKA = Settings("127.0.0.1:1")
 async def nothing(_: Event) -> None: ...
 
 
+async def no_feedback(_: Event) -> None: ...
+
+
 class Part:
     """Stands in for EventConsumer and OutboxRelay."""
 
@@ -51,15 +54,19 @@ async def test_ready_only_while_running(parts: type[Part], capsys: pytest.Captur
     stop = asyncio.Event()
     async with asyncio.timeout(5):
         task = asyncio.create_task(
-            service.run(stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, parts.ready)
+            service.run(stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, no_feedback, parts.ready)
         )
         while not parts.ready.exists():  # noqa: ASYNC110 - the file is the real signal
             await asyncio.sleep(0)
         stop.set()
         await task
-    assert (parts.seen, parts.ready.exists()) == ([True, True], False)
-    consumer = dict(parts.made)["consumer"]
-    assert consumer[2:] == ("adjudicator", ["claim.submitted.v1"], nothing, "claims.dead-letter.v1")
+    assert (parts.seen, parts.ready.exists()) == ([True, True, True], False)
+    consumers = [arguments[2:] for name, arguments in parts.made if name == "consumer"]
+    assert consumers == [
+        ("adjudicator", ["claim.submitted.v1"], nothing, "claims.dead-letter.v1"),
+        ("ai-feedback", ["claim.reviewed.v1"], no_feedback, "claims.dead-letter.v1"),
+    ]
+    assert [name for name, _ in parts.made].count("relay") == 1
     lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert [line["message"] for line in lines] == ["ready", "stopped"]
 
@@ -69,7 +76,9 @@ async def test_ends_if_a_part_fails(parts: type[Part], broken: str) -> None:
     parts.broken = broken
     with pytest.raises(ExceptionGroup):
         async with asyncio.timeout(5):
-            await service.run(asyncio.Event(), create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, parts.ready)
+            await service.run(
+                asyncio.Event(), create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, no_feedback, parts.ready
+            )
     assert not parts.ready.exists()
 
 

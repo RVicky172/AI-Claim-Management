@@ -14,7 +14,7 @@ from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Fiel
 if TYPE_CHECKING:
     from adjudicator.rules import Decision
 
-SUBMITTED, ADJUDICATED = "claim.submitted.v1", "claim.adjudicated.v1"
+SUBMITTED, ADJUDICATED, REVIEWED = "claim.submitted.v1", "claim.adjudicated.v1", "claim.reviewed.v1"
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -123,6 +123,50 @@ def adjudicated(
             "assessment": facts,
         },
     )
+
+
+class Correction(_Form):
+    field: Literal[
+        "has_valid_invoice", "provider_name", "service_date", "invoice_total_cents", "currency", "suspicious_content"
+    ]
+    correct_value: str | int | bool | None
+
+
+class AiFeedback(_Form):
+    verdict: Literal["CORRECT", "PARTLY_CORRECT", "INCORRECT"]
+    corrections: list[Correction] = Field(max_length=10)
+    comment: str | None = Field(default=None, max_length=500)
+
+
+class Reviewed(_Form):
+    """The data of claim.reviewed.v1: a person's outcome and what they said about the AI."""
+
+    claim_id: UUID
+    review_id: UUID
+    adjudicator_id: str = Field(max_length=128)
+    previous_outcome: Literal["APPROVED", "REJECTED", "NEEDS_REVIEW"]
+    outcome: Literal["APPROVED", "REJECTED"]
+    approved_amount_cents: int = Field(ge=0)
+    ai_feedback: AiFeedback | None  # required, but may be null: there was no AI result to judge
+    reviewed_at: AwareDatetime
+
+    @classmethod
+    def of(cls, data: dict[str, Any]) -> Self:
+        if not all(_can_be_stored(value) for value in _values(data)):
+            raise PermanentError("data: a text PostgreSQL cannot store")
+        try:
+            return cls.model_validate_json(json.dumps(data))
+        except ValidationError as error:
+            raise PermanentError(_problems(error)) from None
+
+    def feedback(self) -> dict[str, Any] | None:
+        """As the person gave it; unknown fields left out."""
+        if self.ai_feedback is None:
+            return None
+        feedback = self.ai_feedback.model_dump(mode="json")
+        if feedback["comment"] is None:  # left out; a correction to null keeps its null
+            del feedback["comment"]
+        return feedback
 
 
 def _problems(error: ValidationError) -> str:

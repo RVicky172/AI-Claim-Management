@@ -1,13 +1,14 @@
 # adjudicator
 
-**Owner:** Adjudication team · **Status:** built in feature 021
+**Owner:** Adjudication team · **Status:** built in feature 021; feedback on the AI in 023
 
-Kafka consumer that decides claims. It applies rules to the claim and to the facts returned by the AI agent.
+Kafka consumer that decides claims. It applies rules to the claim and to the facts returned by the AI agent. A second
+consumer keeps what a person said about the AI result, beside that result, which never changes.
 
 | | |
 | --- | --- |
 | Provides | [claim.adjudicated.v1](../../shared/contracts/events/claim.adjudicated.v1.schema.json) |
-| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `adjudicator`; [ai-agent.v1.yaml](../../shared/contracts/openapi/ai-agent.v1.yaml) |
+| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `adjudicator`; [claim.reviewed.v1](../../shared/contracts/events/claim.reviewed.v1.schema.json), consumer group `ai-feedback`; [ai-agent.v1.yaml](../../shared/contracts/openapi/ai-agent.v1.yaml) |
 | Data | `adjudication` database |
 | Does not | Read documents, call Gemini, write to the claims database |
 
@@ -31,11 +32,14 @@ A wrong or missing value stops the service at start, naming the setting.
 | Module | Does |
 | --- | --- |
 | `rules.py` | The nine rules, limits and fixed texts for the claimant; no input or output |
-| `messages.py` | Checks the received event and the AI agent's answer; builds the event to send |
+| `messages.py` | Checks the received events and the AI agent's answer; builds the event to send |
 | `agent.py` | Asks the AI agent: three attempts, waits, 45 seconds each, token |
 | `adjudication.py` | One claim: open, ask, keep facts, decide |
-| `database.py` | Table `adjudications` and the three short transactions |
-| `service.py`, `__main__.py` | Start consumer and relay; stop cleanly |
+| `feedback.py` | One `claim.reviewed.v1`: check, keep beside the AI result |
+| `database.py` | Tables `adjudications` and `assessment_feedback`, their short transactions, the accuracy query |
+| `service.py`, `__main__.py` | Start both consumers and the relay; stop cleanly |
+
+How often the AI was judged right, per model and prompt version: `database.accuracy()`, the query of LLD 4.12.
 
 Migrations: `alembic upgrade head` in the same image, run locally by `adjudication-migrate`.
 
