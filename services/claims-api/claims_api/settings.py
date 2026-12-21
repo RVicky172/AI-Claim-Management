@@ -43,3 +43,31 @@ class Settings:
             emulator or None,
             public_url or None,
         )
+
+
+@dataclass(frozen=True)
+class WorkerSettings:
+    """claims-worker: the database, and when a claim waiting for its outcome is reported as stuck."""
+
+    database_url: str
+    stuck_after_minutes: int = 15
+    stuck_check_minutes: int = 5
+
+    @classmethod
+    def from_env(cls, environment: Mapping[str, str] = os.environ) -> Self:
+        if not environment.get("DATABASE_URL"):
+            raise ValueError("Not set: DATABASE_URL")
+        return cls(
+            environment["DATABASE_URL"],
+            _minutes(environment, "STUCK_AFTER_MINUTES", cls.stuck_after_minutes),
+            _minutes(environment, "STUCK_CHECK_MINUTES", cls.stuck_check_minutes),
+        )
+
+
+def _minutes(environment: Mapping[str, str], name: str, default: int) -> int:
+    text = environment.get(name, "").strip()
+    if not text:
+        return default
+    if not (text.isascii() and text.isdigit()) or int(text) < 1:
+        raise ValueError(f"{name} must be a whole number of 1 or more")
+    return int(text)
