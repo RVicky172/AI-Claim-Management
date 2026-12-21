@@ -1,6 +1,6 @@
 # web
 
-**Owner:** Web team · **Status:** pages for claimants (014); outcomes follow in 022, adjudicators in 023, admins in 044
+**Owner:** Web team · **Status:** pages for claimants (014); outcomes (022), human review for adjudicators (023); admins follow in 044
 
 React app for submitting and following claims, and for adjudicators and admins.
 
@@ -19,6 +19,7 @@ React app for submitting and following claims, and for adjudicators and admins.
 | `src/App.tsx`, `router.tsx`, `parts.tsx`  | Frame, addresses, small shared parts                                                     |
 | `src/session.ts`, `api.ts`, `problems.ts` | Firebase, claims API, error codes in plain words                                         |
 | `src/features/claims/`                    | List, one claim, new claim; `check-claim.ts` holds the limits, `send-claim.ts` the steps |
+| `src/features/reviews/`                   | Staff list, review page, decision form; `compare.ts` sets the AI result beside the claim |
 | `nginx.conf.template`                     | Web server, security headers and `/config.json`                                          |
 
 ## Settings

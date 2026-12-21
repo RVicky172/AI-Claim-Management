@@ -30,6 +30,9 @@ applies the automatic rules.
 | List users, give roles and groups | No | No | Yes, **never to themselves** |
 | See and replay failed events | No | No | Yes |
 
+Staff views leave out a person's own claims completely: an adjudicator or admin who opens one there gets 404, as for a
+claim that does not exist. They follow their own claims as claimants.
+
 Why an admin cannot decide claims: whoever can hand out permissions should not also be able to approve money. This
 separation of duties means that a fraudulent payment needs two people.
 

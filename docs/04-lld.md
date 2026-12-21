@@ -27,9 +27,12 @@ Principles: nouns in paths, `/v1` prefix, JSON, RFC 9457 errors with a stable `c
 | `POST /v1/claims/{id}/upload-urls` | Owner | 200 fresh URLs | 409 not a draft |
 | `POST /v1/claims/{id}/submit` | Owner | 202 | 409 files missing, 422 file content wrong |
 | `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, adjudicator, admin | 200 five-minute URL | 404, 409 not submitted |
-| `GET /v1/reviews/claims` | Adjudicator (their groups), admin | 200 list | 403 |
+| `GET /v1/reviews/claims` | Adjudicator (their groups), admin | 200 list | 403, 422 wrong cursor or filter |
 | `GET /v1/reviews/claims/{id}` | Adjudicator (their groups), admin | 200 claim, AI result, review | 403, 404 |
-| `POST /v1/reviews/claims/{id}/decision` | Adjudicator (their groups) | 200 | 403 own claim, 409 already reviewed |
+| `POST /v1/reviews/claims/{id}/decision` | Adjudicator (their groups) | 200 | 403, 404, 409 not decided or already reviewed, 422 |
+
+**Staff views** never include the caller's own claims: such a claim is 404 there, as if it did not exist. Drafts and
+types outside the caller's groups are 404 too. The check is one SQL condition, `staff_may_see`, used by every staff query.
 
 **Lists** continue after the last claim shown (`next_cursor` holds its time and ID), so new claims do not move later pages.
 
@@ -80,7 +83,9 @@ One Cloud SQL PostgreSQL instance, two databases, two users with no access to ea
 - `outbox`: partial index on rows where `sent_at` is null.
 - `claims.assessment` (JSONB): copy of the AI result exactly as received, for adjudicators; null or an object. Claimants
   never receive it: their models have no field for it.
-- `claim_reviews`: one human review per claim, with the feedback on the AI.
+- `claim_reviews`: one human review per claim (unique `claim_id`): who, when, outcome before and after, amount, reason,
+  note and the feedback on the AI. Checks keep the outcome, amount and verdict valid. Never updated.
+- Index `ix_claims_review` on (`status`, `submitted_at`, `id`) for the staff list.
 - `processed_events`: remembers handled events, so a repeated one is skipped.
 
 **`adjudication` database**, owned by adjudicator
@@ -252,6 +257,11 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 | What is it for? | Share of correct AI results per model and prompt version, and new test cases for `services/ai-agent/evals`. Nothing is retrained automatically. |
 
 Feedback on an amount does not recalculate the rules. The person's outcome is final.
+
+The adjudicator service runs a second consumer, group `ai-feedback`, that saves each `claim.reviewed.v1` in
+`assessment_feedback` (primary key `review_id`, one row per claim, linked to `adjudications`). A repeated event is
+skipped; one for an unknown claim is dead. The note to the claimant is never in the event. `database.accuracy()` is
+the query below.
 
 ```sql
 SELECT a.model, a.prompt_version, f.verdict, count(*)

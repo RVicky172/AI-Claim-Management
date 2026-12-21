@@ -1,6 +1,6 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013), outcomes are saved and shown (022); next 023
+**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013), outcomes are saved and shown (022), staff review them (023)
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
 `claim.submitted.v1`, saves the outcome from `claim.adjudicated.v1` and reports claims that wait too long for it.
@@ -41,6 +41,13 @@ A wrong value stops claims-worker at start and names the setting.
 status, `claims.decision` (every reason code), `claims.assessment` (the AI report as received, for staff only) and a
 history entry by `system`. Only a `SUBMITTED` claim changes; a decided one is left as it is with a warning, and an
 unknown claim or a draft makes the event dead. The claimant's view leaves out `SUSPICIOUS_CONTENT`.
+
+## Human review
+
+`reviews.py` serves the staff endpoints: `listReviewClaims`, `getReviewClaim` (`review:read`) and `decideReviewClaim`
+(`review:decide`). Every staff query uses `staff_may_see`: submitted, in the caller's groups, never their own claim;
+anything else is 404. A decision locks the claim, saves one `claim_reviews` row, a history entry with the note and
+`claim.reviewed.v1` (without the note) in the outbox, all in one transaction. A second decision is 409.
 
 ## Change a table
 

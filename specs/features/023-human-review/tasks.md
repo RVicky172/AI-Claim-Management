@@ -219,23 +219,50 @@ The web group (T040 to T046) needs T010, and needs claims-api running only for t
 
 ## Integration
 
-- [ ] **T050** — Whole path once by hand (plan §9): `docker compose up --build --wait`, `alembic check` in both databases,
+- [x] **T050** — Whole path once by hand (plan §9): `docker compose up --build --wait`, `alembic check` in both databases,
       a scratchpad script walks docs/07 7.7 with the five local users and checks every status code, the claimant's view,
       the admin's 403, one `assessment_feedback` row and an unchanged `adjudications` row; the staff pages clicked through
       once in a browser; logs of claims-api, claims-worker and adjudicator searched for the note, comment and values ·
       test: manual, numbers in the Result
-- [ ] **T051** — Add 023's slow tests to the 045 list in `specs/roadmap.md`: two decisions at once and all-or-nothing in
+      **Result (2026-12-21):** System rebuilt with `docker compose up --build --wait`; `alembic current` is 0003
+      (claims) and 0002 (adjudication), `alembic check` finds no difference in either. A scratchpad script walked
+      docs/07 7.7 through claims-api with the five local users: 28 of 28 checks passed. Sample 05 was in review
+      after 2.3 s; claimant2 got 404; the dental adjudicator got 404 on the claim and its document and saw no
+      medical claim; the adjudicator saw it in the list with the AI result and its code, got 422 at the amount for
+      $2,500.01, then approved $2,400.00 with one correction, and got 409 `ALREADY_REVIEWED` the second time. The
+      claimant saw APPROVED, $2,400.00, no codes, the fixed text and "by STAFF", with no AI report, note, comment
+      or reviewer ID anywhere in the answer. The admin saw `local-adjudicator` as reviewer, `may_decide` false,
+      and got 403 on deciding. AC-5: the adjudicator's own claim (sample 01) gave 404 on the staff page and the
+      decision, stayed readable as theirs, and the dental adjudicator could see it. Databases: one `claim_reviews`
+      row; history by `local-adjudicator` with the note; `claim.reviewed.v1` sent; one `assessment_feedback` row
+      (PARTLY_CORRECT, the correction, the comment) beside an unchanged adjudication (still NEEDS_REVIEW with its
+      AI result). `feedback_saved` came 130 ms after `review_saved`, with the same trace ID. The note and comment
+      markers are in no log line of claims-api, claims-worker or adjudicator. **Not done:** the click-through in a
+      browser. The Chrome extension was not connected; the site answers 200 on `/reviews` and `/reviews/{id}` and
+      serves the new pages, but nobody has looked at them in a browser yet. It is on the 045 list (T051).
+- [x] **T051** — Add 023's slow tests to the 045 list in `specs/roadmap.md`: two decisions at once and all-or-nothing in
       PostgreSQL (AC-14, AC-16); accuracy counts (AC-23); the 7.7 path as a repeatable end-to-end test (AC-24); Kafka and
       adjudication database outages (AC-25); keyboard and 360 pixels on the new pages
+      **Result (2026-12-21):** Added to the 045 list in `roadmap.md`: two decisions at once and all-or-nothing in
+      PostgreSQL (AC-14, AC-16), the accuracy counts (AC-23), the 7.7 path as a repeatable end-to-end test
+      including the browser part T050 could not do (AC-24), Kafka and adjudication database outages (AC-25),
+      keyboard and 360 pixels on the three new screens.
 
 ## Verify
 
-- [ ] **T090** — Docs: `docs/04-lld.md` 4.4 and 4.12 (tables, index, consumer), `docs/07-users-and-access.md` 7.2 (own
+- [x] **T090** — Docs: `docs/04-lld.md` 4.4 and 4.12 (tables, index, consumer), `docs/07-users-and-access.md` 7.2 (own
       claims stay out of staff views), service READMEs, `specs/architecture.md`.
-- [ ] **T091** — Every Definition-of-Done gate green (`python scripts/check.py`, `docker compose build`); record the
+      **Result (2026-12-21):** docs/04-lld.md (endpoint table: 404 for own claims, staff-view rule, claim_reviews
+      and ix_claims_review, the ai-feedback consumer), docs/07 7.2, both service READMEs and specs/architecture.md
+      (claim.reviewed.v1 row, what 023 established).
+- [x] **T091** — Every Definition-of-Done gate green (`python scripts/check.py`, `docker compose build`); record the
       numbers.
-- [ ] **T092** — Tick proven ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
+      **Result (2026-12-21):** python scripts/check.py green, 6.1 s (claims-api 390 fast tests, adjudicator 221,
+      web 106); docker compose build green in 4 s.
+- [x] **T092** — Tick proven ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`.
+      **Result (2026-12-21):** 21 of 26 ACs ticked, Status Implemented; AC-14, AC-16, AC-23, AC-24 proven in part,
+      AC-25 waits for 045. Roadmap 023 done, progress.md and MEMORY.md updated.
 
 ## AC coverage
 

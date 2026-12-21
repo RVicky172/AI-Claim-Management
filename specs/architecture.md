@@ -27,6 +27,7 @@ Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/0
 | claims-worker → Kafka → adjudicator | `shared/contracts/events/claim.submitted.v1.schema.json` |
 | adjudicator → ai-agent | `shared/contracts/openapi/ai-agent.v1.yaml` |
 | adjudicator → Kafka → claims-worker | `shared/contracts/events/claim.adjudicated.v1.schema.json` |
+| claims-api → Kafka → adjudicator (`ai-feedback`) | `shared/contracts/events/claim.reviewed.v1.schema.json` |
 
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
@@ -52,6 +53,10 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   Healthy while the ready file exists; stops on SIGTERM.
 - web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself. It fills the public
   settings (`/config.json`) and the Content-Security-Policy from environment variables, so one image runs everywhere.
+- Human review (023): claims-api `reviews.py` serves the staff endpoints; every staff query goes through
+  `database.staff_may_see` (submitted, in the caller's groups, never their own). A decision writes `claim_reviews`,
+  history and `claim.reviewed.v1` in one transaction. The adjudicator's second consumer, `feedback.py` (group
+  `ai-feedback`), keeps it in `assessment_feedback`. The web reads the role from the token's claims; `features/reviews/`.
 - web: the browser talks only to claims-api, Firebase and storage. Only `session.ts` knows Firebase, only `api.ts` the API.
 - Local ports, on 127.0.0.1 only: web 5173, claims-api 8080, ai-agent 8090. All containers listen on 8080.
 - `shared/eventkit`: outbox relay, consumer, failed events with replay, logs and traces. How to use it: its `README.md`.

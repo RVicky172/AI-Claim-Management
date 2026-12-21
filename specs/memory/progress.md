@@ -11,6 +11,20 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 023-human-review
+
+**Done:** adjudicators and admins list and open the submitted claims of their groups, never their own (404); an
+adjudicator approves or rejects with a note and says whether the AI was right, with corrections. One transaction saves
+outcome, review, history and `claim.reviewed.v1`; the claimant sees "A person checked your claim" and *by staff*. The
+adjudicator service keeps the feedback beside the unchanged AI result (consumer group `ai-feedback`). Web: staff list,
+review page with the AI result beside the claim, decision form. Found and fixed: `model_dump(exclude_none=True)` dropped a
+correction to null. Walked once in Docker through the API: 28 of 28 checks. Fast tests: claims-api 390, adjudicator 221,
+web 106; gate 6.1 s. 21 of 26 criteria proven.
+**Not done:** browser click-through (the Chrome extension was not connected), two decisions at once, all-or-nothing and
+accuracy counts in PostgreSQL, Kafka and database outages: all in 045.
+**Next:** 002 or Phase 3 (030).
+**Blockers:** none
+
 ## 2026-12-21 — 022-outcome-saved-and-shown
 
 **Done:** claims-worker saves each outcome with its history entry and AI report in one transaction, and logs claims

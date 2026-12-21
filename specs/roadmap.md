@@ -43,7 +43,7 @@ _Goal:_ every sample claim gets its expected outcome locally.
 | 020 | AI agent with fake and Gemini providers | AI | [spec](features/020-ai-agent/spec.md) | ✔️ |
 | 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | [spec](features/021-adjudicator/spec.md) | ✔️ |
 | 022 | Outcome saved and shown, without the code `SUSPICIOUS_CONTENT` for claimants (021); stuck-claim check; all samples checked once by hand (repeatable test in 045) | Claims, Web | [spec](features/022-outcome-saved-and-shown/spec.md) | ✔️ |
-| 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | [spec](features/023-human-review/spec.md) | 🚧 |
+| 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | [spec](features/023-human-review/spec.md) | ✔️ |
 
 **Exit criteria:** all eight scenarios in `tests/samples/` give the expected result with `--e2e`, and the path through
 all roles in `docs/07-users-and-access.md` 7.7 passes.
@@ -85,6 +85,12 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
   submitted while the adjudicator is stopped (AC-19); claims database down, then back (AC-20); outcome, history and AI
   report saved together and a repeated event against real PostgreSQL (AC-4, AC-5); the stuck-claim query against real
   PostgreSQL, over 100 claims (AC-14, AC-15); keyboard use of the new page parts (AC-13).
+- 023: two decisions on one claim at the same moment, and decision, review, history and event saved all or nothing,
+  against real PostgreSQL (AC-14, AC-16); the accuracy counts of LLD 4.12 over a known set of reviews (AC-23); the path
+  through all roles in docs/07 7.7 as a repeatable end-to-end test, also through the staff pages in a browser (AC-24;
+  walked once through the API in T050, the browser part not yet); Kafka down while a person decides, and the adjudication
+  database down for the feedback consumer (AC-25); keyboard only and 360 pixels wide on the staff list, review page and
+  decision form.
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.
