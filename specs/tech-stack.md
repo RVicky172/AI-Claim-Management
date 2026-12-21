@@ -22,6 +22,7 @@
 | PDF pages | `pypdf` (BSD) | Counts pages before the model is paid for; no further libraries |
 | Web server | nginx, unprivileged image | Serves static files; runs as a normal user |
 | Frontend | React 19, TypeScript, Vite, Firebase JS SDK | Requested; small and common |
+| UI components | shadcn/ui (code copied into `services/web/src/components/ui/`), Tailwind CSS 4 with `@tailwindcss/vite`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-slot`, `lucide-react`; typeface Geist and Geist Mono from `@fontsource-variable` (OFL), bundled | Requested (015); one static CSS file and fonts from the site itself (`style-src 'self'`, `font-src 'self'`) |
 | Events | Kafka with JSON, validated by JSON Schema | Readable while learning; no registry to run |
 | Data | PostgreSQL 16 | Mature; available in Cloud SQL |
 

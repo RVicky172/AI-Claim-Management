@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { ClipboardCheck, FileText, LogOut } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { Api } from "./api";
 import { ClaimList } from "./features/claims/ClaimList";
 import { ClaimPage } from "./features/claims/ClaimPage";
@@ -6,45 +7,114 @@ import { NewClaimPage } from "./features/claims/NewClaimPage";
 import { ReviewList } from "./features/reviews/ReviewList";
 import { ReviewPage } from "./features/reviews/ReviewPage";
 import { SignIn } from "./features/sign-in/SignIn";
-import { NotFound } from "./parts";
+import { cn } from "./lib/utils";
+import { Brand, Loading, NotFound } from "./parts";
 import { Link, usePath } from "./router";
 import type { Role, Session } from "./session";
+
+const ROLE_NAME: Record<Role, string> = {
+  claimant: "Claimant",
+  adjudicator: "Adjudicator",
+  admin: "Admin",
+};
 
 export function App({ session, api }: { session: Session; api: Api }) {
   const [user, setUser] = useState<{ email: string | undefined }>(); // undefined: not known yet
   const [role, setRole] = useState<Role>("claimant");
+  const path = usePath();
   useEffect(() => session.onChange((email) => setUser({ email })), [session]);
   useEffect(() => {
     setRole("claimant");
     if (user?.email) session.role().then(setRole, () => {}); // the link waits; the API decides anyway
   }, [session, user?.email]);
+  const staffPage = path.startsWith("/reviews");
 
+  if (!user) {
+    return (
+      <main className="grid min-h-screen place-items-center">
+        <Loading />
+      </main>
+    );
+  }
+  if (!user.email) return <SignIn session={session} />;
   return (
-    <>
-      <header>
-        <Link href="/" className="brand">
-          Claims Reimbursement
-        </Link>
-        {user?.email && role !== "claimant" && (
-          <nav aria-label="Staff">
-            <Link href="/reviews">Review claims</Link>
+    <div className="min-h-screen lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:bg-[linear-gradient(to_right,var(--soot)_16.5rem,transparent_16.5rem)]">
+      <header className="dark-chrome sticky top-0 z-20 bg-soot text-white lg:h-screen">
+        <div className="flex h-full flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-8 lg:py-6">
+          <Brand />
+          <nav
+            aria-label="Main"
+            className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto px-1 lg:order-2 lg:flex-col"
+          >
+            <p className="hidden px-3 pb-1 font-mono text-[11px] tracking-widest text-soot-muted uppercase lg:block">
+              Workspace
+            </p>
+            <NavLink href="/" current={!staffPage} icon={<FileText aria-hidden="true" />}>
+              My claims
+            </NavLink>
+            {role !== "claimant" && (
+              <NavLink
+                href="/reviews"
+                current={staffPage}
+                icon={<ClipboardCheck aria-hidden="true" />}
+              >
+                Review claims
+              </NavLink>
+            )}
           </nav>
-        )}
-        {user?.email && (
-          <div className="user">
-            <span>{user.email}</span>
-            <button type="button" className="plain" onClick={() => session.signOut()}>
+          <div className="order-2 ml-auto flex items-center gap-3 lg:order-3 lg:mt-auto lg:ml-0 lg:block lg:rounded-xl lg:border lg:border-soot-line lg:bg-soot-surface lg:p-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="hidden size-9 shrink-0 place-items-center rounded-full bg-lime font-semibold text-soot uppercase lg:grid"
+              >
+                {user.email.charAt(0)}
+              </span>
+              <div className="hidden min-w-0 lg:block">
+                <p className="m-0 truncate text-sm font-medium" title={user.email}>
+                  {user.email}
+                </p>
+                <p className="m-0 text-xs text-soot-muted">{ROLE_NAME[role]}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => session.signOut()}
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg border border-soot-line px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 active:translate-y-px lg:mt-3 lg:w-full [&_svg]:size-4"
+            >
+              <LogOut aria-hidden="true" />
               Sign out
             </button>
           </div>
-        )}
+        </div>
       </header>
-      <main>
-        {!user && <p>Loading…</p>}
-        {user && !user.email && <SignIn session={session} />}
-        {user?.email && <Content key={user.email} api={api} />}
+      <main
+        className={cn(
+          "mx-auto w-full px-4 pt-8 pb-16 sm:px-8 lg:pt-12",
+          staffPage ? "max-w-6xl" : "max-w-4xl",
+        )}
+      >
+        <Content key={user.email} api={api} />
       </main>
-    </>
+    </div>
+  );
+}
+
+function NavLink(props: { href: string; current: boolean; icon: ReactNode; children: string }) {
+  return (
+    <Link
+      href={props.href}
+      aria-current={props.current ? "page" : undefined}
+      className={cn(
+        "relative flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium no-underline transition-colors hover:no-underline [&_svg]:size-[18px]",
+        props.current
+          ? "bg-soot-surface text-white lg:before:absolute lg:before:top-2 lg:before:bottom-2 lg:before:-left-1 lg:before:w-1 lg:before:rounded-full lg:before:bg-lime [&_svg]:text-lime"
+          : "text-soot-muted hover:bg-white/5 hover:text-white",
+      )}
+    >
+      {props.icon}
+      {props.children}
+    </Link>
   );
 }
 

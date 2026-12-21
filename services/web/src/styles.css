@@ -1,281 +1,132 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* shadcn/ui theme (015). Palette "soot and lime": near-black chrome, a lime accent, a warm off-white work area.
+   Contrast on white: ink 19.2:1, muted text 6.9:1, ring 5.0:1. On soot: lime 16.6:1, grey text 7.6:1. */
 :root {
-  --ink: #1c2430;
-  --soft: #55606f;
-  --line: #d5dae1;
-  --paper: #ffffff;
-  --ground: #f4f6f8;
-  --accent: #0b5d66;
-  --bad: #a32020;
-  font:
-    100% / 1.5 system-ui,
-    sans-serif;
-  color: var(--ink);
-  background: var(--ground);
-}
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-}
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.brand {
-  font-weight: 650;
-  color: var(--ink);
-  text-decoration: none;
-}
-.user {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  overflow-wrap: anywhere;
-}
-main {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
-}
-h1 {
-  margin: 0 0 1.25rem;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-h2 {
-  margin: 2rem 0 0.75rem;
-  font-size: 1.15rem;
-}
-a {
-  color: var(--accent);
-}
-:focus-visible {
-  outline: 3px solid #b27b00;
-  outline-offset: 2px;
-}
-h1:focus {
-  outline: none;
-}
-.small {
-  margin: 0;
-  color: var(--soft);
-  font-size: 0.9rem;
-}
-.narrow {
-  max-width: 28rem;
-}
-.field {
-  margin-bottom: 1.1rem;
-}
-label {
-  display: block;
-  font-weight: 600;
-}
-input,
-select,
-textarea {
-  width: 100%;
-  margin-top: 0.3rem;
-  padding: 0.6rem 0.7rem;
-  font: inherit;
-  color: inherit;
-  background: var(--paper);
-  border: 1px solid #7a8493;
-  border-radius: 6px;
-}
-[aria-invalid="true"] {
-  border: 2px solid var(--bad);
-}
-.field-error {
-  margin: 0.25rem 0 0;
-  color: var(--bad);
-}
-.field-error:empty {
-  margin: 0;
-}
-button,
-.button {
-  display: inline-block;
-  padding: 0.6rem 1.1rem;
-  font: inherit;
-  font-weight: 600;
-  color: #fff;
-  text-decoration: none;
-  cursor: pointer;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-}
-button:hover,
-.button:hover {
-  filter: brightness(1.15);
-}
-button:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-button.plain {
-  padding: 0.35rem 0.8rem;
-  color: var(--accent);
-  background: var(--paper);
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-}
-.card,
-.error {
-  margin: 1rem 0;
-  padding: 1rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.card h2 {
-  margin-top: 0;
-}
-.error {
-  border-color: var(--bad);
-}
-.error p {
-  margin: 0 0 0.75rem;
-}
-.claims,
-.documents,
-.history {
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-.claims li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.2rem 1rem;
-  padding: 0.9rem 1rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-bottom-width: 0;
-  overflow-wrap: anywhere;
-}
-.documents li {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.history li {
-  padding: 0.25rem 0;
-}
-.claims li:first-child {
-  border-radius: 8px 8px 0 0;
-}
-.claims li:last-child {
-  border-bottom-width: 1px;
-  border-radius: 0 0 8px 8px;
-}
-.claims li:only-child {
-  border-radius: 8px;
-}
-.claims li > :nth-child(even) {
-  justify-self: end;
-}
-dl {
-  display: grid;
-  grid-template-columns: minmax(7rem, auto) 1fr;
-  gap: 0.5rem 1.25rem;
-  margin: 1rem 0;
-}
-dt {
-  color: var(--soft);
-}
-dd {
-  grid-column: 2;
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-.status {
-  padding: 0.1rem 0.6rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  white-space: nowrap;
-  background: #e6e9ee;
-  border-radius: 99px;
-}
-.status.submitted {
-  color: #0a4a7a;
-  background: #dcecf8;
-}
-.status.needs_review {
-  color: #6b4a00;
-  background: #fbeecb;
-}
-.status.approved {
-  color: #14532d;
-  background: #d9f0df;
-}
-.status.rejected {
-  color: #8a1c1c;
-  background: #f9dfdf;
-}
-progress {
-  width: 100%;
-  accent-color: var(--accent);
+  --radius: 0.75rem;
+  --background: #f5f5f0;
+  --foreground: #0f0f0f;
+  --card: #ffffff;
+  --card-foreground: #0f0f0f;
+  --muted: #f0f0ea;
+  --muted-foreground: #585b53;
+  --primary: #0f0f0f;
+  --primary-foreground: #ffffff;
+  --secondary: #eef7d6;
+  --secondary-foreground: #2f4a07;
+  --accent: #f0f0ea;
+  --accent-foreground: #0f0f0f;
+  --lime: #dafa9c;
+  --lime-strong: #4d7c0f;
+  --soot: #0f0f0f;
+  --soot-surface: #1a1a1a;
+  --soot-line: #2b2b2b;
+  --soot-muted: #a3a3a3;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4dc;
+  --input: #c9c9c0;
+  --ring: #4d7c0f;
 }
 
-/* Not hidden when empty: screen readers watch only a region they can see. */
-.announcement:empty {
-  margin: 0;
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-lime: var(--lime);
+  --color-lime-strong: var(--lime-strong);
+  --color-soot: var(--soot);
+  --color-soot-surface: var(--soot-surface);
+  --color-soot-line: var(--soot-line);
+  --color-soot-muted: var(--soot-muted);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --shadow-card: 0 1px 2px rgb(15 15 15 / 0.04), 0 4px 16px -4px rgb(15 15 15 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(15 15 15 / 0.05), 0 12px 28px -8px rgb(15 15 15 / 0.14);
 }
 
-/* Staff pages (023) */
-nav[aria-label="Staff"] {
-  margin-right: auto;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-feature-settings: "ss01", "cv11";
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  /* On the dark chrome the ring is lime, so it shows there too. */
+  .dark-chrome :focus-visible {
+    @apply outline-lime;
+  }
+  /* The heading gets the focus on each page so screen readers say which page opened; no ring for that. */
+  h1:focus {
+    @apply outline-none;
+  }
+  a {
+    @apply text-foreground underline decoration-lime-strong/50 decoration-2 underline-offset-4 transition-colors hover:decoration-lime-strong;
+  }
+  code {
+    @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.8em] break-all;
+  }
+  ::selection {
+    @apply bg-lime text-soot;
+  }
 }
-table {
-  width: 100%;
-  margin: 0.5rem 0 1rem;
-  border-collapse: collapse;
-  background: var(--paper);
-}
-caption {
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-  text-align: left;
-}
-th,
-td {
-  padding: 0.4rem 0.5rem;
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--line);
-}
-/* Said in words too ("Differs"), so colour is never the only sign. */
-tr.differs td:last-child {
-  color: var(--bad);
-}
-.note,
-.untrusted {
-  margin: 0.25rem 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-.untrusted {
-  padding: 0.5rem;
-  background: var(--ground);
-  border-left: 3px solid var(--line);
+
+@layer components {
+  /* Label and value pairs: two columns from 30rem, one below. */
+  .details {
+    @apply m-0 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[minmax(8rem,auto)_1fr] sm:gap-y-3;
+  }
+  .details dt {
+    @apply font-medium text-muted-foreground;
+  }
+  .details dd {
+    @apply m-0 mb-2 break-words whitespace-pre-wrap sm:mb-0;
+  }
+  .details dt ~ dd + dd {
+    @apply sm:col-start-2;
+  }
+  /* Text from a document or the AI: shown as plain text, set apart. */
+  .untrusted {
+    @apply my-1 rounded-md border-l-4 border-border bg-muted px-3 py-2 break-words whitespace-pre-wrap;
+  }
+  .note {
+    @apply my-1 break-words whitespace-pre-wrap;
+  }
+  .field-error {
+    @apply mt-1 text-sm font-medium text-destructive empty:mt-0;
+  }
+  .hint {
+    @apply text-sm text-muted-foreground;
+  }
 }

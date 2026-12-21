@@ -57,6 +57,9 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   `database.staff_may_see` (submitted, in the caller's groups, never their own). A decision writes `claim_reviews`,
   history and `claim.reviewed.v1` in one transaction. The adjudicator's second consumer, `feedback.py` (group
   `ai-feedback`), keeps it in `assessment_feedback`. The web reads the role from the token's claims; `features/reviews/`.
+- web (015): pages are built from shadcn/ui components in `src/components/ui/` and Tailwind CSS, compiled to one static
+  CSS file. Shared page parts (`Page`, `ErrorBox`, `Status`, `Loading`) are in `parts.tsx`; `Section`, `History`,
+  `Documents` and `ClaimCards` are reused by claimant and staff pages.
 - web: the browser talks only to claims-api, Firebase and storage. Only `session.ts` knows Firebase, only `api.ts` the API.
 - Local ports, on 127.0.0.1 only: web 5173, claims-api 8080, ai-agent 8090. All containers listen on 8080.
 - `shared/eventkit`: outbox relay, consumer, failed events with replay, logs and traces. How to use it: its `README.md`.

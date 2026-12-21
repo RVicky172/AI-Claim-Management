@@ -14,13 +14,14 @@ React app for submitting and following claims, and for adjudicators and admins.
 
 ## Where things are
 
-|                                           |                                                                                          |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `src/App.tsx`, `router.tsx`, `parts.tsx`  | Frame, addresses, small shared parts                                                     |
-| `src/session.ts`, `api.ts`, `problems.ts` | Firebase, claims API, error codes in plain words                                         |
-| `src/features/claims/`                    | List, one claim, new claim; `check-claim.ts` holds the limits, `send-claim.ts` the steps |
-| `src/features/reviews/`                   | Staff list, review page, decision form; `compare.ts` sets the AI result beside the claim |
-| `nginx.conf.template`                     | Web server, security headers and `/config.json`                                          |
+|                                           |                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/components/ui/`                      | shadcn/ui components (button, input, select, card, badge, alert, table); `src/lib/utils.ts` has `cn()` |
+| `src/App.tsx`, `router.tsx`, `parts.tsx`  | Frame, addresses, small shared parts                                                                   |
+| `src/session.ts`, `api.ts`, `problems.ts` | Firebase, claims API, error codes in plain words                                                       |
+| `src/features/claims/`                    | List, one claim, new claim; `check-claim.ts` holds the limits, `send-claim.ts` the steps               |
+| `src/features/reviews/`                   | Staff list, review page, decision form; `compare.ts` sets the AI result beside the claim               |
+| `nginx.conf.template`                     | Web server, security headers and `/config.json`                                                        |
 
 ## Settings
 
@@ -30,6 +31,9 @@ Environment variables of the container, all public: `API_URL`, `STORAGE_URL`, `F
 ## Rules
 
 - React and TypeScript, built by Vite, served by nginx. Work only in this folder.
+- Build pages from `src/components/ui/` and Tailwind classes; the theme colours are in `src/styles.css`. Add a shadcn
+  component by copying its code there, using native controls where they exist. No inline `<style>` and no web fonts:
+  the Content-Security-Policy forbids them (`src/csp.test.ts`).
 - Put each feature in `src/features/<name>/`. Keep the form to the fields in `docs/02-requirements.md` FR-2 and FR-3.
 - Permissions are enforced by the API. Hiding a button is not security.
 - Everything in this app is public. Never put a secret in it.

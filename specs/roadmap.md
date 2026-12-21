@@ -31,6 +31,7 @@ _Goal:_ a signed-in user submits a claim with documents, and an event appears in
 | 012 | Submit: file checks, outbox, `claim.submitted.v1` | Claims | [spec](features/012-submit-claim/spec.md) | ✔️ |
 | 013 | List own claims, download documents | Claims | [spec](features/013-list-claims-and-download/spec.md) | ✔️ |
 | 014 | Web app: sign in, form, upload, claim list | Web | [spec](features/014-web-app/spec.md) | ✔️ |
+| 015 | UI refresh with shadcn/ui and Tailwind | Web | [spec](features/015-ui-refresh/spec.md) | ✔️ |
 
 **Exit criteria:** FR-1 to FR-6 pass locally. Stopping Kafka during submit loses nothing.
 
@@ -85,6 +86,8 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
   submitted while the adjudicator is stopped (AC-19); claims database down, then back (AC-20); outcome, history and AI
   report saved together and a repeated event against real PostgreSQL (AC-4, AC-5); the stuck-claim query against real
   PostgreSQL, over 100 claims (AC-14, AC-15); keyboard use of the new page parts (AC-13).
+- 015: the new look clicked through in a real browser with keyboard only (headless screenshots at 1440 and 390 px were
+  checked by eye on 2026-12-21).
 - 023: two decisions on one claim at the same moment, and decision, review, history and event saved all or nothing,
   against real PostgreSQL (AC-14, AC-16); the accuracy counts of LLD 4.12 over a known set of reviews (AC-23); the path
   through all roles in docs/07 7.7 as a repeatable end-to-end test, also through the staff pages in a browser (AC-24;

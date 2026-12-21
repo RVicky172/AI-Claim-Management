@@ -1,9 +1,14 @@
+import { ArrowLeft, Send, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { type Api, ApiError } from "../../api";
-import { day, ErrorBox, fileSize, money, Page } from "../../parts";
+import { Alert, AlertDescription } from "../../components/ui/alert";
+import { Button } from "../../components/ui/button";
+import { Card, CardContent } from "../../components/ui/card";
+import { day, ErrorBox, money, Page } from "../../parts";
 import { wrongDocuments } from "../../problems";
 import { navigate, useLeaveWarning } from "../../router";
 import { ClaimForm } from "./ClaimForm";
+import { FileName } from "./ClaimPage";
 import { type ClaimDraft, EMPTY, type FieldErrors, TYPES, toCents, toRequest } from "./check-claim";
 import { Progress } from "./Progress";
 import { type Step, sendClaim } from "./send-claim";
@@ -47,7 +52,7 @@ export function NewClaimPage({ api }: { api: Api }) {
 
   if (view === "form") {
     return (
-      <Page title="New claim">
+      <Page title="New claim" description="Tell us what you paid for and add the documents.">
         <ClaimForm
           draft={draft}
           change={setDraft}
@@ -60,17 +65,31 @@ export function NewClaimPage({ api }: { api: Api }) {
   if (view === "summary") {
     return (
       <Page title="Check your claim">
-        <Summary draft={draft} />
-        <p className="card">
-          <strong>After submitting, nothing can be changed.</strong> Please check the files too.
-        </p>
-        <div className="actions">
-          <button type="button" onClick={() => send(crypto.randomUUID())}>
-            Submit claim
-          </button>
-          <button type="button" className="plain" onClick={() => backToForm()}>
-            Back
-          </button>
+        <div className="space-y-5">
+          <Card>
+            <CardContent>
+              <Summary draft={draft} />
+            </CardContent>
+          </Card>
+          <Alert variant="info">
+            <TriangleAlert aria-hidden="true" />
+            <AlertDescription>
+              <p>
+                <strong>After submitting, nothing can be changed.</strong> Please check the files
+                too.
+              </p>
+            </AlertDescription>
+          </Alert>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="outline" onClick={() => backToForm()}>
+              <ArrowLeft aria-hidden="true" />
+              Back
+            </Button>
+            <Button onClick={() => send(crypto.randomUUID())}>
+              <Send aria-hidden="true" />
+              Submit claim
+            </Button>
+          </div>
         </div>
       </Page>
     );
@@ -79,19 +98,24 @@ export function NewClaimPage({ api }: { api: Api }) {
   const wrong = filesRefused ? wrongDocuments(error) : [];
   return (
     <Page title="Sending your claim">
-      {step && <Progress step={step} />}
+      {step && (
+        <Card>
+          <CardContent>
+            <Progress step={step} />
+          </CardContent>
+        </Card>
+      )}
       {error !== undefined && (
         <ErrorBox error={error}>
           {filesRefused ? (
             <>
-              <ul>
+              <ul className="m-0 list-disc pl-5">
                 {wrong.map((place) => (
                   <li key={place}>{draft.files[place]?.name}</li>
                 ))}
               </ul>
               <p>Files cannot be exchanged. Start a new claim with the same details.</p>
-              <button
-                type="button"
+              <Button
                 onClick={() =>
                   backToForm(
                     { files: "Please add the right documents." },
@@ -100,12 +124,10 @@ export function NewClaimPage({ api }: { api: Api }) {
                 }
               >
                 Start a new claim with these details
-              </button>
+              </Button>
             </>
           ) : (
-            <button type="button" onClick={() => send(key)}>
-              Try again
-            </button>
+            <Button onClick={() => send(key)}>Try again</Button>
           )}
         </ErrorBox>
       )}
@@ -127,7 +149,7 @@ function byField(error: ApiError): FieldErrors {
 
 function Summary({ draft }: { draft: ClaimDraft }) {
   return (
-    <dl>
+    <dl className="details">
       <dt>Provider</dt>
       <dd>{draft.provider_name.trim()}</dd>
       <dt>Type</dt>
@@ -146,7 +168,7 @@ function Summary({ draft }: { draft: ClaimDraft }) {
       {draft.files.map((file, place) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the same file may be in the list twice
         <dd key={place}>
-          {file.name} <span className="small">{fileSize(file.size)}</span>
+          <FileName name={file.name} size={file.size} />
         </dd>
       ))}
     </dl>

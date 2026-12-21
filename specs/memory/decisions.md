@@ -227,3 +227,15 @@ the accuracy query is built from the real tables; counts are proven in 045. (4) 
 `/reviews`, the link shown by the role in the token. **Alternatives:** Own claim listed without a form (leaks the suspicion
 to its owner); a separate staff app (second build and sign-in). **Consequences:** AR-4 holds through 404, not 403; docs 07
 7.2 gets one sentence.
+
+## D-030 — Web design system: shadcn/ui with Tailwind (2026-12-21)
+
+**Context:** Spec 015; the user asked for a component library to bring the web app to common UI/UX standards. The site's
+Content-Security-Policy is `style-src 'self'` with no `font-src`. **Decision:** shadcn/ui components copied into
+`services/web/src/components/ui/`, styled with Tailwind CSS 4 (static CSS at build time), icons from `lucide-react`.
+Native form controls stay (select, radio, file); no web fonts. **Alternatives:** Mantine (theme variables injected in a
+`<style>` tag), MUI (styles injected at run time; needs nonces or a looser policy), React Aria (all visual CSS by hand).
+**Consequences:** Six small packages; components are our code to maintain. A test guards against inline styles and markup
+written as text. **Update (same day, user feedback "boring"):** palette "soot and lime" (near-black chrome, lime accent,
+warm off-white work area) and the Geist typeface, both dealt by the design skill for a software product; the fonts are
+bundled, so the policy gains only `font-src 'self'`.

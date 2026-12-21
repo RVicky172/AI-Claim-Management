@@ -1,8 +1,13 @@
+import { Inbox, UserCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { Api, ReviewClaimPage, StaffStatus } from "../../api";
-import { day, ErrorBox, moment, money, Page, Status, statusName } from "../../parts";
-import { Link } from "../../router";
-import { TYPES } from "../claims/check-claim";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { Card, CardContent } from "../../components/ui/card";
+import { Label } from "../../components/ui/label";
+import { NativeSelect } from "../../components/ui/native-select";
+import { ErrorBox, Loading, moment, Page, statusName } from "../../parts";
+import { ClaimCards } from "../claims/ClaimList";
 
 const CHOICES: StaffStatus[] = ["NEEDS_REVIEW", "SUBMITTED", "APPROVED", "REJECTED"];
 
@@ -35,54 +40,64 @@ export function ReviewList({ api }: { api: Api }) {
   }, [load]);
 
   return (
-    <Page title="Review claims">
-      <p>
-        <label htmlFor="status-filter">Show</label>{" "}
-        <select
-          id="status-filter"
-          value={status}
-          onChange={(event) => setStatus(event.target.value as StaffStatus | "")}
-        >
-          {CHOICES.map((choice) => (
-            <option key={choice} value={choice}>
-              {statusName(choice)}
-            </option>
-          ))}
-          <option value="">All</option>
-        </select>
-      </p>
-      {claims?.length === 0 && <p>No claims here.</p>}
+    <Page
+      title="Review claims"
+      description="Submitted claims of your groups, oldest first."
+      actions={
+        <div className="flex items-center gap-2">
+          <Label htmlFor="status-filter">Show</Label>
+          <NativeSelect
+            id="status-filter"
+            className="w-44"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as StaffStatus | "")}
+          >
+            {CHOICES.map((choice) => (
+              <option key={choice} value={choice}>
+                {statusName(choice)}
+              </option>
+            ))}
+            <option value="">All</option>
+          </NativeSelect>
+        </div>
+      }
+    >
+      {claims?.length === 0 && (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
+            <Inbox aria-hidden="true" className="size-10 text-muted-foreground" />
+            <p>No claims here.</p>
+          </CardContent>
+        </Card>
+      )}
       {claims && claims.length > 0 && (
-        <ul className="claims">
-          {claims.map((claim) => (
-            <li key={claim.claim_id}>
-              <Link href={`/reviews/${claim.claim_id}`}>{claim.provider_name}</Link>
-              <span>{money(claim.amount_cents)}</span>
-              <span className="small">
-                {TYPES[claim.claim_type]} · {day(claim.service_date)}
-                {claim.submitted_at && <> · Submitted {moment(claim.submitted_at)}</>}
-              </span>
-              <span>
-                <Status status={claim.status} />
-                {claim.reviewed && <span className="small"> Reviewed by a person</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <ClaimCards
+          claims={claims}
+          href={(id) => `/reviews/${id}`}
+          extra={(claim) => claim.submitted_at && <> · Submitted {moment(claim.submitted_at)}</>}
+          marks={(claim) =>
+            claim.reviewed && (
+              <Badge variant="outline">
+                <UserCheck aria-hidden="true" />
+                Reviewed by a person
+              </Badge>
+            )
+          }
+        />
       )}
       {error !== undefined && (
         <ErrorBox error={error}>
-          <button type="button" onClick={() => load(claims && cursor ? cursor : undefined)}>
-            Try again
-          </button>
+          <Button onClick={() => load(claims && cursor ? cursor : undefined)}>Try again</Button>
         </ErrorBox>
       )}
       {cursor && error === undefined && (
-        <button type="button" className="plain" disabled={busy} onClick={() => load(cursor)}>
-          Show more
-        </button>
+        <div className="mt-4 flex justify-center">
+          <Button variant="outline" disabled={busy} onClick={() => load(cursor)}>
+            Show more
+          </Button>
+        </div>
       )}
-      {busy && <p role="status">Loading…</p>}
+      {busy && <Loading />}
     </Page>
   );
 }

@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { type Plugin, searchForWorkspaceRoot } from "vite";
 import { defineConfig } from "vitest/config";
@@ -21,7 +23,8 @@ const localSettings: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), localSettings],
+  plugins: [react(), tailwindcss(), localSettings],
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     port: 5173,
     strictPort: true,

@@ -5,7 +5,7 @@ server {
     server_tokens off;
     # Code only from here. The browser may talk only to the API, storage and the sign-in service.
     # Use "expires" below, not add_header: one add_header in a location would drop all of these.
-    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' ${API_URL} ${STORAGE_URL} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com ${FIREBASE_EMULATOR_URL}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' ${API_URL} ${STORAGE_URL} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com ${FIREBASE_EMULATOR_URL}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy same-origin always;
 

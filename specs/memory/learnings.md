@@ -62,3 +62,9 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 
 - Test `google-genai` with `HttpOptions(httpx_async_client=...)` and an `httpx2.MockTransport`; it needs credentials with a
   made-up token. The library's own `timeout` does nothing there, so limit the time with `asyncio.timeout`.
+
+## 2026-12-21 — Python `read_text()` on Windows garbles UTF-8 source files
+
+`pathlib.Path.read_text()` without `encoding=` uses the Windows code page (cp1252), so "·" and "…" in a `.tsx` file came
+back as "Â·" and "â€¦" after a scripted edit written as UTF-8. Tests did not notice. Always pass `encoding="utf-8"` to
+`read_text`/`open` in edit scripts; repair with `text.encode("cp1252").decode("utf-8")`.

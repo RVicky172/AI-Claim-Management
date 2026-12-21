@@ -11,6 +11,22 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 015-ui-refresh
+
+**Done:** at the user's request, the web app moved to shadcn/ui with Tailwind 4 (D-030): app header with navigation and
+icons, claims as cards, coloured status badges with words, cards for details, documents, history time line, review page
+in two columns from 1024 px, decision form with large radio boxes. Texts, roles and focus unchanged; 106 old tests pass
+unchanged, 6 new. One static CSS file; the Content-Security-Policy is unchanged. A cp1252 edit slip garbled "·" in one
+file; repaired, recorded in learnings.
+**Second look (same day):** the user found it boring. Dark sidebar and outcome panel in near-black with a lime accent,
+Geist typeface bundled with the site (policy gains `font-src 'self'` only), claim cards with type icons, split sign-in
+page, dark decision card. Checked with headless screenshots of a throwaway preview (sample data, deleted after) at 1440
+and 390 px; fixed what they showed: sidebar ending at the first screen, review grid wider than a phone, uppercase row
+headers, history dots off the line, empty dark block on the phone sign-in.
+**Not done:** a click-through in a real browser with the extension; on the 045 list.
+**Next:** 002 or Phase 3 (030).
+**Blockers:** none
+
 ## 2026-12-21 — 023-human-review
 
 **Done:** adjudicators and admins list and open the submitted claims of their groups, never their own (404); an
