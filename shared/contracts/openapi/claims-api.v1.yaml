@@ -332,6 +332,9 @@ components:
               properties:
                 approved_amount_cents: { type: integer, minimum: 0 }
                 reason_codes:
+                  description: >-
+                    The codes behind the outcome. The claimant's own view leaves out `SUSPICIOUS_CONTENT`, so the list
+                    may be empty there.
                   type: array
                   items: { type: string }
                 summary: { type: string }

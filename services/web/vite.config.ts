@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import type { Plugin } from "vite";
+import { type Plugin, searchForWorkspaceRoot } from "vite";
 import { defineConfig } from "vitest/config";
 
 /** `npm run dev` only. In the image, nginx makes /config.json from environment variables. */
@@ -22,7 +22,12 @@ const localSettings: Plugin = {
 
 export default defineConfig({
   plugins: [react(), localSettings],
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // contract.test.ts reads the API contract, which is outside this folder.
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), "../../shared/contracts"] },
+  },
   // "globals" lets Testing Library clean up after each test.
   test: { environment: "jsdom", globals: true, restoreMocks: true, unstubGlobals: true },
 });

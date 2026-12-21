@@ -26,3 +26,11 @@ def test_every_endpoint_is_in_the_contract() -> None:
     offered = operations(create_app(LOCAL).openapi())
     assert offered
     assert offered <= operations(contract)
+
+
+def test_the_contract_says_the_claimant_may_get_no_reason_codes() -> None:
+    contract = yaml.safe_load(CONTRACT.read_text(encoding="utf-8"))
+    fields = contract["components"]["schemas"]["Claim"]["allOf"][1]["properties"]
+    codes = fields["decision"]["properties"]["reason_codes"]
+    assert "SUSPICIOUS_CONTENT" in codes["description"]
+    assert "minItems" not in codes
