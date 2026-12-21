@@ -22,7 +22,7 @@ reconsider it; on Google Cloud that would be Workflows.
 
 ## 8.2 What happens to an event that fails
 
-![Handling of a failing event](diagrams/20-failure-handling.svg)
+![Handling of a failing event](../gcp/diagrams/20-failure-handling.svg)
 
 The consumer asks one question: **is it this event, or is it everything?**
 

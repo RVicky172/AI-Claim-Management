@@ -67,7 +67,7 @@ Bug fixes and refactors that do not change behavior may skip the spec but must s
 - Fictional data only. No secrets or service account keys in the repository.
 - No real company, insurer, healthcare provider, client or personal names in code, data, documents, images or commit
   messages. Use generic names such as `Sample Medical Clinic`. Technology we use may be named where needed.
-- One identity per service, with only the roles listed in `docs/04-lld.md` 4.10.
+- One identity per service, with only the roles listed in `docs/gcp/03-low-level-design.md` 4.10.
 - Logs never contain tokens, signed URLs, document text, names or email addresses.
 
 ### X. Asynchronous Python
@@ -89,7 +89,7 @@ Also, where the feature touches them:
 
 - Contract tests pass for every producer and consumer of a changed contract.
 - The sample scenarios in `tests/samples/` give their expected outcomes (from feature 022 on).
-- New cloud resources are in `infra/gcloud/`, and the cost table in `docs/03-hld.md` is still right.
+- New cloud resources are in `infra/gcloud/`, and the cost table in `docs/gcp/02-high-level-design.md` is still right.
 
 ## Governance & Amendments
 

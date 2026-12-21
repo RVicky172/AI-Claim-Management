@@ -48,7 +48,7 @@ or name makes the signature invalid. The database connection is given back befor
 | `…/routes.py`, `…/errors.py` | modify | Two endpoints; one new problem |
 | `services/claims-api/tests/` | new, modify | Tests below |
 | `tests/e2e/test_submit.py` | modify | Open every document of a submitted claim |
-| `services/claims-api/README.md`, `docs/04-lld.md` | modify | Cursor and link |
+| `services/claims-api/README.md`, `docs/gcp/03-low-level-design.md` | modify | Cursor and link |
 
 No table changes and no new library.
 

@@ -72,7 +72,7 @@ The copy of the rules in ai-agent's `test_fake.py` is then deleted, as planned i
 | `tests/` | new / modify | Small tests |
 
 Outside, each as its own change: `compose.yaml` (settings, `adjudication-migrate`); `scripts/generate_sample_documents.py`,
-`tests/samples/*/facts.json` and `services/ai-agent/tests/test_fake.py` (§7); `docs/04-lld.md` (names of the settings).
+`tests/samples/*/facts.json` and `services/ai-agent/tests/test_fake.py` (§7); `docs/gcp/03-low-level-design.md` (names of the settings).
 No contract changes.
 
 ## Data Structures & Interfaces

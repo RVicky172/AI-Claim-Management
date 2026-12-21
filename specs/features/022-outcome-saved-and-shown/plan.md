@@ -136,7 +136,7 @@ on the 045 list.
 | `services/claims-api/README.md` | modify | Settings, consumer, status |
 | `services/web/src/features/claims/ClaimPage.tsx`, `use-outcome.ts` | modify / new | §7 |
 | `services/web/src/features/claims/outcome.test.tsx` | new | Page tests with fake timers |
-| `docs/04-lld.md` (4.4, 4.5), `docs/08-failure-handling.md`, `specs/architecture.md` | modify | Columns, consumer, settings of the check |
+| `docs/gcp/03-low-level-design.md` (4.4, 4.5), `docs/system/04-failure-handling.md`, `specs/architecture.md` | modify | Columns, consumer, settings of the check |
 
 ## Data Structures & Interfaces
 

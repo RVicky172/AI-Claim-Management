@@ -3,12 +3,12 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-20 (after feature 020: the AI agent)
+**Last updated:** 2026-12-21 (after features 021–023 and documentation track separation)
 
 ## Directory Layout
 
 ```
-services/             web, claims-api, adjudicator, ai-agent: everything that runs
+services/             web, claims-api (including claims-worker), adjudicator, ai-agent: everything that runs
 shared/contracts/     API and event definitions: the only data services share
 shared/eventkit/      Kafka, outbox and logging helpers; no business logic
 infra/                local stand-ins, later gcloud scripts
@@ -17,7 +17,14 @@ specs/                features, roadmap, memory/
 compose.yaml          The whole system on one machine
 ```
 
-Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/06-repository-and-teams.md).
+Full tree, ownership and team rules: [docs/system/02-repository-and-teams.md](../docs/system/02-repository-and-teams.md).
+
+## Documentation Tracks
+
+The documentation entry point is [docs/README.md](../docs/README.md). Shared requirements, roles, repository rules and
+failure behavior stay in `docs/`. Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
+Cloud target architecture, HLD, LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). The GCP
+documents describe the planned Phase 3 deployment; local Docker Compose is the implemented and tested runtime.
 
 ## Main Modules and Contracts
 
@@ -32,7 +39,7 @@ Full tree, ownership and team rules: [docs/06-repository-and-teams.md](../docs/0
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000, 001 and 010 to 013)
+## What exists (features 000, 001, 010–015 and 020–023)
 
 - claims-api: `createClaim`, `getClaim`, `listClaims`, `renewUploadUrls`, `submitClaim`, `getDownloadUrl`, health.
   `Caller.reviews` says which types of other people's submitted claims somebody may see; use it in queries. Only

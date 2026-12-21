@@ -12,6 +12,9 @@ React app for submitting and following claims, and for adjudicators and admins.
 
 `src/api-types.ts` is generated from the contract. After a contract change run `npm run api-types`; the check fails until then.
 
+Local run and test steps: [local development guide](../../docs/local/01-development-and-testing.md#94-working-on-the-web-app).
+The target cloud service is described in the [GCP HLD](../../docs/gcp/02-high-level-design.md#32-services).
+
 ## Where things are
 
 |                                           |                                                                                                        |
@@ -34,7 +37,7 @@ Environment variables of the container, all public: `API_URL`, `STORAGE_URL`, `F
 - Build pages from `src/components/ui/` and Tailwind classes; the theme colours are in `src/styles.css`. Add a shadcn
   component by copying its code there, using native controls where they exist. No inline `<style>` and no web fonts:
   the Content-Security-Policy forbids them (`src/csp.test.ts`).
-- Put each feature in `src/features/<name>/`. Keep the form to the fields in `docs/02-requirements.md` FR-2 and FR-3.
+- Put each feature in `src/features/<name>/`. Keep the form to the fields in `docs/system/01-requirements.md` FR-2 and FR-3.
 - Permissions are enforced by the API. Hiding a button is not security.
 - Everything in this app is public. Never put a secret in it.
 - Check: `python scripts/check.py web` from the root. Local development: start the system, run

@@ -23,7 +23,7 @@ ENVIRONMENT = {
     "DOCUMENTS_BUCKET": "documents",
 }
 
-# docs/07-users-and-access.md 7.2, row by row: claimant, adjudicator, admin
+# docs/system/03-users-and-access.md 7.2, row by row: claimant, adjudicator, admin
 TABLE = {
     "claim:create": (True, True, True),
     "claim:submit-own": (True, True, True),

@@ -32,12 +32,13 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 | `specs/tech-stack.md`       | Before adding any dependency                            |
 | `specs/testing-strategy.md` | Before writing tests                                    |
 | `specs/roadmap.md`          | Choosing what's next                                    |
-| `docs/02-requirements.md`   | Checking scope (FR-x, NFR-x)                            |
-| `docs/03-hld.md`            | Understanding services, GCP products and cost           |
-| `docs/04-lld.md`            | Before implementing states, tables, rules or retries    |
-| `docs/05-deployment-guide.md` | Running locally or anything involving `gcloud`        |
-| `docs/07-users-and-access.md` | Before any endpoint, permission or user change     |
-| `docs/08-failure-handling.md` | Before writing or changing a Kafka consumer        |
+| `docs/system/01-requirements.md`   | Checking scope (FR-x, NFR-x)                            |
+| `docs/gcp/02-high-level-design.md`        | Understanding the Google Cloud services, products and cost |
+| `docs/gcp/03-low-level-design.md`        | Before implementing states, tables, rules or retries    |
+| `docs/local/01-development-and-testing.md` | Running locally, developing and testing           |
+| `docs/gcp/04-deployment-guide.md` | Anything involving Google Cloud deployment or `gcloud` |
+| `docs/system/03-users-and-access.md` | Before any endpoint, permission or user change     |
+| `docs/system/04-failure-handling.md` | Before writing or changing a Kafka consumer        |
 | `shared/contracts/README.md`       | Before changing any API or event                        |
 
 ## Service Boundaries (never break these)
@@ -47,7 +48,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 - A cross-service change starts with the contract, as its own change. v1 changes must be backward compatible.
 - `shared/eventkit` holds no business logic.
 - Each service has its own `pyproject.toml`, `uv.lock`, `Dockerfile`, migrations and tests.
-- Keep services flat: plain modules, no nested layers. Where things go: `docs/06-repository-and-teams.md`.
+- Keep services flat: plain modules, no nested layers. Where things go: `docs/system/02-repository-and-teams.md`.
 - The AI agent reports facts. Only the adjudicator's rules, or a person, decide a claim.
 
 ## Names (applies to every file, commit and image)

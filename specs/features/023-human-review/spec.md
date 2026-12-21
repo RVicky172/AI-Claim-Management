@@ -11,7 +11,7 @@ sees the submitted claims of their groups, opens one with its documents and what
 rejects it with a reason. They also say whether the AI was right, and give the right value for each field it got wrong.
 The claimant sees the final outcome. The original AI result is never changed: the person's feedback is stored beside it
 in the adjudicator service, so that the AI's accuracy can be measured per model and prompt version. An admin can read
-everything but never decide. With this feature, the path through all three roles in `docs/07-users-and-access.md` 7.7
+everything but never decide. With this feature, the path through all three roles in `docs/system/03-users-and-access.md` 7.7
 works, and Phase 2 is complete.
 
 ## User Stories
@@ -103,13 +103,13 @@ the full test round and stays unticked until then.
       without feedback stores the review with no verdict. _(unit)_
 - [x] **AC-22:** The same event again stores nothing new. An event for a claim the adjudicator service never decided, or
       one that does not fit the schema, is set aside as dead and the next one is handled. _(unit)_
-- [ ] **AC-23:** The query in `docs/04-lld.md` 4.12 (share of correct AI results per model and prompt version) runs on the
+- [ ] **AC-23:** The query in `docs/gcp/03-low-level-design.md` 4.12 (share of correct AI results per model and prompt version) runs on the
       stored data and gives the expected counts for a known set of reviews. _(unit: the query is built from the real
       tables; 045: the counts in PostgreSQL)_ Query proven; counts wait for 045.
 
 ### The whole path
 
-- [ ] **AC-24:** The path in `docs/07-users-and-access.md` 7.7 works in the running local system: sample 05 goes to
+- [ ] **AC-24:** The path in `docs/system/03-users-and-access.md` 7.7 works in the running local system: sample 05 goes to
       review, `claimant2@` gets "not found", `adjudicator.dental@` does not see it, `adjudicator@` corrects one field and
       approves it, `claimant@` sees *approved* without AI details, `admin@` sees who decided it and cannot change it.
       _(checked once by hand; repeatable test in 045, Q6)_ Walked
@@ -169,7 +169,7 @@ Number them so answers can be referenced. Each has a proposed answer.
   021 and 022, walk the path once by hand in Docker (AC-24) and add the repeatable test to the 045 list.
 - **Q7** (resolved 2026-12-21: as proposed) This feature changes three services. _Answer:_ contract change first (Q4), then one task
   group each for claims-api, adjudicator and web, as `specs/workflow.md` asks. The adjudicator part runs as a second
-  consumer group `ai-feedback` in the adjudicator service (`docs/03-hld.md`), not as a new service.
+  consumer group `ai-feedback` in the adjudicator service (`docs/gcp/02-high-level-design.md`), not as a new service.
 
 ## Changelog
 

@@ -73,7 +73,7 @@ One person can hold every role. The boundaries still help, because each change s
 1. **No imports between services.** Not even for a constant.
 2. **No reading another service's database.** Use its API or events.
 3. **Contract first.** A feature that crosses services starts with a change to `shared/contracts/`. Then all teams work at
-   the same time against it. See [the rules](../shared/contracts/README.md).
+   the same time against it. See [the rules](../../shared/contracts/README.md).
 4. **Own lockfile per service.** One team can upgrade a library without asking the others.
 5. **`eventkit` stays small and has no business logic.** A change runs the tests of every service that uses it. If it
    starts slowing teams down, copy it into the services.

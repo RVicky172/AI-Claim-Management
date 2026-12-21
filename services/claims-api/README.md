@@ -12,7 +12,9 @@ Public REST API for claims, plus the **claims-worker**, which runs from the same
 | Data | `claims` database, documents bucket |
 | Does not | Decide claims, call the AI agent, handle file bytes from users |
 
-Design: [LLD](../../docs/04-lld.md) 4.1 to 4.5. Folder layout: [repository guide](../../docs/06-repository-and-teams.md).
+Design: [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.1 to 4.5. The local service workflow is in the
+[local development guide](../../docs/local/01-development-and-testing.md#95-working-on-a-python-service). Folder layout:
+[repository guide](../../docs/system/02-repository-and-teams.md).
 
 ## Settings
 
@@ -58,7 +60,7 @@ Read the new file in `migrations/versions/`. Never edit a migration that others 
 
 - A new endpoint needs `Depends(allowed("..."))` or `@public`; the gate fails without. Permissions are in `auth.py`.
 - Package `claims_api`, Python 3.13. Work only in this folder; a contract change is a separate, earlier change.
-- Plain modules, listed in the [repository guide](../../docs/06-repository-and-teams.md#62-inside-a-service). `rules.py` does no I/O.
+- Plain modules, listed in the [repository guide](../../docs/system/02-repository-and-teams.md#62-inside-a-service). `rules.py` does no I/O.
 - Every endpoint must exist in `shared/contracts/openapi/claims-api.v1.yaml` with the same `operationId`; a test checks it.
 - Never accept file bytes. Never put a file name in an object path. Never log tokens or signed URLs.
 - Check: `python scripts/check.py claims-api` from the root. Add a library: `uv add NAME` here, and record it in

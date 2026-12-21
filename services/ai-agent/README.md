@@ -7,11 +7,12 @@ Private REST service that reads claim documents with Gemini and returns structur
 | | |
 | --- | --- |
 | Provides | [ai-agent.v1.yaml](../../shared/contracts/openapi/ai-agent.v1.yaml) |
-| Consumes | Documents bucket (read only), Gemini |
+| Consumes | Documents bucket (read only); fake provider locally, Gemini in cloud |
 | Data | None. Prompts are versioned files in this folder. |
 | Does not | Approve or reject, use Kafka, store or log document text |
 
-Design: [LLD](../../docs/04-lld.md) 4.7.
+Design: [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.7; local run instructions are in the
+[local development guide](../../docs/local/01-development-and-testing.md#96-the-ai-agent-locally).
 
 ## Settings
 

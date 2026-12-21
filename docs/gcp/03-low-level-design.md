@@ -1,8 +1,11 @@
 # 4. Low-level design
 
-Exact request, response and event shapes are in [shared/contracts/](../shared/contracts/README.md). This document covers what
+> **Status (2026-12-21):** This is the target Google Cloud low-level design. Services and their behavior are implemented
+> locally; cloud identities, runtime settings and deployment remain planned in features 030–032.
+
+Exact request, response and event shapes are in [shared/contracts/](../../shared/contracts/README.md). This document covers what
 happens behind them. It follows the claim in the same order as the numbered
-[architecture diagram](03-hld.md#31-the-system-at-a-glance).
+[architecture diagram](02-high-level-design.md#31-the-system-at-a-glance).
 
 | Architecture steps | Service | Section |
 | --- | --- | --- |
@@ -42,7 +45,7 @@ types outside the caller's groups are 404 too. The check is one SQL condition, `
 set status directly.
 
 **Access.** A verified Firebase token gives the user ID, role and groups. Permissions, groups and the order of checks are in
-[users and access](07-users-and-access.md).
+[users and access](../system/03-users-and-access.md).
 
 ## 4.2 Upload and submit
 
@@ -92,7 +95,7 @@ One Cloud SQL PostgreSQL instance, two databases, two users with no access to ea
 
 ![Tables of the adjudication database](diagrams/14-adjudication-database.svg)
 
-`failed_events` in both databases is described in [failure handling](08-failure-handling.md#83-tracking-failed_events).
+`failed_events` in both databases is described in [failure handling](../system/04-failure-handling.md#83-tracking-failed_events).
 `processed_events` and `failed_events` come from eventkit.
 
 `adjudications` keeps the facts, model and prompt version behind each outcome, so any decision can be explained later.
@@ -145,7 +148,7 @@ Group `claims-results`, topic `claim.adjudicated.v1`, dead letters to `claims.de
 
 An event that does not fit its schema, the AI report included, is dead; the error text names fields only.
 
-The reasons behind this table, replay and alerts are in [failure handling](08-failure-handling.md).
+The reasons behind this table, replay and alerts are in [failure handling](../system/04-failure-handling.md).
 
 ## 4.6 Adjudication rules
 

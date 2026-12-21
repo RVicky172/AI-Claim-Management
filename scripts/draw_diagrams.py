@@ -1,7 +1,8 @@
-"""Create every SVG in docs/diagrams/.
+"""Create every SVG in docs/gcp/diagrams/.
 
 python scripts/draw_diagrams.py             box diagrams, defined below (standard library only)
-python scripts/draw_diagrams.py --mermaid   also the .mmd files (needs Node.js and Chrome, see docs/diagrams/README.md)
+python scripts/draw_diagrams.py --mermaid   also the .mmd files (needs Node.js and Chrome;
+                                             see docs/gcp/diagrams/README.md)
 """
 
 import json
@@ -13,7 +14,7 @@ import tempfile
 from html import escape
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "docs" / "diagrams"
+OUT = Path(__file__).resolve().parent.parent / "docs" / "gcp" / "diagrams"
 KINDS = {  # fill, border
     "person": ("#f1f3f4", "#5f6368"),
     "service": ("#d2e3fc", "#1a73e8"),

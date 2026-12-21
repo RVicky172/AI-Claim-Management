@@ -19,7 +19,7 @@ medical documents; that would need the work listed in 2.6 first.
 | Admin | See all claims and users, give out roles, replay failed events. Cannot decide claims. |
 | Operator | Deploy, observe and turn off the system |
 
-Roles, groups and permissions: [users and access](07-users-and-access.md).
+Roles, groups and permissions: [users and access](03-users-and-access.md).
 
 ## 2.3 Functional requirements
 
@@ -55,7 +55,7 @@ Targets are for the demo environment and are verified in feature 041.
 | NFR-4 No double effects | Redelivered events never create a second outcome or change a final one |
 | NFR-5 Load | 200 claims submitted in one minute are all decided, with no API errors. Waiting in Kafka is acceptable. |
 | NFR-6 Isolation | Any backend service can be deployed, stopped or rolled back without redeploying another |
-| NFR-12 Failure isolation | One failing event or service does not stop the others. See [failure handling](08-failure-handling.md). |
+| NFR-12 Failure isolation | One failing event or service does not stop the others. See [failure handling](04-failure-handling.md). |
 | NFR-7 Security | No public bucket, no service keys, one identity per service with only the roles it needs |
 | NFR-8 Traceability | One claim ID finds every related log line across all services |
 | NFR-9 Cost | Under $10 a month when idle, and under $100 of credit for the whole project |

@@ -1,49 +1,26 @@
-# 5. Deployment guide
+# 5. Google Cloud deployment guide
 
-> **Status 2026-12-20:** this is the target. Scripts and workflows marked † do not exist yet; the named feature
-> creates them. Commands without † work today.
+> **Status (2026-12-21):** this is the target. Cloud scripts and workflows marked † do not exist yet; the named roadmap
+> feature creates them. No cloud resources have been created. Do not execute resource-changing commands without the
+> user's approval.
 
-## 5.1 Environments
+## 5.1 Cloud environment
 
-| | Local | Google Cloud demo |
-| --- | --- | --- |
-| Containers | Docker Compose | Cloud Run services and worker pools |
-| Kafka | `apache/kafka` container | Managed Service for Apache Kafka |
-| PostgreSQL | `postgres:16` container | Cloud SQL for PostgreSQL 16 |
-| Documents | `fake-gcs-server` container | Cloud Storage |
-| Sign-in | Firebase Auth emulator | Firebase Authentication |
-| AI | Fake provider; real Gemini optional | Gemini |
-| Settings | `.env` | Environment variables and Secret Manager |
+Cloud deployment target: Cloud Run, Managed Service for Apache Kafka, Cloud SQL, Cloud Storage, Firebase
+Authentication and Gemini. The service roles and data flow are in the [HLD](02-high-level-design.md); service settings and identities
+are in the [LLD](03-low-level-design.md).
 
-The same images run in both. Only configuration changes.
+For local development and testing, use the [local track](../local/README.md); it does not require Google Cloud.
 
-## 5.2 Run locally
+## 5.2 Before you start
 
-> These commands work today, but the services are only skeletons. The sample claims run in `--e2e` from feature 022.
-
-```powershell
-docker compose up --build --wait  # everything
-docker compose logs -f adjudicator
-python scripts/check.py --e2e     # submit the sample claims and check the outcomes
-docker compose down               # stop; add -v to erase data
-```
-
-| Address | What |
-| --- | --- |
-| http://localhost:5173 | Web app |
-| http://localhost:8080/docs | Claims API |
-| http://localhost:8090/docs | AI agent |
-| http://localhost:8085 | Kafka UI: topics, messages, consumer groups |
-
-Databases, storage, test users and the differences from Google Cloud: [local platform](../infra/local/README.md).
-Day-to-day work, running one service outside Docker and troubleshooting: [local development guide](09-local-development.md).
-
-**Move to the cloud only when every sample scenario passes here.**
+Complete the [account and CLI setup](01-account-and-cli-setup.md) only when roadmap Phase 3 begins. Validate the
+application locally first, as described in the [local development guide](../local/01-development-and-testing.md).
 
 ## 5.3 Create the cloud resources († feature 030)
 
-Finish the [account setup](01-gcp-account-and-cli-setup.md) first. Scripts in `infra/gcloud/` can be run again safely
-and print each command, so you learn what they do.
+Finish the [account setup](01-account-and-cli-setup.md) first. Scripts in `infra/gcloud/` are planned for feature
+030; when implemented they should be repeatable and print each command. The examples below describe the target.
 
 | Script | Creates |
 | --- | --- |

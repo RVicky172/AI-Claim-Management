@@ -32,7 +32,7 @@ follow in 011 to 014 and build on this.
 
 ### What they may do
 
-- [x] **AC-5:** One table maps roles to permissions as in `docs/07-users-and-access.md` 7.2. Each cell has a test for
+- [x] **AC-5:** One table maps roles to permissions as in `docs/system/03-users-and-access.md` 7.2. Each cell has a test for
       allowed or refused, also for permissions whose endpoints come later. _(unit)_
 - [x] **AC-6:** An endpoint that declares neither a permission nor that it is public makes the gate fail. _(unit)_
 - [x] **AC-7:** Given a draft of `claimant@`, when `claimant2@`, an adjudicator or the admin reads it, then the answer is

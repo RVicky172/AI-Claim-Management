@@ -11,6 +11,24 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 004-documentation-source-of-truth
+
+**Done:** Added a six-topic canonical-source map and six change-to-document guidance rows. Audited service READMEs,
+shared contracts and runtime configuration; all 197 local Markdown links across 93 files resolve. `python
+scripts/check.py` passed in 5.8 s; `docker compose build` built all 8 images; `git diff --check` passed. No staged files,
+commit or cloud actions.
+**Next:** 002 (continuous integration).
+**Blockers:** None.
+
+## 2026-12-21 — 003-local-gcp-documentation (numbered system track follow-up)
+
+**Done:** Moved the shared system docs into `docs/system/`, numbered the local and GCP tracks, fixed current references
+and verified all nine acceptance criteria. All 180 local Markdown links and heading anchors resolve; track filenames
+match their README order. `python scripts/check.py` passed in 6.1 s; `docker compose build` built all 8 images;
+`git diff --check` passed. No cloud actions, staged files or commit.
+**Next:** 002 (continuous integration).
+**Blockers:** none
+
 ## 2026-12-21 — 015-ui-refresh
 
 **Done:** at the user's request, the web app moved to shadcn/ui with Tailwind 4 (D-030): app header with navigation and
@@ -25,6 +43,15 @@ and 390 px; fixed what they showed: sidebar ending at the first screen, review g
 headers, history dots off the line, empty dark block on the phone sign-in.
 **Not done:** a click-through in a real browser with the extension; on the 045 list.
 **Next:** 002 or Phase 3 (030).
+**Blockers:** none
+
+## 2026-12-21 — 003-local-gcp-documentation
+
+**Done:** separated documentation into shared, local and Google Cloud tracks; moved the GCP HLD/LLD and diagrams under
+`docs/gcp/`, added a local index and service-to-stand-in map, aligned service READMEs and moved links, and marked cloud
+deployment as planned. All 79 Markdown files passed destination and heading-anchor checks; `python scripts/check.py`
+passed in 6.0 s; `docker compose build` built all 8 images. No cloud actions or commits.
+**Next:** 002 (continuous integration) or Phase 3 (030, Google Cloud; requires user approval).
 **Blockers:** none
 
 ## 2026-12-21 — 023-human-review

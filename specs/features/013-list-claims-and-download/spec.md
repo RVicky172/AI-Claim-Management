@@ -43,7 +43,7 @@ may open a document is completed here. This is the last part of the API that the
       `CLAIM_NOT_SUBMITTED`. _(integration)_
 - [x] **AC-9:** The link is valid for 5 minutes and signed for reading this one file, in exactly the version that was checked at
       submit. Changing file, version, method or time makes the signature invalid. _(unit)_
-- [x] **AC-10:** The rule of `docs/07-users-and-access.md` 7.2 holds for documents, with a test for each case: the owner; an
+- [x] **AC-10:** The rule of `docs/system/03-users-and-access.md` 7.2 holds for documents, with a test for each case: the owner; an
       adjudicator if the claim type is in their groups; the admin. Nobody else. _(integration)_
 - [x] **AC-11:** Adjudicators and admins never reach the documents of somebody else's draft. _(integration)_
 - [x] **AC-12:** "Not yours", an unknown claim, an unknown document, and a document of another claim give the same 404.

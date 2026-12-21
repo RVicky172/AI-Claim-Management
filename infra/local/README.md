@@ -3,6 +3,25 @@
 **Owner:** Platform team. Stand-ins for the Google Cloud services, started by `docker compose up --build --wait` in the
 root folder. For development only.
 
+Local setup and daily development: [local documentation](../../docs/local/README.md).
+
+## What runs locally
+
+| Compose service | Purpose | Google Cloud counterpart |
+| --- | --- | --- |
+| `web` | Claimant and staff web app | Cloud Run service |
+| `claims-api` | REST API, upload URLs and claim reads/writes | Cloud Run service |
+| `claims-worker` | Publishes the claims-api outbox and saves claim outcomes | Cloud Run worker pool |
+| `adjudicator` | Consumes submitted claims, applies rules and emits outcomes | Cloud Run worker pool |
+| `ai-agent` | Returns document facts using the fake provider by default | Private Cloud Run service; Gemini is optional locally |
+| `claims-migrate`, `adjudication-migrate` | One-shot database migrations | Cloud Run jobs |
+| `postgres` | `claims` and `adjudication` databases | Cloud SQL for PostgreSQL |
+| `kafka`, `kafka-topics` | Single-node Kafka and topic setup | Managed Service for Apache Kafka |
+| `storage` | Local document bucket | Cloud Storage |
+| `auth` | Local sign-in and token emulator | Firebase Authentication |
+| `setup` | Creates the local bucket and test users | No separate cloud service |
+| `kafka-ui` | Local topic and consumer inspection | Cloud console and observability tools |
+
 | Address | What | Sign in |
 | --- | --- | --- |
 | `127.0.0.1:5432` | PostgreSQL 16: databases `claims` and `adjudication` | User = database name, password `local-only` |
@@ -16,7 +35,7 @@ and `claims-migrate` the tables.
 
 ## Users
 
-The first start writes [five test users](../../docs/07-users-and-access.md#75-test-users) with random passwords to
+The first start writes [five test users](../../docs/system/03-users-and-access.md#75-test-users) with random passwords to
 `.local/users.json`. Git ignores the file. Edit it and start again to change them.
 
 ## Data

@@ -250,9 +250,9 @@ The web group (T040 to T046) needs T010, and needs claims-api running only for t
 
 ## Verify
 
-- [x] **T090** — Docs: `docs/04-lld.md` 4.4 and 4.12 (tables, index, consumer), `docs/07-users-and-access.md` 7.2 (own
+- [x] **T090** — Docs: `docs/gcp/03-low-level-design.md` 4.4 and 4.12 (tables, index, consumer), `docs/system/03-users-and-access.md` 7.2 (own
       claims stay out of staff views), service READMEs, `specs/architecture.md`.
-      **Result (2026-12-21):** docs/04-lld.md (endpoint table: 404 for own claims, staff-view rule, claim_reviews
+      **Result (2026-12-21):** docs/gcp/03-low-level-design.md (endpoint table: 404 for own claims, staff-view rule, claim_reviews
       and ix_claims_review, the ai-feedback consumer), docs/07 7.2, both service READMEs and specs/architecture.md
       (claim.reviewed.v1 row, what 023 established).
 - [x] **T091** — Every Definition-of-Done gate green (`python scripts/check.py`, `docker compose build`); record the

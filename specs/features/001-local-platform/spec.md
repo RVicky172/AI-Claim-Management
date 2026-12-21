@@ -36,7 +36,7 @@ feature depends on them.
       user can connect to the other database. _(e2e)_
 - [x] **AC-4:** Then the documents bucket exists, and a file sent with a signed `PUT` URL is stored and can be read
       back. A browser page from `http://localhost:5173` is allowed to send it. _(e2e)_
-- [x] **AC-5:** Then the five users of `docs/07-users-and-access.md` 7.5 exist. Each can sign in, and the token contains
+- [x] **AC-5:** Then the five users of `docs/system/03-users-and-access.md` 7.5 exist. Each can sign in, and the token contains
       exactly their role and groups. Passwords are random, stored only in `.local/users.json`, and Git ignores that
       file. If the file already exists, its users are used. _(e2e)_
 - [x] **AC-6:** Data survives `docker compose down` and is erased by `docker compose down -v`. After erasing, the next

@@ -55,7 +55,7 @@ already does for the sign-in emulator.
 | `services/claims-api/tests/` | new, modify | Tests below |
 | `compose.yaml` | modify | Three settings; claims-api already waits for `setup`, which makes the bucket |
 | `tests/e2e/test_claims.py` | modify | Upload the samples |
-| `services/claims-api/README.md`, `docs/04-lld.md` | modify | Settings, error codes |
+| `services/claims-api/README.md`, `docs/gcp/03-low-level-design.md` | modify | Settings, error codes |
 
 No table changes, so no migration.
 

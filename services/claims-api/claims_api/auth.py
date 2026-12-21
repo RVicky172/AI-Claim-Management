@@ -1,4 +1,4 @@
-"""Who is calling, and what they may do. See docs/07-users-and-access.md.
+"""Who is calling, and what they may do. See docs/system/03-users-and-access.md.
 
 Every route either asks for a permission with `Depends(allowed("..."))` or is marked `@public`. A test checks that.
 Which claims somebody may touch is decided in the database queries.

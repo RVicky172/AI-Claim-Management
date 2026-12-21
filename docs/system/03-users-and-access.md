@@ -41,7 +41,7 @@ this model later as a new role or an extra attribute.
 
 ## 7.3 How a request is checked
 
-![Access check for one request](diagrams/21-access-check.svg)
+![Access check for one request](../gcp/diagrams/21-access-check.svg)
 
 Three separate questions, in this order:
 

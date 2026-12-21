@@ -68,7 +68,7 @@ makes it pass. Files without a folder are in `services/adjudicator/`. When a tas
       decided 432 old events from earlier test runs without one failure. No private values in its logs. Image 220 MB._
 - [x] **T041** — Add the slow tests of this feature to the list of 045 · files: `specs/roadmap.md`
       _Result 2026-12-21: One line for 021 in the 045 list._
-- [x] **T090** — Update `README.md`, `specs/architecture.md`, `docs/04-lld.md` (names of the settings)
+- [x] **T090** — Update `README.md`, `specs/architecture.md`, `docs/gcp/03-low-level-design.md` (names of the settings)
       _Result 2026-12-21: README with settings and modules; architecture; LLD 4.6 names the settings and rule 4 says "or no
       invoice total", as in the spec._
 - [x] **T091** — Every Definition-of-Done gate green: `python scripts/check.py`, `docker compose build`; record the numbers

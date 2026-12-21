@@ -2,8 +2,8 @@
 
 Run:  uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py
 
-Every person, provider and number is fictional, and every page says so. Expected outcomes follow the
-decision table in docs/04-lld.md section 6; change both together. The answers of the fake AI reader are written too,
+Every person, provider and number is fictional, and every page says so. Expected outcomes follow the decision table in
+docs/gcp/03-low-level-design.md section 4.6; change both together. The answers of the fake AI reader are written too,
 because it finds them by the SHA-256 of each file.
 
 facts.json holds what the AI agent reports with that reader, in the form of shared/contracts/openapi/ai-agent.v1.yaml.

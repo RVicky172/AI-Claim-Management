@@ -20,7 +20,7 @@ Checked against Google's documentation on 2026-12-20.
 
 **Kafka is the main cost.** The smallest Managed Kafka cluster costs about **$0.23 per hour, roughly $5.50 per
 day**, whether or not it is used. Left on, it would use most of the credit in under two months. We create it for a
-demo and delete it afterwards; see the [deployment guide](05-deployment-guide.md#56-demo-day).
+demo and delete it afterwards; see the [deployment guide](04-deployment-guide.md#56-demo-day).
 
 ## 1.2 Create the account
 
@@ -137,7 +137,7 @@ Invoke-RestMethod -Method Post -ContentType "application/json" -Body $body `
 Do this early. It is the one product the design depends on that a trial project might restrict. In the console open
 **IAM & Admin → Quotas & System Limits**, filter by *Managed Service for Apache Kafka*, and confirm that the CPU limit
 for `us-central1` is at least **3 vCPU**. If it is lower, use the fallback in
-[deployment guide 5.7](05-deployment-guide.md#57-if-managed-kafka-is-not-available).
+[deployment guide 5.7](04-deployment-guide.md#57-if-managed-kafka-is-not-available).
 
 ## 1.9 Useful commands
 

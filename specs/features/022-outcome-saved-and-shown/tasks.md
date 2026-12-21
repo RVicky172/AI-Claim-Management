@@ -96,11 +96,11 @@ makes it pass. Files without a folder are in `services/claims-api/`. When a task
       adjudicator stopped, a submitted claim was logged `claim_stuck` with ID and `minutes_waiting: 1` only, and decided
       after the restart. None of 25 private values (claimant IDs, providers, summaries, amounts, AI notes) in the
       worker's log. Seen: the check at start ran before the backlog was saved and named 100 + 339 claims about to be
-      decided; noted in `08-failure-handling.md`.
+      decided; noted in `docs/system/04-failure-handling.md`.
 - [x] **T041** — Check the slow tests of this feature on the list of 045 · files: `specs/roadmap.md`
       **Result (2026-12-21):** the 022 line was there; added the stuck-claim query against real PostgreSQL.
-- [x] **T090** — Update `README.md`, `specs/architecture.md`, `docs/04-lld.md` (4.4 columns, 4.5 claims consumer),
-      `docs/08-failure-handling.md` (settings of the check)
+- [x] **T090** — Update `README.md`, `specs/architecture.md`, `docs/gcp/03-low-level-design.md` (4.4 columns, 4.5 claims consumer),
+      `docs/system/04-failure-handling.md` (settings of the check)
       **Result (2026-12-21):** all five updated, also `services/claims-api/README.md` (settings, outcomes).
 - [x] **T091** — Every Definition-of-Done gate green: `python scripts/check.py`, `docker compose build`; record the numbers
       **Result (2026-12-21):** `python scripts/check.py` all 6 green in 3.7 s; `docker compose build` 6 s; claims-api

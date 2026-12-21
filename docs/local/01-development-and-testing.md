@@ -1,7 +1,7 @@
 # 9. Local development guide
 
 How to run, change and check the platform on your own machine. Nothing here touches Google Cloud or costs money.
-For the cloud, see the [deployment guide](05-deployment-guide.md).
+For cloud deployment, use the [Google Cloud deployment guide](../gcp/04-deployment-guide.md).
 
 ## 9.1 What you need
 
@@ -26,7 +26,7 @@ python scripts/check.py            # lint, format, types and fast tests for ever
 ```
 
 The first start creates five test users with random passwords in `.local/users.json` (see
-[7.5 Test users](07-users-and-access.md#75-test-users)). Git ignores that file. Sign in with them at
+[7.5 Test users](../system/03-users-and-access.md#75-test-users)). Git ignores that file. Sign in with them at
 http://localhost:5173.
 
 | Address | What |
@@ -45,7 +45,7 @@ Every port is open on this machine only. The passwords protect nothing and are f
 Three containers run once and stop, which is normal: `kafka-topics` creates the topics, `setup` the bucket and the
 users, and `claims-migrate` / `adjudication-migrate` the tables.
 
-What the stand-ins do not copy from Google Cloud: [local platform](../infra/local/README.md#what-the-stand-ins-do-not-copy).
+What the stand-ins do not copy from Google Cloud: [local platform](../../infra/local/README.md#what-the-stand-ins-do-not-copy).
 
 ## 9.3 Everyday commands
 
@@ -81,7 +81,7 @@ npm run dev        # http://localhost:5173 or http://127.0.0.1:5173
 | `npm run lint` / `npm run fix` | Biome check / format and fix |
 | `npm run api-types` | Regenerates `src/api-types.ts` after a contract change |
 
-Rules for the app (components, Content-Security-Policy, no secrets): [services/web/README.md](../services/web/README.md).
+Rules for the app (components, Content-Security-Policy, no secrets): [services/web/README.md](../../services/web/README.md).
 
 ## 9.5 Working on a Python service
 
@@ -147,10 +147,10 @@ python scripts/check.py eventkit --integration   # real Kafka and PostgreSQL
 ```
 
 `python scripts/check.py` must pass before a task is done or a commit is made. Fast tests finish within 10 seconds;
-run `--integration` and `--e2e` only when needed. More: [testing strategy](../specs/testing-strategy.md).
+run `--integration` and `--e2e` only when needed. More: [testing strategy](../../specs/testing-strategy.md).
 
-**Sample claims:** `tests/samples/claims/` has eight fictional claims with expected outcomes. Their service dates go
-stale after about five months; regenerate them with:
+**Sample claims:** [tests/samples/README.md](../../tests/samples/README.md) lists eight fictional claims with expected
+outcomes. Their service dates go stale after about five months; regenerate them with:
 
 ```powershell
 uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py
@@ -158,7 +158,7 @@ uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_d
 
 ## 9.8 Changing an API or event
 
-APIs and events are defined in [shared/contracts/](../shared/contracts/README.md). Change the contract first, as its
+APIs and events are defined in [shared/contracts/](../../shared/contracts/README.md). Change the contract first, as its
 own change, and keep v1 backward compatible. Services never import each other or read each other's database. After an
 API contract change, run `npm run api-types` in `services/web`.
 
@@ -178,4 +178,4 @@ API contract change, run `npm run api-types` in `services/web`.
 
 - Fictional data only. Never use real people, companies or medical data.
 - Never commit `.local/`, `.env` files or keys.
-- Follow the spec workflow in [specs/workflow.md](../specs/workflow.md): no feature code without an approved spec.
+- Follow the spec workflow in [specs/workflow.md](../../specs/workflow.md): no feature code without an approved spec.

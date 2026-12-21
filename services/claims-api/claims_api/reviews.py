@@ -1,4 +1,7 @@
-"""Human review (023): what staff see, and a person's decision. docs/04-lld.md 4.12, docs/07-users-and-access.md."""
+"""Human review (023): what staff see and a person's decision.
+
+See docs/gcp/03-low-level-design.md 4.12 and docs/system/03-users-and-access.md.
+"""
 
 import logging
 from datetime import date, datetime

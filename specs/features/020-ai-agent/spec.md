@@ -40,7 +40,7 @@ _(unit)_ = small test with pretended storage and a pretended Gemini, part of the
 ### Fake reader
 
 - [x] **AC-5:** For each of the samples 01 to 07 the fake reader gives facts that lead to the expected outcome in its
-      `claim.json` under the rules in `docs/04-lld.md` 4.6. The order of the documents does not matter. _(unit)_
+      `claim.json` under the rules in `docs/gcp/03-low-level-design.md` 4.6. The order of the documents does not matter. _(unit)_
 - [x] **AC-6:** For any other file it reports "no valid invoice", confidence 0 and a note saying that the fake reader does not
       know the file. Such a claim can never be approved. _(unit)_
 - [x] **AC-7:** When the samples are generated again, the prepared answers are renewed with them. The gate fails if they do not

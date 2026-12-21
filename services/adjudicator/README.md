@@ -12,8 +12,9 @@ consumer keeps what a person said about the AI result, beside that result, which
 | Data | `adjudication` database |
 | Does not | Read documents, call Gemini, write to the claims database |
 
-Design: [LLD](../../docs/04-lld.md) 4.5 and 4.6, [feature 021](../../specs/features/021-adjudicator/plan.md). Expected
-outcomes: [samples](../../tests/samples/README.md).
+Design: [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.5 and 4.6; local run instructions are in the
+[local development guide](../../docs/local/01-development-and-testing.md#95-working-on-a-python-service).
+[Feature 021](../../specs/features/021-adjudicator/plan.md). Expected outcomes: [samples](../../tests/samples/README.md).
 
 ## Settings
 

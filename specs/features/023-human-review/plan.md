@@ -194,7 +194,7 @@ The page is clicked through once in a browser. The repeatable test goes on the 0
 | `services/web/src/features/claims/ClaimPage.tsx` | modify | "by staff" |
 | `services/web/src/testing/fakes.ts` | modify | Fake staff API and role |
 | `services/claims-api/README.md`, `services/adjudicator/README.md`, `services/web/README.md` | modify | Endpoints, consumer, pages |
-| `docs/04-lld.md` (4.4, 4.12), `docs/07-users-and-access.md` (7.2), `specs/architecture.md` | modify | Tables, own-claim rule, consumer |
+| `docs/gcp/03-low-level-design.md` (4.4, 4.12), `docs/system/03-users-and-access.md` (7.2), `specs/architecture.md` | modify | Tables, own-claim rule, consumer |
 
 ## Data Structures & Interfaces
 

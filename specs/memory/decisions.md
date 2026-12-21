@@ -239,3 +239,27 @@ Native form controls stay (select, radio, file); no web fonts. **Alternatives:**
 written as text. **Update (same day, user feedback "boring"):** palette "soot and lime" (near-black chrome, lime accent,
 warm off-white work area) and the Geist typeface, both dealt by the design skill for a software product; the fonts are
 bundled, so the policy gains only `font-src 'self'`.
+
+## D-031 — Separate local and Google Cloud documentation tracks (2026-12-21)
+
+**Context:** The project needs a local development/testing set and a separate Google Cloud set, with cloud HLD and LLD
+clearly located in the GCP section. **Decision:** Keep shared system docs at `docs/`, local guides at `docs/local/`,
+and GCP architecture/deployment docs and diagrams at `docs/gcp/`. **Alternatives:** Keep all documents flat and separate
+only in the index. **Consequences:** Update repository links and contributor guidance together; label cloud design as
+target until the cloud roadmap features are implemented.
+
+## D-032 — Number documents within each track (2026-12-21)
+
+**Context:** The user asked for shared system requirements to have a separate folder and for clean numbering in each
+README. **Decision:** Put shared system docs in `docs/system/`; use sequential descriptive filenames and ordered
+READMEs in `docs/system/`, `docs/local/` and `docs/gcp/`. Retain existing subsection anchors as stable references.
+**Alternatives:** Keep shared docs flat; preserve the old cross-track number gaps. **Consequences:** Rename documents and
+update links throughout the repository in one change.
+
+## D-033 — Keep repository Markdown as the documentation source of truth (2026-12-21)
+
+**Context:** The user chose to clarify authoritative locations for technical information as the project approaches
+production. **Decision:** Keep Markdown in the repository canonical; document ownership and canonical locations in
+the docs landing page and link to service READMEs, shared contracts and environment guidance rather than duplicating
+their detailed content. **Alternatives:** Publish a separate documentation site or copy the same details into a central
+guide. **Consequences:** Documentation changes remain reviewable with code; no new platform or dependency is needed.

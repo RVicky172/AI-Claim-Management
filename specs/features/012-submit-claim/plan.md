@@ -55,7 +55,7 @@ reach the claimant.
 | `services/claims-api/tests/` | new, modify | Tests below |
 | `compose.yaml` | modify | Container `claims-worker` |
 | `tests/e2e/test_submit.py`, `claims_client.py`, `conftest.py` | new | From the form to Kafka, with outages; shared helpers |
-| `services/claims-api/README.md`, `docs/04-lld.md` | modify | Worker, settings, first bytes |
+| `services/claims-api/README.md`, `docs/gcp/03-low-level-design.md` | modify | Worker, settings, first bytes |
 
 No table changes: `submitted_at`, `generation` and `outbox` exist since 010. No new library.
 
