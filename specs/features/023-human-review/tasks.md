@@ -10,12 +10,17 @@ The web group (T040 to T046) needs T010, and needs claims-api running only for t
 
 ## Setup — the contract, its own change
 
-- [ ] **T010** — Contract additions (plan §1 a to d): `ReviewClaimPage` with `reviewed`; `ReviewClaim.may_decide`;
+- [x] **T010** — Contract additions (plan §1 a to d): `ReviewClaimPage` with `reviewed`; `ReviewClaim.may_decide`;
       `review.previous_reason_codes`; history `by` for everyone, `actor` and `note` described as staff only. All
       optional, nothing removed. Web types generated again · files: `shared/contracts/openapi/claims-api.v1.yaml`,
       `services/web/src/api-types.ts` · test: `services/claims-api/tests/test_openapi.py` (new checks fail before the
       edit; existing claimant schemas unchanged apart from the optional `by`); `services/web/src/contract.test.ts`
       (fails until `npm run api-types`)
+      **Result (2026-12-21):** `ReviewClaimPage` (items = `Claim` + `reviewed`), `ReviewClaim.may_decide` (required),
+      `review.previous_reason_codes` (required in a review), history `by`, `actor`, `note` (optional). Descriptions now
+      say that the caller's own claims are not found in staff views (D-029); `listReviewClaims` lists 422 for a wrong
+      cursor. Four new `test_openapi.py` tests failed before the edit; `api-types.ts` generated again.
+      `python scripts/check.py`: all 6 green, 3.6 s.
 
 ## claims-api (`services/claims-api/`)
 
