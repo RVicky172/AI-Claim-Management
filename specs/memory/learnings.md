@@ -45,10 +45,16 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 
 ## Website
 
+- For a browser, `localhost:5173` and `127.0.0.1:5173` are different origins. A page opened by the other address got a
+  CORS error from claims-api (preflight 400) after sign-in. Locally `ALLOWED_ORIGINS` lists both (2026-12-21).
 - `npm test` fails with "failed to find the current suite" if the terminal was opened in `d:` instead of `D:`, as VS Code
   does. `python scripts/check.py web` always works.
 - `openapi-typescript` does not install next to TypeScript 7. `npm run api-types` runs it separately, with a fixed version.
 - In nginx, one `add_header` in a `location` drops all headers of the server. Use `expires` for caching there.
+- With Vitest's fake timers, let the first answer render (`advanceTimersByTimeAsync(0)` in `act`) before moving time
+  on. In one big step React renders late and timers set by effects start late too (2026-12-21).
+- Vite 8 refuses `?raw` imports outside `services/web` ("Denied ID"). `node_modules/.vitest-cache` hid it: the old
+  contract's transform was reused until the contract changed. `vite.config.ts` allows `shared/contracts` (2026-12-21).
 
 ## Gemini
 

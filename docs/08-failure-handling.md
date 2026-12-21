@@ -82,8 +82,11 @@ event that had in fact succeeded, because consumers are idempotent. Feature 044 
 **Both databases share one Cloud SQL instance to save money, so they do fail together.** That is the one place where
 this design accepts a shared failure. Separate instances remove it, at double the cost.
 
-A claim could also get stuck without any error. claims-worker therefore looks every few minutes for claims that have
-been `SUBMITTED` for more than 15 minutes, and reports them (feature 022).
+A claim could also get stuck without any error. claims-worker therefore looks for claims that have been `SUBMITTED` for
+more than `STUCK_AFTER_MINUTES` (15), at start and then every `STUCK_CHECK_MINUTES` (5). Each is logged as warning
+`claim_stuck` with claim ID and minutes waiting only; one check names at most 100 and then logs `claims_stuck_not_listed`
+with the number of the rest. The check only reads. A failed check logs `stuck_check_failed` and tries again at the next
+interval. Right after a long outage, the first check can also name claims whose outcomes are about to be saved from Kafka.
 
 ## 8.6 In production on Google Cloud
 

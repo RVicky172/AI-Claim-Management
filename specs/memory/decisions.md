@@ -185,3 +185,23 @@ other difference goes to a person. (3) For a suspicious document the claimant re
 **Alternatives:** Send all claims to a person when the setup is wrong; a looser name match, which could approve a claim for the
 wrong provider; name the suspicion. **Consequences:** A wrong setup delays all claims until it is fixed, so the warning must be
 noticed. Feature 022 must hide the code `SUSPICIOUS_CONTENT` from claimants.
+
+## D-026 — Outcome for claimants: hidden code, polling, stuck claims (2026-12-21)
+
+**Context:** Feature 022, questions Q1 to Q5. **Decision:** (1) For `SUSPICIOUS_CONTENT` the claimant's view has an empty list of
+reason codes; the claims API contract says so in one backward-compatible sentence, changed first. (2) An outcome for an unknown or
+`DRAFT` claim is set aside as dead. (3) The page of a `SUBMITTED` claim asks again every 5 seconds for at most 2 minutes. (4) A stuck
+claim is logged at every check (every 5 minutes, after 15 minutes). (5) All samples are checked once by hand in 022; the repeatable
+end-to-end test moves to 045. **Alternatives:** A stand-in code; ignoring the event; pushing updates to the browser; one warning
+per claim; a slow test inside 022. **Consequences:** A stuck claim writes 12 lines an hour; problems across all services show up
+fully only in 045.
+
+## D-027 — claims-api checks the whole adjudicated event, AI report included (2026-12-21)
+
+**Context:** Feature 022, T021. The plan typed the AI report as any object, but AC-8 sets aside every event that does not fit
+`claim.adjudicated.v1.schema.json`, whose AI report has required fields and types. **Decision:** `results.read(event)` checks the
+AI report's form as the schema does and returns it unchanged next to the outcome; texts PostgreSQL cannot store (NUL, half
+characters) make the event dead too. The checks are copied from the adjudicator, not imported. **Alternatives:** Store any object
+(a broken report would reach staff in 023); a JSON schema library at run time (a new dependency). **Consequences:** The test
+compares every valid and wrong event with the JSON schema, so the two cannot drift apart. A new field in the AI report is
+ignored by the check and still stored.

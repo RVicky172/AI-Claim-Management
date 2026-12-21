@@ -42,7 +42,7 @@ _Goal:_ every sample claim gets its expected outcome locally.
 | --- | --- | --- | --- | --- |
 | 020 | AI agent with fake and Gemini providers | AI | [spec](features/020-ai-agent/spec.md) | ✔️ |
 | 021 | Adjudicator: consumer, rules, `claim.adjudicated.v1` | Adjudication | [spec](features/021-adjudicator/spec.md) | ✔️ |
-| 022 | Outcome saved and shown, without the code `SUSPICIOUS_CONTENT` for claimants (021); stuck-claim check; end-to-end test of all samples | Claims, Web | — | ⬜ |
+| 022 | Outcome saved and shown, without the code `SUSPICIOUS_CONTENT` for claimants (021); stuck-claim check; all samples checked once by hand (repeatable test in 045) | Claims, Web | [spec](features/022-outcome-saved-and-shown/spec.md) | ✔️ |
 | 023 | Human review: AI result, decision, feedback; test through all three roles | Claims, Adjudication, Web | — | ⬜ |
 
 **Exit criteria:** all eight scenarios in `tests/samples/` give the expected result with `--e2e`, and the path through
@@ -81,6 +81,10 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
   one claim give one outcome and one event (AC-17); database down, then back (AC-23); an unexpected error sets one claim
   aside (AC-24); a stop during a claim ends within 10 s and the claim is decided after the restart (AC-26); samples 01 to
   07 through Docker, as tried once by hand in T040 (AC-25).
+- 022: end-to-end test of all eight samples through the running system, submit to outcome on the page (AC-18); a claim
+  submitted while the adjudicator is stopped (AC-19); claims database down, then back (AC-20); outcome, history and AI
+  report saved together and a repeated event against real PostgreSQL (AC-4, AC-5); the stuck-claim query against real
+  PostgreSQL, over 100 claims (AC-14, AC-15); keyboard use of the new page parts (AC-13).
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/02-requirements.md` has recorded evidence.

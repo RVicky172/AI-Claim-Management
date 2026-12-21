@@ -33,4 +33,4 @@ Environment variables of the container, all public: `API_URL`, `STORAGE_URL`, `F
 - Permissions are enforced by the API. Hiding a button is not security.
 - Everything in this app is public. Never put a secret in it.
 - Check: `python scripts/check.py web` from the root. Local development: start the system, run
-  `docker compose stop web`, then `npm run dev`. Open http://localhost:5173, not 127.0.0.1: the API allows only that address.
+  `docker compose stop web`, then `npm run dev`. Open http://localhost:5173 or http://127.0.0.1:5173; the local API allows both.

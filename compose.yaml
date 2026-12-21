@@ -39,7 +39,7 @@ services:
     environment:
       DATABASE_URL: *claims-database
       GCP_PROJECT: demo-claims
-      ALLOWED_ORIGINS: http://localhost:5173
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173  # the website, by either local address
       DOCUMENTS_BUCKET: claims-documents
       STORAGE_EMULATOR_HOST: http://storage:4443     # local only: how this service reaches storage
       STORAGE_PUBLIC_URL: http://127.0.0.1:4443      # how the browser reaches it; localhost is slow on Windows, see kafka

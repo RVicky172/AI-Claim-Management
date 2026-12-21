@@ -1,9 +1,9 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013); next 022, 023
+**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013), outcomes are saved and shown (022); next 023
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
-`claim.submitted.v1` and, from feature 022, saves the outcome from `claim.adjudicated.v1`.
+`claim.submitted.v1`, saves the outcome from `claim.adjudicated.v1` and reports claims that wait too long for it.
 
 | | |
 | --- | --- |
@@ -25,7 +25,22 @@ Design: [LLD](../../docs/04-lld.md) 4.1 to 4.5. Folder layout: [repository guide
 | `STORAGE_EMULATOR_HOST`, `STORAGE_PUBLIC_URL` | Local only: how this service, and how the browser, reach the storage stand-in |
 | `FIREBASE_AUTH_EMULATOR_HOST` | Local only. The service refuses to start with any local setting on Cloud Run. |
 
-claims-worker needs only `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` (`none` or `google`) and optionally `READY_FILE`.
+claims-worker needs only `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` (`none` or `google`), and optionally:
+
+| Variable | Meaning |
+| --- | --- |
+| `READY_FILE` | Exists while the worker runs; the health check looks for it |
+| `STUCK_AFTER_MINUTES` | A claim `SUBMITTED` for longer is logged as `claim_stuck`. Default 15, at least 1. |
+| `STUCK_CHECK_MINUTES` | Time between those checks, the first at start. Default 5, at least 1. |
+
+A wrong value stops claims-worker at start and names the setting.
+
+## Outcomes
+
+`results.py` checks each `claim.adjudicated.v1` against its schema (a wrong one is dead) and saves it in one transaction:
+status, `claims.decision` (every reason code), `claims.assessment` (the AI report as received, for staff only) and a
+history entry by `system`. Only a `SUBMITTED` claim changes; a decided one is left as it is with a warning, and an
+unknown claim or a draft makes the event dead. The claimant's view leaves out `SUSPICIOUS_CONTENT`.
 
 ## Change a table
 

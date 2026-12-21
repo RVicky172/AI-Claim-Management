@@ -11,6 +11,18 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-21 — 022-outcome-saved-and-shown
+
+**Done:** claims-worker saves each outcome with its history entry and AI report in one transaction, and logs claims
+waiting too long; the claimant sees the outcome on the claim page within seconds, without `SUSPICIOUS_CONTENT`. In Docker
+all samples ended as expected in about 1 s; 439 waiting outcomes from 021 were saved at start. Contract described first
+(D-026); the AI report in the event is checked too (D-027). Vite 8 refused the contract once it changed; fixed. 16 of 21
+criteria proven.
+**Not done:** all-or-nothing against real PostgreSQL (AC-4), keyboard (AC-13), repeatable samples, adjudicator and database
+outages (AC-18 to AC-20) in 045.
+**Next:** spec for 023: human review. Open in between: 002.
+**Blockers:** none
+
 ## 2026-12-21 — 021-adjudicator
 
 **Done:** the adjudicator decides each submitted claim with the nine rules, asks the AI agent at most once per claim and

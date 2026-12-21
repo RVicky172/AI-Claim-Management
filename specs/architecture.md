@@ -39,8 +39,9 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   asks for a permission with `allowed("…")` from `auth.py`, or is `@public`. Errors: raise `Problem` from `errors.py`.
   Tables in `database.py`, migrations by Alembic, run by the one-shot container `claims-migrate`. Integration tests
   compare every answer with the contract by themselves.
-- claims-worker: same image, `python -m claims_api.worker`. Runs eventkit's outbox relay. Only it talks to Kafka, never
-  the API.
+- claims-worker: same image, `python -m claims_api.worker`. Three parts: eventkit's outbox relay, eventkit's consumer of
+  `claim.adjudicated.v1` with `results.py` (check, then save outcome, history and AI report in one transaction through
+  `Database.save`), and `stuck.py`, which logs claims waiting too long. Only it talks to Kafka, never the API.
 - ai-agent: `main.py` (endpoint) → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
   `AI_PROVIDER`) → `facts.py` (cents, valid invoice). Both readers fill in the same form, `Seen`. It does not use eventkit,
   so it has its own `logs.py` with the same format.

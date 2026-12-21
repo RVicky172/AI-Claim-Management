@@ -72,9 +72,14 @@ One Cloud SQL PostgreSQL instance, two databases, two users with no access to ea
 
 ![Tables of the claims database](diagrams/13-claims-database.svg)
 
-- `claims`: unique (`claimant_id`, `idempotency_key`); index (`claimant_id`, `created_at` descending, `id`) for lists.
+- `claims`: unique (`claimant_id`, `idempotency_key`); index (`claimant_id`, `created_at` descending, `id`) for lists;
+  partial index `ix_claims_waiting` on `submitted_at` where `status = 'SUBMITTED'`, for the stuck-claim check.
+- `claims.decision` (JSONB): the outcome with every reason code, `decided_by`, `decided_at` and `adjudication_id`. Null
+  exactly while the claim is `DRAFT` or `SUBMITTED` (check `ck_claims_decision`). Claimants get it without
+  `SUSPICIOUS_CONTENT` and without `adjudication_id`.
 - `outbox`: partial index on rows where `sent_at` is null.
-- `assessment`: copy of the AI result for adjudicators. Claimants never receive it.
+- `claims.assessment` (JSONB): copy of the AI result exactly as received, for adjudicators; null or an object. Claimants
+  never receive it: their models have no field for it.
 - `claim_reviews`: one human review per claim, with the feedback on the AI.
 - `processed_events`: remembers handled events, so a repeated one is skipped.
 
@@ -121,6 +126,19 @@ offsets every second and at shutdown, never the offset of an event still being h
 
 A message may take up to about 3 minutes (three 45 s calls plus waits). Meanwhile the consumer keeps contact with Kafka by
 polling with its partitions paused, so Kafka does not give them to another instance.
+
+### Consuming: claims-worker
+
+Group `claims-results`, topic `claim.adjudicated.v1`, dead letters to `claims.dead-letter.v1`. One transaction per event:
+`processed_events` (a repeat does nothing), `SELECT status … FOR UPDATE`, then by status:
+
+| Status | Action |
+| --- | --- |
+| `SUBMITTED` | `UPDATE … WHERE status = 'SUBMITTED'`: status, decision, assessment; history entry by `system` at `decided_at` |
+| `NEEDS_REVIEW`, `APPROVED`, `REJECTED` | Nothing changes; warning `outcome_ignored` with the status |
+| unknown claim, `DRAFT` | Only a fault sends this: the event is dead |
+
+An event that does not fit its schema, the AI report included, is dead; the error text names fields only.
 
 The reasons behind this table, replay and alerts are in [failure handling](08-failure-handling.md).
 
