@@ -80,6 +80,18 @@ class Outcome(StrEnum):
     NEEDS_REVIEW = "NEEDS_REVIEW"
 
 
+class ReasonCode(StrEnum):
+    ALL_CHECKS_PASSED = "ALL_CHECKS_PASSED"
+    SERVICE_DATE_TOO_OLD = "SERVICE_DATE_TOO_OLD"
+    AMOUNT_EXCEEDS_INVOICE = "AMOUNT_EXCEEDS_INVOICE"
+    ASSESSMENT_UNAVAILABLE = "ASSESSMENT_UNAVAILABLE"
+    SUSPICIOUS_CONTENT = "SUSPICIOUS_CONTENT"
+    NO_VALID_INVOICE = "NO_VALID_INVOICE"
+    LOW_CONFIDENCE = "LOW_CONFIDENCE"
+    DETAILS_MISMATCH = "DETAILS_MISMATCH"
+    ABOVE_AUTO_APPROVAL_LIMIT = "ABOVE_AUTO_APPROVAL_LIMIT"
+
+
 class OnOutcome(Enum):
     SAVE = "save"
     IGNORE = "ignore"  # decided already, or by a person
@@ -99,7 +111,7 @@ def on_outcome(status: ClaimStatus | None) -> OnOutcome:
             assert_never(status)
 
 
-HIDDEN_FROM_CLAIMANT = "SUSPICIOUS_CONTENT"
+HIDDEN_FROM_CLAIMANT = ReasonCode.SUSPICIOUS_CONTENT
 
 
 def for_claimant(codes: list[str]) -> list[str]:
