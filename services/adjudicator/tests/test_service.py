@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import socket
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -27,12 +29,15 @@ class Part:
 
     made: list[tuple[str, tuple[Any, ...]]]
     seen: list[bool]
+    joined: dict[str, Callable[[], None]]
     ready: Path
     broken = ""
 
-    def __init__(self, *arguments: Any) -> None:
+    def __init__(self, *arguments: Any, on_joined: Callable[[], None] | None = None) -> None:
         self.name = "consumer" if len(arguments) > 2 else "relay"
         Part.made.append((self.name, arguments))
+        if on_joined:
+            Part.joined[arguments[2]] = on_joined
 
     async def run(self, stop: asyncio.Event) -> None:
         if Part.broken == self.name:
@@ -43,10 +48,35 @@ class Part:
 
 @pytest.fixture
 def parts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> type[Part]:
-    Part.made, Part.seen, Part.ready, Part.broken = [], [], tmp_path / "ready", ""
+    Part.made, Part.seen, Part.joined, Part.ready, Part.broken = [], [], {}, tmp_path / "ready", ""
     monkeypatch.setattr(service, "EventConsumer", Part)
     monkeypatch.setattr(service, "OutboxRelay", Part)
     return Part
+
+
+@pytest.fixture
+def port(monkeypatch: pytest.MonkeyPatch) -> int:
+    """A free READY_PORT, and a database that answers."""
+
+    async def answers(_: Any) -> bool:
+        return True
+
+    monkeypatch.setattr("eventkit.ready.database_answers", answers)
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        number = int(free.getsockname()[1])
+    monkeypatch.setenv("READY_PORT", str(number))
+    return number
+
+
+async def is_open(port: int) -> bool:
+    try:
+        async with asyncio.timeout(0.2):  # Windows takes 2 s to refuse a closed port
+            _, writer = await asyncio.open_connection("127.0.0.1", port)
+    except OSError:
+        return False
+    writer.close()
+    return True
 
 
 async def test_ready_only_while_running(parts: type[Part], capsys: pytest.CaptureFixture[str]) -> None:
@@ -69,6 +99,24 @@ async def test_ready_only_while_running(parts: type[Part], capsys: pytest.Captur
     assert [name for name, _ in parts.made].count("relay") == 1
     lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert [line["message"] for line in lines] == ["ready", "stopped"]
+
+
+async def test_port_opens_when_both_consumers_have_their_place(parts: type[Part], port: int) -> None:
+    stop = asyncio.Event()
+    async with asyncio.timeout(5):
+        task = asyncio.create_task(
+            service.run(stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, no_feedback, parts.ready)
+        )
+        while len(parts.joined) < 2:  # noqa: ASYNC110 - the parts are made in the task
+            await asyncio.sleep(0)
+        parts.joined["adjudicator"]()
+        assert not await is_open(port)
+        parts.joined["ai-feedback"]()
+        while not await is_open(port):  # noqa: ASYNC110 - a port sends no signal
+            await asyncio.sleep(0.01)
+        stop.set()
+        await task
+    assert not await is_open(port)
 
 
 @pytest.mark.parametrize("broken", ["consumer", "relay"])

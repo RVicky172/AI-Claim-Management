@@ -24,7 +24,8 @@ consumer keeps what a person said about the AI result, beside that result, which
 | `AI_PRE_ADJUDICATION_URL` | Address of the AI pre-adjudication service |
 | `AI_PRE_ADJUDICATION_AUTH` | `none` locally, `google` on Google Cloud. No default. |
 | `CLAIM_WINDOW_DAYS`, `MIN_CONFIDENCE`, `AUTO_APPROVAL_LIMIT_CENTS` | Limits of the rules; defaults 180, 0.80, 100000 |
-| `READY_FILE` | Exists while the service runs |
+| `READY_FILE` | Exists while the service runs; the local health check looks for it |
+| `READY_PORT` | Optional; 8081 on Google Cloud. This port opens when both consumers have their place in Kafka and the database answers. |
 
 A wrong or missing value stops the service at start, naming the setting.
 
@@ -54,7 +55,7 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 | Size | 1 CPU, 512 MiB; 1 to 3 instances (at most the 3 partitions), 0 when idle |
 | Network | Direct VPC egress, for Kafka |
 | Identity | `sa-adjudicator`: Cloud SQL Client, Managed Kafka Client, Cloud Run Invoker on ai-pre-adjudication |
-| Settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `AI_PRE_ADJUDICATION_URL`, `AI_PRE_ADJUDICATION_AUTH=google`, `GOOGLE_CLOUD_PROJECT` |
+| Settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `AI_PRE_ADJUDICATION_URL`, `AI_PRE_ADJUDICATION_AUTH=google`, `READY_PORT=8081`, `GOOGLE_CLOUD_PROJECT` |
 | Secrets | `DATABASE_URL` from `adjudication-database-url` |
 
 ## Rules
@@ -62,6 +63,7 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 - Package `adjudicator`, Python 3.13. Work only in this folder; a contract change is a separate, earlier change.
 - Rules are pure functions in the documented order. Test both sides of every limit.
 - Commit the Kafka offset only after the result is stored. Every event may arrive twice.
-- The process has no HTTP port. It is healthy while the file in `READY_FILE` exists, and must stop within 10 seconds.
+- The process has no HTTP port. Locally it is healthy while the file in `READY_FILE` exists; on Google Cloud it has started when
+  `READY_PORT` is open. It must stop within 10 seconds.
 - Check: `python scripts/check.py adjudicator` from the root. Add a library: `uv add NAME` here, and record it in
   `specs/tech-stack.md`.

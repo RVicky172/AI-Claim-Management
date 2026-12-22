@@ -2,11 +2,13 @@
 
 import asyncio
 import logging
+from functools import partial
 from pathlib import Path
 
 from eventkit.consumer import EventConsumer
 from eventkit.handling import Handler
 from eventkit.outbox import OutboxRelay
+from eventkit.ready import Ready
 from eventkit.settings import Settings
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -22,17 +24,23 @@ log = logging.getLogger(__name__)
 async def run(
     stop: asyncio.Event, engine: AsyncEngine, kafka: Settings, handler: Handler, feedback: Handler, ready_file: Path
 ) -> None:
-    """`ready_file` exists only while the service runs; the container health check looks for it.
+    """`ready_file` exists only while the service runs; the local container health check looks for it.
+
+    On Google Cloud, READY_PORT opens when both consumers have their place in Kafka and the database answers.
 
     If one part fails, all stop and the program ends, so that it is started again. The parts share the pool of 2
     connections (LLD 4.4); each holds one for a short transaction only.
     """
     try:
+        ready = Ready.from_env(engine, [GROUP, FEEDBACK_GROUP])
         await asyncio.to_thread(ready_file.touch)  # before the parts start, or a quick failure could leave it behind
         log.info("ready")
         async with asyncio.TaskGroup() as tasks:
-            tasks.create_task(EventConsumer(engine, kafka, GROUP, [SUBMITTED], handler, DEAD_LETTER).run(stop))
-            tasks.create_task(EventConsumer(engine, kafka, FEEDBACK_GROUP, [REVIEWED], feedback, DEAD_LETTER).run(stop))
+            tasks.create_task(ready.run(stop))
+            for group, topic, handle in ((GROUP, SUBMITTED, handler), (FEEDBACK_GROUP, REVIEWED, feedback)):
+                joined = partial(ready.done, group)
+                consumer = EventConsumer(engine, kafka, group, [topic], handle, DEAD_LETTER, on_joined=joined)
+                tasks.create_task(consumer.run(stop))
             tasks.create_task(OutboxRelay(engine, kafka).run(stop))
     finally:
         await asyncio.to_thread(ready_file.unlink, missing_ok=True)

@@ -32,7 +32,8 @@ claims-worker needs only `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` (`none`
 
 | Variable | Meaning |
 | --- | --- |
-| `READY_FILE` | Exists while the worker runs; the health check looks for it |
+| `READY_FILE` | Exists while the worker runs; the local health check looks for it |
+| `READY_PORT` | 8081 on Google Cloud. This port opens when the consumer has its place in Kafka and the database answers. |
 | `STUCK_AFTER_MINUTES` | A claim `SUBMITTED` for longer is logged as `claim_stuck`. Default 15, at least 1. |
 | `STUCK_CHECK_MINUTES` | Time between those checks, the first at start. Default 5, at least 1. |
 
@@ -67,7 +68,7 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 | Size | 1 CPU, 512 MiB; 0 to 2 instances; concurrency 80; timeout 30 s | 1 CPU, 512 MiB; 1 instance, 0 when idle |
 | Network | No VPC access | Direct VPC egress, for Kafka |
 | Identity | `sa-claims-api`: Cloud SQL Client, Storage Object Creator and Viewer on the bucket, Token Creator on itself | `sa-claims-worker`: Cloud SQL Client, Managed Kafka Client |
-| Settings | `GCP_PROJECT`, `ALLOWED_ORIGINS`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT`; no emulator settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `GOOGLE_CLOUD_PROJECT` |
+| Settings | `GCP_PROJECT`, `ALLOWED_ORIGINS`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT`; no emulator settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081`, `GOOGLE_CLOUD_PROJECT` |
 | Secrets | `DATABASE_URL` from `claims-database-url` | `DATABASE_URL` from `claims-database-url` |
 
 ## Rules

@@ -41,10 +41,14 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       **Result (2026-12-22):** `Ready` and `EventConsumer(on_joined=…)`. `Ready` asks the database itself, so the workers report only their
       consumers (T012, T013). A place without a partition counts too. Gate for eventkit 3.6 s. The integration tests also ran
       once, by mistake: all passed.
-- [ ] **T012** — Adjudicator: reports the database and both consumers; test first · files:
-      `services/adjudicator/adjudicator/service.py`, `__main__.py`, `tests/test_service.py`, `README.md` · AC-12
-- [ ] **T013** `[P]` — claims-worker: the same with its consumer and the database; test first · files:
+- [x] **T012** — Adjudicator: reports both consumers (the database is asked by `Ready`); test first · files:
+      `services/adjudicator/adjudicator/service.py`, `tests/test_service.py`, `README.md` · AC-12
+      **Result (2026-12-22):** The port opens only after both consumers have their place; a test with a real port failed first. `__main__.py`
+      did not need a change. `READY_FILE` and the log line `ready` stay as they are for the local platform. Not yet tried
+      with a real Kafka (T064).
+- [x] **T013** `[P]` — claims-worker: the same with its consumer and the database; test first · files:
       `services/claims-api/claims_api/worker.py`, `tests/test_worker.py`, `README.md` · AC-12
+      **Result (2026-12-22):** As T012, with one consumer. Mistakes made on purpose in both workers were noticed.
 
 ## The deployment script
 

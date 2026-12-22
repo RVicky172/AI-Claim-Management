@@ -10,7 +10,7 @@
   events, saves outcomes, reports stuck claims), staff review with AI feedback (023), the website for claimants and staff, the AI pre-adjudication service (fake reader in
   use; Gemini reader built, never called for real) and the adjudicator. Every sample ends as expected locally.
 - **Branch:** `main`, in a public repository since 2026-12-22 (D-039). The cloud project is in the test organization, which is mandatory (D-043); the free base and the state bucket exist there.
-- **Next step:** 030 T045: the cost in Billing from 2026-12-23; then T092 closes the feature. T090 and T091 are done. **031** (continuous deployment): spec, plan and tasks written, spec and plan approved; T001 (LLD) and the spikes T002 and T003 done; T010 and T011 (eventkit `Ready`) done; next T012 (adjudicator), no cloud needed. Only the free base is up. Creating anything on Google Cloud needs the user's go-ahead each time.
+- **Next step:** 030 T045: the cost in Billing from 2026-12-23; then T092 closes the feature. T090 and T091 are done. **031** (continuous deployment): spec, plan and tasks written, spec and plan approved; T001 (LLD) and the spikes T002 and T003 done; T010 to T013 (`READY_PORT`: a worker is connected) done; next T020 (`infra/deploy.py`), no cloud needed. Only the free base is up. Creating anything on Google Cloud needs the user's go-ahead each time.
 - **GitHub:** seven checks must pass before a pull request is merged into `main`; the owner may push directly (D-040).
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none

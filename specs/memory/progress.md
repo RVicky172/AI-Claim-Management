@@ -11,13 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
-## 2026-12-22 — 031-continuous-deployment (T001 to T011)
+## 2026-12-22 — 031-continuous-deployment (T001 to T013)
 
 **Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,
 marked *target*; a test keeps the marks honest). Both spikes run on Google Cloud with temporary resources, all deleted: the small role is
 enough; Cloud Run does not stop a faulty worker, so `deploy.py` must watch it and put the old version back (plan §6).
 eventkit: `Ready` opens a port when the consumers have their place in Kafka and the database answers.
-**Next:** T012 and T013: the adjudicator and claims-worker use it.
+The adjudicator and claims-worker use it.
+**Next:** T020 to T023: the deployment script.
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T041 to T045)
