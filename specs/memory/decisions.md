@@ -319,3 +319,12 @@ of the redesign branch were copied to `main` there. The commits of the earlier u
 left out. Commits use the GitHub no-reply address. **Alternatives:** The full history, or one single commit.
 **Consequences:** Commit hashes changed; the ones cited in `specs/` were updated. The old branches exist only locally and
 in the old repository, and must never be pushed to the new one.
+
+## D-040 — Every GitHub workflow starts and decides itself whether to check (2026-12-22)
+
+**Context:** Only affected services should be checked, and a failed check must block merging. GitHub leaves a required check
+pending for ever when a folder filter (`paths:`) keeps its workflow from starting. **Decision:** One workflow per project
+always starts; `scripts/changed.py` compares the changed files with the folders it lists, and the rest is skipped if
+none match. An unknown base commit means check. **Alternatives:** `paths:` filters without blocking; one large workflow
+for all services. **Consequences:** Unaffected services cost a few seconds each. The folder lists are guarded by
+`tests/repo/test_workflows.py`.

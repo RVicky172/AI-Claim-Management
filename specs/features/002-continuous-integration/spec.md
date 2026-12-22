@@ -1,6 +1,6 @@
 # 002 — Continuous Integration
 
-**Status:** Draft <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 0 · **Created:** 2026-12-22 · **Owner:** Platform
 
 ## Summary
@@ -27,16 +27,17 @@ which also finds files that exist on only one computer.
       workflow covers the repository checks (documents, contracts, boundaries, names). _(unit, in `tests/repo`)_
 - [ ] **AC-2:** Each workflow runs `python scripts/check.py <name>`, the same command as on a developer's machine. No
       check is defined only on GitHub, except the image build of AC-5. _(unit)_
-- [ ] **AC-3:** The workflows that start are exactly those in this table. The repository workflow starts for every
-      change. _(unit for the folders each workflow lists; manual for one real run)_
+- [ ] **AC-3:** The checks that run are exactly those in this table. The repository checks run for every change.
+      The workflow of an unaffected service says so and passes within 1 minute, without installing or building
+      anything. _(unit; manual for one real run)_
 
-      | Changed | Also starts |
+      | Changed | Also checked |
       | --- | --- |
       | A folder in `services/` | That service |
       | `shared/eventkit/` | eventkit, claims-api, adjudicator |
       | `shared/contracts/` | All four services and eventkit |
       | `tests/samples/` | adjudicator, ai-pre-adjudication |
-      | `scripts/check.py`, or a workflow part that all share | All |
+      | `scripts/check.py`, or a part that all workflows share | All |
       | Only documents, `specs/`, `infra/` or `compose.yaml` | Nothing else |
 
 - [ ] **AC-4:** When a folder in `services/` has no workflow, or a workflow does not list a shared folder its service
@@ -56,6 +57,9 @@ which also finds files that exist on only one computer.
 - [ ] **AC-8:** Given a commit with a formatting mistake in one service, then that service's workflow fails, its log
       names the failed step, and the other services are not affected. The mistake is removed afterwards. _(manual)_
 - [ ] **AC-9:** On the first complete run, every workflow passes on Linux. _(manual)_
+
+- [ ] **AC-13:** A pull request into `main` cannot be merged while a check has failed or is still running, and an
+      unaffected service never blocks it. _(manual: one failing and one documents-only pull request)_
 
 ### Safety and cost
 
@@ -80,16 +84,17 @@ which also finds files that exist on only one computer.
 
 ## Open Questions
 
-- **Q1** [NEEDS CLARIFICATION] Should GitHub also run the integration tests (real Kafka and PostgreSQL)? The CI/CD
-  diagram shows them, but the project rule leaves every test over 10 seconds to feature 045.
-  _Proposed:_ No. Follow the rule, correct the diagram, and decide again in 045.
-- **Q2** [NEEDS CLARIFICATION] Should each run build the Docker image (AC-5)? It finds mistakes the fast checks cannot,
-  but makes the run longer. _Proposed:_ Yes, only for the services that are checked.
-- **Q3** [NEEDS CLARIFICATION] Must a failed check block merging? That is a repository setting, free for public
-  repositories. _Proposed:_ Yes, for pull requests into `main`, set up once every workflow has passed.
+None. Answered by the user on 2026-12-22:
+
+- **Q1** Integration tests do not run on GitHub yet; decided again in 045.
+- **Q2** Each checked service also builds its Docker image.
+- **Q3** A failed check blocks merging into `main`. Set up once every workflow has passed (AC-13).
 
 ## Changelog
 
 - 2026-12-22 — Created.
 - 2026-12-22 — Adjusted to the new public repository (D-039): no feature-branch trigger, no cost for minutes, new proposal
   for Q3.
+- 2026-12-22 — Approved with the proposed answers to Q1 to Q3; AC-13 added for Q3.
+- 2026-12-22 — AC-3 reworded while planning: every workflow starts, but an unaffected service is not checked. GitHub
+  leaves a required check pending for ever when its workflow does not start, which would block every merge.

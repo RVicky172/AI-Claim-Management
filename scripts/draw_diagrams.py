@@ -570,7 +570,7 @@ def ci_cd():
     top = [
         ("step", "Pull request"),
         ("step", "Which folder", "changed?"),
-        ("step", "That service only", "lint, types, unit,", "contract, integration"),
+        ("step", "That service only", "lint, types, fast", "tests, image build"),
         ("step", "Merge to main"),
         ("service", "Build image", "tag = commit"),
     ]

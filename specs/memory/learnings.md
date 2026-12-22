@@ -10,8 +10,10 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 
 ## GitHub
 
-- A workflow's manual Run button appears only when its file is on the default branch. Use push triggers on this branch.
-- The local Git user is not the repository owner. Federation rules need the owner shown by `gh repo view`.
+- A workflow's manual Run button appears only when its file is on the default branch.
+- Federation rules need the exact owner shown by `gh repo view`. Since 2026-12-22 that is the local Git user (D-039).
+- A required check stays pending, and blocks merging, when a folder filter keeps its workflow from starting. A skipped job
+  or step counts as passed (002).
 
 ## Samples
 

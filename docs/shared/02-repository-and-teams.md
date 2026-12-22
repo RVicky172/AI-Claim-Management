@@ -102,6 +102,8 @@ docker compose up --build --wait adjudicator        # only this service and what
 - `main` is always deployable. Work in short branches named `<service>/<feature-number>-<name>`, for example
   `adjudicator/021-rules`. The redesign is on `main` since 2026-12-22.
 - Keep a pull request inside one service folder. Contract changes go in their own.
+- GitHub checks every pull request, one result per service ([how](../gcp/04-deployment-guide.md)). A new service needs a file
+  in `.github/workflows/`: copy one, and list the folders it depends on. `python scripts/check.py` names what is missing.
 - Commit style: `feat(adjudicator): 021 add amount rule`.
 - A `CODEOWNERS` file maps folders to reviewers. On a private repository GitHub enforces it only on paid plans, so
   until then the ownership table above is the agreement.

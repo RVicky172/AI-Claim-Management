@@ -1,0 +1,22 @@
+name: adjudicator
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:  # a newer commit replaces the run of its pull request; every commit on main is checked
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  adjudicator:
+    uses: ./.github/workflows/check.yml
+    with:
+      name: adjudicator
+      folders: services/adjudicator shared/eventkit shared/contracts tests/samples
+      image: true

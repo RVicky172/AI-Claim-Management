@@ -1,6 +1,6 @@
 # 5. Google Cloud deployment guide
 
-> **Status (2026-12-21):** this is the target. Cloud scripts and workflows marked † do not exist yet; the named roadmap
+> **Status (2026-12-22):** this is the target. Cloud scripts and workflows marked † do not exist yet; the named roadmap
 > feature creates them. No cloud resources have been created. Do not execute resource-changing commands without the
 > user's approval.
 
@@ -68,12 +68,24 @@ ai-pre-adjudication is deployed with `--no-allow-unauthenticated`.
 First deployment order: ai-pre-adjudication → database migrations → claims-api → claims-worker and adjudicator → web.
 Afterwards each service deploys alone.
 
-## 5.5 CI/CD with GitHub Actions († features 002 and 031)
+## 5.5 CI/CD with GitHub Actions (checks: feature 002; deployment: † feature 031)
 
 ![CI/CD: pull request checks, then build, migrate, deploy with no traffic, smoke test and send traffic](diagrams/22-ci-cd.svg)
 
-- One small workflow per service, started only by changes to its folder, to `shared/contracts/`, or to `shared/eventkit/`.
-  All call the same reusable workflows.
+**Checks, before merging** (the first three boxes; files in `.github/workflows/`)
+
+- One small workflow per service, one for `shared/eventkit`, and one for the repository checks, which run for every
+  change. All call `check.yml`, which runs `python scripts/check.py <name>` and `docker compose build <name>`, the same
+  commands as locally.
+- Every workflow starts, but checks its service only if something it depends on changed: its own folder, or the shared
+  folders listed in its file. Otherwise it passes at once. If it did not start at all, GitHub would wait for its result
+  for ever and block the merge.
+- They start for a pull request into `main` and for a push to `main`. They may only read the repository, and use no
+  secret. The image is not stored.
+- Integration and end-to-end tests do not run here yet; feature 045 decides.
+
+**Deployment, after merging** († feature 031)
+
 - GitHub signs in with a short-lived token through Workload Identity Federation. No key is stored.
 - Worker pools have no traffic to shift. They are checked by log and consumer lag after deployment.
 - Migrations only add things. Remove a column one release after the code stops using it, so rollback stays possible.
@@ -87,7 +99,7 @@ gcloud run services update-traffic claims-api --to-revisions=REVISION=100 --regi
 
 **Before feature 031:** federation must trust the exact `OWNER/REPOSITORY` shown by `gh repo view`, and some repository
 settings can be changed only by the owner account. A workflow's manual **Run** button appears only once its file is on
-the default branch, so on this feature branch workflows start by push.
+the default branch.
 
 ## 5.6 Demo day
 

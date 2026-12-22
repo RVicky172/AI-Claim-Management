@@ -15,7 +15,7 @@ _Goal:_ every team has a place to work and one command that checks its work.
 | --- | --- | --- | --- | --- |
 | 000 | Monorepo foundation: folders, service skeletons, `check.py` | Platform | [spec](features/000-monorepo-foundation/spec.md) | ✔️ |
 | 001 | Local platform: Kafka, PostgreSQL, storage and sign-in emulators, test users; `eventkit` with replay | Platform | [spec](features/001-local-platform/spec.md) | ✔️ |
-| 002 | Continuous integration, one workflow per service | Platform | [spec](features/002-continuous-integration/spec.md) | 📝 |
+| 002 | Continuous integration, one workflow per service | Platform | [spec](features/002-continuous-integration/spec.md) | 🚧 |
 | 003 | Separate system, local and Google Cloud documentation; align service docs and numbering | Platform | [spec](features/003-local-gcp-documentation/spec.md) | ✔️ |
 | 004 | Documentation source of truth and ownership map | Platform | [spec](features/004-documentation-source-of-truth/spec.md) | ✔️ |
 | 005 | Four systems (Claims, Integration, AI pre-adjudication, Adjudication) in docs and diagrams; rename the AI service to AI pre-adjudication | Platform | [spec](features/005-four-systems-and-ai-pre-adjudication/spec.md) | ✔️ |
@@ -79,6 +79,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 **For 045, collected while building.** Add a line for every slow test a feature leaves out.
 
 - Run the existing integration and end-to-end tests again, for all services.
+- 002: decide whether GitHub runs the integration tests, and when.
 - 014: sample 01 through a real browser; keyboard only; 360 pixels wide; closing the tab signs out.
 - 020: the service in Docker reads a sample from the local storage.
 - 021: the three transactions against real PostgreSQL (repeated event, stop after the facts are saved); two instances on

@@ -18,8 +18,8 @@
 <text x="315.0" y="83.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">changed?</text>
 <rect x="440" y="30" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
 <text x="525.0" y="59.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">That service only</text>
-<text x="525.0" y="75.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">lint, types, unit,</text>
-<text x="525.0" y="91.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">contract, integration</text>
+<text x="525.0" y="75.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">lint, types, fast</text>
+<text x="525.0" y="91.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">tests, image build</text>
 <rect x="650" y="30" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
 <text x="735.0" y="75.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Merge to main</text>
 <rect x="860" y="30" width="170" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>

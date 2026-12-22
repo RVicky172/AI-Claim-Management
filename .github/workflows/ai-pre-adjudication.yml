@@ -1,0 +1,22 @@
+name: ai-pre-adjudication
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:  # a newer commit replaces the run of its pull request; every commit on main is checked
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ai-pre-adjudication:
+    uses: ./.github/workflows/check.yml
+    with:
+      name: ai-pre-adjudication
+      folders: services/ai-pre-adjudication shared/contracts tests/samples
+      image: true
