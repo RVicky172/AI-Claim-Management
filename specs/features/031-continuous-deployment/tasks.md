@@ -114,8 +114,12 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Real runs
 
-- [ ] **T060** **(ask)** — R2a: apply `base`, twice, second time no changes. The user stores the two GitHub secrets. Must come
+- [x] **T060** **(ask)** — R2a: apply `base`, twice, second time no changes. The user stores the two GitHub secrets. Must come
       before T061, or the first push fails · AC-1, AC-3, AC-8
+      **Result (2026-12-22):** Applied in 35 s: 12 added, 1 changed, 0 destroyed. Second plan: no changes. Read back from Google Cloud: the
+      condition with both numbers, `main` and the event; no key on any of the six identities; `claimsDeployer` is the only project
+      role of `sa-deployer`; clean-up keeps 5. `status`: nothing is running. The folder had two remotes, so the README now says to
+      choose the repository first. The user stored the two GitHub secrets.
 - [ ] **T061** **(ask)** — R2b: commit and push. All checks pass, four images are stored, nothing is deployed, the run is green.
       A change of documents only builds nothing · AC-5, AC-6, AC-7
 - [ ] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.

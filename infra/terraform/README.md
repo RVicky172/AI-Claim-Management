@@ -4,7 +4,7 @@
 
 | Folder | When | Cost |
 | --- | --- | --- |
-| [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub (031, not applied yet) | About nothing |
+| [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub | About nothing |
 | [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket; services, workers and migration jobs (031, not applied yet) | About $0.30 per hour |
 
 New to Terraform? Start with the [Terraform guide](../../docs/gcp/06-terraform-guide.md). Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
@@ -32,12 +32,18 @@ foreach ($folder in "base", "demo") {
 }
 
 # The numbers of the GitHub repository that may deploy, and of its owner. Names are not accepted.
+# With several remotes, choose first which one is meant: only that repository will be able to deploy.
+gh repo set-default
 $REPOSITORY_ID = gh api "repos/{owner}/{repo}" --jq .id
 $OWNER_ID = gh api "repos/{owner}/{repo}" --jq .owner.id
 Add-Content -Encoding ascii infra/terraform/base/local.auto.tfvars "github_repository_id = `"$REPOSITORY_ID`""
-Add-Content -Encoding ascii infra/terraform/base/local.auto.tfvars "github_owner_id = `"$OWNER_ID`""
+Add-Content -Encoding ascii infra/terraform/base/local.auto.tfvars "github_owner_id      = `"$OWNER_ID`""
 
 terraform "-chdir=infra/terraform/base" apply
+
+# What GitHub needs to sign in. Not passwords; as secrets, GitHub hides them in its public logs.
+gh secret set GCP_PROJECT_ID --body $PROJECT_ID
+gh secret set GCP_PROJECT_NUMBER --body (gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
 ```
 
 In PowerShell, keep the quotes around arguments that start with `-` and contain a dot, a slash or `=`.

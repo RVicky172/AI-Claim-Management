@@ -193,11 +193,11 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Role on itself | Token Creator for `sa-claims-api`, to sign URLs | [4.10](#410-identities) | `google_service_account_iam_member` |
 | Image store | `claims` | Docker format, `us-central1` | `google_artifact_registry_repository` |
 | Sign-in | Settings of the project | Email and password; phone and own registration off | `google_identity_platform_config` |
-| Clean-up of images (031, not applied yet) | Rule of `claims` | Keeps the newest 5 images of each service, deletes older ones | Part of `google_artifact_registry_repository` |
-| Sign-in for GitHub (031, not applied yet) | Pool and provider `github` | The condition in [4.10](#410-identities) | `google_iam_workload_identity_pool`, `google_iam_workload_identity_pool_provider` |
-| Identity for GitHub (031, not applied yet) | `sa-deployer` | [4.10](#410-identities) | `google_service_account` |
-| Role for GitHub (031, not applied yet) | `claimsDeployer` | [4.10](#410-identities) | `google_project_iam_custom_role`, `google_project_iam_member` |
-| Rights around `sa-deployer` (031, not applied yet) | Write to `claims`; act as the five services; GitHub acts as it | [4.10](#410-identities) | `google_artifact_registry_repository_iam_member`, `google_service_account_iam_member` |
+| Clean-up of images (031) | Rule of `claims` | Keeps the newest 5 images of each service, deletes older ones | Part of `google_artifact_registry_repository` |
+| Sign-in for GitHub (031) | Pool and provider `github` | The condition in [4.10](#410-identities) | `google_iam_workload_identity_pool`, `google_iam_workload_identity_pool_provider` |
+| Identity for GitHub (031) | `sa-deployer` | [4.10](#410-identities) | `google_service_account` |
+| Role for GitHub (031) | `claimsDeployer` | [4.10](#410-identities) | `google_project_iam_custom_role`, `google_project_iam_member` |
+| Rights around `sa-deployer` (031) | Write to `claims`; act as the five services; GitHub acts as it | [4.10](#410-identities) | `google_artifact_registry_repository_iam_member`, `google_service_account_iam_member` |
 
 **`infra/terraform/demo`: applied before a demo, destroyed after it**
 

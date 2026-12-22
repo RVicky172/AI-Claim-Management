@@ -80,7 +80,7 @@ Afterwards each service deploys alone.
 
 **Deployment, after merging** († feature 031)
 
-*Written, but not used for real yet: access for GitHub must first be created on Google Cloud (031, T060).*
+*Not used for real yet. Access for GitHub exists on Google Cloud since 2026-12-22 (031).*
 
 - After a push to `main`, the workflow of each affected service goes on when its check has passed: it calls `deploy.yml`, which builds the
   image, stores it under its commit and deploys it. While the platform is down, it only stores the image and ends green.
