@@ -10,6 +10,7 @@ import yaml
 SHARED = "check.yml"
 SERVICES = {"claims-api", "adjudicator", "ai-pre-adjudication", "web"}
 ALL = SERVICES | {"eventkit"}
+EVERY = ALL | {"terraform"}
 # AC-3, row by row. The repository checks run for every change.
 TABLE = [
     ("services/claims-api/claims_api/api.py", {"claims-api"}),
@@ -19,12 +20,14 @@ TABLE = [
     ("shared/eventkit/eventkit/outbox.py", {"eventkit", "claims-api", "adjudicator"}),
     ("shared/contracts/openapi/claims-api.v1.yaml", ALL),
     ("tests/samples/01-dental-approve/claim.json", {"adjudicator", "ai-pre-adjudication"}),
-    ("scripts/check.py", ALL),
-    ("scripts/changed.py", ALL),
-    (".github/workflows/check.yml", ALL),
+    ("scripts/check.py", EVERY),
+    ("scripts/changed.py", EVERY),
+    (".github/workflows/check.yml", EVERY),
     (".github/workflows/web.yml", {"web"}),
     ("docs/README.md", set()),
     ("specs/roadmap.md", set()),
+    ("infra/terraform/demo/kafka.tf", {"terraform"}),
+    ("infra/status.py", set()),
     ("infra/README.md", set()),
     ("compose.yaml", set()),
 ]
@@ -41,7 +44,8 @@ def load(path):
 def projects(root):
     """The folders that scripts/check.py finds."""
     found = [p.parent for parent in ("services", "shared") for p in (root / parent).glob("*/pyproject.toml")]
-    return sorted(found + [p.parent for p in (root / "services").glob("*/package.json")])
+    found += [p.parent for p in (root / "services").glob("*/package.json")]
+    return sorted(found + [p for p in [root / "infra/terraform"] if p.is_dir()])
 
 
 def callers(root):

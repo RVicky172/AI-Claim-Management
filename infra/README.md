@@ -1,9 +1,10 @@
 # infra
 
-**Owner:** Platform team · **Status:** `local/` works; `gcloud/` is planned in feature 030
+**Owner:** Platform team · **Status:** `local/` works; `terraform/` is tested, not yet run
 
 - [`local/`](local/README.md): Kafka, PostgreSQL, storage, sign-in and test users for Docker Compose
-- `gcloud/`: repeatable `gcloud` scripts, including `demo-up.sh` and `demo-down.sh`
+- [`terraform/`](terraform/README.md): Google Cloud as code: `base`, made once, and `demo`, up and down for every demo
+- `status.py`: what runs in the Google Cloud project and what it costs; reads only
 
 Local development: [local documentation](../docs/local/README.md). Google Cloud target: [GCP documentation](../docs/gcp/README.md)
 and its [deployment guide](../docs/gcp/04-deployment-guide.md).

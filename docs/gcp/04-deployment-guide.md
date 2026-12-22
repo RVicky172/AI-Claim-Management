@@ -17,29 +17,19 @@ For local development and testing, use the [local track](../local/README.md); it
 Complete the [account and CLI setup](01-account-and-cli-setup.md) only when roadmap Phase 3 begins. Validate the
 application locally first, as described in the [local development guide](../local/01-development-and-testing.md).
 
-## 5.3 Create the cloud resources († feature 030)
+## 5.3 Create the cloud resources
 
-Finish the [account setup](01-account-and-cli-setup.md) first. Scripts in `infra/gcloud/` are planned for feature
-030; when implemented they should be repeatable and print each command. The examples below describe the target.
-
-| Script | Creates |
-| --- | --- |
-| `01-foundation.sh` | Artifact Registry repository, service accounts, roles |
-| `02-data.sh` | Cloud SQL instance, two databases and users, secrets, bucket with CORS and 30-day rule |
-| `03-github.sh` | Workload Identity Federation for this repository |
-| `demo-up.sh` / `demo-down.sh` | Kafka cluster, topics, worker pool instances |
-
-The important commands inside them:
+Finish the [account setup](01-account-and-cli-setup.md) first. Everything else is Terraform code in `infra/terraform/`. Every
+change is shown first and waits for you to type `yes`.
 
 ```bash
-gcloud artifacts repositories create claims --repository-format=docker --location=us-central1
-
-gcloud sql instances create claims-pg --database-version=POSTGRES_16 --edition=enterprise \
-  --tier=db-f1-micro --region=us-central1 --storage-size=10
-
-gcloud storage buckets create gs://$PROJECT_ID-claims-documents --location=us-central1 \
-  --uniform-bucket-level-access --public-access-prevention
+terraform -chdir=infra/terraform/base apply    # once; costs nothing
+python infra/status.py                         # what is running and its cost per hour; changes nothing
 ```
+
+What each folder creates is listed in the [LLD 4.18](03-low-level-design.md#418-resources-and-their-life). How to
+connect Terraform to your project, and what to do after an error: [infra/terraform](../../infra/terraform/README.md). The
+keyless GitHub sign-in is added in feature 031.
 
 ## 5.4 Deploy a service († feature 031)
 
@@ -57,7 +47,7 @@ gcloud run deploy claims-api --image=$IMAGE --region=us-central1 --allow-unauthe
 
 gcloud run worker-pools deploy adjudicator --image=$ADJUDICATOR_IMAGE --region=us-central1 \
   --service-account=sa-adjudicator@$PROJECT_ID.iam.gserviceaccount.com \
-  --set-cloudsql-instances=$PROJECT_ID:us-central1:claims-pg \
+  --set-cloudsql-instances=$PROJECT_ID:us-central1:adjudication-pg \
   --set-secrets=DATABASE_URL=adjudication-database-url:latest \
   --network=default --subnet=default --vpc-egress=private-ranges-only --instances=1
 ```
@@ -74,15 +64,15 @@ Afterwards each service deploys alone.
 
 **Checks, before merging** (the first three boxes; files in `.github/workflows/`)
 
-- One small workflow per service, one for `shared/eventkit`, and one for the repository checks, which run for every
-  change. All call `check.yml`, which runs `python scripts/check.py <name>` and `docker compose build <name>`, the same
+- One small workflow per service, one for `shared/eventkit`, one for Terraform, and one for the repository checks, which run for
+  every change. All call `check.yml`, which runs `python scripts/check.py <name>` and `docker compose build <name>`, the same
   commands as locally.
 - Every workflow starts, but checks its service only if something it depends on changed: its own folder, or the shared
   folders listed in its file. Otherwise it passes at once. If it did not start at all, GitHub would wait for its result
   for ever and block the merge.
 - They start for a pull request into `main` and for a push to `main`. They may only read the repository, and use no
   secret. The image is not stored.
-- A rule on `main` blocks merging a pull request until all six checks pass. The repository admin may bypass it and push
+- A rule on `main` blocks merging a pull request until six checks pass; `terraform` is added to it with its first push. The repository admin may bypass it and push
   directly; the checks then run after the push.
 - Measured on 2026-12-22, one run each, without stored downloads: `web` 51 s, `claims-api` 41 s, `ai-pre-adjudication`
   34 s, `adjudicator` 32 s, `eventkit` 18 s, repository checks 16 s. An unaffected project takes 5 to 10 s.
@@ -108,20 +98,15 @@ the default branch.
 ## 5.6 Demo day
 
 ```bash
-bash infra/gcloud/demo-up.sh      # †  start 45 minutes ahead; Kafka takes 20 to 30
-bash infra/gcloud/demo-down.sh    # †  the same day
+terraform -chdir=infra/terraform/demo apply      # up: start 45 minutes ahead; Kafka takes 20 to 30
+terraform -chdir=infra/terraform/demo destroy    # down: the same day; deletes everything, with all data
+python infra/status.py                           # must show that nothing is left
 ```
 
-| Step | Command used by `demo-up.sh` |
-| --- | --- |
-| Kafka | `gcloud managed-kafka clusters create claims-kafka --location=us-central1 --cpu=3 --memory=3GiB --subnets=projects/$PROJECT_ID/regions/us-central1/subnetworks/default` |
-| Topics | `gcloud managed-kafka topics create claim.submitted.v1 --cluster=claims-kafka --location=us-central1 --partitions=3 --replication-factor=3` (and the other three) |
-| Database on | `gcloud sql instances patch claims-pg --activation-policy=ALWAYS` |
-| Workers on | `gcloud run worker-pools update adjudicator --instances=1 --region=us-central1` (and claims-worker) |
+![Free parts always exist; billed parts exist only between up and down](diagrams/24-up-and-down.svg)
 
-`demo-down.sh` waits until the outbox is empty and consumer lag is zero, sets workers to 0, deletes the cluster and
-stops the database. Deleting Kafka discards its messages; claims and outcomes are safe in PostgreSQL. A claim
-submitted while Kafka is down waits in the outbox and is processed at the next demo.
+Down does not wait for unread events. It deletes Kafka, databases, services, workers, secrets and documents. Nothing can be
+brought back, so note what you need first. If it reports an error, run it again, then `status`.
 
 **What to show, and where**
 

@@ -46,7 +46,7 @@ jobs:
           >> "$GITHUB_OUTPUT"
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-        if: steps.changed.outputs.run == 'true' && inputs.name != 'web'
+        if: steps.changed.outputs.run == 'true' && inputs.name != 'web' && inputs.name != 'terraform'
         with:
           enable-cache: false
 
@@ -55,6 +55,12 @@ jobs:
         with:
           node-version: 26  # as in services/web/Dockerfile
           package-manager-cache: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
+        if: steps.changed.outputs.run == 'true' && inputs.name == 'terraform'
+        with:
+          terraform_version: 1.17.0
+          terraform_wrapper: false
 
       - name: Check
         if: steps.changed.outputs.run == 'true'

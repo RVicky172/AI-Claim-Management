@@ -32,7 +32,7 @@
 | --- | --- |
 | Compute | Cloud Run services and worker pools; jobs for migrations |
 | Kafka | Managed Service for Apache Kafka, created per demo |
-| Data | Cloud SQL `db-f1-micro`, Cloud Storage |
+| Data | Cloud SQL `db-f1-micro`, two instances; Cloud Storage; both created per demo |
 | Identity | Firebase Authentication, IAM, Workload Identity Federation, Secret Manager |
 | Images | Artifact Registry |
 | Observability | Cloud Logging, Monitoring, Trace |
@@ -49,7 +49,7 @@
 | Tests | pytest, pytest-asyncio, Testcontainers; Vitest, Testing Library, jsdom; Playwright; k6 |
 | Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`), pgAdmin (`dpage/pgadmin4`) |
 | CI/CD | GitHub Actions |
-| Infrastructure | `gcloud` scripts |
+| Infrastructure | Terraform with the providers `hashicorp/google` and `hashicorp/random` (passwords that never reach the state) (D-042) |
 
 ## Explicitly Not Used (and why)
 
@@ -59,6 +59,6 @@
 | GKE | Cluster to run and pay for; Cloud Run is enough |
 | Partner AI models on Google Cloud | Trial credit does not cover partner models |
 | Agent framework (ADK, LangChain) | One model call with a fixed schema does not need one |
-| Terraform | You want to learn `gcloud` first. In the backlog. |
+| `gcloud` scripts for infrastructure | They would have to find, order, retry and delete everything themselves; Terraform does it (D-042) |
 | Avro and Schema Registry | Another system to run; JSON Schema in the repository is enough for two events |
 | One shared `uv` workspace | One lockfile would tie all teams' upgrades together |

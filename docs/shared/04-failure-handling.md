@@ -79,8 +79,8 @@ event that had in fact succeeded, because consumers are idempotent. Feature 044 
 | One bad event | That claim waits | Set aside; everything else continues |
 | Bad release | Events are set aside | Roll back, then `replay --all-dead` |
 
-**Both databases share one Cloud SQL instance to save money, so they do fail together.** That is the one place where
-this design accepts a shared failure. Separate instances remove it, at double the cost.
+**Each database has its own Cloud SQL instance**, so one can fail without the other. Locally both run in one container and do
+fail together.
 
 A claim could also get stuck without any error. claims-worker therefore looks for claims that have been `SUBMITTED` for
 more than `STUCK_AFTER_MINUTES` (15), at start and then every `STUCK_CHECK_MINUTES` (5). Each is logged as warning

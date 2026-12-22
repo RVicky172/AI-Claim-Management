@@ -1,8 +1,9 @@
 # 3. High-level design
 
-> **Status (2026-12-21):** This is the target Google Cloud design, not a deployed environment. The working and tested
+> **Status (2026-12-22):** This is the target Google Cloud design, not a deployed environment. The working and tested
 > path is [local](../local/README.md); no Google Cloud resources have been created. Cloud work is planned in roadmap
-> features 030–032.
+> features 030–032. New here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
+> exists between demos ([3.11](#311-up-and-down-what-exists-when)).
 
 ## 3.1 The system at a glance
 
@@ -63,7 +64,7 @@ The user waits only for stage 1. Stage 2 runs in the background, so a slow AI an
 | --- | --- | --- |
 | **Upload directly to Cloud Storage** with signed URLs | The API handles only small JSON, so big files cannot slow or crash it | Uploading through the API |
 | **Outbox table** between database and Kafka | Saving a claim and publishing an event cannot be one transaction. The event is first saved with the claim, then sent until it succeeds. | Publishing directly from the request: a crash between the two loses the claim |
-| **Two databases** on one Cloud SQL instance | Each team owns its tables and changes them freely. One small instance keeps it affordable. Separate users cannot read each other's data. | One shared database (couples teams); two instances (double cost) |
+| **Two databases**, each on its own Cloud SQL instance | Each team owns its tables and changes them freely. They do not share capacity, users or failures. They exist only during a demo, so the second one costs about a cent per hour. | One shared database (couples teams); one instance for both (needs extra SQL to separate the users) |
 | **AI finds facts, rules decide** | Money decisions stay predictable, testable and explainable | Letting the model approve or reject |
 | **Third outcome, "needs review"** | "AI is down" or "photo is blurry" is neither a yes nor a no | Only approve/reject, which would reject valid claims during an outage |
 | **Agent is a separate REST service** | Its team can change model and prompts, and it scales separately from consumers | Calling Gemini inside the adjudicator |
@@ -130,23 +131,67 @@ List prices in `us-central1`, checked 2026-12-20. Estimates, not quotes.
 | Item | Price | Idle month | Demo day (8 h) |
 | --- | --- | --- | --- |
 | Managed Kafka, 3 vCPU / 3 GiB | 2.1 units × $0.09 + 4 endpoints × $0.01 = **$0.23/h** plus storage | $0 (deleted) | ~$1.85 |
-| Cloud SQL `db-f1-micro` | $0.0105/h plus storage | ~$8 | ~$0.10 |
-| Worker pools | ~$17/month per always-on 1 vCPU instance, before free tier | $0 (set to 0) | Within free tier |
-| Cloud Run services, Cloud Storage, Artifact Registry | Free allowances | ~$0 to $1 | ~$0 |
+| Cloud SQL, 2 × `db-f1-micro` | 2 × $0.0105/h plus storage | $0 (deleted) | ~$0.20 |
+| Worker pools | ~$17/month per always-on 1 vCPU instance, before free tier | $0 (deleted) | Within free tier |
+| Cloud Run services, Cloud Storage, Artifact Registry | Free allowances | Under $1 | ~$0 |
 | Gemini 3.5 Flash-Lite | $0.30 per million input tokens; output costs more | $0 | Cents |
 
-Keep the database for three months and hold fifteen demo days, and the total is about **$55 of the $300**. The main
-risk is forgetting to delete Kafka, at about $167 a month.
+Everything billed by the hour is deleted after each demo ([3.11](#311-up-and-down-what-exists-when)). Fifteen demo days
+cost about **$30 of the $300**. The main risk is forgetting `down`: Kafka alone costs about $167 a month.
 
 ## 3.9 Risks
 
 | Risk | Response |
 | --- | --- |
 | Managed Kafka restricted by trial quota | Check on day one (guide 1.8). Fallback: the same Kafka image on a small VM. |
-| Kafka left running | `demo-down` script, budget alerts, and a daily check in the operator's list |
+| Kafka left running | `terraform destroy` after each demo; `status` shows what is left; budget alerts |
 | Model retired | Model ID is configuration. `gemini-3.5-flash-lite` is listed until at least 2027-07-21. |
 | Model misreads a document | Confidence threshold, arithmetic check, approval cap, and an evaluation set of sample claims |
 | Trial ends mid-project | Build locally first; start the trial at Phase 3 |
+
+## 3.10 Google Cloud services, and why we use them
+
+![Google Cloud services grouped by purpose, each with its job and its reason](diagrams/23-cloud-services.svg)
+
+Prices are in [3.8](#38-cost). Exact settings are in the [LLD](03-low-level-design.md).
+
+| Service | Its job here | Why this one | Rejected |
+| --- | --- | --- | --- |
+| **Cloud Run services** | Run web, claims-api and ai-pre-adjudication | Runs our container as it is, grows with requests, costs nothing without them | GKE: a cluster to run and pay for |
+| **Cloud Run worker pools** | Run claims-worker and adjudicator | Kafka readers wait for messages, not for requests, so they must stay on. A pool has no public address. | A Cloud Run service with a minimum instance: made for requests |
+| **Managed Service for Apache Kafka** | Carries events between the systems | Kafka is a learning goal. Events can be read again, and each reader has its own position. Google runs the servers. | Pub/Sub: cheaper, but not Kafka. Own virtual machine: kept as fallback |
+| **Cloud SQL for PostgreSQL** | Two databases: claims, adjudication | One transaction saves a claim and its event together. The same PostgreSQL 16 as locally. | Firestore: no SQL and another way of working than locally. AlloyDB: larger and dearer |
+| **Cloud Storage** | Uploaded documents | The browser uploads directly with a signed address; old files are deleted by a rule | Files in the database: large and slow |
+| **Gemini on Vertex AI** | Reads documents and returns facts | Uses the service's own identity, so there is no API key; the trial credit covers it | Gemini Developer API and partner models: not covered |
+| **Firebase Authentication** | Sign-in of claimants and staff | We never store or check a password ourselves; it has a local emulator | Own sign-in: easy to get wrong |
+| **IAM service accounts** | One identity per service | Each service gets only its own rights, and no key file can leak | One shared identity: one fault opens everything |
+| **Secret Manager** | Database addresses with passwords | Readable only by the service that needs it | Plain settings: visible to everyone who sees the service |
+| **Artifact Registry** | Container images | Next to Cloud Run; old versions stay for a rollback | Docker Hub: another account and sign-in |
+| **Workload Identity Federation** (031) | GitHub signs in to deploy | A short-lived token in place of a stored key | A service account key in GitHub |
+| **Logging, Monitoring, Trace** | Follow one claim through all services | Cloud Run sends logs there by itself | An own log system: one more thing to run |
+
+**What these choices cost us.** Kafka is billed by the hour even when idle, and worker pools do not grow by themselves.
+Both are accepted: the platform exists only during a demo, and one worker of each kind is enough for it.
+
+## 3.11 Up and down: what exists when
+
+![Free parts always exist; billed parts exist only between up and down](diagrams/24-up-and-down.svg)
+
+| Moment | What exists | Cost |
+| --- | --- | --- |
+| After the base, before the first demo | Identities, image store, sign-in, Terraform's state | About $0 |
+| Between up and down | Also Kafka, two databases, the bucket, secrets and, from feature 031, services and workers | About $0.25 per hour, plus the workers |
+| After down | Only the base. Claims, documents and outcomes are deleted for good. | About $0; stored images cost cents |
+
+**Infrastructure as code.** Terraform files in the repository describe every resource. `terraform apply` compares them with
+what exists, shows the difference and creates it after a `yes`; `terraform destroy` removes it again. Terraform remembers
+what it created in its *state*, so it also finds the rest after a failure. `gcloud` scripts would have to do all
+of that themselves (D-042).
+
+**Why delete instead of stop.** A stopped database still costs money for its disk, and events in Kafka are lost anyway when
+the cluster is deleted. Starting each demo with an empty system is cheaper and simpler than keeping half of it. The price
+is a wait: Kafka has to be created again, so `up` starts 45 minutes ahead. Keeping the platform running between demos is
+in the [roadmap](../../specs/roadmap.md) backlog and needs its own budget (D-041).
 
 ## Sources
 

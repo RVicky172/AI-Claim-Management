@@ -48,9 +48,23 @@ def test_one_service_can_be_selected(check, root):
 
 def test_everything_is_selected_by_default(check, root):
     names = {p.name for p in check.plan(root, None, "default")}
-    assert {"repository", "claims-api", "adjudicator", "ai-pre-adjudication", "web"} <= names
+    assert {"repository", "claims-api", "adjudicator", "ai-pre-adjudication", "web", "terraform"} <= names
 
 
 def test_unknown_service_is_refused(check, root):
     with pytest.raises(SystemExit, match="Unknown service"):
         check.plan(root, "nope", "default")
+
+
+def test_terraform_is_downloaded_only_when_missing(check, tmp_path):
+    for folder in ("base", "demo"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "versions.tf").touch()
+    (tmp_path / "base/.terraform/providers").mkdir(parents=True)
+    names = [step.name for step in check.terraform_steps(tmp_path, "default")]
+    assert names == ["format", "base validate", "base tests", "demo download", "demo validate", "demo tests"]
+
+
+def test_terraform_never_touches_the_cloud(check, root):
+    commands = [step.command for mode in ("default", "fix") for step in check.terraform_steps(root, mode)]
+    assert [c for c in commands if {"apply", "destroy", "plan"} & set(c)] == []

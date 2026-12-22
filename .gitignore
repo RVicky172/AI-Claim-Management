@@ -28,3 +28,12 @@ test-results/
 *.log
 *.zip
 *.bundle
+
+# Terraform: state can hold private values, and local files name the project
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfbackend
+crash.log

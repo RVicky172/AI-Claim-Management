@@ -83,6 +83,22 @@ def web_steps(path: Path, mode: str) -> list[Step]:
     ]
 
 
+def terraform_steps(path: Path, mode: str) -> list[Step]:
+    if mode in ("integration", "e2e"):
+        return []
+    if mode == "fix":
+        return [Step("format", ["terraform", "fmt", "-recursive"])]
+    steps = [Step("format", ["terraform", "fmt", "-check", "-recursive", "-diff"])]
+    for folder in sorted(p.parent.name for p in path.glob("*/versions.tf")):
+        here = ["terraform", f"-chdir={folder}"]
+        if not (path / folder / ".terraform/providers").exists():
+            # Without the state in the cloud: nothing here needs a Google account.
+            steps.append(Step(f"{folder} download", [*here, "init", "-backend=false", "-lockfile=readonly"]))
+        steps.append(Step(f"{folder} validate", [*here, "validate"]))
+        steps.append(Step(f"{folder} tests", [*here, "test"]))
+    return steps
+
+
 def plan(root: Path, only: str | None, mode: str) -> list[Project]:
     """Find the projects by folder, so that a new service is checked without changing this file."""
     projects = [Project("repository", root, repository_steps(root, mode))]
@@ -92,6 +108,8 @@ def plan(root: Path, only: str | None, mode: str) -> list[Project]:
                 projects.append(Project(path.name, path, python_steps(path, mode)))
             elif (path / "package.json").exists():
                 projects.append(Project(path.name, path, web_steps(path, mode)))
+    if (root / "infra/terraform").is_dir():
+        projects.append(Project("terraform", root / "infra/terraform", terraform_steps(root / "infra/terraform", mode)))
     if only is None:
         return projects
     chosen = [p for p in projects if p.name == only]

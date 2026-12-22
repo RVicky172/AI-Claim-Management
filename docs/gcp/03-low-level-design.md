@@ -1,6 +1,6 @@
 # 4. Low-level design on Google Cloud
 
-> **Status (2026-12-21):** target design. The services run and are tested locally; cloud resources, identities and
+> **Status (2026-12-22):** target design. The services run and are tested locally; cloud resources, identities and
 > deployment arrive in features 030 to 032. Nothing here has been created yet.
 
 This document holds only what is specific to Google Cloud. How the services behave (API, states, tables, events, rules,
@@ -18,6 +18,7 @@ commands that create them are in the [deployment guide](04-deployment-guide.md).
 | [4.15](#415-managed-kafka) | Cluster, topics, authentication, network | `apache/kafka` |
 | [4.16](#416-configuration-and-secrets) | Settings and secrets per service | `compose.yaml` and `.local/` |
 | [4.17](#417-gemini-on-vertex-ai) | Model, location, access | Fake reader |
+| [4.18](#418-resources-and-their-life) | Every resource, and what creates and deletes it | `docker compose up` and `down -v` |
 
 ## 4.9 Cloud Run settings
 
@@ -75,16 +76,16 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 
 | Aspect | Design |
 | --- | --- |
-| Instance | `claims-pg`, PostgreSQL 16, Enterprise edition, `db-f1-micro`, `us-central1`, 10 GB storage |
-| Databases and users | `claims` (user `claims`) and `adjudication` (user `adjudication`); each user owns only its database |
+| Instances | `claims-pg` and `adjudication-pg`, each PostgreSQL 16, Enterprise edition, `db-f1-micro`, `us-central1`, 10 GB storage |
+| Databases and users | `claims` (user `claims`) on the first, `adjudication` (user `adjudication`) on the second. A user exists only on its own instance. |
 | Connection | Cloud Run mounts the instance with `--add-cloudsql-instances` (services) or `--set-cloudsql-instances` (worker pools). The socket is encrypted and IAM-checked (Cloud SQL Client role). |
-| `DATABASE_URL` | `postgresql+asyncpg://USER:PASSWORD@/DATABASE?host=/cloudsql/PROJECT:us-central1:claims-pg`, stored whole as a secret (4.16) |
+| `DATABASE_URL` | `postgresql+asyncpg://USER:PASSWORD@/DATABASE?host=/cloudsql/PROJECT:us-central1:INSTANCE`, stored whole as a secret (4.16) |
 | Migrations | A Cloud Run job from the same image runs `alembic upgrade head` before each deployment; migrations only add |
-| Cost control | Stopped between demos with `--activation-policy=NEVER` |
+| Life | Created by up, deleted by down with all data; no backup is kept ([4.18](#418-resources-and-their-life)) |
 
-**Connections.** `db-f1-micro` allows about 25 in total (confirm with `SHOW max_connections`). Budget: claims-api
-2 instances × 4, claims-worker 3, adjudicator 3 × 2, migrations 1. That is 18. Raising any instance limit means
-redoing this sum or choosing a larger machine.
+**Connections.** `db-f1-micro` allows about 25 per instance (confirm with `SHOW max_connections`). Budget: claims-api
+2 instances × 4, claims-worker 3 and migrations 1 make 12 on `claims-pg`; adjudicator 3 × 2 and migrations 1 make 7 on
+`adjudication-pg`. Raising any instance limit means redoing this sum or choosing a larger machine.
 
 ## 4.15 Managed Kafka
 
@@ -95,7 +96,7 @@ redoing this sum or choosing a larger machine.
 | Network | Reachable only inside the VPC. claims-worker and adjudicator use Direct VPC egress, `private-ranges-only`. |
 | Authentication | TLS and the service's Google identity: `KAFKA_AUTH=google`, role Managed Kafka Client |
 | `KAFKA_BOOTSTRAP` | The cluster's bootstrap address, shown by `gcloud managed-kafka clusters describe` |
-| Deletion | Discards the messages. Claims and outcomes are safe in PostgreSQL; a claim submitted while the cluster is gone waits in the outbox. |
+| Deletion | Down deletes the cluster at once, unread events included. The databases go with it, so no claim is left half done. While the platform is up, a Kafka failure loses nothing: events wait in the outbox. |
 
 If Managed Kafka is not available, the [deployment guide 5.7](04-deployment-guide.md#57-if-managed-kafka-is-not-available)
 describes the VM fallback; only `KAFKA_BOOTSTRAP` and `KAFKA_AUTH` change.
@@ -128,3 +129,46 @@ The list of settings each service accepts is in its README; this table only give
 | Callers | Only the adjudicator's identity may invoke ai-pre-adjudication (Cloud Run Invoker); it sends a Google-signed ID token (`AI_PRE_ADJUDICATION_AUTH=google`) |
 | Cost | About $0.30 per million input tokens; a demo costs cents ([HLD 3.8](02-high-level-design.md#38-cost)) |
 | Before changing model or prompt | Run the sample claims against real Gemini, on purpose only |
+
+## 4.18 Resources and their life
+
+Terraform code in two folders, each with its own state. Written and tested in feature 030, not yet applied. The reasons are in
+[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when).
+
+**`infra/terraform/base`: applied once and kept**
+
+| Resource | Name | Settings | Terraform type |
+| --- | --- | --- | --- |
+| Google Cloud APIs | The list in [setup guide 1.6](01-account-and-cli-setup.md#16-enable-the-apis) | Stay on | `google_project_service` |
+| Service accounts | `sa-web`, `sa-claims-api`, `sa-claims-worker`, `sa-adjudicator`, `sa-ai-pre-adjudication` | [4.10](#410-identities) | `google_service_account` |
+| Roles on the project | Cloud SQL Client, Managed Kafka Client, Vertex AI User | [4.10](#410-identities) | `google_project_iam_member` |
+| Role on itself | Token Creator for `sa-claims-api`, to sign URLs | [4.10](#410-identities) | `google_service_account_iam_member` |
+| Image store | `claims` | Docker format, `us-central1` | `google_artifact_registry_repository` |
+| Sign-in | Settings of the project | Email and password; own registration off | `google_identity_platform_config` |
+
+**`infra/terraform/demo`: applied before a demo, destroyed after it**
+
+| Resource | Name | Settings | Terraform type |
+| --- | --- | --- | --- |
+| Kafka cluster | `claims-kafka` | [4.15](#415-managed-kafka) | `google_managed_kafka_cluster` |
+| Topics | The four in 4.15 | 3 partitions, 3 copies, 7 days | `google_managed_kafka_topic` |
+| Database instances | `claims-pg`, `adjudication-pg` | [4.14](#414-cloud-sql); no backups, no deletion protection | `google_sql_database_instance` |
+| Databases | `claims`, `adjudication` | One per instance | `google_sql_database` |
+| Database users | `claims`, `adjudication` | New random password for every up | `google_sql_user` |
+| Secrets | `claims-database-url`, `adjudication-database-url` | [4.16](#416-configuration-and-secrets) | `google_secret_manager_secret`, `google_secret_manager_secret_version` |
+| Right to read a secret | Only the identities in 4.10 | Per secret | `google_secret_manager_secret_iam_member` |
+| Bucket | `$PROJECT_ID-claims-documents` | [4.13](#413-cloud-storage); deleted with its files, soft delete off | `google_storage_bucket` |
+| Rights on the bucket | Only the identities in 4.10 | Per bucket | `google_storage_bucket_iam_member` |
+| Services, worker pools, migration jobs | [4.9](#49-cloud-run-settings) | [4.9](#49-cloud-run-settings) | Added in feature 031 |
+
+**State.** Terraform's list of what it created is kept in a private bucket, `$PROJECT_ID-terraform-state`, with old versions. It
+is made once by hand, because Terraform needs it before it can start. It must never be deleted while a demo is up:
+Terraform would forget what it has to remove. `status` would still show it.
+
+**Passwords** are random, made anew for every up, and written with Terraform's *write-only* arguments, so they are in
+neither the state nor the plan. They exist only in Secret Manager and in the database.
+
+**The web address is known in advance:** `https://web-PROJECT_NUMBER.us-central1.run.app`. The bucket's CORS rule uses it
+before the web service exists.
+
+**`python infra/status.py`** asks Google Cloud directly, not the state, what is running. So it also finds forgotten parts.

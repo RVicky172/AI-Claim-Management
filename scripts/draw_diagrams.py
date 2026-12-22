@@ -592,6 +592,91 @@ def ci_cd():
     d.save("22-ci-cd")
 
 
+def cloud_services():
+    """23: every Google Cloud service and its reason (docs/gcp/02-high-level-design.md 3.10)."""
+    d = Diagram(1120, 660, "Google Cloud services and why we use them")
+    rows = [
+        (
+            "RUN: our own code",
+            [
+                (
+                    "service",
+                    "Cloud Run services",
+                    "web, claims-api, AI pre-adjudication",
+                    "Grow with requests, drop to zero",
+                ),
+                ("worker", "Cloud Run worker pools", "claims-worker, adjudicator", "Kafka readers get no requests"),
+                ("person", "Artifact Registry", "Our container images", "Each version kept, for rollback"),
+            ],
+        ),
+        (
+            "MOVE AND KEEP: events, claims, documents",
+            [
+                ("event", "Managed Kafka", "Events between the systems", "Replay; independent readers"),
+                (
+                    "data",
+                    "Cloud SQL (PostgreSQL)",
+                    "Claims and decisions, two databases",
+                    "Data and event saved together",
+                ),
+                ("data", "Cloud Storage", "Uploaded documents", "Large files bypass the API"),
+            ],
+        ),
+        (
+            "UNDERSTAND: reading documents",
+            [("service", "Gemini on Vertex AI", "Reads invoices, returns facts", "No API key; trial credit covers it")],
+        ),
+        (
+            "PROTECT: who may do what",
+            [
+                ("person", "Firebase Authentication", "Sign-in of people", "We never handle passwords"),
+                ("person", "IAM service accounts", "One identity per service", "Few rights each; no key files"),
+                ("person", "Secret Manager", "Database addresses and passwords", "Not in code, not in settings"),
+            ],
+        ),
+        (
+            "WATCH: what happens",
+            [("person", "Logging, Monitoring, Trace", "Logs, numbers and timing", "One claim ID finds everything")],
+        ),
+    ]
+    places = [(20, 20, 1080), (20, 185, 1080), (20, 515, 530), (20, 350, 1080), (570, 515, 530)]
+    for (label, cards), (x, y, w) in zip(rows, places, strict=True):
+        d.zone(x, y, w, 145 if y < 500 else 125, label)
+        step = (w - 20) / len(cards)
+        for n, (kind, title, job, why) in enumerate(cards):
+            d.box(x + 20 + n * step, y + 38, step - 20, 88 if y < 500 else 74, kind, title, job, why)
+    d.save("23-cloud-services")
+
+
+def up_and_down():
+    """24: what exists before, during and after a demo (docs/gcp/02-high-level-design.md 3.11)."""
+    d = Diagram(1120, 500, "What exists before, during and after a demo")
+    d.zone(20, 70, 1080, 120, "BASE, made once: costs nothing or a few cents, nothing runs")
+    kept = ["Identities and rights", "Image store", "Sign-in settings", "Terraform state"]
+    for n, title in enumerate(kept):
+        d.box(40 + n * 265, 112, 245, 54, "person", title)
+    d.zone(290, 220, 540, 210, "DEMO, only between up and down: billed, or holds data", "#d93025", "#fef7f6")
+    parts = [
+        ("event", "Managed Kafka", "$0.23 per hour"),
+        ("data", "2 x Cloud SQL", "$0.02 per hour"),
+        ("data", "Documents", "bucket with files"),
+        ("person", "Secrets", "new passwords"),
+        ("worker", "Worker pools", "from feature 031"),
+        ("service", "Cloud Run services", "from feature 031"),
+    ]
+    for n, (kind, title, note) in enumerate(parts):
+        d.box(305 + n % 3 * 173, 262 + n // 3 * 84, 163, 62, kind, title, note)
+    d.box(30, 290, 150, 70, "step", "Before", "nothing runs")
+    d.box(940, 290, 150, 70, "step", "After", "nothing runs,", "all data deleted")
+    d.arrow([(180, 325), (290, 325)], "apply", (232, 312))
+    d.arrow([(830, 325), (940, 325)], "destroy", (882, 312))
+    d.arrow(
+        [(1015, 360), (1015, 465), (105, 465), (105, 360)], "next demo: apply again, with an empty system", (560, 457)
+    )
+    d.text(560, 40, "Two Terraform folders: base (once) and demo (up and down every time)", 14, 700)
+    d.save("24-up-and-down")
+
+
 def systems():
     """00: the four systems and every connection between them (docs/systems/README.md, Connections)."""
     d = Diagram(1240, 640, "The four systems and how they connect")
@@ -887,6 +972,8 @@ if __name__ == "__main__":
         assessment,
         review,
         ci_cd,
+        cloud_services,
+        up_and_down,
         events,
         security,
         components,

@@ -14,7 +14,7 @@ claims-data-uploader/
 ├── shared/           The only things services have in common
 │   ├── contracts/        API and event definitions
 │   └── eventkit/         Small Python library for Kafka
-├── infra/            local/ now; gcloud/ from feature 030
+├── infra/            local/ now; terraform/ from feature 030
 ├── tests/            e2e/ whole system · repo/ rules of this repository · samples/ fictional claims
 ├── docs/             How the system is designed
 ├── specs/            What we build next: roadmap, one folder per feature, memory/ with decisions and progress

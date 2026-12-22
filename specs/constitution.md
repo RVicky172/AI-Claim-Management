@@ -3,7 +3,7 @@
 > The non-negotiable principles of this project. Every spec, plan, task, and line of code must comply.
 > If a change needs to break a principle, amend this document first (see "Governance & Amendments").
 
-**Version:** 1.3.1 · **Ratified:** 2026-12-20 · **Amended:** 2026-12-21 (1.3.1: the AI service is called AI pre-adjudication, D-036)
+**Version:** 1.3.2 · **Ratified:** 2026-12-20 · **Amended:** 2026-12-22 (1.3.2: cloud resources are in `infra/terraform/`, D-042)
 
 ---
 
@@ -89,7 +89,7 @@ Also, where the feature touches them:
 
 - Contract tests pass for every producer and consumer of a changed contract.
 - The sample scenarios in `tests/samples/` give their expected outcomes (from feature 022 on).
-- New cloud resources are in `infra/gcloud/`, and the cost table in `docs/gcp/02-high-level-design.md` is still right.
+- New cloud resources are in `infra/terraform/`, and the cost table in `docs/gcp/02-high-level-design.md` is still right.
 - Every document named for the change in "Keeping the documents current" (`docs/README.md`) is updated in the same
   feature: the service README, the local guide, the system docs or the GCP HLD, LLD and deployment guide.
 

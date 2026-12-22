@@ -66,7 +66,7 @@ Guidance for Claude Code (and any AI agent) working in this repository.
 ## Cloud Safety
 
 - Never create, change or delete Google Cloud resources without the user's go-ahead for that action.
-- Managed Kafka costs about $0.23 per hour. After any cloud session, check that it was deleted.
+- Managed Kafka costs about $0.23 per hour. After any cloud session, check that it was deleted: `python infra/status.py`.
 - Never create service account keys. Never commit secrets or real personal data.
 
 ## Commands
@@ -78,6 +78,7 @@ python scripts/check.py eventkit --integration   # real Kafka and PostgreSQL; Do
 python scripts/check.py --e2e           # end-to-end tests; needs `docker compose up --build --wait`
 python scripts/check.py --fix           # format and auto-fix
 docker compose build                    # build all images
+python infra/status.py                  # what runs on Google Cloud and what it costs; reads only
 uv run --no-project --with fpdf2 --with pymupdf python scripts/generate_sample_documents.py   # refresh samples
 ```
 

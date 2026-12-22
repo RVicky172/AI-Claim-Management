@@ -328,3 +328,22 @@ always starts; `scripts/changed.py` compares the changed files with the folders 
 none match. An unknown base commit means check. **Alternatives:** `paths:` filters without blocking; one large workflow
 for all services. **Consequences:** Unaffected services cost a few seconds each. The folder lists are guarded by
 `tests/repo/test_workflows.py`.
+
+## D-041 — The whole cloud infrastructure is created and deleted per demo (2026-12-22)
+
+**Context:** D-004 deleted only Kafka after a demo; the database was to be stopped, and events were to wait in its outbox. The
+user wants everything up and everything down, with nothing running in between. **Decision:** `up` creates all billed parts,
+`down` deletes them at once with all data, Kafka first, without waiting for unread events. Only free parts stay
+(identities, image store, sign-in). **Alternatives:** Stop the database and drain
+Kafka first; delete on a timer (could end a demo). **Consequences:** Every demo starts empty and needs about 45 minutes.
+Keeping the platform running is planned later with its own budget. Replaces the part of D-004 about the outbox.
+
+## D-042 — Terraform for the cloud infrastructure, one instance per database (2026-12-22)
+
+**Context:** The first plan of 030 used `gcloud` scripts, to learn `gcloud`. The user asked for infrastructure as code, and
+D-041 (everything up, everything down) is what `terraform apply` and `destroy` do. **Decision:** Two Terraform folders:
+`base`, kept, and `demo`, destroyed after each demo. State in a private bucket; passwords only through write-only
+arguments. Each database has its own instance: Terraform's database users share a powerful role on an instance, and
+separating them there needs extra SQL. Replaces D-007. **Alternatives:** Scripts; OpenTofu (the same language, freer
+license; can replace Terraform later); one instance with SQL run in a container. **Consequences:** One new tool; the state must be
+protected; the second instance costs about a cent per hour.

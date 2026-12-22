@@ -11,6 +11,15 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 030-cloud-foundation (T001 to T034)
+
+**Done:** Spec, plan and tasks approved; changed on request from `gcloud` scripts to Terraform, with everything up and
+everything down (D-041, D-042). `infra/terraform/base` and `demo` with 10 mocked tests, `infra/status.py`, repository tests,
+a seventh GitHub workflow, HLD 3.10 and 3.11 and LLD 4.18 with figures 23 and 24. Gate 6.2 s. Nothing was created on Google
+Cloud. Not committed.
+**Next:** T040 (push, after the user's go-ahead), then T041 by the user: account and project.
+**Blockers:** none
+
 ## 2026-12-22 — 002-continuous-integration
 
 **Done:** Six GitHub workflows around one shared `check.yml`; `scripts/changed.py` decides what a change affects; 33 fast

@@ -117,7 +117,7 @@ late or repeated event cannot overwrite a final outcome.
 ### 4.4 Claims database
 
 Two PostgreSQL databases and two users with no access to each other's database. Locally they run in one
-`postgres:16` container; on Google Cloud in one Cloud SQL instance
+`postgres:16` container; on Google Cloud in one Cloud SQL instance each
 ([GCP LLD 4.14](../../gcp/03-low-level-design.md#414-cloud-sql)).
 
 **`claims` database**, owned by claims-api

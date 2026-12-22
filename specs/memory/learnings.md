@@ -5,6 +5,12 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 
 ## Google Cloud
 
+- Terraform: `google_sql_user`, `google_sql_database` and Kafka topics need `deletion_policy = "ABANDON"`, or `destroy` can fail
+  on a user that owns tables, and waits for each topic. They go with their instance or cluster.
+- `terraform init` can fail with "connection was forcibly closed" when IPv6 to the registry is unstable. Run it again.
+- `gcloud sql users create` puts PostgreSQL users in `cloudsqlsuperuser`. Make users with SQL if databases must be separate.
+- A deleted Cloud SQL instance keeps a final backup by default, and Cloud Storage keeps deleted files, billed, for 7 days.
+  Both have to be switched off.
 - Gemini 2.5 models were retired on Google Cloud on 2026-10-20. Older tutorials fail; check the model versions page.
 - The trial credit hides spending from budget alerts unless credits are excluded from the budget.
 

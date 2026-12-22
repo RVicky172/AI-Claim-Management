@@ -60,11 +60,11 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 030 | Cloud foundation scripts, including demo up and down | Platform | — | ⬜ |
+| 030 | Cloud foundation: complete infrastructure up and down; services explained with figures | Platform | [spec](features/030-cloud-foundation/spec.md) | 🚧 |
 | 031 | Continuous deployment with keyless GitHub sign-in | Platform | — | ⬜ |
 | 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011); first real Gemini calls with the samples and their cost (020) | All | — | ⬜ |
 
-**Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `demo-down.sh` leaves no Kafka cluster.
+**Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `down` leaves nothing running.
 
 ## Phase 4 — Extend and harden
 
@@ -98,6 +98,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
   walked once through the API in T050, the browser part not yet); Kafka down while a person decides, and the adjudication
   database down for the feedback consumer (AC-25); keyboard only and 360 pixels wide on the staff list, review page and
   decision form.
+- 030: up stopped on purpose at several points, then down (AC-14).
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/shared/01-requirements.md` has recorded evidence.
@@ -110,5 +111,5 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 - More roles: supervisor, auditor, amount limits per person
 - Scale the adjudicator from consumer lag (Kafka autoscaler or CREMA)
 - Duplicate-claim detection; email notifications
-- Terraform in place of `gcloud` scripts
+- Keep the platform running between demos, with its own budget (D-041)
 - Database sign-in with IAM in place of passwords; internal-only ingress for AI pre-adjudication

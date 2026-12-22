@@ -95,7 +95,8 @@ gcloud services enable `
   storage.googleapis.com secretmanager.googleapis.com managedkafka.googleapis.com `
   aiplatform.googleapis.com identitytoolkit.googleapis.com compute.googleapis.com `
   iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com `
-  logging.googleapis.com monitoring.googleapis.com cloudtrace.googleapis.com
+  logging.googleapis.com monitoring.googleapis.com cloudtrace.googleapis.com `
+  cloudresourcemanager.googleapis.com serviceusage.googleapis.com
 ```
 
 Enabling an API is free. It takes a minute or two to apply.
@@ -109,6 +110,7 @@ Enabling an API is free. It takes a minute or two to apply.
 | identitytoolkit | User sign-in |
 | iam, iamcredentials, sts | Service identities, signed URLs, keyless GitHub deployment |
 | logging, monitoring, cloudtrace | Seeing what happens |
+| cloudresourcemanager, serviceusage | Terraform reads the project and gives rights |
 
 ## 1.7 Prove it works
 
@@ -138,6 +140,10 @@ Do this early. It is the one product the design depends on that a trial project 
 **IAM & Admin → Quotas & System Limits**, filter by *Managed Service for Apache Kafka*, and confirm that the CPU limit
 for `us-central1` is at least **3 vCPU**. If it is lower, use the fallback in
 [deployment guide 5.7](04-deployment-guide.md#57-if-managed-kafka-is-not-available).
+
+Read the [price page of sign-in](https://cloud.google.com/identity-platform/pricing) too, before Terraform switches it on.
+
+**Next:** connect Terraform to the project, as described in [infra/terraform](../../infra/terraform/README.md).
 
 ## 1.9 Useful commands
 

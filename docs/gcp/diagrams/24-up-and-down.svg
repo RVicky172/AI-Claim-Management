@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>What exists before, during and after a demo</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1120" height="500" fill="#ffffff"/>
+<rect x="20" y="70" width="1080" height="120" rx="12" fill="#f8f9fa" stroke="#5f6368"/>
+<text x="34" y="92" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">BASE, made once: costs nothing or a few cents, nothing runs</text>
+<rect x="290" y="220" width="540" height="210" rx="12" fill="#fef7f6" stroke="#d93025"/>
+<text x="304" y="242" font-size="12" font-weight="700" fill="#d93025" text-anchor="start">DEMO, only between up and down: billed, or holds data</text>
+<polyline points="180,325 290,325" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="830,325 940,325" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1015,360 1015,465 105,465 105,360" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="40" y="112" width="245" height="54" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="162.5" y="144.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Identities and rights</text>
+<rect x="305" y="112" width="245" height="54" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="427.5" y="144.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Image store</text>
+<rect x="570" y="112" width="245" height="54" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="692.5" y="144.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Sign-in settings</text>
+<rect x="835" y="112" width="245" height="54" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="957.5" y="144.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Terraform state</text>
+<rect x="305" y="262" width="163" height="62" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="386.5" y="290.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>
+<text x="386.5" y="306.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">$0.23 per hour</text>
+<rect x="478" y="262" width="163" height="62" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="559.5" y="290.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">2 x Cloud SQL</text>
+<text x="559.5" y="306.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">$0.02 per hour</text>
+<rect x="651" y="262" width="163" height="62" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="732.5" y="290.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Documents</text>
+<text x="732.5" y="306.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">bucket with files</text>
+<rect x="305" y="346" width="163" height="62" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="386.5" y="374.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Secrets</text>
+<text x="386.5" y="390.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">new passwords</text>
+<rect x="478" y="346" width="163" height="62" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="559.5" y="374.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Worker pools</text>
+<text x="559.5" y="390.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">from feature 031</text>
+<rect x="651" y="346" width="163" height="62" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="732.5" y="374.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run services</text>
+<text x="732.5" y="390.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">from feature 031</text>
+<rect x="30" y="290" width="150" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="105.0" y="322.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Before</text>
+<text x="105.0" y="338.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">nothing runs</text>
+<rect x="940" y="290" width="150" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="1015.0" y="314.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">After</text>
+<text x="1015.0" y="330.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">nothing runs,</text>
+<text x="1015.0" y="346.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">all data deleted</text>
+<text x="232" y="312" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">apply</text>
+<text x="882" y="312" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">destroy</text>
+<text x="560" y="457" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">next demo: apply again, with an empty system</text>
+<text x="560" y="40" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Two Terraform folders: base (once) and demo (up and down every time)</text>
+</svg>

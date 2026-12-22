@@ -4,7 +4,7 @@ The SVG files are shown in the [high-level design](../02-high-level-design.md), 
 and each system's page. They serve every track, not only Google Cloud. Do not edit them by hand; change the source and
 create them again.
 
-Every diagram, 00 to 22, is drawn by [`scripts/draw_diagrams.py`](../../../scripts/draw_diagrams.py): boxes, sequences,
+Every diagram, 00 to 24, is drawn by [`scripts/draw_diagrams.py`](../../../scripts/draw_diagrams.py): boxes, sequences,
 states and database tables, in one style. The script uses only the Python standard library. The project does not use
 Mermaid.
 
