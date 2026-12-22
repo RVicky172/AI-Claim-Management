@@ -122,6 +122,12 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       choose the repository first. The user stored the two GitHub secrets.
 - [ ] **T061** **(ask)** — R2b: commit and push. All checks pass, four images are stored, nothing is deployed, the run is green.
       A change of documents only builds nothing · AC-5, AC-6, AC-7
+      **So far (2026-12-22):** First push (`c06247b`): all seven checks passed, GitHub accepted `queue`, but all four deploy jobs failed while
+      building, before the sign-in: Compose on GitHub does not know `--provenance`. Corrected in `55f8759`. That push changed no service: checks
+      green, four deployments skipped. Then the button for each service: all green in 72 to 97 s with the check, four images stored with the commit
+      and `main`, no extra build record; each run says that the platform is down. `status`: nothing is running. The logs of the four
+      runs (3,501 lines) hold no project ID, number, account address or token. **Open:** storing an image after a *push*; the next push that
+      changes a service shows it. Until then only the button has signed in.
 - [ ] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.
       The branch is deleted · AC-2, AC-3
 - [ ] **T063** **(ask)** — R3: up without Kafka, about $0.02 per hour. Website opens; 401 and 403 as in AC-18; settings compared with the
