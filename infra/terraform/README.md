@@ -1,11 +1,11 @@
 # Google Cloud as code
 
-**Owner:** Platform team · **Status:** `base` applied on 2026-12-22; `demo` up and down tried the same day
+**Owner:** Platform team · **Status:** `base` applied on 2026-12-22; `demo` up and down tried the same day. The parts of feature 024 are written and *not applied yet*: apply `base` first, then `demo` (034)
 
 | Folder | When | Cost |
 | --- | --- | --- |
-| [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub | About nothing |
-| [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket, services, migration jobs, workers | About $0.30 per hour |
+| [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub, BigQuery dataset | About nothing |
+| [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document buckets, services, migration jobs, workers, the virtual machine of data-uploader | About $0.32 per hour |
 
 New to Terraform? Start with the [Terraform guide](../../docs/gcp/06-terraform-guide.md). Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
 built this way: [HLD 3.11](../../docs/gcp/02-high-level-design.md#311-up-and-down-what-exists-when).
@@ -60,7 +60,8 @@ Both show every change first and wait for `yes`. **Down deletes all claims, docu
 back.** To try everything except Kafka and the workers for a few cents, add `"-var=kafka=false"` to `apply`.
 
 Up uses the newest stored image of each service, the one with the tag `main`. Afterwards look at the logs of claims-worker and
-adjudicator: Cloud Run reports a worker as created even if it never connects. The log must contain `connected`.
+adjudicator: Cloud Run reports a worker as created even if it never connects. The log must contain `connected`. The virtual machine is reported
+as created before its script has run: `gcloud compute instances get-serial-port-output data-uploader-vm --zone=us-central1-a` must end with `data-uploader started`.
 
 ## When something goes wrong
 

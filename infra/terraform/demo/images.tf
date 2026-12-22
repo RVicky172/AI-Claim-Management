@@ -2,7 +2,7 @@
 # before anything is created. GitHub stores the images: ../../deploy.py.
 
 locals {
-  image_names = ["web", "claims-api", "adjudicator", "ai-pre-adjudication"]
+  image_names = ["web", "claims-api", "adjudicator", "ai-pre-adjudication", "data-uploader"]
   image_store = "${var.region}-docker.pkg.dev/${var.project_id}/claims"
 
   # The address ends with the fixed digest, not with the tag.

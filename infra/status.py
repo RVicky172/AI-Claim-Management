@@ -16,18 +16,22 @@ from concurrent.futures import ThreadPoolExecutor
 REGION = "us-central1"
 SECONDS = 25  # for each question; all are asked at the same time
 DOWN = "terraform -chdir=infra/terraform/demo destroy"
-# Dollars per hour, from docs/gcp/02-high-level-design.md 3.8. A stopped database is counted in full: never too low.
-KAFKA, DATABASE, WORKER = 0.23, 0.0105, 0.024
+# Dollars per hour, from docs/gcp/02-high-level-design.md 3.8. What is stopped counts in full: never too low.
+KAFKA, DATABASE, WORKER, MACHINE = 0.23, 0.0105, 0.024, 0.017
+DISK = 0.00014  # for each GB
 QUESTIONS = {
     "Kafka": (["managed-kafka", "clusters", "list", f"--location={REGION}"], KAFKA),
     "Database": (["sql", "instances", "list"], DATABASE),
     "Worker pool": (["run", "worker-pools", "list", f"--region={REGION}"], WORKER),
+    "Virtual machine": (["compute", "instances", "list"], MACHINE),
+    "Disk": (["compute", "disks", "list"], DISK),
     "Service": (["run", "services", "list", f"--region={REGION}"], 0.0),
     "Job": (["run", "jobs", "list", f"--region={REGION}"], 0.0),
     "Secret": (["secrets", "list"], 0.0),
     "Bucket": (["storage", "buckets", "list"], 0.0),
 }
-OURS = {"Secret": "-database-url", "Bucket": "-claims-documents"}  # others belong to the base or to somebody else
+# Others belong to the base or to somebody else.
+OURS = {"Secret": ("-database-url",), "Bucket": ("-claims-documents", "-data-uploader-documents")}
 
 Ask = Callable[[list[str]], list[dict]]
 
@@ -60,7 +64,7 @@ def describe(kind: str, item: dict) -> tuple[str, str]:
     details = item.get("metadata", item)
     name = str(details.get("name", "?")).rsplit("/", 1)[-1]
     since = details.get("createTime") or details.get("creationTimestamp") or details.get("creation_time") or "unknown"
-    state = item.get("state", "") if kind == "Database" else ""
+    state = item.get({"Database": "state", "Virtual machine": "status"}.get(kind, ""), "")
     return name, f"since {since}" + (f", {state}" if state else "")
 
 
@@ -83,7 +87,7 @@ def report(ask: Ask) -> tuple[list[str], int]:
             name, since = describe(kind, item)
             if name.endswith(OURS.get(kind, "")):
                 found.append(f"KAFKA IS ON: {name}, {since}" if kind == "Kafka" else f"{kind}: {name}, {since}")
-                cost += QUESTIONS[kind][1]
+                cost += QUESTIONS[kind][1] * int(item.get("sizeGb", 1))  # only disks have a size
 
     lines = found + unread
     if found:

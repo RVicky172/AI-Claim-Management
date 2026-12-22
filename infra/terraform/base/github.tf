@@ -68,9 +68,9 @@ resource "google_artifact_registry_repository_iam_member" "deployer_stores_image
   member     = "serviceAccount:${google_service_account.deployer.email}"
 }
 
-# Google asks for this right on the identity with which the new version will run.
+# Google asks for this right on the identity with which the new version will run. GitHub never deploys data-uploader.
 resource "google_service_account_iam_member" "deployer_uses_service" {
-  for_each           = google_service_account.service
+  for_each           = { for name, account in google_service_account.service : name => account if name != "data-uploader" }
   service_account_id = each.value.name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.deployer.email}"

@@ -133,6 +133,8 @@ List prices in `us-central1`, checked 2026-12-20; secrets, sign-in, images and l
 | Managed Kafka, 3 vCPU / 3 GiB | 2.1 units × $0.09 + 4 endpoints × $0.01 = **$0.23/h** plus storage | $0 (deleted) | ~$1.85 |
 | Cloud SQL, 2 × `db-f1-micro` | 2 × $0.0105/h plus storage | $0 (deleted) | ~$0.20 |
 | Worker pools | ~$17/month per always-on 1 vCPU instance, before free tier | $0 (deleted) | Within free tier |
+| Virtual machine of data-uploader, `e2-small`, and 2 disks of 10 GB (024, *not applied yet*) | About $0.017/h, and $0.10 per GB a month for the disks | $0 (deleted) | ~$0.16 |
+| BigQuery (024, *not applied yet*) | 10 GB stored and 1 TB read a month free; adding rows about $0.01 per 200 MB | $0 | ~$0 |
 | Cloud Run services, Cloud Storage | Free allowances | Under $1 | ~$0 |
 | Gemini 3.5 Flash-Lite | $0.30 per million input tokens; output costs more | $0 | Cents |
 | Secret Manager | 6 secret versions and 10,000 reads a month free; then $0.06 per version a month | $0 (deleted) | $0: we have 2 |
@@ -185,8 +187,8 @@ Both are accepted: the platform exists only during a demo, and one worker of eac
 | Moment | What exists | Cost |
 | --- | --- | --- |
 | After the base, before the first demo | Identities, image store, sign-in, Terraform's state | About $0 |
-| Between up and down | Also Kafka, two databases, the bucket, secrets and, from feature 031, services and workers | About $0.30 per hour with both workers |
-| After down | Only the base. Claims, documents and outcomes are deleted for good. | About $0; stored images cost cents |
+| Between up and down | Also Kafka, two databases, the buckets, secrets, services, workers and, from feature 034, the virtual machine of data-uploader | About $0.32 per hour (measured parts until now: $0.30) |
+| After down | Only the base, with the AI's results in BigQuery (024). Claims, documents and outcomes are deleted for good. | About $0; stored images cost cents |
 
 **Infrastructure as code.** Terraform files in the repository describe every resource. `terraform apply` compares them with
 what exists, shows the difference and creates it after a `yes`; `terraform destroy` removes it again. Terraform remembers

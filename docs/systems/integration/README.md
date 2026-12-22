@@ -20,7 +20,7 @@ Owner: Platform team. The contracts have one owner each; see the [contracts tabl
 
 ## Data it owns
 
-- The four topics: `claim.submitted.v1`, `claim.adjudicated.v1`, `claim.reviewed.v1` and `claims.dead-letter.v1`, each with
+- The five topics: `claim.submitted.v1`, `claim.pre-adjudicated.v1`, `claim.adjudicated.v1`, `claim.reviewed.v1` and `claims.dead-letter.v1`, each with
   3 partitions and 7 days of retention.
 - The shape of the eventkit tables `outbox`, `processed_events` and `failed_events`. The rows live in the database of
   the service that uses them, and belong to that service.
@@ -63,7 +63,7 @@ Section numbers are stable: code, specs and other documents refer to them.
 Select up to 50 unsent rows `FOR UPDATE SKIP LOCKED`, produce them with an idempotent
 producer, wait for acknowledgement, set `sent_at`, commit. A crash in between sends an event twice, never zero times.
 
-#### Consuming: the adjudicator
+#### Consuming: data-uploader and the adjudicator
 
 ![Adjudicator processing of one event](../../gcp/diagrams/15-adjudicator-processing.svg)
 
@@ -72,18 +72,22 @@ offsets every second and at shutdown, never the offset of an event still being h
 
 | Problem | Action |
 | --- | --- |
-| Same event again | Adjudicator: the `claim_id` row already has an outcome, skip. Claims: `event_id` already in `processed_events`, skip. |
+| Same event again | data-uploader: the run is finished, skip. Adjudicator: the `claim_id` row already has an outcome, skip. Claims: `event_id` already in `processed_events`, skip. |
 | Event cannot be parsed | Keep it in `failed_events` as dead, send a copy to `claims.dead-letter.v1`, commit the offset |
 | Unexpected error for one event | Three quick attempts, then set aside, commit, continue. Tried again after 1, 5 and 30 minutes. |
-| AI pre-adjudication returns 429, 5xx or times out | 3 attempts, waiting about 2 s then 8 s, with jitter. Then outcome `NEEDS_REVIEW`. |
-| AI pre-adjudication returns 422, or an answer in the wrong form | No retry. `NEEDS_REVIEW`. |
-| AI pre-adjudication returns 401, 403 or 404 | Our own setup is wrong. Pause and try the same event again, as for the database. |
-| Crash after AI pre-adjudication answered | The assessment was saved first, so redelivery reuses it and does not pay twice |
+| The AI's report comes before the claim, or the other way round | The adjudicator keeps the first and decides with the second. Both lock the row of the claim. |
+| The agent returns 429, 5xx or times out | data-uploader makes 3 attempts, waiting about 2 s then 8 s, with jitter. Then it reports `UNAVAILABLE`, and the outcome is `NEEDS_REVIEW`. |
+| The agent returns 422, or an answer in the wrong form | No retry. `UNAVAILABLE`, so `NEEDS_REVIEW`. |
+| The agent returns 401, 403 or 404 | Our own setup is wrong. Pause and try the same event again, as for the database. |
+| Crash after the agent answered, before the result is saved | The event is redelivered and the agent is asked again. Once saved, it is never asked again. |
+| data-uploader is stopped | Claims stay `SUBMITTED`. After its restart all are worked on; nothing is lost. |
 | Database unavailable | Pause and try the same event again with growing delay. Nothing is committed or skipped. |
 | Shutdown signal | Stop fetching and close the consumer within 10 s. Unfinished work is redelivered. |
 
-A message may take up to about 3 minutes (three 45 s calls plus waits). Meanwhile the consumer keeps contact with Kafka by
+A message of data-uploader may take up to about 3 minutes (three 45 s calls plus waits). Meanwhile the consumer keeps contact with Kafka by
 polling with its partitions paused, so Kafka does not give them to another instance.
+
+> Diagram 15 still shows the adjudicator calling the AI. It is redrawn in 024 T081.
 
 #### Consuming: claims-worker
 

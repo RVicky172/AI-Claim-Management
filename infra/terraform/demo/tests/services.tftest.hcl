@@ -125,7 +125,7 @@ run "settings" {
     condition = { for e in google_cloud_run_v2_service.service["ai-pre-adjudication"].template[0].containers[0].env : e.name => e.value } == {
       GOOGLE_CLOUD_PROJECT = "test-project"
       GCP_PROJECT          = "test-project"
-      DOCUMENTS_BUCKET     = "test-project-claims-documents"
+      DOCUMENTS_BUCKET     = "test-project-data-uploader-documents"
       AI_PROVIDER          = "gemini"
       AI_MODEL             = "gemini-3.5-flash-lite"
     }
@@ -159,9 +159,9 @@ run "who_may_call" {
     condition = { for name, r in google_cloud_run_v2_service_iam_member.caller : name => "${r.role} ${r.member}" } == {
       web                 = "roles/run.invoker allUsers"
       claims-api          = "roles/run.invoker allUsers"
-      ai-pre-adjudication = "roles/run.invoker serviceAccount:sa-adjudicator@test-project.iam.gserviceaccount.com"
+      ai-pre-adjudication = "roles/run.invoker serviceAccount:sa-data-uploader@test-project.iam.gserviceaccount.com"
     }
-    error_message = "ai-pre-adjudication answers only the adjudicator."
+    error_message = "ai-pre-adjudication answers only data-uploader."
   }
 }
 

@@ -55,16 +55,17 @@ Two folders with separate states, because their parts live for different times:
 | | `infra/terraform/base` | `infra/terraform/demo` |
 | --- | --- | --- |
 | Life | Created once and kept | Up before a demo, down after it |
-| Contains | APIs, identities, roles, image store, sign-in | Kafka, databases, secrets, document bucket |
-| Cost | About nothing | About $0.30 per hour |
+| Contains | APIs, identities, roles, image store, sign-in, BigQuery dataset | Kafka, databases, secrets, document buckets, services, workers, virtual machine |
+| Cost | About nothing | About $0.32 per hour |
 | Measured on 2026-12-22 | 43 resources | Without services: 22 resources, up about 29 minutes, down 8. With services but without Kafka: 25, up 11 minutes, down 2.5 |
 
 | File | Content |
 | --- | --- |
 | `versions.tf` | Versions of Terraform and providers, and where the state is kept |
 | `variables.tf`, `outputs.tf` | Values in and out |
-| `base/main.tf` | Everything in the base |
+| `base/main.tf`, `base/github.tf`, `base/bigquery.tf` | The base: foundation, sign-in of GitHub, results of the AI |
 | `demo/kafka.tf`, `demo/database.tf`, `demo/bucket.tf` | One file per topic of the demo |
+| `demo/machine.tf`, `demo/data-uploader.sh.tftpl` | The virtual machine of data-uploader and the script it runs at every start |
 | `tests/*.tftest.hcl` | Tests with a stand-in for Google Cloud |
 | `local.auto.tfvars`, `../local.tfbackend` | Your project ID and state bucket. On your computer only; Git ignores them. |
 
@@ -141,7 +142,7 @@ They need the Google sign-in and the connection to the state bucket. They create
 | --- | --- | --- |
 | Create or update the base | `terraform "-chdir=infra/terraform/base" apply` | About nothing |
 | **Up**, without Kafka | `terraform "-chdir=infra/terraform/demo" apply "-var=kafka=false"` | About $0.02 per hour |
-| **Up**, complete | `terraform "-chdir=infra/terraform/demo" apply` | About $0.30 per hour |
+| **Up**, complete | `terraform "-chdir=infra/terraform/demo" apply` | About $0.32 per hour |
 | **Down** | `terraform "-chdir=infra/terraform/demo" destroy` | Ends the cost |
 
 Each shows its changes and waits. **Read the last line of the list, `Plan: … to add, … to change, … to destroy`, before you type

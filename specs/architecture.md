@@ -8,7 +8,7 @@
 ## Directory Layout
 
 ```
-services/             web, claims-api (including claims-worker), adjudicator, ai-pre-adjudication: everything that runs
+services/             web, claims-api (including claims-worker), adjudicator, ai-pre-adjudication, data-uploader: everything that runs
 shared/contracts/     API and event definitions: the only data services share
 shared/eventkit/      Kafka, outbox and logging helpers; no business logic
 infra/                local/ stand-ins, terraform/ for Google Cloud, status.py, deploy.py, cloud_users.py
@@ -38,8 +38,9 @@ README names its system; `tests/repo/test_systems.py` checks this. Every diagram
 | From → to | Contract |
 | --- | --- |
 | web → claims-api | `shared/contracts/openapi/claims-api.v1.yaml` |
-| claims-worker → Kafka → adjudicator | `shared/contracts/events/claim.submitted.v1.schema.json` |
-| adjudicator → ai-pre-adjudication | `shared/contracts/openapi/ai-pre-adjudication.v1.yaml` |
+| claims-worker → Kafka → adjudicator and data-uploader | `shared/contracts/events/claim.submitted.v1.schema.json` |
+| data-uploader → Kafka → adjudicator (`ai-results`) | `shared/contracts/events/claim.pre-adjudicated.v1.schema.json` |
+| data-uploader → ai-pre-adjudication | `shared/contracts/openapi/ai-pre-adjudication.v1.yaml` |
 | adjudicator → Kafka → claims-worker | `shared/contracts/events/claim.adjudicated.v1.schema.json` |
 | claims-api → Kafka → adjudicator (`ai-feedback`) | `shared/contracts/events/claim.reviewed.v1.schema.json` |
 
@@ -57,19 +58,21 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
 - claims-worker: same image, `python -m claims_api.worker`. Three parts: eventkit's outbox relay, eventkit's consumer of
   `claim.adjudicated.v1` with `results.py` (check, then save outcome, history and AI report in one transaction through
   `Database.save`), and `stuck.py`, which logs claims waiting too long. Only it talks to Kafka, never the API.
-- ai-pre-adjudication: `main.py` (endpoint) → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
-  `AI_PROVIDER`) → `facts.py` (cents, valid invoice). Both readers fill in the same form, `Seen`. It does not use eventkit,
+- ai-pre-adjudication: `main.py` (endpoint) → the LangGraph graph in `graph.py` → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
+  `AI_PROVIDER`) → `facts.py` (cents, valid invoice) → `compare.py` (claim beside documents). Both readers fill in the same form, `Seen`. It does not use eventkit,
   so it has its own `logs.py` with the same format.
-- adjudicator: `service.py` runs eventkit's consumer and outbox relay. Per claim, `adjudication.py` opens the row, asks the
-  AI pre-adjudication (`pre_adjudication.py`) only if rule 1 does not match and no facts are saved, keeps the facts, then decides with the pure
-  `rules.py` from the facts in the row. Each step is one short transaction in `database.py`; none is open during the AI
-  call. `messages.py` checks what arrives and builds `claim.adjudicated.v1`. Migrations run in `adjudication-db-migrate`.
-  Healthy while the ready file exists; stops on SIGTERM.
+- data-uploader (024): `service.py` runs eventkit's consumer and outbox relay, and the export. Per claim, `runs.py` opens a run, copies the
+  documents (`copies.py`), asks the agent (`pre_adjudication.py`), then saves result and event in one transaction. No transaction is
+  open during copies or the call. `bigquery.py` sends finished runs from our own database.
+- adjudicator: `service.py` runs eventkit's consumers and outbox relay. `adjudication.py` keeps the claim or the AI's report, whichever
+  arrives, in one row, and decides with the pure `rules.py` once both are there. Keep, decide and send are one transaction with a row
+  lock in `database.py`. It never calls the AI. `messages.py` checks what arrives and builds `claim.adjudicated.v1`. Migrations run in
+  `adjudication-db-migrate`. Healthy while the ready file exists; stops on SIGTERM.
 - web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself. It fills the public
   settings (`/config.json`) and the Content-Security-Policy from environment variables, so one image runs everywhere.
 - Human review (023): claims-api `reviews.py` serves the staff endpoints; every staff query goes through
   `database.staff_may_see` (submitted, in the caller's groups, never their own). A decision writes `claim_reviews`,
-  history and `claim.reviewed.v1` in one transaction. The adjudicator's second consumer, `feedback.py` (group
+  history and `claim.reviewed.v1` in one transaction. The adjudicator's feedback consumer, `feedback.py` (group
   `ai-feedback`), keeps it in `assessment_feedback`. The web reads the role from the token's claims; `features/reviews/`.
 - web (015): pages are built from shadcn/ui components in `src/components/ui/` and Tailwind CSS, compiled to one static
   CSS file. Shared page parts (`Page`, `ErrorBox`, `Status`, `Loading`) are in `parts.tsx`; `Section`, `History`,

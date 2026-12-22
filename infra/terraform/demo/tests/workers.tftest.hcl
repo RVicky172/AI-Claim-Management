@@ -94,16 +94,14 @@ run "settings" {
         DATABASE_URL         = "claims-database-url"
       }
       adjudicator = {
-        GOOGLE_CLOUD_PROJECT     = "test-project"
-        KAFKA_BOOTSTRAP          = "bootstrap.example.com:9092"
-        KAFKA_AUTH               = "google"
-        READY_PORT               = "8081"
-        DATABASE_URL             = "adjudication-database-url"
-        AI_PRE_ADJUDICATION_URL  = "https://ai-pre-adjudication-123456789.us-central1.run.app"
-        AI_PRE_ADJUDICATION_AUTH = "google"
+        GOOGLE_CLOUD_PROJECT = "test-project"
+        KAFKA_BOOTSTRAP      = "bootstrap.example.com:9092"
+        KAFKA_AUTH           = "google"
+        READY_PORT           = "8081"
+        DATABASE_URL         = "adjudication-database-url"
       }
     }
-    error_message = "Settings of LLD 4.16."
+    error_message = "Settings of LLD 4.16. The adjudicator no longer calls the AI."
   }
 }
 

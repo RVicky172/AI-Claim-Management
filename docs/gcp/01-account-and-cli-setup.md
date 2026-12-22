@@ -147,7 +147,7 @@ A budget sends email. It does not stop anything.
 One line, so that it works in PowerShell and in Git Bash:
 
 ```powershell
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com sqladmin.googleapis.com storage.googleapis.com secretmanager.googleapis.com managedkafka.googleapis.com aiplatform.googleapis.com identitytoolkit.googleapis.com compute.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com logging.googleapis.com monitoring.googleapis.com cloudtrace.googleapis.com cloudresourcemanager.googleapis.com serviceusage.googleapis.com
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com sqladmin.googleapis.com storage.googleapis.com secretmanager.googleapis.com managedkafka.googleapis.com aiplatform.googleapis.com bigquery.googleapis.com identitytoolkit.googleapis.com compute.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com logging.googleapis.com monitoring.googleapis.com cloudtrace.googleapis.com cloudresourcemanager.googleapis.com serviceusage.googleapis.com
 ```
 
 Enabling an API is free. It takes a minute or two to apply.
@@ -156,7 +156,8 @@ Enabling an API is free. It takes a minute or two to apply.
 | --- | --- |
 | run, artifactregistry | Run containers, store images |
 | sqladmin, storage, secretmanager | PostgreSQL, documents, passwords |
-| managedkafka, compute | Kafka and its network |
+| managedkafka, compute | Kafka, its network and the virtual machine of data-uploader |
+| bigquery | Results of the AI |
 | aiplatform | Gemini models |
 | identitytoolkit | User sign-in |
 | iam, iamcredentials, sts | Service identities, signed URLs, keyless GitHub deployment |

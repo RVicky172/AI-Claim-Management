@@ -57,6 +57,7 @@ runs from the claims-api image and is documented in the claims-api README.
 | --- | --- | --- |
 | web | Claims | [services/web](../services/web/README.md) |
 | claims-api and claims-worker | Claims | [services/claims-api](../services/claims-api/README.md) |
+| data-uploader | AI pre-adjudication | [services/data-uploader](../services/data-uploader/README.md) |
 | ai-pre-adjudication | AI pre-adjudication | [services/ai-pre-adjudication](../services/ai-pre-adjudication/README.md) |
 | adjudicator | Adjudication | [services/adjudicator](../services/adjudicator/README.md) |
 | Shared Kafka runtime | Integration | [shared/eventkit](../shared/eventkit/README.md) |

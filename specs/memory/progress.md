@@ -11,6 +11,31 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 024-event-driven-pre-adjudication (T060 to T062)
+
+**Done:** Terraform for data-uploader, tested with mocks only, nothing created: identity, BigQuery dataset and tables in `base`; second bucket, subnet, fixed internal address, disk and
+virtual machine in `demo`. The agent is called only by data-uploader and reads only the copies. `status.py` counts machines and disks. The start script ran on an
+imitation of the machine, restart and power cut included (D-051). LLD, cost and guides updated; new parts are marked *not applied yet*. All fast checks green.
+**Next:** T081 (diagrams, HLD text, deployment guide), T090 to T092. For 034: apply `base` before `demo`; try first whether the machine reaches Cloud Run, images and Kafka
+without a public address, and whether its logs can be searched by `claim_id`.
+**Blockers:** none. `up` stops by itself until GitHub has stored an image of data-uploader; still, do not run it before 034.
+
+## 2026-12-22 — 024-event-driven-pre-adjudication (T001 to T051, T070, T080)
+
+**Done:** The new flow runs locally: `data-uploader` hears each submitted claim, copies the documents, asks the LangGraph agent, answers with an event and fills
+the BigQuery stand-in. The adjudicator joins both events and no longer calls the AI. All samples end as expected; nothing was lost while the worker was stopped.
+Also, on the user's request: only claimants create claims, on the website and in the API (D-050). All fast checks green.
+**Next:** T060 to T062 (Terraform with mocks, `status.py`), T081 (diagrams, GCP documents), T090 to T092.
+**Blockers:** none. **Do not run `up` with this code before T061 and 034:** no data-uploader exists on Google Cloud, so claims would wait there forever.
+
+## 2026-12-22 — 024-event-driven-pre-adjudication (spec, plan, tasks)
+
+**Done:** New Phase 2.5 with priority: 024, then 044 (moved from Phase 4). New 034 in Phase 3 for the real run on Google Cloud. The user decided: the AI
+result returns as an event and the rules decide; LangGraph now; local first; one review before the code (D-047, D-048). Spec, plan and
+tasks written. No code, nothing created on Google Cloud.
+**Next:** The user reviews 024, plan points P1 to P4 included. Then T001.
+**Blockers:** the review
+
 ## 2026-12-22 — 033-cloud-test-users (T031, T090, T091)
 
 **Done:** Up without Kafka. All five test users signed in on the public website, staff pages only for three of them; after `renew`, old

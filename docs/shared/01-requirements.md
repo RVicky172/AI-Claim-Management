@@ -34,7 +34,7 @@ Docker; nothing runs on Google Cloud yet.
 | FR-4 | Files go from the browser straight to Cloud Storage. File bytes never pass through the claims API. | 1 | 011 | Built locally; Cloud Storage checks proven in 032 |
 | FR-5 | On submit, the system checks that every file arrived and matches its declared type and size. | 1 | 012 | Built locally |
 | FR-6 | Submitting publishes exactly one logical `claim.submitted.v1` event, even if the user clicks twice. | 1 | 012 | Built locally |
-| FR-7 | The adjudicator consumes the event, applies rules, asks AI pre-adjudication for facts and records the outcome. | 2 | 021 | Built locally |
+| FR-7 | The adjudicator joins the submitted claim with the facts AI pre-adjudication reports, applies rules and records the outcome. | 2 | 021, 024 | Built locally |
 | FR-8 | AI pre-adjudication returns structured facts from the documents. It never decides. | 2 | 020 | Built with the fake reader; real Gemini in 032 |
 | FR-9 | The outcome returns as `claim.adjudicated.v1` and updates the claim the user sees. | 2 | 022 | Built locally |
 | FR-10 | If the AI is unavailable, unsure, or finds something suspicious, the outcome is **needs review**. | 2 | 020, 021 | Built locally |
@@ -42,9 +42,11 @@ Docker; nothing runs on Google Cloud yet.
 | FR-12 | An adjudicator sees the AI result next to the claim and its documents, and confirms or changes the outcome with a reason. Never for their own claim. | 2 | 023 | Built locally |
 | FR-13 | The adjudicator's feedback on the AI (correct, partly, wrong, and the right values) is stored beside the original AI result, which is never changed. | 2 | 023 | Built locally |
 | FR-14 | Every change to a claim records who made it, when, and what it was before. | 1 | 010 to 023 | Built locally |
-| FR-15 | An admin can list users and change their role and groups. | 4 | 044 | Planned |
+| FR-15 | An admin can list users and change their role and groups. | 2.5 | 044 | Planned |
 | FR-16 | Events that fail are kept, can be searched, and can be replayed. | 0 | 001; page in 044 | Command line built; admin page planned |
 | FR-17 | Another consumer group can be added without changing any existing service. | 4 | 042 | Designed; proven in 042 |
+| FR-18 | AI pre-adjudication runs apart from the main platform, started by the submitted claim, with its own copy of the documents. | 2.5 | 024 | Built locally; on Google Cloud in 034 |
+| FR-19 | Every AI result and every step of the agent is stored in BigQuery for later use. | 2.5 | 024 | Built with a local stand-in; BigQuery in 034 |
 
 ## 2.4 Quality requirements
 

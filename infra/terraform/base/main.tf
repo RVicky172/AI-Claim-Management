@@ -6,12 +6,12 @@ data "google_project" "this" {
 
 locals {
   apis = toset([
-    "aiplatform", "artifactregistry", "cloudresourcemanager", "cloudtrace", "compute", "iam", "iamcredentials",
-    "identitytoolkit", "logging", "managedkafka", "monitoring", "run", "secretmanager", "serviceusage", "sqladmin",
-    "storage", "sts",
+    "aiplatform", "artifactregistry", "bigquery", "cloudresourcemanager", "cloudtrace", "compute", "iam",
+    "iamcredentials", "identitytoolkit", "logging", "managedkafka", "monitoring", "run", "secretmanager", "serviceusage",
+    "sqladmin", "storage", "sts",
   ])
 
-  services = toset(["web", "claims-api", "claims-worker", "adjudicator", "ai-pre-adjudication"])
+  services = toset(["web", "claims-api", "claims-worker", "adjudicator", "ai-pre-adjudication", "data-uploader"])
 
   # LLD 4.10. Rights on one bucket or one secret are in ../demo, beside that bucket or secret.
   project_roles = {
@@ -19,6 +19,8 @@ locals {
     claims-worker       = ["roles/cloudsql.client", "roles/managedkafka.client"]
     adjudicator         = ["roles/cloudsql.client", "roles/managedkafka.client"]
     ai-pre-adjudication = ["roles/aiplatform.user"]
+    # On Cloud Run logs are written for the services; on a virtual machine it does that itself.
+    data-uploader = ["roles/managedkafka.client", "roles/logging.logWriter"]
   }
   grants = merge([for service, roles in local.project_roles : {
     for role in roles : "${service} ${role}" => { service = service, role = role }
@@ -74,6 +76,14 @@ resource "google_artifact_registry_repository" "claims" {
       tag_state = "ANY"
     }
   }
+}
+
+# Cloud Run fetches images with an identity of Google; the virtual machine fetches them with its own.
+resource "google_artifact_registry_repository_iam_member" "data_uploader_fetches_images" {
+  repository = google_artifact_registry_repository.claims.name
+  location   = google_artifact_registry_repository.claims.location
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:${google_service_account.service["data-uploader"].email}"
 }
 
 # Google cannot delete these settings, only change them.

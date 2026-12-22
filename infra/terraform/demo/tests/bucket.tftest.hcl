@@ -60,8 +60,42 @@ run "bucket" {
     condition = toset([for r in google_storage_bucket_iam_member.documents : "${r.role} ${r.member}"]) == toset([
       "roles/storage.objectCreator serviceAccount:sa-claims-api@test-project.iam.gserviceaccount.com",
       "roles/storage.objectViewer serviceAccount:sa-claims-api@test-project.iam.gserviceaccount.com",
+      "roles/storage.objectViewer serviceAccount:sa-data-uploader@test-project.iam.gserviceaccount.com",
+    ])
+    error_message = "claims-api creates and reads, data-uploader reads, nobody else."
+  }
+}
+
+run "copies" {
+  command = plan
+
+  assert {
+    condition = (
+      google_storage_bucket.copies.name == "test-project-data-uploader-documents" &&
+      google_storage_bucket.copies.location == "US-CENTRAL1" &&
+      google_storage_bucket.copies.uniform_bucket_level_access &&
+      google_storage_bucket.copies.public_access_prevention == "enforced" &&
+      length(google_storage_bucket.copies.cors) == 0
+    )
+    error_message = "Private bucket of LLD 4.13, closed to browsers."
+  }
+
+  assert {
+    condition = (
+      one(google_storage_bucket.copies.lifecycle_rule[0].action).type == "Delete" &&
+      one(google_storage_bucket.copies.lifecycle_rule[0].condition).age == 30 &&
+      google_storage_bucket.copies.force_destroy &&
+      google_storage_bucket.copies.soft_delete_policy[0].retention_duration_seconds == 0
+    )
+    error_message = "Copies live as long as the originals: 30 days, or until down."
+  }
+
+  assert {
+    condition = toset([for r in google_storage_bucket_iam_member.copies : "${r.role} ${r.member}"]) == toset([
+      "roles/storage.objectCreator serviceAccount:sa-data-uploader@test-project.iam.gserviceaccount.com",
+      "roles/storage.objectViewer serviceAccount:sa-data-uploader@test-project.iam.gserviceaccount.com",
       "roles/storage.objectViewer serviceAccount:sa-ai-pre-adjudication@test-project.iam.gserviceaccount.com",
     ])
-    error_message = "claims-api creates and reads, ai-pre-adjudication reads, nobody else."
+    error_message = "data-uploader creates and reads, ai-pre-adjudication reads, nobody else."
   }
 }

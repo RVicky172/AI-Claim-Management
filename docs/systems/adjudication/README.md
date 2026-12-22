@@ -10,7 +10,7 @@ Decides each submitted claim with fixed rules, using the facts from AI pre-adjud
 
 | Service | Runs as | README |
 | --- | --- | --- |
-| adjudicator | Kafka worker with two consumers: group `adjudicator` decides claims, group `ai-feedback` keeps a person's feedback on the AI result | [services/adjudicator](../../../services/adjudicator/README.md) |
+| adjudicator | Kafka worker with three consumers: groups `adjudicator` (claims) and `ai-results` (the AI's report) decide claims together, group `ai-feedback` keeps a person's feedback on the AI result | [services/adjudicator](../../../services/adjudicator/README.md) |
 
 Owner: Adjudication team.
 
@@ -24,7 +24,7 @@ and eventkit's `outbox`, `processed_events` and `failed_events` ([4.4](#44-adjud
 | Direction | What | Contract |
 | --- | --- | --- |
 | Consumes | `claim.submitted.v1`, consumer group `adjudicator` | [schema](../../../shared/contracts/events/claim.submitted.v1.schema.json) |
-| Calls | AI pre-adjudication, `POST /v1/assessments` | [ai-pre-adjudication.v1.yaml](../../../shared/contracts/openapi/ai-pre-adjudication.v1.yaml) |
+| Consumes | `claim.pre-adjudicated.v1`, consumer group `ai-results` | [schema](../../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json) |
 | Produces | `claim.adjudicated.v1`, through the outbox | [schema](../../../shared/contracts/events/claim.adjudicated.v1.schema.json) |
 | Consumes | `claim.reviewed.v1`, consumer group `ai-feedback` | [schema](../../../shared/contracts/events/claim.reviewed.v1.schema.json) |
 | Dead letters | `claims.dead-letter.v1` | [schema](../../../shared/contracts/events/claims.dead-letter.v1.schema.json) |
@@ -33,14 +33,13 @@ and eventkit's `outbox`, `processed_events` and `failed_events` ([4.4](#44-adjud
 
 - Lets the AI decide. Only the rules in [4.6](#46-adjudication-rules), or a person, decide; AI failure or doubt leads to
   `NEEDS_REVIEW`.
-- Reads documents or calls Gemini.
+- Reads documents, or calls the AI.
 - Writes to the `claims` database.
 - Changes a saved AI result. Feedback is kept beside it.
 
 ## Settings
 
-The one list is in the [service README](../../../services/adjudicator/README.md#settings): the rule limits and how it reaches AI
-pre-adjudication (`AI_PRE_ADJUDICATION_URL`, `AI_PRE_ADJUDICATION_AUTH`).
+The one list is in the [service README](../../../services/adjudicator/README.md#settings): mainly the rule limits.
 
 ## Local and Google Cloud
 
@@ -65,8 +64,12 @@ cannot reach the `claims` database, and the other way round.
 `processed_events` and `failed_events` come from eventkit.
 
 `adjudications` keeps the facts, model and prompt version behind each outcome, so any decision can be explained later.
+Its row is made by whichever event comes first and also keeps the claim, so that the other event finds it.
 
 ### 4.6 Adjudication rules
+
+The claim is decided when both `claim.submitted.v1` and `claim.pre-adjudicated.v1` are here, in any order. The amount to pay always comes from
+the claim, never from the AI's event. A claim that is too old is rejected without waiting.
 
 Pure functions, checked in this order. The first match decides.
 
@@ -75,7 +78,7 @@ Pure functions, checked in this order. The first match decides.
 | # | Condition | Outcome | Reason code |
 | --- | --- | --- | --- |
 | 1 | Service date more than 180 days before submission | REJECTED | `SERVICE_DATE_TOO_OLD` |
-| | *AI pre-adjudication is called here* | | |
+| | *From here on the AI's report is needed* | | |
 | 2 | AI pre-adjudication failed | NEEDS_REVIEW | `ASSESSMENT_UNAVAILABLE` |
 | 3 | Suspicious content reported | NEEDS_REVIEW | `SUSPICIOUS_CONTENT` |
 | 4 | No valid invoice, or no invoice total | NEEDS_REVIEW | `NO_VALID_INVOICE` |
@@ -89,9 +92,7 @@ Provider names are compared after lower-casing and removing punctuation and extr
 for each reason code, never text written by the model.
 
 The three limits are settings of the adjudicator, checked at start: `CLAIM_WINDOW_DAYS` (default 180),
-`MIN_CONFIDENCE` (0.80) and `AUTO_APPROVAL_LIMIT_CENTS` (100000). It reaches AI pre-adjudication at `AI_PRE_ADJUDICATION_URL`;
-`AI_PRE_ADJUDICATION_AUTH` is `google` on Cloud Run (a Google-signed ID token) and `none` locally, with no default. The database and
-Kafka use `DATABASE_URL`, `KAFKA_BOOTSTRAP` and `KAFKA_AUTH`, as in claims-worker.
+`MIN_CONFIDENCE` (0.80) and `AUTO_APPROVAL_LIMIT_CENTS` (100000). The database and Kafka use `DATABASE_URL`, `KAFKA_BOOTSTRAP` and `KAFKA_AUTH`, as in claims-worker.
 
 ### 4.12 Human review and AI feedback
 
@@ -108,7 +109,7 @@ Kafka use `DATABASE_URL`, `KAFKA_BOOTSTRAP` and `KAFKA_AUTH`, as in claims-worke
 
 Feedback on an amount does not recalculate the rules. The person's outcome is final.
 
-The adjudicator service runs a second consumer, group `ai-feedback`, that saves each `claim.reviewed.v1` in
+The adjudicator service runs another consumer, group `ai-feedback`, that saves each `claim.reviewed.v1` in
 `assessment_feedback` (primary key `review_id`, one row per claim, linked to `adjudications`). A repeated event is
 skipped; one for an unknown claim is dead. The note to the claimant is never in the event. `database.accuracy()` is
 the query below.

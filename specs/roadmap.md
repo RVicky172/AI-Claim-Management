@@ -54,6 +54,21 @@ all roles in `docs/shared/03-users-and-access.md` 7.7 passes.
 
 020 and 021 can run in parallel with Phase 1, because the contracts already exist.
 
+## Phase 2.5 — AI pre-adjudication as its own integration
+
+_Goal:_ the AI work runs apart from the main platform, started by an event, and its results stay available. **Has priority over the
+open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried locally; Google Cloud follows in 034.
+
+| # | Feature | Owner | Spec | Status |
+| --- | --- | --- | --- | --- |
+| 024 | Event-driven AI pre-adjudication: service `data-uploader` with its own consumer group and document copies, LangGraph agent, results in BigQuery, facts returned as an event; Terraform code for the virtual machine | AI, Adjudication, Platform | [spec](features/024-event-driven-pre-adjudication/spec.md) | 🚧 |
+| 044 | Admin page: users, roles, failed events and replay | Claims, Web | — | ⬜ |
+
+**Exit criteria:** all eight samples end as expected in Docker while the adjudicator never calls the AI; every result can be read
+from the BigQuery stand-in; an admin can change a role and replay a failed event on a page.
+
+044 comes after 024 and was moved here from Phase 4; it keeps its number.
+
 ## Phase 3 — Google Cloud
 
 _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free trial here.**
@@ -62,19 +77,20 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 | --- | --- | --- | --- | --- |
 | 030 | Cloud foundation: complete infrastructure up and down; services explained with figures | Platform | [spec](features/030-cloud-foundation/spec.md) | 🚧 |
 | 031 | Continuous deployment with keyless GitHub sign-in | Platform | [spec](features/031-continuous-deployment/spec.md) | 🚧 |
+| 034 | AI pre-adjudication on Google Cloud: virtual machine, BigQuery, bucket and rights created for real; begins with a trial of what the machine can reach; needs 024, comes before 032 | Platform, AI | — | ⬜ |
 | 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011); first real Gemini calls with the samples and their cost (020) | All | — | ⬜ |
 | 033 | Test users in the cloud, one per role, created by one command; needed before 032 | Platform | [spec](features/033-cloud-test-users/spec.md) | 🚧 |
 
-**Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `down` leaves nothing running.
+**Exit criteria:** a claim submitted on the public URL is read by real Gemini through the virtual machine, and decided; its result is in
+BigQuery; `down` leaves nothing running.
 
 ## Phase 4 — Extend and harden
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
 | 041 | Load and failure tests against NFR-1 to NFR-5 | Platform | — | ⬜ |
-| 042 | Audit service: a second consumer group, with no change to other services | New team | — | ⬜ |
-| 043 | Dashboard and alerts | Platform | — | ⬜ |
-| 044 | Admin page: users, roles, failed events and replay | Claims, Web | — | ⬜ |
+| 042 | Audit service: another consumer group, with no change to other services | New team | — | ⬜ |
+| 043 | Dashboard and alerts, also on the BigQuery results of 024 | Platform | — | ⬜ |
 | 045 | Full test round at the end: everything slower than 10 seconds (list below) | All | — | ⬜ |
 
 **For 045, collected while building.** Add a line for every slow test a feature leaves out.

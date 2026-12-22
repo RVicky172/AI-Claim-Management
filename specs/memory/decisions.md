@@ -378,3 +378,42 @@ creates, renews and removes the five users of the local list with the operator's
 are left alone. Passwords are in an ignored local file, written before Google is told. **Alternatives:** Terraform (passwords in its state, users
 gone after down); `firebase-admin` (a new dependency); only the first admin (nobody could create the others). **Consequences:** The
 users stay after `down`; role changes by the script are not recorded.
+
+## D-047 — AI pre-adjudication starts from the event and answers with an event (2026-12-22)
+
+**Context:** The user wants the AI part separate from the main platform: on a virtual machine, listening to submitted claims, with its own copy of the
+documents and its results in BigQuery. **Decision:** A new service, `data-uploader` (name given by the user), reads `claim.submitted.v1` in its own consumer group and
+answers with `claim.pre-adjudicated.v1`. The adjudicator no longer calls the AI and decides with its unchanged rules when the answer
+arrives. **Alternatives:** Every claim decided by a person; the worker calls the claims API. **Consequences:** One more service and topic; claims
+wait while the worker is down. Kafka knows a consumer by its group and identity, not by an IP address. The agent gets the whole claim, as the user
+asked, but the model reads the documents without seeing the claimed values; plain code compares them afterwards.
+
+## D-048 — LangGraph for the agent (2026-12-22)
+
+**Context:** Until now one model call without a framework was enough, and the tech stack refused one. The user wants an agent built with LangGraph.
+**Decision:** ai-pre-adjudication becomes a small LangGraph graph behind the same API. Gemini is still called with `google-genai`.
+**Alternatives:** Keep the single call and add LangGraph later. **Consequences:** A larger image. LangGraph brings LangSmith, which can send data to an
+outside service; this is blocked in code and tested.
+
+## D-049 — Where the data uploader keeps its data (2026-12-22)
+
+**Context:** Safe events need a transaction, which BigQuery does not offer, and results must stay available after a demo. **Decision:** `data-uploader` has
+its own PostgreSQL in a container beside it on the virtual machine; BigQuery is filled from it. The dataset survives `down`, the copied documents do
+not. The adjudicator joins the submitted claim and the AI's report itself, so the amount to pay never passes through the AI. GitHub only stores
+the image; the machine gets it with the next `up`. **Alternatives:** A third Cloud SQL instance; sending the claim through the AI system;
+deployment to the running machine. **Consequences:** An exception to D-041 for the dataset; a new version needs an `up`.
+
+## D-050 — Only claimants create claims (2026-12-22)
+
+**Context:** Until now everybody could submit claims, also adjudicators and admins, for themselves. The user decided that only claimants may.
+**Decision:** Creating, uploading and submitting need the role claimant; staff get 403 and the website does not offer it. Staff can still read claims
+from the time before they became staff, and never see their own in staff views (D-029 stays). **Alternatives:** Hide it only on the website (no
+protection). **Consequences:** A staff member with a real claim needs a second account as claimant. A draft left from before can no longer be submitted.
+
+## D-051 — How the virtual machine starts and what it may do (2026-12-22)
+
+**Context:** `up` must bring the newest image to data-uploader (D-049), and the machine has no internet access. **Decision:** A start script (`metadata_startup_script`) starts both
+containers: a changed script, so also a new image, replaces the machine, while the disk of the database and the address stay. The database password is made on
+the machine. PostgreSQL comes from `mirror.gcr.io`. An own role lets the machine add rows to BigQuery, not read or delete them. **Alternatives:** cloud-init (a change waits
+for a restart nobody makes); the password in Secret Manager (one more secret and right, for a database that only this machine can reach); Google's role
+BigQuery Data Editor (can delete tables). **Consequences:** `up` with a new image stops data-uploader for a short time; claims wait in Kafka.

@@ -22,7 +22,7 @@ resource "google_managed_kafka_cluster" "claims" {
 # The same topics as infra/local/create-topics.sh; a test compares them.
 resource "google_managed_kafka_topic" "claims" {
   for_each = var.kafka ? toset([
-    "claim.submitted.v1", "claim.adjudicated.v1", "claim.reviewed.v1", "claims.dead-letter.v1"
+    "claim.submitted.v1", "claim.pre-adjudicated.v1", "claim.adjudicated.v1", "claim.reviewed.v1", "claims.dead-letter.v1"
   ]) : toset([])
   topic_id           = each.key
   cluster            = google_managed_kafka_cluster.claims[0].cluster_id

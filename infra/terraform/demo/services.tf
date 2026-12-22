@@ -53,12 +53,12 @@ locals {
       concurrency = 8
       timeout     = "60s"
       check       = "/health/live"
-      caller      = "serviceAccount:sa-adjudicator@${var.project_id}.iam.gserviceaccount.com"
+      caller      = "serviceAccount:sa-data-uploader@${var.project_id}.iam.gserviceaccount.com"
       database    = null
       settings = {
         GOOGLE_CLOUD_PROJECT = var.project_id
         GCP_PROJECT          = var.project_id
-        DOCUMENTS_BUCKET     = google_storage_bucket.documents.name
+        DOCUMENTS_BUCKET     = google_storage_bucket.copies.name
         AI_PROVIDER          = "gemini"
         AI_MODEL             = "gemini-3.5-flash-lite"
       }
@@ -145,7 +145,9 @@ resource "google_cloud_run_v2_service" "service" {
     ignore_changes = [template[0].containers[0].image, template[0].labels, traffic, client, client_version]
   }
 
-  depends_on = [google_cloud_run_v2_job.migrations, google_storage_bucket_iam_member.documents]
+  depends_on = [
+    google_cloud_run_v2_job.migrations, google_storage_bucket_iam_member.documents, google_storage_bucket_iam_member.copies,
+  ]
 }
 
 resource "google_cloud_run_v2_service_iam_member" "caller" {

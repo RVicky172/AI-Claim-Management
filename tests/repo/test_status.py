@@ -11,6 +11,12 @@ SQL = [
     {"name": "adjudication-pg", "createTime": "2026-12-22T08:01:00Z", "state": "RUNNABLE"},
 ]
 
+MACHINE = [{"name": "data-uploader-vm", "creationTimestamp": "2026-12-22T01:02:00.000-07:00", "status": "RUNNING"}]
+DISKS = [
+    {"name": name, "creationTimestamp": "2026-12-22T01:02:00.000-07:00", "sizeGb": "10", "status": "READY"}
+    for name in ("data-uploader-vm", "data-uploader-database")
+]
+
 
 @pytest.fixture(scope="module")
 def status(root):
@@ -84,13 +90,15 @@ def test_a_complete_platform_counts_its_workers(status):
         "sql": SQL,
         "run worker-pools": named("claims-worker", "adjudicator"),
         "run services": named("web", "claims-api", "ai-pre-adjudication"),
+        "compute instances": MACHINE,
+        "compute disks": DISKS,
         "run jobs": named("claims-api-migrations", "adjudicator-migrations"),
     }
     lines, code = status.report(gcloud(status, answers))
     text = "\n".join(lines)
     assert code == 3
     assert [name for name in ("web", "claims-api", "claims-worker", "adjudicator-migrations") if name not in text] == []
-    assert "about $0.30 per hour" in text
+    assert "about $0.32 per hour" in text
 
 
 def test_a_stopped_database_is_still_listed(status):
@@ -100,24 +108,40 @@ def test_a_stopped_database_is_still_listed(status):
     assert any("claims-pg" in line and "STOPPED" in line for line in lines)
 
 
+def test_the_virtual_machine_and_its_disks_are_counted(status):
+    stopped = [{**MACHINE[0], "status": "TERMINATED"}]
+    lines, code = status.report(gcloud(status, {"compute instances": stopped, "compute disks": DISKS}))
+    assert code == 3
+    assert lines[0].startswith("Virtual machine: data-uploader-vm, since 2026-12-22") and "TERMINATED" in lines[0]
+    assert any(line.startswith("Disk: data-uploader-database") for line in lines)
+    assert "about $0.02 per hour" in lines[-1]
+
+
+def test_a_forgotten_large_disk_costs_what_its_size_says(status):
+    disk = [{"name": "forgotten", "creationTimestamp": "2026-12-01T00:00:00Z", "sizeGb": "1000"}]
+    lines, _ = status.report(gcloud(status, {"compute disks": disk}))
+    assert "about $0.14 per hour" in lines[-1]
+
+
 def test_cloud_run_parts_and_leftover_data(status):
     pool = {"metadata": {"name": "adjudicator", "creationTimestamp": "2026-12-22T09:00:00Z"}}
     answers = {
         "run worker-pools": [pool],
         "secrets": [{"name": "projects/1/secrets/claims-database-url"}, {"name": "projects/1/secrets/other"}],
-        "storage": [{"name": "p-claims-documents"}, {"name": "p-terraform-state"}],
+        "storage": [{"name": f"p-{n}"} for n in ("claims-documents", "data-uploader-documents", "terraform-state")],
     }
     lines, code = status.report(gcloud(status, answers))
     text = "\n".join(lines)
     assert code == 3
     assert "adjudicator" in text and "claims-database-url" in text and "p-claims-documents" in text
+    assert "p-data-uploader-documents" in text
     assert "terraform-state" not in text and "other" not in text  # the base stays, and foreign secrets are not ours
 
 
 def test_it_only_reads(status):
     calls = []
     status.report(gcloud(status, {}, calls))
-    assert len(calls) == 7
+    assert len(calls) == 9
     assert [call for call in calls if "list" not in call] == []
     assert [call for call in calls if {"create", "delete", "update", "patch"} & set(call)] == []
 

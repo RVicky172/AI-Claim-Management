@@ -31,6 +31,7 @@ run "up_again_with_a_newer_image" {
         { self_link = "us-central1-docker.pkg.dev/test-project/claims/claims-api@sha256:second", tags = ["main", "commit"], image_name = "claims-api", name = "", build_time = "", image_size_bytes = "", media_type = "", update_time = "", upload_time = "" },
         { self_link = "us-central1-docker.pkg.dev/test-project/claims/adjudicator@sha256:second", tags = ["main", "commit"], image_name = "adjudicator", name = "", build_time = "", image_size_bytes = "", media_type = "", update_time = "", upload_time = "" },
         { self_link = "us-central1-docker.pkg.dev/test-project/claims/ai-pre-adjudication@sha256:second", tags = ["main", "commit"], image_name = "ai-pre-adjudication", name = "", build_time = "", image_size_bytes = "", media_type = "", update_time = "", upload_time = "" },
+        { self_link = "us-central1-docker.pkg.dev/test-project/claims/data-uploader@sha256:second", tags = ["main", "commit"], image_name = "data-uploader", name = "", build_time = "", image_size_bytes = "", media_type = "", update_time = "", upload_time = "" },
         { self_link = "us-central1-docker.pkg.dev/test-project/claims/web@sha256:older", tags = ["commit"], image_name = "web", name = "", build_time = "", image_size_bytes = "", media_type = "", update_time = "", upload_time = "" },
       ]
     }
@@ -48,5 +49,11 @@ run "up_again_with_a_newer_image" {
       [for j in google_cloud_run_v2_job.migrations : endswith(j.template[0].template[0].containers[0].image, "@sha256:abc")],
     ))
     error_message = "Only a deployment changes the image that runs."
+  }
+
+  # Nothing deploys to the virtual machine, so there up brings the new image. The database is on its own disk.
+  assert {
+    condition     = strcontains(google_compute_instance.data_uploader[0].metadata_startup_script, "data-uploader@sha256:second")
+    error_message = "Up gives data-uploader the newest stored image."
   }
 }

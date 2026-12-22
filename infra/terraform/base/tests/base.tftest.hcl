@@ -17,7 +17,8 @@ run "identities" {
 
   assert {
     condition = toset([for account in google_service_account.service : account.account_id]) == toset([
-      "sa-web", "sa-claims-api", "sa-claims-worker", "sa-adjudicator", "sa-ai-pre-adjudication"
+      "sa-web", "sa-claims-api", "sa-claims-worker", "sa-adjudicator", "sa-ai-pre-adjudication",
+      "sa-data-uploader",
     ])
     error_message = "One identity per service, as in LLD 4.10."
   }
@@ -30,6 +31,8 @@ run "identities" {
       "adjudicator roles/cloudsql.client",
       "adjudicator roles/managedkafka.client",
       "ai-pre-adjudication roles/aiplatform.user",
+      "data-uploader roles/managedkafka.client",
+      "data-uploader roles/logging.logWriter",
     ])
     error_message = "Exactly the project roles of LLD 4.10."
   }
@@ -54,6 +57,11 @@ run "images" {
       google_artifact_registry_repository.claims.location == "us-central1"
     )
     error_message = "One Docker image store in us-central1."
+  }
+
+  assert {
+    condition     = google_artifact_registry_repository_iam_member.data_uploader_fetches_images.role == "roles/artifactregistry.reader"
+    error_message = "The virtual machine fetches images with its own identity, and stores none."
   }
 }
 

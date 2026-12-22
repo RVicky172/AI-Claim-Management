@@ -27,9 +27,10 @@ run "cluster" {
 
   assert {
     condition = toset(keys(google_managed_kafka_topic.claims)) == toset([
-      "claim.submitted.v1", "claim.adjudicated.v1", "claim.reviewed.v1", "claims.dead-letter.v1"
+      "claim.submitted.v1", "claim.pre-adjudicated.v1", "claim.adjudicated.v1", "claim.reviewed.v1",
+      "claims.dead-letter.v1"
     ])
-    error_message = "The four topics."
+    error_message = "The five topics."
   }
 
   assert {
@@ -41,8 +42,8 @@ run "cluster" {
   }
 
   assert {
-    condition     = output.cost_per_hour == "about $0.30"
-    error_message = "Kafka 0.23, two databases 0.02, two workers 0.05."
+    condition     = output.cost_per_hour == "about $0.32"
+    error_message = "Kafka 0.23, two databases 0.02, two workers 0.05, virtual machine with disks 0.02."
   }
 
   assert {

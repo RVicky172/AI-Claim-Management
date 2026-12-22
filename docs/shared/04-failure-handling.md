@@ -72,7 +72,9 @@ event that had in fact succeeded, because consumers are idempotent. Feature 044 
 | --- | --- | --- |
 | Kafka | Nothing on submit; outcomes come later | Events wait in the outbox |
 | Adjudicator service | Outcomes come later | Events wait in Kafka |
-| AI pre-adjudication or Gemini | Affected claims become *needs review* | Three attempts, then a person decides |
+| AI pre-adjudication or Gemini | Affected claims become *needs review* | Three attempts by data-uploader, then a person decides |
+| data-uploader | New claims stay *submitted* | It continues where it stopped after its restart |
+| BigQuery | Nothing for the claims; results appear there later | Rows wait in the database of data-uploader |
 | claims-worker | Outcomes come later | Outbox and Kafka both keep their events |
 | claims database | The website shows an error | Cloud Run does not restart anything; the API recovers when the database does |
 | adjudication database | Outcomes come later | Consumer pauses |

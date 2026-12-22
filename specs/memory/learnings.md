@@ -132,3 +132,8 @@ Build versions of the same package one after another, with `--no-cache`, and loo
 For the first minutes, some requests to claims-api got 401 `The access token could not be verified` from Google, before our service (latency 0 s
 in the request log). That answer has no CORS headers, so the browser reports a CORS error. 2 of 10 were refused up to 90 s after public access was
 set; 3 minutes after it, 150 of 150 worked. Probably the new access rule was still spreading. Do not change CORS; wait and try again.
+
+## 2026-12-22 — The BigQuery stand-in differs from BigQuery in two ways
+
+Creating a dataset or table that exists gives HTTP 500 with "already created", not 409; `infra/local/setup.py` looks at the text. Rows sent twice with
+one `insertId` are both kept; read the view `results`, not the table `runs`. In both, refused rows are reported inside an answer that says 200.

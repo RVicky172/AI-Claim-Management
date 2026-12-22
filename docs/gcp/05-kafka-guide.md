@@ -28,7 +28,7 @@ they are ready. The writer does not wait for them, or even know them.
 | **Partition** | A part of a topic. Order is kept only inside one partition. | 3 per topic |
 | **Key** | Decides the partition: the same key always goes to the same one | The claim ID, so events of one claim stay in order |
 | **Offset** | The position of an event in its partition | Readers remember the last one they finished |
-| **Producer**, **consumer** | A program that writes, a program that reads | claims-worker, adjudicator |
+| **Producer**, **consumer** | A program that writes, a program that reads | claims-worker, adjudicator, data-uploader |
 | **Consumer group** | Readers that share the work. Each group gets every event once. | `adjudicator`, `ai-feedback`, `claims-results` |
 | **Lag** | Events written but not yet finished by a group | Growing lag means that readers are too slow or stopped |
 | **Broker**, **cluster** | One Kafka server, and all of them together | Google runs them for us |
@@ -49,7 +49,8 @@ Three consequences to remember:
 
 | Topic | Written by | Read by group | Meaning |
 | --- | --- | --- | --- |
-| `claim.submitted.v1` | claims-worker | `adjudicator` | A claim is ready to be decided |
+| `claim.submitted.v1` | claims-worker | `adjudicator`, `data-uploader` | A claim is ready to be decided |
+| `claim.pre-adjudicated.v1` | data-uploader | `ai-results` (adjudicator) | The AI's report |
 | `claim.adjudicated.v1` | adjudicator | `claims-results` (claims-worker) | The outcome |
 | `claim.reviewed.v1` | claims-worker | `ai-feedback` (adjudicator) | A person decided; compare it with the AI |
 | `claims.dead-letter.v1` | Any reader | People and alerts | An event nobody could process |
@@ -79,7 +80,7 @@ So a crash never loses an event ([Integration 4.5](../systems/integration/README
 | Part | Settings | Why | Created by |
 | --- | --- | --- | --- |
 | API `managedkafka` | On | Allows the project to use the product | `base`, kept |
-| Role Managed Kafka Client | For `sa-claims-worker` and `sa-adjudicator` only | No other service may connect | `base`, kept |
+| Role Managed Kafka Client | For `sa-claims-worker`, `sa-adjudicator` and `sa-data-uploader` only | No other service may connect | `base`, kept |
 | Network | The project's `default` network, subnet in `us-central1` | The cluster gets private addresses there | Google, with the project |
 | Cluster `claims-kafka` | 3 vCPU, 3 GiB | The smallest size offered | `demo`, deleted after use |
 | Four topics | 3 partitions, 3 copies, 7 days | As above | `demo`, go with the cluster |
@@ -157,7 +158,7 @@ terraform "-chdir=infra/terraform/demo" plan
 | --- | --- |
 | State | `ACTIVE` |
 | Size | 3 vCPU, `3221225472` bytes (3 GiB) |
-| Topics | The four above, 3 partitions and 3 copies each. Google adds internal ones whose names start with `__`; leave them alone. |
+| Topics | The five above, 3 partitions and 3 copies each. Google adds internal ones whose names start with `__`; leave them alone. |
 | Consumer groups | Only Google's own, `__internal_...`, until services run (feature 031) |
 | `kafka_bootstrap` | The same as `bootstrapAddress` of the cluster; it ends in `:9092` |
 | `plan` | `No changes.` |

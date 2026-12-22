@@ -1,4 +1,5 @@
 # claims-worker and adjudicator read Kafka, so they exist only together with it. LLD 4.9, 4.10 and 4.16.
+# The third reader of Kafka, data-uploader, runs on a virtual machine: machine.tf.
 #
 # Attention: Cloud Run reports a worker that never connects as created, after 5 minutes. After up, look at its log.
 
@@ -14,16 +15,11 @@ locals {
       image    = local.images["claims-api"]
       command  = ["python", "-m", "claims_api.worker"]
       database = "claims"
-      settings = {}
     }
     adjudicator = {
       image    = local.images["adjudicator"]
       command  = ["python", "-m", "adjudicator"]
       database = "adjudication"
-      settings = {
-        AI_PRE_ADJUDICATION_URL  = local.url["ai-pre-adjudication"]
-        AI_PRE_ADJUDICATION_AUTH = "google"
-      }
     }
   }
 }
@@ -58,7 +54,7 @@ resource "google_cloud_run_v2_worker_pool" "worker" {
         }
       }
       dynamic "env" {
-        for_each = merge(local.worker_settings, each.value.settings)
+        for_each = local.worker_settings
         content {
           name  = env.key
           value = env.value
@@ -102,7 +98,5 @@ resource "google_cloud_run_v2_worker_pool" "worker" {
     ]
   }
 
-  depends_on = [
-    google_cloud_run_v2_job.migrations, google_cloud_run_v2_service_iam_member.caller, google_managed_kafka_topic.claims,
-  ]
+  depends_on = [google_cloud_run_v2_job.migrations, google_managed_kafka_topic.claims]
 }

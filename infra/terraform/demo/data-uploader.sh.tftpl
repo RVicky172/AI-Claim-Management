@@ -1,0 +1,63 @@
+#!/bin/bash
+# Runs at every start of data-uploader-vm, so every step can be repeated. Terraform fills in the values (machine.tf).
+set -euo pipefail
+
+data=/mnt/disks/data
+disk=/dev/disk/by-id/google-database
+export HOME=/home/data-uploader # the home of root cannot be written to
+mkdir -p "$HOME" "$data"
+
+# A right given a moment ago, or a service that starts slowly, needs some time.
+again() {
+  until "$@"; do
+    echo "failed, trying again in 5 seconds: $1 $2"
+    sleep 5
+  done
+}
+
+# The disk is formatted only if it is empty: blkid says 2 for that, and another number for an error.
+again test -b "$disk"
+found=0
+blkid -p "$disk" || found=$?
+if [ "$found" -eq 2 ]; then
+  mkfs.ext4 -q "$disk"
+elif [ "$found" -ne 0 ]; then
+  echo "cannot read the disk of the database: blkid ended with $found"
+  exit 1
+fi
+mountpoint -q "$data" || mount "$disk" "$data"
+mkdir -p "$data/postgres"
+
+# The password is made here and never leaves this disk. PostgreSQL has no port outside the network of the containers.
+if [ ! -s "$data/database.env" ]; then
+  password=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
+  (
+    umask 077
+    printf '%s\n' POSTGRES_USER=data_uploader "POSTGRES_PASSWORD=$password" \
+      "DATABASE_URL=postgresql+asyncpg://data_uploader:$password@postgres:5432/data_uploader" >"$data/database.env.new"
+  )
+  mv "$data/database.env.new" "$data/database.env"
+fi
+
+docker-credential-gcr configure-docker --registries=${registry}
+again docker pull --quiet mirror.gcr.io/library/postgres:16-alpine # Google's copy: the internet cannot be reached
+again docker pull --quiet ${image}
+
+docker network inspect claims >/dev/null 2>&1 || docker network create claims
+docker rm --force data-uploader postgres >/dev/null 2>&1 || true
+
+# After a restart of the machine Docker may start a container before this script has mounted the disk. The folder is then
+# missing, and --mount refuses to start instead of making an empty one, as --volume would.
+docker run --detach --name postgres --network claims --restart on-failure --env-file "$data/database.env" \
+  --mount "type=bind,source=$data/postgres,target=/var/lib/postgresql/data" \
+  mirror.gcr.io/library/postgres:16-alpine
+
+again docker exec postgres pg_isready -q -h 127.0.0.1 -U data_uploader
+again docker run --rm --network claims --env-file "$data/database.env" ${image} alembic upgrade head
+
+docker run --detach --name data-uploader --network claims --restart on-failure --env-file "$data/database.env" \
+%{ for name, value in settings ~}
+  --env ${name}=${value} \
+%{ endfor ~}
+  ${image}
+echo "data-uploader started"

@@ -33,8 +33,9 @@ Web app http://localhost:5173, claims API http://localhost:8080/docs, AI pre-adj
 http://localhost:8085. Every address, with databases, Kafka, storage and sign-in:
 [local platform addresses](../../infra/local/README.md#addresses).
 
-Three containers run once and stop, which is normal: `kafka-create-topics` creates the topics, `seed-local-data` the
-bucket and the users, and `claims-db-migrate` / `adjudication-db-migrate` the tables.
+Five containers run once and stop, which is normal: `kafka-create-topics` creates the topics, `seed-local-data` the
+buckets, the BigQuery tables and the users, and `claims-db-migrate` / `adjudication-db-migrate` / `data-uploader-db-migrate` the
+database tables.
 
 What the stand-ins do not copy from Google Cloud: [local platform](../../infra/local/README.md#what-the-stand-ins-do-not-copy).
 
@@ -115,7 +116,8 @@ and `auth-emulator` to the `127.0.0.1` addresses in 9.2. A wrong or missing sett
 | --- | --- | --- |
 | claims-api | `uv run python -m claims_api.main` | HTTP on 8080 |
 | claims-worker | `uv run python -m claims_api.worker` | Same folder as claims-api; sends saved events to Kafka |
-| adjudicator | `uv run python -m adjudicator` | Kafka consumer; `AI_PRE_ADJUDICATION_AUTH=none` locally |
+| adjudicator | `uv run python -m adjudicator` | Kafka consumer |
+| data-uploader | `uv run python -m data_uploader` | Kafka consumer; `AI_PRE_ADJUDICATION_AUTH=none` locally |
 | ai-pre-adjudication | `uv run python -m ai_pre_adjudication.main` | HTTP; set `$env:PORT = "8090"` if 8080 is taken; `AI_PROVIDER=fake` |
 
 **Database changes:** edit the service's `database.py`, then with `DATABASE_URL` set run
@@ -126,6 +128,13 @@ and `auth-emulator` to the `127.0.0.1` addresses in 9.2. A wrong or missing sett
 Locally `AI_PROVIDER` is `fake`. The fake reader does not read: it knows the sample documents in `tests/samples/` by
 their SHA-256 and reports "no valid invoice" for any other file, so such a claim goes to a person. `gemini` needs a
 Google account and costs money; use it only on purpose.
+
+`data-uploader` starts the AI for every submitted claim. What it stored in the local stand-in for BigQuery:
+
+```powershell
+python infra/local/results.py              # the 20 newest results
+python infra/local/results.py CLAIM_ID     # one claim: facts, comparison, steps of the agent
+```
 
 ## 9.7 Checks and tests
 
@@ -157,7 +166,7 @@ API contract change, run `npm run api-types` in `services/web`.
 
 | Problem | Fix |
 | --- | --- |
-| `docker compose up --wait` fails on a one-shot container | Read its log: `docker compose logs seed-local-data` (or `kafka-create-topics`, `claims-db-migrate`, `adjudication-db-migrate`) |
+| `docker compose up --wait` fails on a one-shot container | Read its log: `docker compose logs seed-local-data` (or `kafka-create-topics`, `claims-db-migrate`, `adjudication-db-migrate`, `data-uploader-db-migrate`) |
 | A port is already in use | Stop the other program, or the container of the service you run with `uv` |
 | Connections take 2 seconds each | Use `127.0.0.1` instead of `localhost` |
 | Signed in at one address but not the other | `localhost:5173` and `127.0.0.1:5173` are different origins with separate sessions; stay on one |
@@ -178,12 +187,12 @@ The quickest way to see how the services work together. Start the system first (
 1. Sign in at http://localhost:5173 as `claimant@example.com` (password in `.local/users.json`).
 2. Create a claim with the values in `tests/samples/01-dental-approve/claim.json`, attach its two PDFs, and submit.
    Copy the claim ID from the address bar.
-3. Watch the event travel in the Kafka UI (http://localhost:8085): `claim.submitted.v1`, then `claim.adjudicated.v1`,
-   and the consumer groups `adjudicator` and `claims-results` with zero lag.
+3. Watch the event travel in the Kafka UI (http://localhost:8085): `claim.submitted.v1`, `claim.pre-adjudicated.v1`, then `claim.adjudicated.v1`,
+   and the consumer groups `data-uploader`, `adjudicator`, `ai-results` and `claims-results` with zero lag.
 4. Find every log line for the claim, across services:
 
    ```powershell
-   docker compose logs claims-api claims-worker adjudicator ai-pre-adjudication | Select-String "<claim ID>"
+   docker compose logs claims-api claims-worker data-uploader ai-pre-adjudication adjudicator | Select-String "<claim ID>"
    ```
 
 5. Look at what each service stored. Each has its own database and user:
@@ -196,5 +205,5 @@ The quickest way to see how the services work together. Start the system first (
 6. The claim page shows **Approved** within seconds. Try samples 03 (rejected), 05 (needs review) and 07 (prompt
    injection) the same way, then sign in as `adjudicator@example.com` to review sample 05.
 
-To watch failure handling, stop the adjudicator (`docker compose stop adjudicator`), submit a claim, see lag grow in
+To watch failure handling, stop the worker (`docker compose stop data-uploader`), submit a claim, see lag grow in
 the Kafka UI, and start it again: the claim is decided, nothing is lost.
