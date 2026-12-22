@@ -370,3 +370,11 @@ change only through `up`; a rollback lasts until the next push or `up`.
 role of our own that can only read and update what exists and run jobs. The sign-in action of Google is added, fixed to a commit.
 **Alternatives:** The ready-made role; own code for the sign-in. **Consequences:** The list of rights is ours to maintain; a missing
 one shows as a refused deployment.
+
+## D-046 — A script with fixed IDs creates the cloud test users (2026-12-22)
+
+**Context:** Nobody can sign in on Google Cloud: public sign-up is off and the admin page comes with 044. **Decision:** `infra/cloud_users.py`
+creates, renews and removes the five users of the local list with the operator's own sign-in. Fixed IDs show which accounts are ours; all others
+are left alone. Passwords are in an ignored local file, written before Google is told. **Alternatives:** Terraform (passwords in its state, users
+gone after down); `firebase-admin` (a new dependency); only the first admin (nobody could create the others). **Consequences:** The
+users stay after `down`; role changes by the script are not recorded.
