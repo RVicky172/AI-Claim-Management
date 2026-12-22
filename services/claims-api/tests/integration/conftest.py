@@ -130,7 +130,8 @@ class Storage:
 @pytest.fixture(scope="session")
 def storage() -> Iterator[Storage]:
     port = free_port()
-    image = yaml.safe_load((SERVICE.parents[1] / "compose.yaml").read_text("utf-8"))["services"]["storage"]["image"]
+    compose = yaml.safe_load((SERVICE.parents[1] / "compose.yaml").read_text("utf-8"))
+    image = compose["services"]["storage-emulator"]["image"]
     command = f"-scheme=http -port=4443 -backend=memory -public-host=127.0.0.1:{port}"
     url = f"http://127.0.0.1:{port}"
     with DockerContainer(image).with_bind_ports(4443, port).with_command(command) as container:
