@@ -94,3 +94,8 @@ ruff formats Python code blocks inside Markdown files too, so a code sketch in a
 A worker pool version whose start check always fails is restarted for 5 minutes, then marked `Ready` and given all instances; `gcloud`
 ends with 0. Do not trust the exit code or `Ready`. Watch `MinInstancesProvisioned` of the version and set an own limit well below 5
 minutes. Services were not tried with a faulty version. New IAM rights can need minutes; retry a 403 before blaming the role.
+
+## 2026-12-22 — `ref == refs/heads/main` does not keep pull requests out
+
+GitHub's event `pull_request_target` runs for a pull request, also from a fork, but its token says `refs/heads/main`. A sign-in condition
+for a cloud must check `event_name` too.

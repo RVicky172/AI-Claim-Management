@@ -4,7 +4,7 @@
 
 | Folder | When | Cost |
 | --- | --- | --- |
-| [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in | About nothing |
+| [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub (031, not applied yet) | About nothing |
 | [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket | About $0.25 per hour |
 
 New to Terraform? Start with the [Terraform guide](../../docs/gcp/06-terraform-guide.md). Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
@@ -30,6 +30,12 @@ foreach ($folder in "base", "demo") {
   Set-Content -Encoding ascii infra/terraform/$folder/local.auto.tfvars "project_id = `"$PROJECT_ID`""
   terraform "-chdir=infra/terraform/$folder" init "-backend-config=../local.tfbackend"
 }
+
+# The numbers of the GitHub repository that may deploy, and of its owner. Names are not accepted.
+$REPOSITORY_ID = gh api "repos/{owner}/{repo}" --jq .id
+$OWNER_ID = gh api "repos/{owner}/{repo}" --jq .owner.id
+Add-Content -Encoding ascii infra/terraform/base/local.auto.tfvars "github_repository_id = `"$REPOSITORY_ID`""
+Add-Content -Encoding ascii infra/terraform/base/local.auto.tfvars "github_owner_id = `"$OWNER_ID`""
 
 terraform "-chdir=infra/terraform/base" apply
 ```

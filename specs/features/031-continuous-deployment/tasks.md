@@ -68,10 +68,15 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Base: sign-in for GitHub and image store
 
-- [ ] **T030** — Failing tests: condition with both numbers and `main`; exactly the rights of LLD 4.10; no key; five identities to act as;
+- [x] **T030** — Failing tests: condition with both numbers and `main`; exactly the rights of LLD 4.10; no key; five identities to act as;
       clean-up keeps 5 · files: `infra/terraform/base/tests/github.tftest.hcl` · AC-1, AC-2, AC-3, AC-8
-- [ ] **T031** — Pool, provider, role, `sa-deployer`, clean-up rule · files: `infra/terraform/base/github.tf`, `main.tf`, `variables.tf`,
+      **Result (2026-12-22):** 4 runs in Terraform's tests, failing before T031, and a repository test that compares the rights with
+      LLD 4.10. Six mistakes made on purpose, all noticed.
+- [x] **T031** — Pool, provider, role, `sa-deployer`, clean-up rule · files: `infra/terraform/base/github.tf`, `main.tf`, `variables.tf`,
       `infra/terraform/README.md` · test: T030
+      **Result (2026-12-22):** Written, not applied. The condition also checks the event: `pull_request_target` runs for a pull request but
+      reports `refs/heads/main`, so the planned condition would have let it in. `terraform plan` against the real project, which only
+      reads: 12 to add, 1 to change, 0 to destroy. Before T060, the two GitHub numbers must be added to `local.auto.tfvars` of `base`.
 
 ## Demo: services, workers, migrations
 

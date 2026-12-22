@@ -57,6 +57,23 @@ resource "google_artifact_registry_repository" "claims" {
   format        = "DOCKER"
   location      = var.region
   depends_on    = [google_project_service.api]
+
+  # KEEP wins over DELETE. Cloud Run has its own copy of an image that runs, so this cannot stop a service.
+  cleanup_policy_dry_run = false
+  cleanup_policies {
+    id     = "keep-newest-5-of-each-service"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 5
+    }
+  }
+  cleanup_policies {
+    id     = "delete-the-others"
+    action = "DELETE"
+    condition {
+      tag_state = "ANY"
+    }
+  }
 }
 
 # Google cannot delete these settings, only change them.

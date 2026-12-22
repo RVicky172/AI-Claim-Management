@@ -38,6 +38,18 @@ def test_the_design_lists_every_kind_of_resource(root, code):
     assert types(code) == set(re.findall(r"`(google_\w+)`", built))
 
 
+def test_the_deployer_has_exactly_the_rights_of_the_design(root, code):
+    text = (root / "docs/gcp/03-low-level-design.md").read_text(encoding="utf-8")
+    table = text.split("**The role `claimsDeployer`", 1)[1].split("It cannot create", 1)[0]
+    designed = set()
+    for row in re.findall(r"^\| (`run\..*?) \|", table, re.MULTILINE):
+        kind = ""  # `run.jobs.get`, `.list` is short for run.jobs.get and run.jobs.list
+        for right in re.findall(r"`([\w.]+)`", row):
+            kind = kind if right.startswith(".") else right.rsplit(".", 1)[0]
+            designed.add(kind + "." + right.rsplit(".", 1)[1])
+    assert designed == set(re.findall(r'"(run\.\w+\.\w+)"', code["base/github.tf"]))
+
+
 def test_passwords_only_in_write_only_arguments(code):
     text = "\n".join(code.values())
     assert re.findall(r"^\s*(?:password|secret_data|root_password)\s*=", text, re.MULTILINE) == []

@@ -11,7 +11,7 @@ Newest first. One entry per working session.
 
 ---
 
-## 2026-12-22 — 031-continuous-deployment (T001 to T023)
+## 2026-12-22 — 031-continuous-deployment (T001 to T031)
 
 **Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,
 marked *target*; a test keeps the marks honest). Both spikes run on Google Cloud with temporary resources, all deleted: the small role is
@@ -19,7 +19,8 @@ enough; Cloud Run does not stop a faulty worker, so `deploy.py` must watch it an
 eventkit: `Ready` opens a port when the consumers have their place in Kafka and the database answers.
 The adjudicator and claims-worker use it.
 `infra/deploy.py` stores, deploys and rolls back one service; tested with an imitation of Cloud Run only.
-**Next:** T030 and T031: sign-in for GitHub and the image clean-up in `infra/terraform/base`.
+Sign-in for GitHub, `sa-deployer` with its small role and the image clean-up are written in `infra/terraform/base`, not applied.
+**Next:** T040 to T043: services, workers and migration jobs in `infra/terraform/demo`.
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T041 to T045)

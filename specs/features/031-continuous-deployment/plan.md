@@ -15,7 +15,8 @@ keeps the newest 5 per service. Google documents that Cloud Run keeps its own co
 break what runs. *Not used:* tags that the store itself locks; Google cannot clean up such a store.
 
 **§3 Sign-in.** `base` gets a Workload Identity pool for GitHub. Its condition compares the **numbers** of repository and owner,
-which nobody can take over by renaming, and `ref == refs/heads/main`. A pull request has another `ref` and is refused.
+which nobody can take over by renaming, `ref == refs/heads/main`, and the event: a push or the manual button. A pull request has
+another `ref` and is refused; `pull_request_target` has this `ref`, and is refused because of the event.
 
 **§4 Rights of `sa-deployer`.** Google's ready-made role *Cloud Run Developer* can also create and delete services and open a shell in a
 running worker. We define a smaller role: read and update services, workers and jobs, run a job, read the result. In addition: write to the one

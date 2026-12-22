@@ -7,7 +7,9 @@ mock_provider "google" {
 }
 
 variables {
-  project_id = "test-project"
+  project_id           = "test-project"
+  github_repository_id = "1111"
+  github_owner_id      = "2222"
 }
 
 run "identities" {

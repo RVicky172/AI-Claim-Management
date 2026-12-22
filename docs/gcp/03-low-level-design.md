@@ -83,8 +83,10 @@ remains: whoever can deploy an image can make it use the rights of that service,
 may sign in.
 
 **Who may act as `sa-deployer` (031).** Only GitHub, through Workload Identity Federation, with a token valid for at most 1 hour and
-no key. Google accepts the sign-in only if all three match: the **number** of the repository, the **number** of its owner, and
-`refs/heads/main`. Names can be taken over after renaming; numbers cannot. A pull request, another branch or a fork is refused.
+no key. Google accepts the sign-in only if all four match: the **number** of the repository, the **number** of its owner,
+`refs/heads/main`, and the event, which must be a push or the manual button. Names can be taken over after renaming; numbers
+cannot. A pull request, another branch or a fork is refused. The event matters because GitHub's `pull_request_target` runs for a
+pull request and still reports `refs/heads/main`.
 
 ## 4.11 Observability
 
@@ -177,7 +179,8 @@ The list of settings each service accepts is in its README; this table only give
 ## 4.18 Resources and their life
 
 Terraform code in two folders, each with its own state. Written in feature 030 and applied for the first time on 2026-12-22. The reasons are in
-[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when). Rows marked *target* are designed but not written yet.
+[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when). Rows marked *target* are designed but not written yet;
+*not applied yet* means that only the code exists.
 
 **`infra/terraform/base`: applied once and kept**
 
@@ -189,11 +192,11 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Role on itself | Token Creator for `sa-claims-api`, to sign URLs | [4.10](#410-identities) | `google_service_account_iam_member` |
 | Image store | `claims` | Docker format, `us-central1` | `google_artifact_registry_repository` |
 | Sign-in | Settings of the project | Email and password; phone and own registration off | `google_identity_platform_config` |
-| Clean-up of images (031, target) | Rule of `claims` | Keeps the newest 5 images of each service, deletes older ones | Part of `google_artifact_registry_repository` |
-| Sign-in for GitHub (031, target) | Pool and provider `github` | The condition in [4.10](#410-identities) | `google_iam_workload_identity_pool`, `google_iam_workload_identity_pool_provider` |
-| Identity for GitHub (031, target) | `sa-deployer` | [4.10](#410-identities) | `google_service_account` |
-| Role for GitHub (031, target) | `claimsDeployer` | [4.10](#410-identities) | `google_project_iam_custom_role`, `google_project_iam_member` |
-| Rights around `sa-deployer` (031, target) | Write to `claims`; act as the five services; GitHub acts as it | [4.10](#410-identities) | `google_artifact_registry_repository_iam_member`, `google_service_account_iam_member` |
+| Clean-up of images (031, not applied yet) | Rule of `claims` | Keeps the newest 5 images of each service, deletes older ones | Part of `google_artifact_registry_repository` |
+| Sign-in for GitHub (031, not applied yet) | Pool and provider `github` | The condition in [4.10](#410-identities) | `google_iam_workload_identity_pool`, `google_iam_workload_identity_pool_provider` |
+| Identity for GitHub (031, not applied yet) | `sa-deployer` | [4.10](#410-identities) | `google_service_account` |
+| Role for GitHub (031, not applied yet) | `claimsDeployer` | [4.10](#410-identities) | `google_project_iam_custom_role`, `google_project_iam_member` |
+| Rights around `sa-deployer` (031, not applied yet) | Write to `claims`; act as the five services; GitHub acts as it | [4.10](#410-identities) | `google_artifact_registry_repository_iam_member`, `google_service_account_iam_member` |
 
 **`infra/terraform/demo`: applied before a demo, destroyed after it**
 
