@@ -88,3 +88,9 @@ back as "Â·" and "â€¦" after a scripted edit written as UTF-8. Tests did n
 
 ruff formats Python code blocks inside Markdown files too, so a code sketch in a plan or README can fail
 `python scripts/check.py`. Run `python scripts/check.py --fix`, or write the sketch already formatted.
+
+## 2026-12-22 — Cloud Run reports a faulty worker pool as deployed
+
+A worker pool version whose start check always fails is restarted for 5 minutes, then marked `Ready` and given all instances; `gcloud`
+ends with 0. Do not trust the exit code or `Ready`. Watch `MinInstancesProvisioned` of the version and set an own limit well below 5
+minutes. Services were not tried with a faulty version. New IAM rights can need minutes; retry a 403 before blaming the role.

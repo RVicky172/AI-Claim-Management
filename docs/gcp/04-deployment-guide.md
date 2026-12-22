@@ -81,7 +81,8 @@ Afterwards each service deploys alone.
 **Deployment, after merging** († feature 031)
 
 - GitHub signs in with a short-lived token through Workload Identity Federation. No key is stored.
-- Worker pools have no traffic to shift. They are checked by log and consumer lag after deployment.
+- Worker pools have no address. A new version counts as deployed when it is connected to Kafka and its database
+  ([start checks](03-low-level-design.md#49-cloud-run-settings)).
 - Migrations only add things. Remove a column one release after the code stops using it, so rollback stays possible.
 
 Roll back a service:
@@ -91,9 +92,9 @@ gcloud run revisions list --service=claims-api --region=us-central1
 gcloud run services update-traffic claims-api --to-revisions=REVISION=100 --region=us-central1
 ```
 
-**Before feature 031:** federation must trust the exact `OWNER/REPOSITORY` shown by `gh repo view`, and some repository
-settings can be changed only by the owner account. A workflow's manual **Run** button appears only once its file is on
-the default branch.
+**Before feature 031:** federation must trust the numbers of the repository and its owner, not their names
+([LLD 4.10](03-low-level-design.md#410-identities)), and some repository settings can be changed only by the owner account.
+A workflow's manual **Run** button appears only once its file is on the default branch.
 
 ## 5.6 Demo day
 

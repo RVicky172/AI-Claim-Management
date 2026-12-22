@@ -38,7 +38,9 @@ on your computer:
 
 The workers have no address, and today they say `ready` **before** they reach Kafka. So eventkit gets a small addition: when the
 database has answered and Kafka has given every consumer its place in its group, it opens a port inside the container (`READY_PORT`).
-Cloud Run checks that port for at most 120 seconds (AC-12). Without the setting nothing changes, so the local platform stays as it is.
+Cloud Run checks that port for at most 120 seconds (AC-12). It does not stop a faulty worker, though (S1): after 5 minutes it reports
+success. So `deploy.py` creates the version with `--no-promote` and a new name, starts the switch with `--async`, and watches
+`MinInstancesProvisioned` of that version for 2 minutes. Not `True` by then: it puts the old version back and fails. Without the setting nothing changes, so the local platform stays as it is.
 *Not used:* reading the logs, which would give GitHub access to all logs.
 
 **§7 Workflows.** The check job of each service stays as it is, read-only, with the same name, so the rule on `main` stays valid. A
@@ -151,11 +153,15 @@ Slow faults (Kafka or the database fails during a deployment) are listed under 0
 
 ## Risks & Mitigations
 
-- **S1 (spike): does a failed start check of a worker leave the old version running?** Google's documentation does not say. Tried in R1 with a
-  tiny public image. If not: `deploy.py` waits for the check itself and puts the old version back, a short pause that loses no
-  event, because they wait in Kafka.
-- **S2 (spike): is the smaller role enough for `gcloud`,** and does ai-pre-adjudication accept the predictable address in the
-  adjudicator's token? If the role is too small, the missing right is added and written into LLD 4.10.
+- **S1, answered 2026-12-22: a failed start check of a worker leaves the old version running for only 5 minutes.** Then Cloud Run switches to
+  the faulty version and `gcloud` ends with 0. `deploy.py` watches the version itself (§6); putting the old one back took 12 s, and
+  the old worker was never stopped.
+- **`up` can end green with a faulty worker,** for the same reason, because Terraform probably relies on the same answer. The guide says
+  to check the log after `up`; T064 checks it.
+- **S2, answered 2026-12-22: the smaller role is enough** for every `gcloud` command of §5, and a private service accepts its predictable
+  address in the token. Storing an image was not part of the spike; T061 shows it.
+- **New rights need minutes to spread.** In the spike a new right to call a service still gave 403 after 40 seconds. Right after `up`, the
+  adjudicator can be refused for a while.
 - **Who can change `main` can change what runs.** A deployed image can read its own service's secret; that is unavoidable. Protection: only
   `main`, only the owner, all data fictional.
 - **A push during `up`.** A part may not exist yet and is skipped. The guide says: wait for `up`, or press the button afterwards.

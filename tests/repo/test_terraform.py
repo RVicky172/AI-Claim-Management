@@ -33,7 +33,9 @@ def private(text):
 def test_the_design_lists_every_kind_of_resource(root, code):
     text = (root / "docs/gcp/03-low-level-design.md").read_text(encoding="utf-8")
     section = text.split("## 4.18 ", 1)[1].split("\n## ", 1)[0]
-    assert types(code) == set(re.findall(r"`(google_\w+)`", section))
+    # A row marked "target" is designed but not built. Building it without removing the mark fails here.
+    built = "\n".join(line for line in section.splitlines() if "(031, target)" not in line)
+    assert types(code) == set(re.findall(r"`(google_\w+)`", built))
 
 
 def test_passwords_only_in_write_only_arguments(code):

@@ -8,14 +8,27 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Setup and spikes
 
-- [ ] **T001** — Design first: LLD 4.9 (start checks and their limits), 4.10 (the smaller role of `sa-deployer`, right by right), 4.18 (new kinds
+- [x] **T001** — Design first: LLD 4.9 (start checks and their limits), 4.10 (the smaller role of `sa-deployer`, right by right), 4.18 (new kinds
       of resources, marked as target) · files: `docs/gcp/03-low-level-design.md` · test: `tests/repo/test_docs.py`
-- [ ] **T002** **(ask)** — R1, spike S1: a worker pool with a tiny public image, then a version whose start check fails. Does the old
+      **Result (2026-12-22):** 4.9, 4.10 and 4.18 written; also 4.14 (connections while two versions run) and 4.16 (`READY_PORT`). The rights
+      were compared with Google's own role; T003 must still prove that they are enough. `test_terraform.py` now separates rows marked
+      *target* from built ones: whoever builds one must remove the mark. Two lines of deployment guide 5.5 contradicted the plan and
+      were corrected.
+- [x] **T002** **(ask)** — R1, spike S1: a worker pool with a tiny public image, then a version whose start check fails. Does the old
       version keep running? Which command puts it back? Everything deleted afterwards; no Kafka, cents · files: none kept · test: answer
       written here and in plan §5
-- [ ] **T003** **(ask)** — R1, spike S2: which rights `gcloud` needs to update a service, a worker and a job and to run a job, tried
+      **Result (2026-12-22):** No, not by itself. The faulty version failed its check 13 times; after 5 min 4 s Cloud Run called it deployed and
+      switched to it, and `gcloud` ended with 0. With `--async`, watching `MinInstancesProvisioned` (good: `True` after about 6 s; faulty: missing)
+      and `update-instance-split --to-revisions=OLD=100`, the old version was back in 12 s and had never stopped. A version that is
+      created with `--no-promote` is not started, so its check does not run before the switch. A fixed version name must be new each
+      time. Plan §6 and LLD 4.9 corrected.
+- [x] **T003** **(ask)** — R1, spike S2: which rights `gcloud` needs to update a service, a worker and a job and to run a job, tried
       with a temporary identity; does a private service accept its predictable address in a caller's token? Everything deleted afterwards
       · files: none kept · test: list of rights compared with LLD 4.10
+      **Result (2026-12-22):** The 14 rights of LLD 4.10 are enough: update and traffic of a service, update and split of a worker, update and
+      execution of a job, list of versions. Refused, as wanted: delete a service, create a job, list secrets. Predictable address in the
+      token: 200; without a token 403; another address in the token 401. New rights took minutes to work. Everything
+      deleted; `status` shows nothing.
 
 ## Ready means connected (eventkit first, as its own change)
 

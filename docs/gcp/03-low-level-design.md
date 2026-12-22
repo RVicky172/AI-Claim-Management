@@ -32,6 +32,24 @@ commands that create them are in the [deployment guide](04-deployment-guide.md).
 | Timeout | 10 s | 30 s | – | – | 60 s |
 | VPC access | no | no | yes, for Kafka | yes, for Kafka | no |
 | Start command | nginx | `python -m claims_api.main` | `python -m claims_api.worker` | `python -m adjudicator` | `python -m ai_pre_adjudication.main` |
+| Start check | `GET /health/live` | `GET /health/ready`, asks the database | port `READY_PORT` is open | port `READY_PORT` is open | `GET /health/live` |
+| Time to pass it | 60 s: 12 tries, 5 s apart | 60 s: 12 tries, 5 s apart | 120 s: 12 tries, 10 s apart | 120 s: 12 tries, 10 s apart | 60 s: 12 tries, 5 s apart |
+
+**Start checks (031).** Cloud Run asks every new version itself. Until the check passes, a new version of a service gets no requests; if
+it does not pass in time, the deployment fails and the version before it stays. A worker has no address. It
+opens `READY_PORT` (8081) inside its container only when its database has answered and Kafka has given each of its consumers a place
+in its group. Without this setting no port is opened, as locally.
+
+**A faulty worker is not stopped by Cloud Run** (tried on 2026-12-22). It restarts the new version again and again, and after 5 minutes
+reports it as deployed and moves the worker to it. So `infra/deploy.py` decides: it starts the switch without waiting and watches
+the condition `MinInstancesProvisioned` of the new version. If that is not `True` within 2 minutes, it puts the old version back. The old
+worker keeps running until the new one has passed.
+
+**Migration jobs (031).** `claims-api-migrations` and `adjudicator-migrations` are Cloud Run jobs. Each uses the image, identity, secret and
+database connection of its service and runs `alembic upgrade head`: 1 CPU, 512 MiB, one task, no retry, at most 5 minutes.
+
+**Who changes what (031).** Terraform creates everything in this section with its size and settings. A deployment changes only the image
+and which version receives the work ([D-044](../../specs/memory/decisions.md)).
 
 ## 4.10 Identities
 
@@ -44,10 +62,29 @@ One service account each, with only these roles.
 | `sa-claims-worker` | Cloud SQL Client; Managed Kafka Client; read the claims secret |
 | `sa-adjudicator` | Cloud SQL Client; Managed Kafka Client; Cloud Run Invoker on ai-pre-adjudication; read its own secret |
 | `sa-ai-pre-adjudication` | Storage Object Viewer on the bucket; Vertex AI User |
-| `sa-deployer` (031) | Cloud Run Developer; Artifact Registry Writer; Service Account User on the five above |
+| `sa-deployer` (031) | Our own role `claimsDeployer`, below; Artifact Registry Writer on the image store `claims` only; Service Account User on the five above, which Google requires for deploying |
 
 Cloud Run Invoker for `sa-adjudicator` is also given in 031, when the service it calls exists. Google creates a default
 service account for Compute Engine; it has no role on the project, and we do not use it.
+
+**The role `claimsDeployer` (031).** Google's ready-made role *Cloud Run Developer* can also create and delete services and open a shell in
+a running container. GitHub needs none of that, so it gets only these rights (D-045):
+
+| Rights | Needed to |
+| --- | --- |
+| `run.services.get`, `.list`, `.update` | See whether the platform is up; deploy a service; move its traffic |
+| `run.workerpools.get`, `.list`, `.update` | The same for a worker |
+| `run.jobs.get`, `.list`, `.update`, `.run` | Give a migration job the new image and run it |
+| `run.revisions.get`, `.list` | See which version is ready, and which one was before it |
+| `run.executions.get`, `run.operations.get` | Wait for a job or a change, and read its result |
+
+It cannot create or delete anything in Cloud Run, change rights, create keys, or read secrets, documents, databases or logs. One risk
+remains: whoever can deploy an image can make it use the rights of that service, its secret included. That is why only `main`
+may sign in.
+
+**Who may act as `sa-deployer` (031).** Only GitHub, through Workload Identity Federation, with a token valid for at most 1 hour and
+no key. Google accepts the sign-in only if all three match: the **number** of the repository, the **number** of its owner, and
+`refs/heads/main`. Names can be taken over after renaming; numbers cannot. A pull request, another branch or a fork is refused.
 
 ## 4.11 Observability
 
@@ -89,7 +126,8 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 
 **Connections.** `db-f1-micro` allows about 25 per instance (confirmed on 2026-12-22). Budget: claims-api
 2 instances × 4, claims-worker 3 and migrations 1 make 12 on `claims-pg`; adjudicator 3 × 2 and migrations 1 make 7 on
-`adjudication-pg`. Raising any instance limit means redoing this sum or choosing a larger machine.
+`adjudication-pg`. During a deployment the old and one new instance run side by side for a short time: 7 more on `claims-pg`, 2 more on
+`adjudication-pg`, still within the limit. Raising any instance limit means redoing this sum or choosing a larger machine.
 
 ## 4.15 Managed Kafka
 
@@ -116,8 +154,8 @@ Cloud Run (where `K_SERVICE` is set) with an emulator setting. Secrets come from
 | --- | --- | --- |
 | web | `API_URL`, `STORAGE_URL` = `https://storage.googleapis.com`, `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`; `FIREBASE_EMULATOR_URL` set but empty | None; everything is public |
 | claims-api | `GCP_PROJECT`, `ALLOWED_ORIGINS` = the web URL, `DOCUMENTS_BUCKET`; no `*_EMULATOR_HOST` | `DATABASE_URL` from `claims-database-url` |
-| claims-worker | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google` | `DATABASE_URL` from `claims-database-url` |
-| adjudicator | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `AI_PRE_ADJUDICATION_URL` = the ai-pre-adjudication URL, `AI_PRE_ADJUDICATION_AUTH=google` | `DATABASE_URL` from `adjudication-database-url` |
+| claims-worker | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081` (031) | `DATABASE_URL` from `claims-database-url` |
+| adjudicator | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `AI_PRE_ADJUDICATION_URL` = the ai-pre-adjudication URL, `AI_PRE_ADJUDICATION_AUTH=google`, `READY_PORT=8081` (031) | `DATABASE_URL` from `adjudication-database-url` |
 | ai-pre-adjudication | `AI_PROVIDER=gemini`, `AI_MODEL`, `GCP_PROJECT`, `DOCUMENTS_BUCKET`; no `STORAGE_EMULATOR_HOST` | None |
 
 Every Python service also gets `GOOGLE_CLOUD_PROJECT` = the project ID. Cloud Run does not set it, and without it log
@@ -139,7 +177,7 @@ The list of settings each service accepts is in its README; this table only give
 ## 4.18 Resources and their life
 
 Terraform code in two folders, each with its own state. Written in feature 030 and applied for the first time on 2026-12-22. The reasons are in
-[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when).
+[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when). Rows marked *target* are designed but not written yet.
 
 **`infra/terraform/base`: applied once and kept**
 
@@ -151,6 +189,11 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Role on itself | Token Creator for `sa-claims-api`, to sign URLs | [4.10](#410-identities) | `google_service_account_iam_member` |
 | Image store | `claims` | Docker format, `us-central1` | `google_artifact_registry_repository` |
 | Sign-in | Settings of the project | Email and password; phone and own registration off | `google_identity_platform_config` |
+| Clean-up of images (031, target) | Rule of `claims` | Keeps the newest 5 images of each service, deletes older ones | Part of `google_artifact_registry_repository` |
+| Sign-in for GitHub (031, target) | Pool and provider `github` | The condition in [4.10](#410-identities) | `google_iam_workload_identity_pool`, `google_iam_workload_identity_pool_provider` |
+| Identity for GitHub (031, target) | `sa-deployer` | [4.10](#410-identities) | `google_service_account` |
+| Role for GitHub (031, target) | `claimsDeployer` | [4.10](#410-identities) | `google_project_iam_custom_role`, `google_project_iam_member` |
+| Rights around `sa-deployer` (031, target) | Write to `claims`; act as the five services; GitHub acts as it | [4.10](#410-identities) | `google_artifact_registry_repository_iam_member`, `google_service_account_iam_member` |
 
 **`infra/terraform/demo`: applied before a demo, destroyed after it**
 
@@ -165,7 +208,10 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Right to read a secret | Only the identities in 4.10 | Per secret | `google_secret_manager_secret_iam_member` |
 | Bucket | `$PROJECT_ID-claims-documents` | [4.13](#413-cloud-storage); deleted with its files, soft delete off | `google_storage_bucket` |
 | Rights on the bucket | Only the identities in 4.10 | Per bucket | `google_storage_bucket_iam_member` |
-| Services, worker pools, migration jobs | [4.9](#49-cloud-run-settings) | [4.9](#49-cloud-run-settings) | Added in feature 031 |
+| Services (031, target) | `web`, `claims-api`, `ai-pre-adjudication` | [4.9](#49-cloud-run-settings), [4.16](#416-configuration-and-secrets) | `google_cloud_run_v2_service` |
+| Right to call a service (031, target) | Everybody for web and claims-api; only `sa-adjudicator` for ai-pre-adjudication | Per service | `google_cloud_run_v2_service_iam_member` |
+| Worker pools (031, target) | `claims-worker`, `adjudicator` | [4.9](#49-cloud-run-settings); only together with Kafka | `google_cloud_run_v2_worker_pool` |
+| Migration jobs (031, target) | `claims-api-migrations`, `adjudicator-migrations` | [4.9](#49-cloud-run-settings); run once before the services are created | `google_cloud_run_v2_job` |
 
 **State.** Terraform's list of what it created is kept in a private bucket, `$PROJECT_ID-terraform-state`, with old versions. It
 is made once by hand, because Terraform needs it before it can start. It must never be deleted while a demo is up:

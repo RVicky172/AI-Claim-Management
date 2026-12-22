@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 031-continuous-deployment (T001 to T003)
+
+**Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,
+marked *target*; a test keeps the marks honest). Both spikes run on Google Cloud with temporary resources, all deleted: the small role is
+enough; Cloud Run does not stop a faulty worker, so `deploy.py` must watch it and put the old version back (plan §6).
+**Next:** T010 to T013: "ready" means connected, eventkit first.
+**Blockers:** none
+
 ## 2026-12-22 — 030-cloud-foundation (T041 to T045)
 
 **Done:** The user installed `gcloud`, created the project and moved it into their test organization (D-043). Setup guide 1.4
