@@ -98,7 +98,8 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
   walked once through the API in T050, the browser part not yet); Kafka down while a person decides, and the adjudication
   database down for the feedback consumer (AC-25); keyboard only and 360 pixels wide on the staff list, review page and
   decision form.
-- 030: up stopped on purpose at several points, then down (AC-14).
+- 030: up stopped on purpose at several points, then repeated, and then down (AC-4, AC-5, AC-14); passwords differ from those of the
+  up before (AC-9; can be seen at the first up of 031).
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/shared/01-requirements.md` has recorded evidence.

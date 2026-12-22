@@ -105,10 +105,16 @@ anything surprising or deferred.
 
 ## Verify
 
-- [ ] **T090** — HLD, LLD, guide and figures corrected to what was built and measured, † removed; the user reviews them;
+- [x] **T090** — HLD, LLD, guide and figures corrected to what was built and measured, † removed; the user reviews them;
       `specs/architecture.md` · AC-19
-- [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the
+      **Result (2026-12-22):** HLD (status, costs of every service, risks, measured times), LLD (what exists, network of the databases,
+      rights on the bucket), guide, figure 24, main README and `specs/architecture.md` corrected. The † that remain belong to
+      031 and 041. Reviewed and approved by the user.
+- [x] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the
       numbers.
+      **Result (2026-12-22):** `check.py` 6.2 s, all seven projects pass. `docker compose build` succeeds, 5 s with stored layers.
+      Without a sign-in and without a project, Terraform stops with an error and changes nothing (AC-2). `status` answers in 3 s.
+      Not proven by the real run, listed under 045: a failure halfway (AC-4, AC-5, AC-14), new passwords at the next up (AC-9).
 - [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`.
 

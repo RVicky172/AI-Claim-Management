@@ -1,8 +1,8 @@
 # 3. High-level design
 
-> **Status (2026-12-22):** This is the target Google Cloud design, not a deployed environment. The working and tested
-> path is [local](../local/README.md); only the free base (LLD 4.18) exists on Google Cloud since 2026-12-22. Cloud work is planned in roadmap
-> features 030–032. New here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
+> **Status (2026-12-22):** The infrastructure (Kafka, databases, bucket, secrets, identities, sign-in) was created, checked and
+> deleted again on Google Cloud; only the free base remains. The services are not deployed there yet (features 031 and
+> 032); they run [locally](../local/README.md). Start here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
 > exists between demos ([3.11](#311-up-and-down-what-exists-when)).
 
 ## 3.1 The system at a glance
@@ -126,15 +126,20 @@ deployed and is unnecessary at this size.
 
 ## 3.8 Cost
 
-List prices in `us-central1`, checked 2026-12-20. Estimates, not quotes.
+List prices in `us-central1`, checked 2026-12-20; secrets, sign-in, images and logs 2026-12-22. Estimates, not quotes.
 
 | Item | Price | Idle month | Demo day (8 h) |
 | --- | --- | --- | --- |
 | Managed Kafka, 3 vCPU / 3 GiB | 2.1 units × $0.09 + 4 endpoints × $0.01 = **$0.23/h** plus storage | $0 (deleted) | ~$1.85 |
 | Cloud SQL, 2 × `db-f1-micro` | 2 × $0.0105/h plus storage | $0 (deleted) | ~$0.20 |
 | Worker pools | ~$17/month per always-on 1 vCPU instance, before free tier | $0 (deleted) | Within free tier |
-| Cloud Run services, Cloud Storage, Artifact Registry | Free allowances | Under $1 | ~$0 |
+| Cloud Run services, Cloud Storage | Free allowances | Under $1 | ~$0 |
 | Gemini 3.5 Flash-Lite | $0.30 per million input tokens; output costs more | $0 | Cents |
+| Secret Manager | 6 secret versions and 10,000 reads a month free; then $0.06 per version a month | $0 (deleted) | $0: we have 2 |
+| Sign-in with email | Free up to 50,000 users a month | $0 | $0 |
+| Stored images, Artifact Registry | 0.5 GiB free, then about $0.10 per GiB a month | Cents | Cents |
+| Logs, metrics, traces | 50 GiB of logs and 2.5 million trace steps a month free; Google's own metrics free | $0 | $0 |
+| Identities and roles (IAM) | Free | $0 | $0 |
 
 Everything billed by the hour is deleted after each demo ([3.11](#311-up-and-down-what-exists-when)). Fifteen demo days
 cost about **$30 of the $300**. The main risk is forgetting `down`: Kafka alone costs about $167 a month.
@@ -143,11 +148,11 @@ cost about **$30 of the $300**. The main risk is forgetting `down`: Kafka alone 
 
 | Risk | Response |
 | --- | --- |
-| Managed Kafka restricted by trial quota | Check on day one (guide 1.8). Fallback: the same Kafka image on a small VM. |
+| Managed Kafka refused by the trial | Did not happen: created on 2026-12-22. Fallback: the same Kafka image on a small VM. |
 | Kafka left running | `terraform destroy` after each demo; `status` shows what is left; budget alerts |
 | Model retired | Model ID is configuration. `gemini-3.5-flash-lite` is listed until at least 2027-07-21. |
 | Model misreads a document | Confidence threshold, arithmetic check, approval cap, and an evaluation set of sample claims |
-| Trial ends mid-project | Build locally first; start the trial at Phase 3 |
+| Trial ends mid-project | It runs for 90 days from sign-up. Everything was built locally first, so it is used only for Phase 3. |
 
 ## 3.10 Google Cloud services, and why we use them
 
@@ -163,7 +168,7 @@ Prices are in [3.8](#38-cost). Exact settings are in the [LLD](03-low-level-desi
 | **Cloud SQL for PostgreSQL** | Two databases: claims, adjudication | One transaction saves a claim and its event together. The same PostgreSQL 16 as locally. | Firestore: no SQL and another way of working than locally. AlloyDB: larger and dearer |
 | **Cloud Storage** | Uploaded documents | The browser uploads directly with a signed address; old files are deleted by a rule | Files in the database: large and slow |
 | **Gemini on Vertex AI** | Reads documents and returns facts | Uses the service's own identity, so there is no API key; the trial credit covers it | Gemini Developer API and partner models: not covered |
-| **Firebase Authentication** | Sign-in of claimants and staff | We never store or check a password ourselves; it has a local emulator | Own sign-in: easy to get wrong |
+| **Firebase Authentication** | Sign-in of claimants and staff | We never store or check a password ourselves; it has a local emulator. Terraform switches it on as Identity Platform, Google's name for the same sign-in with more settings. | Own sign-in: easy to get wrong |
 | **IAM service accounts** | One identity per service | Each service gets only its own rights, and no key file can leak | One shared identity: one fault opens everything |
 | **Secret Manager** | Database addresses with passwords | Readable only by the service that needs it | Plain settings: visible to everyone who sees the service |
 | **Artifact Registry** | Container images | Next to Cloud Run; old versions stay for a rollback | Docker Hub: another account and sign-in |
@@ -190,7 +195,8 @@ of that themselves (D-042).
 
 **Why delete instead of stop.** A stopped database still costs money for its disk, and events in Kafka are lost anyway when
 the cluster is deleted. Starting each demo with an empty system is cheaper and simpler than keeping half of it. The price
-is a wait: Kafka has to be created again, so `up` starts 45 minutes ahead. Keeping the platform running between demos is
+is a wait: Kafka has to be created again. Measured on 2026-12-22: Kafka 29 minutes, the databases 8 (created before it, in a
+separate step), down 8 minutes. `up` starts 45 minutes ahead, to leave a margin. Keeping the platform running between demos is
 in the [roadmap](../../specs/roadmap.md) backlog and needs its own budget (D-041).
 
 ## Sources
@@ -200,5 +206,9 @@ in the [roadmap](../../specs/roadmap.md) backlog and needs its own budget (D-041
 [Kafka pricing](https://cloud.google.com/managed-service-for-apache-kafka/pricing) ·
 [Kafka cluster sizing](https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/plan-cluster-size) ·
 [Cloud SQL pricing](https://cloud.google.com/sql/pricing) ·
+[Secret Manager pricing](https://cloud.google.com/secret-manager/pricing) ·
+[Sign-in pricing](https://cloud.google.com/identity-platform/pricing) ·
+[Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing) ·
+[Logs, metrics and traces pricing](https://cloud.google.com/stackdriver/pricing) ·
 [Gemini pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) ·
 [Model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)

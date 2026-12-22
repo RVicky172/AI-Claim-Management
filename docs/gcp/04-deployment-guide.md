@@ -1,6 +1,6 @@
 # 5. Google Cloud deployment guide
 
-> **Status (2026-12-22):** this is the target. Cloud scripts and workflows marked † do not exist yet; the named roadmap
+> **Status (2026-12-22):** creating and deleting the infrastructure (5.3, 5.6) works. Parts marked † do not exist yet; the named roadmap
 > feature creates them. Only the free base has been created. Do not execute resource-changing commands without the
 > user's approval.
 
@@ -98,8 +98,8 @@ the default branch.
 ## 5.6 Demo day
 
 ```bash
-terraform -chdir=infra/terraform/demo apply      # up: start 45 minutes ahead; Kafka takes 20 to 30
-terraform -chdir=infra/terraform/demo destroy    # down: the same day; deletes everything, with all data
+terraform -chdir=infra/terraform/demo apply      # up: start 45 minutes ahead; Kafka took 29
+terraform -chdir=infra/terraform/demo destroy    # down: the same day, 8 minutes; all data is deleted
 python infra/status.py                           # must show that nothing is left
 ```
 

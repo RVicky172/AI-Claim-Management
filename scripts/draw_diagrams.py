@@ -669,7 +669,9 @@ def up_and_down():
     d.box(30, 290, 150, 70, "step", "Before", "nothing runs")
     d.box(940, 290, 150, 70, "step", "After", "nothing runs,", "all data deleted")
     d.arrow([(180, 325), (290, 325)], "apply", (232, 312))
+    d.text(232, 345, "30 min", 12)
     d.arrow([(830, 325), (940, 325)], "destroy", (882, 312))
+    d.text(882, 345, "8 min", 12)
     d.arrow(
         [(1015, 360), (1015, 465), (105, 465), (105, 360)], "next demo: apply again, with an empty system", (560, 457)
     )

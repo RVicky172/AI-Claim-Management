@@ -43,7 +43,9 @@
 <text x="1015.0" y="330.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">nothing runs,</text>
 <text x="1015.0" y="346.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">all data deleted</text>
 <text x="232" y="312" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">apply</text>
+<text x="232" y="345" font-size="12" font-weight="400" fill="#202124" text-anchor="middle">30 min</text>
 <text x="882" y="312" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">destroy</text>
+<text x="882" y="345" font-size="12" font-weight="400" fill="#202124" text-anchor="middle">8 min</text>
 <text x="560" y="457" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">next demo: apply again, with an empty system</text>
 <text x="560" y="40" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Two Terraform folders: base (once) and demo (up and down every time)</text>
 </svg>

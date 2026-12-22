@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-22 (after feature 002: continuous integration)
+**Last updated:** 2026-12-22 (during feature 030: cloud foundation)
 
 ## Directory Layout
 
@@ -11,7 +11,7 @@
 services/             web, claims-api (including claims-worker), adjudicator, ai-pre-adjudication: everything that runs
 shared/contracts/     API and event definitions: the only data services share
 shared/eventkit/      Kafka, outbox and logging helpers; no business logic
-infra/                local stand-ins, later gcloud scripts
+infra/                local/ stand-ins, terraform/ for Google Cloud, status.py
 tests/                e2e/ whole system, repo/ rules of this repository, samples/ fictional claims
 specs/                features, roadmap, memory/
 compose.yaml          The whole system on one machine
@@ -26,7 +26,7 @@ AI pre-adjudication, Adjudication), each with one page in [`docs/systems/`](../d
 (API, states, tables, events, rules; section numbers 4.1 to 4.7 and 4.12 are stable). Shared requirements, roles,
 repository rules, failure behavior and the glossary are in [`docs/shared/`](../docs/shared/README.md). Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
 Cloud target architecture, HLD, cloud-only LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). The GCP
-documents describe the planned Phase 3 deployment; local Docker Compose is the implemented and tested runtime.
+documents say what exists and what is still planned; local Docker Compose is the only place where the services run so far.
 
 Systems and their services: Claims = web, claims-api, claims-worker; Integration = Kafka topics, `shared/contracts`,
 `shared/eventkit`; AI pre-adjudication = ai-pre-adjudication (reports facts only); Adjudication = adjudicator. Each service
@@ -46,7 +46,7 @@ README names its system; `tests/repo/test_systems.py` checks this. Every diagram
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000 to 002, 010–015 and 020–023)
+## What exists (features 000 to 005, 010–015, 020–023 and 030)
 
 - claims-api: `createClaim`, `getClaim`, `listClaims`, `renewUploadUrls`, `submitClaim`, `getDownloadUrl`, health.
   `Caller.reviews` says which types of other people's submitted claims somebody may see; use it in queries. Only
@@ -86,6 +86,11 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   calling `check.yml`. Each always starts; `scripts/changed.py` decides whether the change affects its project. A new
   service, or a new shared folder a service uses, must be listed there; `tests/repo/test_workflows.py` names what is
   missing. All seven checks must pass before a pull request is merged into `main`; the owner may push directly (D-040).
+- `infra/terraform/` (030): `base` (APIs, identities, roles, image store, sign-in) is applied once and kept; `demo` (Kafka, two
+  database instances, secrets, document bucket) is created before a demo and destroyed after it. Separate states in a private bucket.
+  A new kind of resource must be listed in LLD 4.18, and passwords go only into write-only arguments
+  (`tests/repo/test_terraform.py`). The project belongs to an organization, whose policies apply (D-043).
+- `infra/status.py` (030): asks Google Cloud what runs and what it costs; reads only. Run it after every cloud session.
 
 ## Conventions
 

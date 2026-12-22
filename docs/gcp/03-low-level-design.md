@@ -1,7 +1,7 @@
 # 4. Low-level design on Google Cloud
 
-> **Status (2026-12-22):** target design. The services run and are tested locally; cloud resources, identities and
-> deployment arrive in features 030 to 032. Only the free base (4.18) has been created, on 2026-12-22.
+> **Status (2026-12-22):** 4.10, 4.13 to 4.15 and 4.18 were created with Terraform and checked on Google Cloud, except the
+> parts marked 031. Still a target: 4.9, 4.11, 4.16 and 4.17, which arrive when the services are deployed (features 031, 032).
 
 This document holds only what is specific to Google Cloud. How the services behave (API, states, tables, events, rules,
 AI pre-adjudication, human review) is the same everywhere and lives in the [detailed design](../systems/README.md),
@@ -44,7 +44,10 @@ One service account each, with only these roles.
 | `sa-claims-worker` | Cloud SQL Client; Managed Kafka Client; read the claims secret |
 | `sa-adjudicator` | Cloud SQL Client; Managed Kafka Client; Cloud Run Invoker on ai-pre-adjudication; read its own secret |
 | `sa-ai-pre-adjudication` | Storage Object Viewer on the bucket; Vertex AI User |
-| `sa-deployer` | Cloud Run Developer; Artifact Registry Writer; Service Account User on the five above |
+| `sa-deployer` (031) | Cloud Run Developer; Artifact Registry Writer; Service Account User on the five above |
+
+Cloud Run Invoker for `sa-adjudicator` is also given in 031, when the service it calls exists. Google creates a default
+service account for Compute Engine; it has no role on the project, and we do not use it.
 
 ## 4.11 Observability
 
@@ -70,7 +73,7 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 | Signing | claims-api signs with its own identity through the IAM `signBlob` API (Token Creator on itself). No key file exists. |
 | CORS | Only the web origin; methods `PUT` and `GET`; the three upload headers allowed |
 | Lifecycle | Objects older than 30 days are deleted: drafts never submitted, and all demo documents |
-| Access | claims-api creates and reads; ai-pre-adjudication reads; nobody else, and no public access |
+| Access | claims-api creates and reads; ai-pre-adjudication reads; no other service, and no public access. Google adds the owners of the project. |
 
 ## 4.14 Cloud SQL
 
@@ -80,6 +83,7 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 | Databases and users | `claims` (user `claims`) on the first, `adjudication` (user `adjudication`) on the second. A user exists only on its own instance. |
 | Connection | Cloud Run mounts the instance with `--add-cloudsql-instances` (services) or `--set-cloudsql-instances` (worker pools). The socket is encrypted and IAM-checked (Cloud SQL Client role). |
 | `DATABASE_URL` | `postgresql+asyncpg://USER:PASSWORD@/DATABASE?host=/cloudsql/PROJECT:us-central1:INSTANCE`, stored whole as a secret (4.16) |
+| Network | A public address, but no network is allowed to use it. Only the Cloud SQL connector gets in, after checking the identity. Encrypted only. |
 | Migrations | A Cloud Run job from the same image runs `alembic upgrade head` before each deployment; migrations only add |
 | Life | Created by up, deleted by down with all data; no backup is kept ([4.18](#418-resources-and-their-life)) |
 

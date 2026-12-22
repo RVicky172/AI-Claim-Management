@@ -20,7 +20,9 @@ reported a change.
 Up without Kafka took 8 min 15 s, adding Kafka 28 min 56 s, down 7 min 37 s; all checks passed and `status` says that nothing is
 running. Corrected: `kafka_bootstrap` had no port. New: `docs/gcp/05-kafka-guide.md` and
 `06-terraform-guide.md`, for learning and setup.
-**Next:** The cost in Billing from 2026-12-23 (T045), then T090 to T092.
+Design documents, figure 24 and `specs/architecture.md` corrected to what was built (T090).
+The user approved them. All gates green, images build (T091).
+**Next:** The cost in Billing from 2026-12-23 (T045), then T092 closes 030.
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T001 to T040)
