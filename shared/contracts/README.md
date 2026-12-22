@@ -5,8 +5,9 @@ The only things services may share. Everything else inside a service is private 
 | File | Producer / owner | Consumers |
 | --- | --- | --- |
 | [openapi/claims-api.v1.yaml](openapi/claims-api.v1.yaml) | claims-api | web |
-| [openapi/ai-pre-adjudication.v1.yaml](openapi/ai-pre-adjudication.v1.yaml) | ai-pre-adjudication | adjudicator |
-| [events/claim.submitted.v1.schema.json](events/claim.submitted.v1.schema.json) | claims-api | adjudicator |
+| [openapi/ai-pre-adjudication.v1.yaml](openapi/ai-pre-adjudication.v1.yaml) | ai-pre-adjudication | data-uploader |
+| [events/claim.submitted.v1.schema.json](events/claim.submitted.v1.schema.json) | claims-api | adjudicator, data-uploader |
+| [events/claim.pre-adjudicated.v1.schema.json](events/claim.pre-adjudicated.v1.schema.json) | data-uploader | adjudicator |
 | [events/claim.adjudicated.v1.schema.json](events/claim.adjudicated.v1.schema.json) | adjudicator | claims-api (results worker) |
 | [events/claim.reviewed.v1.schema.json](events/claim.reviewed.v1.schema.json) | claims-api | adjudicator (AI feedback) |
 | [events/claims.dead-letter.v1.schema.json](events/claims.dead-letter.v1.schema.json) | any consumer | People, alerts |
