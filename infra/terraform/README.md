@@ -68,6 +68,7 @@ adjudicator: Cloud Run reports a worker as created even if it never connects. Th
 | --- | --- |
 | `apply` or `destroy` stopped with an error | Run the same command again. It continues where it stopped. |
 | `Error acquiring the state lock` | Another run is still going: wait. If it was killed: `terraform "-chdir=infra/terraform/demo" force-unlock LOCK_ID`, with the ID from the message. |
+| Right after up, the website sometimes cannot load claims; the browser reports CORS | Wait a few minutes and reload. If it stays, read the log of claims-api: a 401 that took 0 s came from Google, not from our service. |
 | `status` shows something after `destroy` | Run `destroy` again. If Terraform says that nothing is left, delete the part in the console. |
 | `An existing connection was forcibly closed` during `init` | The connection to Terraform's registry failed. Run it again. |
 | `No stored image with the tag main for: …` | Nothing was created. A push to `main` that affects the service stores one. |

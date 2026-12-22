@@ -11,6 +11,13 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 033-cloud-test-users (T031)
+
+**Done:** Up without Kafka. All five test users signed in on the public website, staff pages only for three of them; after `renew`, old
+passwords and old sessions were refused. Down; `status` says that nothing is running. Learned: right after up, Google refuses some requests itself.
+**Next:** 033 T090 (documents); T032 at the next up. From 2026-12-23: cost in Billing (030 T045, 031 T067), number of images, delete the trial images.
+**Blockers:** none
+
 ## 2026-12-22 — 031-continuous-deployment (T064 to T067) and 033-cloud-test-users (T010 to T030)
 
 **Done:** 031: complete platform up in 29 min 49 s and down in 11 min 44 s, all settings as designed. A push to the website was live after 115 s. A

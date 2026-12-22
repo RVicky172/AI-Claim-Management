@@ -126,3 +126,9 @@ old failure: read `spec.traffic` and `status.traffic`. After it is retired, the 
 
 Two builds of claims-api from different commits at the same time shared uv's cache (`--mount=type=cache`): one image got the code of the other.
 Build versions of the same package one after another, with `--no-cache`, and look inside. GitHub is not affected: one machine per build.
+
+## 2026-12-22 — Right after up, Google itself refuses some signed-in requests
+
+For the first minutes, some requests to claims-api got 401 `The access token could not be verified` from Google, before our service (latency 0 s
+in the request log). That answer has no CORS headers, so the browser reports a CORS error. 2 of 10 were refused up to 90 s after public access was
+set; 3 minutes after it, 150 of 150 worked. Probably the new access rule was still spreading. Do not change CORS; wait and try again.

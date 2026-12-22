@@ -38,8 +38,12 @@ anything surprising or deferred.
       `remove` 4.2 s. Accounts, roles and groups were read back from Google. All five can sign in through Google's service, with their role
       in the token. A role changed by hand was set back. After `renew`, all old passwords and all old sessions were refused. No password was shown; no
       service account key exists. The five users are there now, and their passwords are in `.local/cloud-users.json`. The website itself follows in T031.
-- [ ] **T031** **(ask)** — Up without Kafka, about $0.02 per hour: all five sign in on the website, staff pages visible to three of them; `renew`, then
+- [x] **T031** **(ask)** — Up without Kafka, about $0.02 per hour: all five sign in on the website, staff pages visible to three of them; `renew`, then
       an old password and an old session are refused; down; `status` shows nothing · AC-4, AC-7
+      **Result (2026-12-22):** Tried with a real browser on the public website. All five signed in, each in under 3 s; the link to the staff pages
+      showed only for both adjudicators and the admin, and the API refused both claimants (403). After `renew`, all five old passwords and old
+      sessions were refused, and the new passwords worked. Down; `status`: nothing is running. Surprise: in the first run, about a minute
+      after up, Google itself refused 2 of 10 requests, before our service; soon after, 150 of 150 worked (`learnings.md`). Nothing was changed for it.
 - [ ] **T032** **(ask)** — At the next `up`, which can be the one of 032: the same passwords still work · AC-13
 
 ## Verify
