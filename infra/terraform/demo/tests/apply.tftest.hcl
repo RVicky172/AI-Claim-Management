@@ -6,6 +6,9 @@ mock_provider "google" {
       secret_data = "postgresql+asyncpg://claims:abc123@/claims?host=/cloudsql/test"
     }
   }
+  mock_resource "google_managed_kafka_cluster" {
+    defaults = { bootstrap_address = "bootstrap.example.com" } # like the real one: without a port
+  }
 }
 mock_provider "random" {}
 
@@ -17,5 +20,10 @@ run "up" {
   assert {
     condition     = length(google_sql_user.service) == 2
     error_message = "Both users exist after up."
+  }
+
+  assert {
+    condition     = output.kafka_bootstrap == "bootstrap.example.com:9092"
+    error_message = "Services need the port in KAFKA_BOOTSTRAP."
   }
 }

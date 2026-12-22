@@ -1,6 +1,6 @@
 output "kafka_bootstrap" {
   description = "KAFKA_BOOTSTRAP of claims-worker and adjudicator."
-  value       = var.kafka ? google_managed_kafka_cluster.claims[0].bootstrap_address : "no Kafka"
+  value       = var.kafka ? "${google_managed_kafka_cluster.claims[0].bootstrap_address}:9092" : "no Kafka"
 }
 
 output "cost_per_hour" {

@@ -64,6 +64,11 @@ run "sign_in" {
   }
 
   assert {
+    condition     = try(google_identity_platform_config.sign_in.sign_in[0].phone_number[0].enabled, null) == false
+    error_message = "Sign-in by phone is off, and the code says so: otherwise every run reports a change."
+  }
+
+  assert {
     condition     = google_identity_platform_config.sign_in.client[0].permissions[0].disabled_user_signup
     error_message = "Nobody creates an account on their own."
   }

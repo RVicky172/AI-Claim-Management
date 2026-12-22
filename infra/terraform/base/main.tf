@@ -68,6 +68,9 @@ resource "google_identity_platform_config" "sign_in" {
       enabled           = true
       password_required = true
     }
+    phone_number {
+      enabled = false # Google always reports this block; without it every run would show a change
+    }
   }
 
   client {
