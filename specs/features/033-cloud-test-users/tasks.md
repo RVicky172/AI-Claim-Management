@@ -48,8 +48,10 @@ anything surprising or deferred.
 
 ## Verify
 
-- [ ] **T090** — Users document 7.5, new section in the deployment guide for beginners, `specs/architecture.md`; decision in
+- [x] **T090** — Users document 7.5, new section in the deployment guide for beginners, `specs/architecture.md`; decision in
       `specs/memory/decisions.md`; the user reviews the documents · AC-14
+      **Result (2026-12-22):** Users document 7.5 compares local and cloud users; deployment guide 5.10 is new, at the end so that no section
+      number changes; `specs/architecture.md` updated. D-046 existed already. The user approved the documents.
 - [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers.
 - [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`.

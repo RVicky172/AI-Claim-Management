@@ -11,11 +11,12 @@ Newest first. One entry per working session.
 
 ---
 
-## 2026-12-22 — 033-cloud-test-users (T031)
+## 2026-12-22 — 033-cloud-test-users (T031, T090)
 
 **Done:** Up without Kafka. All five test users signed in on the public website, staff pages only for three of them; after `renew`, old
 passwords and old sessions were refused. Down; `status` says that nothing is running. Learned: right after up, Google refuses some requests itself.
-**Next:** 033 T090 (documents); T032 at the next up. From 2026-12-23: cost in Billing (030 T045, 031 T067), number of images, delete the trial images.
+Deployment guide 5.10 and users document 7.5 describe the cloud users; approved by the user (T090).
+**Next:** 033 T091; T032 at the next up, then T092. From 2026-12-23: cost in Billing (030 T045, 031 T067), number of images, delete the trial images.
 **Blockers:** none
 
 ## 2026-12-22 — 031-continuous-deployment (T064 to T067) and 033-cloud-test-users (T010 to T030)

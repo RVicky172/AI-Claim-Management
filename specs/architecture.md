@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-22 (during feature 030: cloud foundation)
+**Last updated:** 2026-12-22 (during feature 033: cloud test users)
 
 ## Directory Layout
 
@@ -11,7 +11,7 @@
 services/             web, claims-api (including claims-worker), adjudicator, ai-pre-adjudication: everything that runs
 shared/contracts/     API and event definitions: the only data services share
 shared/eventkit/      Kafka, outbox and logging helpers; no business logic
-infra/                local/ stand-ins, terraform/ for Google Cloud, status.py
+infra/                local/ stand-ins, terraform/ for Google Cloud, status.py, deploy.py, cloud_users.py
 tests/                e2e/ whole system, repo/ rules of this repository, samples/ fictional claims
 specs/                features, roadmap, memory/
 compose.yaml          The whole system on one machine
@@ -93,6 +93,8 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   A new kind of resource must be listed in LLD 4.18, and passwords go only into write-only arguments
   (`tests/repo/test_terraform.py`). The project belongs to an organization, whose policies apply (D-043).
 - `infra/status.py` (030): asks Google Cloud what runs and what it costs; reads only. Run it after every cloud session.
+- `infra/cloud_users.py` (033): creates, renews or removes the five test users on Google Cloud, with the operator's own sign-in. It takes
+  them from `DEFAULT_USERS` in `infra/local/setup.py`, so local and cloud users stay the same, and touches only its five fixed IDs (D-046).
 
 ## Conventions
 

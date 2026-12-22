@@ -123,7 +123,7 @@ brought back, so note what you need first. If it reports an error, run it again,
 
 | Show | Console page |
 | --- | --- |
-| Submit sample 01 in the web app | The app's URL |
+| Submit sample 01 in the web app | The app's URL; sign in as a [test user](#510-test-users-on-google-cloud) |
 | File stored under the claim ID | Cloud Storage → Buckets |
 | Event and consumer groups | Managed Service for Apache Kafka → Clusters → Topics / Consumer groups |
 | Services and worker pools with logs | Cloud Run |
@@ -155,3 +155,54 @@ gcloud projects delete $PROJECT_ID
 ```
 
 This removes every resource in the project and stops all its cost.
+
+## 5.10 Test users on Google Cloud
+
+Nobody can sign up on the public website. One command creates the same five fictional users as locally, one or two for every role;
+who they are: [Users 7.5](../shared/03-users-and-access.md#75-test-users). They cost nothing. You need the
+[account setup](01-account-and-cli-setup.md) and the base from 5.3. The platform may be down.
+
+**Create them, once**
+
+```powershell
+python infra/cloud_users.py create
+```
+
+It shows the project and what it will do. Check the project, then type `yes`. Any other answer changes nothing. You can
+repeat the command: it creates what is missing, sets back changed roles, and keeps the passwords.
+
+**Find the passwords.** They are never shown on the screen, only written to a file on your computer. Git ignores it. Never send or
+commit it, because the website is public.
+
+```powershell
+notepad .local/cloud-users.json
+```
+
+**Sign in.** The platform must be up (5.6). This shows the address of the website:
+
+```powershell
+terraform "-chdir=infra/terraform/demo" output web_url
+```
+
+Open it and enter an email address and its password from the file. Adjudicators and the admin also see **Review claims** on the left;
+claimants do not. If claims do not load right after up, wait a few minutes and reload.
+
+**New passwords, or remove the users.** Both show their steps first and wait for `yes`.
+
+| Goal | Command | What happens |
+| --- | --- | --- |
+| New passwords for all five | `python infra/cloud_users.py renew` | Old passwords stop working at once. Somebody who is signed in must sign in again within an hour. |
+| Remove the five users | `python infra/cloud_users.py remove` | The five users and the password file are deleted. Other users stay. |
+
+Down does not remove the users, and their passwords stay the same.
+
+**When something goes wrong**
+
+| What you see | What to do |
+| --- | --- |
+| You lost the password file, or the command stopped halfway | Run `create` again. It sets new passwords where they are needed. |
+| `you are not signed in` or `your sign-in is no longer valid` | `gcloud auth login` |
+| `gcloud has no project` | [Account setup](01-account-and-cli-setup.md) |
+| `cloud-users.json belongs to another project` | Choose the right project in `gcloud`, or move the file away |
+| `another account already uses …` | Somebody created that address by hand. Remove it in the console: Identity Platform → Users |
+| The website says that the email address or the password is wrong | Use `cloud-users.json`, not `users.json`, which is for the local platform |

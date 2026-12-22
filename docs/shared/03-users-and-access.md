@@ -73,15 +73,18 @@ Custom claims are Firebase's name for extra facts in a token; they have nothing 
 
 ## 7.5 Test users
 
-Local users are created automatically the first time the system starts. Passwords are random, different on every
-machine, and written to one file:
+The same five users exist locally and on Google Cloud. Only their passwords differ: random, and written to a file.
 
-```
-.local/users.json
-```
+| | Local | Google Cloud |
+| --- | --- | --- |
+| Created | Automatically, at the first start | By one command: `python infra/cloud_users.py create` |
+| Passwords | `.local/users.json` | `.local/cloud-users.json` |
+| New passwords | Delete the file and start again | `python infra/cloud_users.py renew` |
+| Add people | Edit the file and start again | Not possible yet (044) |
+| How to | [Local guide](../local/01-development-and-testing.md) | [Deployment guide 5.10](../gcp/04-deployment-guide.md#510-test-users-on-google-cloud) |
 
-**Git ignores this file, so it never reaches GitHub.** To share your users with somebody, send them the file; they put
-it in the same place before starting. To get new ones, delete the file and start again.
+**Git ignores both files, so they never reach GitHub.** To share your local users with somebody, send them `users.json`; they put
+it in the same place before starting. Do not send `cloud-users.json`: the website on Google Cloud is public.
 
 | User | Role | Groups | Used to test |
 | --- | --- | --- | --- |
@@ -91,8 +94,8 @@ it in the same place before starting. To get new ones, delete the file and start
 | `adjudicator.dental@example.com` | Adjudicator | Dental | That groups limit what is visible |
 | `admin@example.com` | Admin | – | Users, all claims, failed events |
 
-You can edit the file to add people. `example.com` is reserved for examples and cannot receive mail. These users exist
-only in the local stand-in. On Google Cloud an operator script creates the first admin, and the admin does the rest.
+`example.com` is reserved for examples and cannot receive mail. On Google Cloud the users stay when the platform goes down, and
+nobody can sign up by themselves. Until the admin page exists (044), only the command above creates users there.
 
 ## 7.6 Requirements
 
