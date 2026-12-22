@@ -95,9 +95,11 @@ python infra/deploy.py rollback <service>              to the version before
 def next_step(running: str | None, wanted: str, is_ancestor: Callable[[str, str], bool]) -> Step: ...
 def previous(revisions: list[Revision], serving: str) -> Revision | None: ...
 
+
 # shared/eventkit/eventkit/ready.py
 class Ready:
     """Opens READY_PORT once every named part has reported; does nothing without the setting."""
+
     def done(self, part: str) -> None: ...
 ```
 
