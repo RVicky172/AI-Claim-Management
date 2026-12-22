@@ -31,9 +31,13 @@ anything surprising or deferred.
 
 ## Real runs
 
-- [ ] **T030** **(ask)** — Platform down, nothing billed: `create`, `create` again without steps, change one role by hand and set it back, `renew`,
+- [x] **T030** **(ask)** — Platform down, nothing billed: `create`, `create` again without steps, change one role by hand and set it back, `renew`,
       `remove`, `create`. Read the accounts back; no service account key exists; time each command (limit 60 s). Shows whether an operator
       may create users while public sign-up is off · AC-1, AC-3, AC-5, AC-7, AC-8, AC-12
+      **Result (2026-12-22):** All as planned; an operator may create users while public sign-up is off. `create` 9.3 s, repeated 2.4 s, `renew` 5.4 s,
+      `remove` 4.2 s. Accounts, roles and groups were read back from Google. All five can sign in through Google's service, with their role
+      in the token. A role changed by hand was set back. After `renew`, all old passwords and all old sessions were refused. No password was shown; no
+      service account key exists. The five users are there now, and their passwords are in `.local/cloud-users.json`. The website itself follows in T031.
 - [ ] **T031** **(ask)** — Up without Kafka, about $0.02 per hour: all five sign in on the website, staff pages visible to three of them; `renew`, then
       an old password and an old session are refused; down; `status` shows nothing · AC-4, AC-7
 - [ ] **T032** **(ask)** — At the next `up`, which can be the one of 032: the same passwords still work · AC-13

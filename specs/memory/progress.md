@@ -11,6 +11,15 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 031-continuous-deployment (T064 to T067) and 033-cloud-test-users (T010 to T030)
+
+**Done:** 031: complete platform up in 29 min 49 s and down in 11 min 44 s, all settings as designed. A push to the website was live after 115 s. A
+failing migration, a worker that never connects and an API that does not start were stopped or put back without a failed request; rollback in 65.5 s. Two
+faults in `deploy.py` found and corrected (`50b5aba`): a false alarm, and a rollback that could have chosen a faulty version.
+033: spec, plan and tasks approved; `infra/cloud_users.py` written and run for real. The five test users exist (D-046).
+**Next:** From 2026-12-23: cost in Billing (030 T045, 031 T067), number of images, delete the trial images. Then 031 T090 and 033 T031.
+**Blockers:** none
+
 ## 2026-12-22 — 031-continuous-deployment (T001 to T063)
 
 **Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,

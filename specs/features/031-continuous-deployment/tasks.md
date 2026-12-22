@@ -168,6 +168,9 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       *Trial images:* two parallel builds mixed their contents, so the first API trial was in truth a second worker fault; repeated with a clean image. Three
       faulty images of claims-api and one of adjudicator are in the store under their own tags, never as `main`; count and delete them at T067.
 - [ ] **T067** — R4d: down, the same day; `status` shows nothing; record times. A day later: cost in Billing, number of stored images · AC-8, AC-20
+      **So far (2026-12-22):** Down: 32 resources in 11 min 44 s, `status` says that nothing is running. The platform existed from 10:09 to 11:15 UTC, so
+      about $0.35 is expected. **Open, from 2026-12-23:** the cost in Billing; the number of images (claims-api had 7, so the clean-up must
+      leave 5); then delete the trial images that are left: claims-api `78c0224f06a2`, `f5b58cb85bb2` and `b9097cb7db8b`, adjudicator `cf5eb1b42ee1`.
 
 ## Verify
 
