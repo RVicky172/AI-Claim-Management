@@ -22,6 +22,7 @@ from claims_api import reviews, rules
 from claims_api.auth import Caller, Role
 from claims_api.claims import make_cursor
 from claims_api.errors import Problem
+from claims_api.firebase import Directory
 from claims_api.rules import ClaimType
 
 from .test_database import Engine
@@ -481,3 +482,61 @@ async def test_a_correction_to_nothing_is_kept_with_its_null() -> None:
     await decide(fake, ask(ai_feedback=feedback))
     assert fake.params[2]["ai_feedback"] == feedback
     assert outbox_event(fake)["data"]["ai_feedback"] == feedback
+
+
+# Names of staff (044, Q6)
+
+
+class Emails:
+    async def emails(self, people: set[str]) -> dict[str, str]:
+        assert people == {"staff-001"}  # never the claimant
+        return {"staff-001": "adjudicator@example.com"}
+
+
+@pytest.mark.parametrize(
+    ("caller", "name"),
+    [
+        (ADMIN, "adjudicator@example.com"),
+        (ADJUDICATOR, "you"),
+        (Caller("staff-002", Role.ADJUDICATOR, frozenset({ClaimType.MEDICAL})), "another adjudicator"),
+    ],
+)
+async def test_staff_have_a_name_in_history_and_review(caller: Caller, name: str) -> None:
+    claim = NAMED.model_copy(deep=True)
+    named = await reviews.with_names(claim, caller, cast(Directory, Emails()))
+    assert [entry.actor_name for entry in named.history] == [None, None, name]
+    assert named.review is not None
+    assert (named.review.adjudicator_name, named.review.adjudicator_id) == (name, "staff-001")
+    fits("ReviewClaim", named.model_dump(mode="json"))
+
+
+NAMED = reviews.ReviewClaim.model_validate(
+    {
+        "claim_id": CLAIM,
+        "status": "APPROVED",
+        "claim_type": "MEDICAL",
+        "provider_name": "Sample Medical Clinic",
+        "service_date": date(2026, 11, 2),
+        "amount_cents": 250000,
+        "currency": "USD",
+        "created_at": SUBMITTED_AT,
+        "submitted_at": SUBMITTED_AT,
+        "decision": None,
+        "documents": [],
+        "history": [
+            {"status": "SUBMITTED", "at": SUBMITTED_AT, "by": "CLAIMANT", "actor": "claimant-001"},
+            {"status": "NEEDS_REVIEW", "at": DECIDED_AT, "by": "SYSTEM", "actor": "system"},
+            {"status": "APPROVED", "at": DECIDED_AT, "by": "STAFF", "actor": "staff-001", "note": "Checked"},
+        ],
+        "assessment": None,
+        "review": {
+            "adjudicator_id": "staff-001",
+            "previous_outcome": "NEEDS_REVIEW",
+            "previous_reason_codes": [],
+            "note": "Checked",
+            "ai_feedback": None,
+            "reviewed_at": DECIDED_AT,
+        },
+        "may_decide": False,
+    }
+)

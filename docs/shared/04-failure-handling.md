@@ -54,7 +54,32 @@ Each service has this table in its own database.
 Why a table and not only a Kafka topic: a topic cannot be searched, changed or marked as solved. Why also a topic: it
 gives one place to watch across all services, and leaves room for other tools.
 
-## 8.4 Replay
+This table is the working record. The admin page shows a copy without the content of the event, kept in the claims database (8.4).
+
+## 8.4 Replay and discard
+
+**On the website:** an admin opens *Failed events*. It lists the dead events of claims-worker, the adjudicator and data-uploader, newest first, with
+filters for state, service and claim. Open one, read the error, repair the cause, write a note, and choose **Replay** or **Discard**. The page
+then shows the result by itself.
+
+| State on the page | Meaning |
+| --- | --- |
+| Open | Dead: somebody has to act |
+| Replayed | A replay was requested, or the event is being tried again |
+| Solved | The event was handled |
+| Discarded | It is never tried again, and stays in the list |
+
+**How it works.** No service reads another's database, so two events carry the information:
+
+1. When an event becomes dead, is replayed, solved or discarded, its service sends `failed-event.changed.v1`, without the content. claims-worker
+   keeps the newest state for the page (consumer group `failed-event-list`).
+2. claims-api saves the admin's request and sends `failed-event.action-requested.v1`. The service that failed carries it out (groups `claims-worker-actions`,
+   `adjudicator-actions`, `data-uploader-actions`) and reports the new state. If that service is stopped, the request waits.
+
+A second request for the same event is refused, or has no effect. Failures of the group `failed-event-list` itself are never reported, because
+that could go on for ever. Only the command shows them.
+
+**With the command,** in the container of the service. It also shows events that still wait for an automatic retry, and can replay all at once:
 
 ```bash
 python -m eventkit.failures list
@@ -64,7 +89,7 @@ python -m eventkit.failures discard ID --by NAME --note "test data"
 ```
 
 Replay puts the event back to `WAITING` with fresh attempts; the running service picks it up. It is safe to replay an
-event that had in fact succeeded, because consumers are idempotent. Feature 044 adds the same to the admin page.
+event that had in fact succeeded, because consumers are idempotent. What the command changes appears on the page too.
 
 ## 8.5 Can one failure spread?
 
@@ -75,7 +100,7 @@ event that had in fact succeeded, because consumers are idempotent. Feature 044 
 | AI pre-adjudication or Gemini | Affected claims become *needs review* | Three attempts by data-uploader, then a person decides |
 | data-uploader | New claims stay *submitted* | It continues where it stopped after its restart |
 | BigQuery | Nothing for the claims; results appear there later | Rows wait in the database of data-uploader |
-| claims-worker | Outcomes come later | Outbox and Kafka both keep their events |
+| claims-worker | Outcomes come later; the page *Failed events* is not up to date | Outbox and Kafka both keep their events |
 | claims database | The website shows an error | Cloud Run does not restart anything; the API recovers when the database does |
 | adjudication database | Outcomes come later | Consumer pauses |
 | One bad event | That claim waits | Set aside; everything else continues |
@@ -97,7 +122,7 @@ interval. Right after a long outage, the first check can also name claims whose 
 | Consumers | Cloud Run worker pools; a crashed instance is replaced automatically |
 | Kafka | Managed Kafka keeps three copies of each topic in different zones; messages are kept 7 days |
 | Database | Cloud SQL high availability and point-in-time recovery. **Off in the demo**, because it doubles the price. |
-| Replay | A Cloud Run job running the commands in 8.4, limited to operators by IAM |
+| Replay | The page *Failed events*, for admins. For `--all-dead`, a Cloud Run job running the commands in 8.4, limited to operators by IAM (not built yet) |
 | Alerts | Cloud Monitoring, sent by email |
 
 | Alert | When |
@@ -109,7 +134,7 @@ interval. Right after a long outage, the first check can also name claims whose 
 | Stuck claim | Any |
 
 **When an alert comes:** find the claim ID in Logs Explorer → decide whether it is one event or a dependency → fix →
-`replay` → check that the status becomes `RESOLVED`.
+replay on the page *Failed events* → check that it becomes *Solved*.
 
 ## 8.7 Requirements
 
@@ -117,7 +142,7 @@ interval. Right after a long outage, the first check can also name claims whose 
 | --- | --- | --- |
 | FH-1 | One failing event delays others by less than 10 seconds | 001, integration test |
 | FH-2 | No event is lost or skipped when the database or Kafka stops | 001, integration test |
-| FH-3 | Every failed event can be listed, replayed and discarded, with who and why | 001, integration test |
+| FH-3 | Every failed event can be listed, replayed and discarded, with who and why | 001, integration test; on the page 044 |
 | FH-4 | Replaying a successful event changes nothing | 001 and each consumer |
 | FH-5 | Stopping any one service leaves claim submission working, except claims-api and its database | 041 |
 | FH-6 | Every network call has a timeout | Code review |

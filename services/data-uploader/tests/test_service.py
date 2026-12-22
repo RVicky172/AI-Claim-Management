@@ -93,8 +93,15 @@ async def test_ready_only_while_running(parts: type[Part], capsys: pytest.Captur
             await asyncio.sleep(0)
         stop.set()
         await task
-    assert (parts.seen, parts.ready.exists()) == ([True, True], False)
+    assert (parts.seen, parts.ready.exists()) == ([True] * 3, False)
     consumers = [arguments[2:] for name, arguments in parts.made if name == "consumer"]
+    owned = {"data-uploader", "data-uploader-actions"}
+    actions = consumers.pop()
+    assert (actions[:2], actions[3]) == (
+        ("data-uploader-actions", ["failed-event.action-requested.v1"]),
+        "claims.dead-letter.v1",
+    )
+    assert actions[2].__self__._owned == owned
     assert consumers == [("data-uploader", ["claim.submitted.v1"], nothing, "claims.dead-letter.v1")]
     assert [name for name, _ in parts.made].count("relay") == 1
     lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
@@ -107,10 +114,12 @@ async def test_port_opens_when_the_consumer_has_its_place(parts: type[Part], por
         task = asyncio.create_task(
             service.run(stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, export, parts.ready)
         )
-        while not parts.joined:  # noqa: ASYNC110 - the parts are made in the task
+        while len(parts.joined) < 2:  # noqa: ASYNC110 - the parts are made in the task
             await asyncio.sleep(0)
         assert not await is_open(port)
         parts.joined["data-uploader"]()
+        assert not await is_open(port)
+        parts.joined["data-uploader-actions"]()
         while not await is_open(port):  # noqa: ASYNC110 - a port sends no signal
             await asyncio.sleep(0.01)
         stop.set()

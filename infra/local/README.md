@@ -54,12 +54,13 @@ same separation as the services. It can change rows: what you edit there skips t
 ## Users
 
 The first start writes [five test users](../../docs/shared/03-users-and-access.md#75-test-users) with random passwords to
-`.local/users.json`. Git ignores the file. Edit it and start again to change them.
+`.local/users.json`. Git ignores the file. A start adds the users of the file that are missing and sets the passwords in it. It does not change roles, because
+an admin may have changed them on the page *Users*.
 
 ## Data
 
-`docker compose down` keeps databases, events and files. `docker compose down -v` erases them. Users come from the file,
-so they survive both.
+`docker compose down` keeps databases, events, files and users. `docker compose down -v` erases them; the next start creates the users of the
+file again. The sign-in stand-in saves its users when it stops: after a crash or `docker kill`, changes since its last start are lost.
 
 ## What the stand-ins do not copy
 
@@ -73,6 +74,7 @@ These can only be tested on Google Cloud, in features 030 and 032.
 | A bucket has its own CORS settings | One list of allowed headers for the whole server; every website is allowed |
 | Files are deleted after 30 days | Never |
 | Firebase signs tokens, which expire after an hour | Tokens have no signature: expired and changed ones are accepted; the Firebase library accepts them only with `FIREBASE_AUTH_EMULATOR_HOST` set. Never set it in the cloud. |
+| Firebase refuses to renew the token of an ended session | Renews it. Our own check refuses old staff tokens in both places. |
 | Firebase limits sign-in attempts | No limit |
 | IAM decides who may use a bucket, topic or service | No permissions |
 | BigQuery drops a row sent twice within about a minute | Keeps both; the view `results` counts it once in both places |

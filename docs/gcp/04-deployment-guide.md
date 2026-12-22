@@ -214,15 +214,15 @@ notepad .local/cloud-users.json
 terraform "-chdir=infra/terraform/demo" output web_url
 ```
 
-Open it and enter an email address and its password from the file. Adjudicators and the admin also see **Review claims** on the left;
-claimants do not. If claims do not load right after up, wait a few minutes and reload.
+Open it and enter an email address and its password from the file. Adjudicators and the admin also see **Review claims** on the left,
+the admin also **Users** and **Failed events**; claimants do not. If claims do not load right after up, wait a few minutes and reload.
 
 **New passwords, or remove the users.** Both show their steps first and wait for `yes`.
 
 | Goal | Command | What happens |
 | --- | --- | --- |
 | New passwords for all five | `python infra/cloud_users.py renew` | Old passwords stop working at once. Somebody who is signed in must sign in again within an hour. |
-| Remove the five users | `python infra/cloud_users.py remove` | The five users and the password file are deleted. Other users stay. |
+| Remove the five users | `python infra/cloud_users.py remove` | The five users and the password file are deleted. Other users stay, also those made on the page *Users*. |
 
 Down does not remove the users, and their passwords stay the same.
 

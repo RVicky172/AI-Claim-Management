@@ -61,11 +61,11 @@ claims-api/
 
 | Team | Owns | Depends on |
 | --- | --- | --- |
-| Claims | `services/claims-api`, `claims` database, `claims-api.v1`, `claim.submitted.v1`, `claim.reviewed.v1` | `claim.adjudicated.v1` |
+| Claims | `services/claims-api`, `claims` database, `claims-api.v1`, `claim.submitted.v1`, `claim.reviewed.v1`, `failed-event.action-requested.v1` | `claim.adjudicated.v1`, `failed-event.changed.v1` |
 | Adjudication | `services/adjudicator`, `adjudication` database, `claim.adjudicated.v1` | `claim.submitted.v1`, `claim.pre-adjudicated.v1`, `claim.reviewed.v1` |
 | AI | `services/data-uploader`, `services/ai-pre-adjudication`, prompts, evaluations, `infra/bigquery`, `ai-pre-adjudication.v1`, `claim.pre-adjudicated.v1` | `claim.submitted.v1`, document bucket (read) |
 | Web | `services/web` | `claims-api.v1` |
-| Platform | `infra`, `shared/eventkit`, `scripts`, `.github`, `compose.yaml` | – |
+| Platform | `infra`, `shared/eventkit` with `failed-event.changed.v1`, `scripts`, `.github`, `compose.yaml` | – |
 
 One person can hold every role. The boundaries still help, because each change stays small.
 

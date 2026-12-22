@@ -234,7 +234,7 @@ async def app(postgres: Postgres, storage: Storage, token: MakeToken) -> AsyncIt
     settings = Settings(postgres.url, PROJECT, (WEBSITE,), BUCKET, storage.url, storage.url)
     app = create_app(settings, NoIdentity())
     async with app.state.engine.begin() as connection:
-        await connection.execute(text("TRUNCATE claims, documents, claim_history, outbox"))
+        await connection.execute(text("TRUNCATE claims, documents, claim_history, claim_reviews, outbox"))
     yield app
     app.state.storage.close()
     await app.state.engine.dispose()

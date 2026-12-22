@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-22 (during feature 033: cloud test users)
+**Last updated:** 2026-12-22 (feature 044: admin page)
 
 ## Directory Layout
 
@@ -43,11 +43,13 @@ README names its system; `tests/repo/test_systems.py` checks this. Every diagram
 | data-uploader → ai-pre-adjudication | `shared/contracts/openapi/ai-pre-adjudication.v1.yaml` |
 | adjudicator → Kafka → claims-worker | `shared/contracts/events/claim.adjudicated.v1.schema.json` |
 | claims-api → Kafka → adjudicator (`ai-feedback`) | `shared/contracts/events/claim.reviewed.v1.schema.json` |
+| every worker (eventkit) → Kafka → claims-worker (`failed-event-list`) | `shared/contracts/events/failed-event.changed.v1.schema.json` |
+| claims-api → Kafka → the worker that failed (`…-actions`) | `shared/contracts/events/failed-event.action-requested.v1.schema.json` |
 
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000 to 005, 010–015, 020–023 and 030)
+## What exists (features 000 to 005, 010–015, 020–024, 030 and 044)
 
 - claims-api: `createClaim`, `getClaim`, `listClaims`, `renewUploadUrls`, `submitClaim`, `getDownloadUrl`, health.
   `Caller.reviews` says which types of other people's submitted claims somebody may see; use it in queries. Only
@@ -55,7 +57,7 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   asks for a permission with `allowed("…")` from `auth.py`, or is `@public`. Errors: raise `Problem` from `errors.py`.
   Tables in `database.py`, migrations by Alembic, run by the one-shot container `claims-db-migrate`. Integration tests
   compare every answer with the contract by themselves.
-- claims-worker: same image, `python -m claims_api.worker`. Three parts: eventkit's outbox relay, eventkit's consumer of
+- claims-worker: same image, `python -m claims_api.worker`. Its parts: two consumers for failed events (044, below), eventkit's outbox relay, eventkit's consumer of
   `claim.adjudicated.v1` with `results.py` (check, then save outcome, history and AI report in one transaction through
   `Database.save`), and `stuck.py`, which logs claims waiting too long. Only it talks to Kafka, never the API.
 - ai-pre-adjudication: `main.py` (endpoint) → the LangGraph graph in `graph.py` → `documents.py` (download, pages) → a reader (`fake.py` or `gemini.py`, chosen by
@@ -74,6 +76,11 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   `database.staff_may_see` (submitted, in the caller's groups, never their own). A decision writes `claim_reviews`,
   history and `claim.reviewed.v1` in one transaction. The adjudicator's feedback consumer, `feedback.py` (group
   `ai-feedback`), keeps it in `assessment_feedback`. The web reads the role from the token's claims; `features/reviews/`.
+- Users (044): claims-api `users.py` creates users and changes access; only `firebase.py` touches accounts. The order is fixed: record `STARTED`, Firebase,
+  then `DONE` or `FAILED`, one change at a time by a lock in PostgreSQL, never one's own. `auth.py` refuses staff tokens older than `access_ended`.
+- Failed events (044): eventkit reports every change of a dead event, without content, through the outbox. claims-worker keeps the newest state in
+  `failure_reports` for the admin page. A replay goes back as an event, and `FailureActions` in the service that failed carries it out. A new consumer
+  group must be listed in `GROUPS` of `failures.py` in claims-api. The web pages are in `features/admin/`.
 - web (015): pages are built from shadcn/ui components in `src/components/ui/` and Tailwind CSS, compiled to one static
   CSS file. Shared page parts (`Page`, `ErrorBox`, `Status`, `Loading`) are in `parts.tsx`; `Section`, `History`,
   `Documents` and `ClaimCards` are reused by claimant and staff pages.

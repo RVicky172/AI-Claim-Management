@@ -1,6 +1,6 @@
 # web
 
-**Owner:** Web team · **Status:** pages for claimants (014); outcomes (022), human review for adjudicators (023); admins follow in 044
+**Owner:** Web team · **Status:** pages for claimants (014); outcomes (022), human review for adjudicators (023), users and failed events for admins (044)
 
 React app for submitting and following claims, and for adjudicators and admins.
 
@@ -26,6 +26,7 @@ The target cloud service is described in the [GCP HLD](../../docs/gcp/02-high-le
 | `src/session.ts`, `api.ts`, `problems.ts` | Firebase, claims API, error codes in plain words                                                       |
 | `src/features/claims/`                    | List, one claim, new claim; `check-claim.ts` holds the limits, `send-claim.ts` the steps               |
 | `src/features/reviews/`                   | Staff list, review page, decision form; `compare.ts` sets the AI result beside the claim               |
+| `src/features/admin/`                     | Users and failed events, for admins; `access.ts` describes access and changes of it in words           |
 | `nginx.conf.template`                     | Web server, security headers and `/config.json`                                                        |
 
 ## Settings

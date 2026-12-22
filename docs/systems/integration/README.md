@@ -20,14 +20,15 @@ Owner: Platform team. The contracts have one owner each; see the [contracts tabl
 
 ## Data it owns
 
-- The five topics: `claim.submitted.v1`, `claim.pre-adjudicated.v1`, `claim.adjudicated.v1`, `claim.reviewed.v1` and `claims.dead-letter.v1`, each with
+- The seven topics: `claim.submitted.v1`, `claim.pre-adjudicated.v1`, `claim.adjudicated.v1`, `claim.reviewed.v1`,
+  `failed-event.changed.v1`, `failed-event.action-requested.v1` and `claims.dead-letter.v1`, each with
   3 partitions and 7 days of retention.
 - The shape of the eventkit tables `outbox`, `processed_events` and `failed_events`. The rows live in the database of
   the service that uses them, and belong to that service.
 
 ## Produces and consumes
 
-Integration carries events and produces none of its own. Who produces and who consumes each topic and API:
+Integration carries events and produces none of its own; eventkit writes `failed-event.changed.v1` in the name of the service that uses it. Who produces and who consumes each topic and API:
 [connections between the four systems](../README.md#connections).
 
 ## Never
@@ -101,6 +102,12 @@ Group `claims-results`, topic `claim.adjudicated.v1`, dead letters to `claims.de
 | unknown claim, `DRAFT` | Only a fault sends this: the event is dead |
 
 An event that does not fit its schema, the AI report included, is dead; the error text names fields only.
+
+#### Failed events for the admin page
+
+Group `failed-event-list` in claims-worker keeps the newest `failed-event.changed.v1` of each failed event. Each worker reads
+`failed-event.action-requested.v1` with a group of its own, skips events of other services, and replays only what is dead. So a repeated
+request does nothing. Details: [failure handling 8.4](../../shared/04-failure-handling.md#84-replay-and-discard).
 
 The reasons behind this table, replay and alerts are in [failure handling](../../shared/04-failure-handling.md).
 

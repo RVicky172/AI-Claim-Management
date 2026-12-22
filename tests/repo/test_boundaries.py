@@ -1,6 +1,7 @@
 """AC-5: no service imports another service, and shared libraries import no service."""
 
 import ast
+import re
 from pathlib import Path
 
 SKIP = {".venv", "node_modules", "__pycache__"}
@@ -51,3 +52,19 @@ def test_a_violation_is_found(tmp_path):
     library.mkdir(parents=True)
     (library / "core.py").write_text("import two\n", encoding="utf-8")
     assert violations(tmp_path) == ["services/two/two/main.py imports one", "shared/library/core.py imports two"]
+
+
+def test_the_admin_page_knows_every_consumer_group(root):
+    """044: a group missing in claims-api would show its failures without a service, and outside every filter."""
+    pattern = r'^\w*GROUP = "([a-z-]+)"'
+    used = {
+        group
+        for folder in ("claims-api/claims_api", "adjudicator/adjudicator", "data-uploader/data_uploader")
+        for file in (root / "services" / folder).glob("*.py")
+        for group in re.findall(pattern, file.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    failures = (root / "services/claims-api/claims_api/failures.py").read_text(encoding="utf-8")
+    block = re.search(r"^GROUPS.*?^}", failures, re.MULTILINE | re.DOTALL)[0]
+    known = {name for line in block.splitlines()[1:-1] for name in re.findall(r'"([a-z-]+)"', line.split(":", 1)[1])}
+    assert used
+    assert known == used

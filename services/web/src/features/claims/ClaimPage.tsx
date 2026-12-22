@@ -17,7 +17,6 @@ import {
   Status,
 } from "../../parts";
 import { Link } from "../../router";
-import type { Role } from "../../session";
 import { TYPES } from "./check-claim";
 import { FinishClaim } from "./FinishClaim";
 import { useOutcome } from "./use-outcome";
@@ -25,15 +24,7 @@ import { useOutcome } from "./use-outcome";
 /** Who changed the claim, never which person. */
 const BY = { CLAIMANT: "you", SYSTEM: "the system", STAFF: "staff" } as const;
 
-export function ClaimPage({
-  api,
-  claimId,
-  role,
-}: {
-  api: Api;
-  claimId: string;
-  role: Role | undefined;
-}) {
+export function ClaimPage({ api, claimId }: { api: Api; claimId: string }) {
   const [claim, setClaim] = useState<Claim>();
   const [error, setError] = useState<unknown>();
 
@@ -59,9 +50,7 @@ export function ClaimPage({
       {!claim && error === undefined && <Loading />}
       {claim && (
         <div className="space-y-6">
-          {claim.status === "DRAFT" && role === "claimant" && (
-            <FinishClaim api={api} claim={claim} done={setClaim} />
-          )}
+          {claim.status === "DRAFT" && <FinishClaim api={api} claim={claim} done={setClaim} />}
           {waitedTooLong && (
             <Alert variant="info">
               <AlertDescription>This takes longer than usual. Look again later.</AlertDescription>

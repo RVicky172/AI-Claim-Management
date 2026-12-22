@@ -16,6 +16,10 @@ const WORDS: Record<string, string> = {
   DATABASE_UNAVAILABLE: "The service is not available at the moment.",
   CLAIM_NOT_DECIDED: "This claim has no outcome yet. Try again in a moment.",
   ALREADY_REVIEWED: "Someone else has just reviewed this claim.",
+  OWN_ACCESS: "You cannot change your own access.",
+  ACCESS_CHANGED: "Somebody else has just changed this person's access.",
+  USERS_UNAVAILABLE: "Users are not available at the moment. Nothing was changed for certain.",
+  NOT_OPEN: "Somebody else has just taken care of this event.",
 };
 
 export function inWords(error: unknown): string {

@@ -95,7 +95,9 @@ def reachable(document: dict[str, Any], value: Any, seen: set[str]) -> Iterator[
 def test_no_claimant_answer_has_room_for_staff_details() -> None:
     assert not STAFF_ONLY & names(Claim.model_json_schema())
     document = create_app(LOCAL).openapi()
-    claimant_paths = [item for path, item in document["paths"].items() if not path.startswith("/v1/reviews")]
+    claimant_paths = [
+        item for path, item in document["paths"].items() if not path.startswith(("/v1/reviews", "/v1/admin"))
+    ]
     found = {name for schema in reachable(document, claimant_paths, set()) for name in names(schema)}
     assert "decision" in found  # the walk reaches the claim
     assert not STAFF_ONLY & found

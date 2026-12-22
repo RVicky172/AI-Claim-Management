@@ -47,10 +47,11 @@ docker compose up --build --wait adjudicator   # one service and what it needs
 docker compose logs -f claims-api              # follow one service's log
 docker compose ps                              # what runs, and its health
 docker compose down                            # stop; data is kept
-docker compose down -v                         # stop and erase databases, events and files
+docker compose down -v                         # stop and erase databases, events, files and users
 ```
 
-Users come from `.local/users.json`, so they survive `down -v`. To get new passwords, delete the file and start again.
+The five test users come from `.local/users.json`. Each start adds those that are missing and keeps roles changed on the page *Users*. After
+`down -v` the five are back as in the file, and users made on the page are gone. To get new passwords, delete the file and start again.
 
 ## 9.4 Working on the web app
 
@@ -171,7 +172,7 @@ API contract change, run `npm run api-types` in `services/web`.
 | Connections take 2 seconds each | Use `127.0.0.1` instead of `localhost` |
 | Signed in at one address but not the other | `localhost:5173` and `127.0.0.1:5173` are different origins with separate sessions; stay on one |
 | Old data gets in the way | `docker compose down -v`, then start again |
-| Forgot a password | Look in `.local/users.json` |
+| Forgot a password | Look in `.local/users.json`. The password of a user made on the page *Users* cannot be looked up; create another user |
 | The web check fails after a contract change | Run `npm run api-types` in `services/web` |
 
 ## 9.10 Rules that also apply locally
@@ -204,6 +205,9 @@ The quickest way to see how the services work together. Start the system first (
 
 6. The claim page shows **Approved** within seconds. Try samples 03 (rejected), 05 (needs review) and 07 (prompt
    injection) the same way, then sign in as `adjudicator@example.com` to review sample 05.
+
+To see the admin pages, sign in as `admin@example.com`: *Users* and *Failed events*
+([users](../shared/03-users-and-access.md#the-page-users), [failed events](../shared/04-failure-handling.md#84-replay-and-discard)).
 
 To watch failure handling, stop the worker (`docker compose stop data-uploader`), submit a claim, see lag grow in
 the Kafka UI, and start it again: the claim is decided, nothing is lost.

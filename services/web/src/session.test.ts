@@ -47,3 +47,12 @@ test("nobody signed in is a claimant", async () => {
   vi.mocked(initializeAuth).mockReturnValueOnce({ currentUser: null } as never);
   expect(await firebaseSession(settings).role()).toBe("claimant");
 });
+
+test("a session ended by an admin has no token; other problems stay problems", async () => {
+  const getIdToken = vi.fn().mockRejectedValueOnce({ code: "auth/user-token-expired" });
+  vi.mocked(initializeAuth).mockReturnValueOnce({ currentUser: { getIdToken } } as never);
+  const session = firebaseSession(settings);
+  expect(await session.token(true)).toBeUndefined();
+  getIdToken.mockRejectedValueOnce({ code: "auth/network-request-failed" });
+  await expect(session.token(true)).rejects.toMatchObject({ code: "auth/network-request-failed" });
+});

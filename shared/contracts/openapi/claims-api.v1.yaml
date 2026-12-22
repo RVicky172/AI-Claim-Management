@@ -11,6 +11,7 @@ security:
 tags:
   - name: claims
   - name: reviews
+  - name: admin
   - name: operations
 paths:
   /v1/claims:
@@ -44,6 +45,7 @@ paths:
       tags: [claims]
       operationId: listClaims
       summary: List the caller's own claims, newest first
+      description: For claimants only. Adjudicators and admins get 403.
       parameters:
         - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/Cursor"
@@ -54,6 +56,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ClaimPage" }
         "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
   /v1/claims/{claim_id}:
@@ -63,6 +66,7 @@ paths:
       tags: [claims]
       operationId: getClaim
       summary: Read one claim with its status history
+      description: For claimants only. Adjudicators and admins get 403 and read claims under /v1/reviews/claims.
       responses:
         "200":
           description: The claim
@@ -70,6 +74,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Claim" }
         "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
   /v1/claims/{claim_id}/upload-urls:
@@ -179,7 +184,7 @@ paths:
       tags: [reviews]
       operationId: getReviewClaim
       summary: Read a claim with what the AI reported and any human review (adjudicator or admin)
-      description: The caller's own claims are not found here; they are read as a claimant.
+      description: The caller's own claims are not found here; staff cannot read them anywhere.
       responses:
         "200":
           description: The claim, the AI result and the review
@@ -215,6 +220,157 @@ paths:
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
+  /v1/admin/users:
+    get:
+      tags: [admin]
+      operationId: listUsers
+      summary: List everybody who can sign in, 50 per page (admin only)
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of users
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserPage" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [admin]
+      operationId: createUser
+      summary: Create a user with any role (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserCreate" }
+      responses:
+        "201":
+          description: Created. The only answer that ever contains the first password.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserCreated" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /v1/admin/users/{user_id}:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    get:
+      tags: [admin]
+      operationId: getUser
+      summary: Read a user and every recorded change of their access, newest first (admin only)
+      responses:
+        "200":
+          description: The user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserDetails" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /v1/admin/users/{user_id}/access:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    post:
+      tags: [admin]
+      operationId: changeAccess
+      summary: Change role and groups of another user (admin only)
+      description: >-
+        Refused with 403 OWN_ACCESS for the caller, and with 409 ACCESS_CHANGED if `expected` is not the current access. If
+        access is taken away, the person has to sign in again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccessChange" }
+      responses:
+        "200":
+          description: The user after the change
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserDetails" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /v1/admin/failures:
+    get:
+      tags: [admin]
+      operationId: listFailures
+      summary: List events that a service gave up on, newest first (admin only)
+      parameters:
+        - name: service
+          in: query
+          schema: { $ref: "#/components/schemas/FailureService" }
+        - name: state
+          in: query
+          description: Leave out for every state
+          schema: { $ref: "#/components/schemas/FailureState" }
+        - name: claim_id
+          in: query
+          schema: { type: string, format: uuid }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of failed events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FailurePage" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /v1/admin/failures/{failure_id}:
+    parameters:
+      - $ref: "#/components/parameters/FailureId"
+    get:
+      tags: [admin]
+      operationId: getFailure
+      summary: Read one failed event, without its content (admin only)
+      responses:
+        "200":
+          description: The failed event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FailureDetails" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /v1/admin/failures/{failure_id}/actions:
+    parameters:
+      - $ref: "#/components/parameters/FailureId"
+    post:
+      tags: [admin]
+      operationId: requestFailureAction
+      summary: Ask the service that failed to replay or discard the event (admin only)
+      description: Refused with 409 NOT_OPEN unless the event is dead and nothing has been requested yet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FailureAction" }
+      responses:
+        "202":
+          description: Requested. The result shows when the event is read again.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FailureDetails" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /health/live:
     get:
       tags: [operations]
@@ -260,6 +416,16 @@ components:
       in: query
       description: next_cursor from the previous page
       schema: { type: string }
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    FailureId:
+      name: failure_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
   responses:
     Problem:
       description: Error in RFC 9457 format
@@ -369,6 +535,9 @@ components:
                   actor:
                     type: string
                     description: Staff views only. The user ID that made the change, or `system`.
+                  actor_name:
+                    type: string
+                    description: Staff views only. For admins the email of a staff member; for adjudicators `you` or `another adjudicator`.
                   note:
                     type: string
                     description: Staff views only. The reason a person gave.
@@ -426,6 +595,7 @@ components:
               required: [adjudicator_id, previous_outcome, previous_reason_codes, note, reviewed_at]
               properties:
                 adjudicator_id: { type: string }
+                adjudicator_name: { type: string, description: As actor_name in the history }
                 previous_outcome: { type: string, enum: [APPROVED, REJECTED, NEEDS_REVIEW] }
                 previous_reason_codes:
                   description: Every code of the automatic outcome, SUSPICIOUS_CONTENT included
@@ -451,6 +621,151 @@ components:
                 properties:
                   reviewed: { type: boolean }
         next_cursor: { type: [string, "null"] }
+    Access:
+      type: object
+      required: [role, claim_types]
+      properties:
+        role: { type: string, enum: [claimant, adjudicator, admin] }
+        claim_types:
+          description: The groups of an adjudicator. Empty for every other role.
+          type: array
+          maxItems: 3
+          items: { type: string, enum: [MEDICAL, DENTAL, OPTICAL] }
+    User:
+      allOf:
+        - $ref: "#/components/schemas/Access"
+        - type: object
+          required: [user_id, email, last_sign_in_at]
+          properties:
+            user_id: { type: string }
+            email: { type: [string, "null"] }
+            last_sign_in_at: { type: [string, "null"], format: date-time }
+    UserPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/User" }
+        next_cursor: { type: [string, "null"] }
+    UserCreate:
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/Access"
+        - type: object
+          required: [email]
+          properties:
+            email: { type: string, minLength: 3, maxLength: 254 }
+    UserCreated:
+      type: object
+      required: [user, first_password, access_set]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        first_password: { type: string, description: Shown once. The platform does not keep it. }
+        access_set:
+          type: boolean
+          description: False if the account exists but the role could not be set. The person is a claimant until it is changed.
+    AccessChange:
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/Access"
+        - type: object
+          required: [expected]
+          properties:
+            expected:
+              description: The access the admin saw before the change
+              allOf:
+                - $ref: "#/components/schemas/Access"
+    AccessRecord:
+      type: object
+      required: [changed_by, old, new, status, at]
+      properties:
+        changed_by: { type: string, description: Email of the admin. The user ID if it is not known. }
+        old:
+          description: Null if the user was created
+          oneOf:
+            - $ref: "#/components/schemas/Access"
+            - type: "null"
+        new: { $ref: "#/components/schemas/Access" }
+        status:
+          type: string
+          enum: [DONE, FAILED, STARTED]
+          description: "STARTED: it is not known whether the change was made, because the service stopped meanwhile"
+        at: { type: string, format: date-time }
+    UserDetails:
+      allOf:
+        - $ref: "#/components/schemas/User"
+        - type: object
+          required: [own, changes]
+          properties:
+            own: { type: boolean, description: True for the caller, who cannot change their own access }
+            changes:
+              type: array
+              description: Newest first, at most 100
+              items: { $ref: "#/components/schemas/AccessRecord" }
+    FailureService:
+      type: string
+      enum: [claims-worker, adjudicator, data-uploader]
+    FailureState:
+      type: string
+      enum: [OPEN, REPLAYED, SOLVED, DISCARDED]
+      description: "REPLAYED: requested, or waiting for its next attempt"
+    Failure:
+      type: object
+      required: [failure_id, service, source_topic, claim_id, state, requested, error_type, attempts, failed_at, changed_at]
+      properties:
+        failure_id: { type: string, format: uuid }
+        service:
+          type: string
+          description: A FailureService. The consumer group if it belongs to none of them.
+        source_topic: { type: string }
+        claim_id: { type: [string, "null"], format: uuid }
+        state: { $ref: "#/components/schemas/FailureState" }
+        requested:
+          type: [string, "null"]
+          enum: [REPLAY, DISCARD, null]
+          description: What an admin asked for and the service has not carried out yet
+        error_type: { type: string }
+        attempts: { type: integer }
+        failed_at: { type: string, format: date-time }
+        changed_at: { type: string, format: date-time }
+    FailurePage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Failure" }
+        next_cursor: { type: [string, "null"] }
+    FailureDetails:
+      allOf:
+        - $ref: "#/components/schemas/Failure"
+        - type: object
+          required: [error_message, next_attempt_at, history]
+          properties:
+            error_message: { type: string, maxLength: 500 }
+            next_attempt_at: { type: [string, "null"], format: date-time }
+            history:
+              type: array
+              description: Oldest first
+              items:
+                type: object
+                required: [event, at, by, note, error_type]
+                properties:
+                  event:
+                    type: string
+                    enum: [FAILED, REPLAY_REQUESTED, DISCARD_REQUESTED, REPLAYED, TRIED_AGAIN, SOLVED, DISCARDED]
+                  at: { type: string, format: date-time }
+                  by: { type: [string, "null"], description: Email of the admin; otherwise the user ID or the name given to the command }
+                  note: { type: [string, "null"] }
+                  error_type: { type: [string, "null"] }
+    FailureAction:
+      type: object
+      additionalProperties: false
+      required: [action, note]
+      properties:
+        action: { type: string, enum: [REPLAY, DISCARD] }
+        note: { type: string, minLength: 1, maxLength: 500, description: Why }
     ClaimPage:
       type: object
       required: [items, next_cursor]

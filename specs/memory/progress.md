@@ -11,6 +11,26 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 044-admin-page (tasks, all of T001 to T092): Implemented
+
+**Done:** Admins create users, change access and see every change; removed access stops at the next request. Failed events of all three services are on one page, with
+replay and discard. *My claims* is for claimants only (D-054). All 34 criteria proven by fast tests or tried in Docker and headless Edge. Gate 7.3 s, all images build. Phase 2.5 is complete.
+Not run: `--integration`, `--e2e` (045). Nothing was created on Google Cloud. 
+**Next:** 034, which needs the user's go-ahead: first `base` with `claimsUserAdmin`, and try whether its three rights are enough.
+**Blockers:** none
+
+## 2026-12-22 — 044-admin-page (plan)
+
+**Done:** Spec approved; creating users of every role added (Q2). Draft plan: failed events travel as two new events, changes of access are recorded before they are made.
+**Next:** the user's answers to P1 to P3; then `/spec-tasks 044`, starting with the contracts and a spike on keeping local users over a restart.
+**Blockers:** waits for the user.
+
+## 2026-12-22 — 044-admin-page (spec)
+
+**Done:** Draft spec with 29 criteria and seven open questions. The largest is Q1: failed events of all three services, or of claims-worker only.
+**Next:** the user's review and answers; then `/spec-plan 044`.
+**Blockers:** waits for the user.
+
 ## 2026-12-22 — 024-event-driven-pre-adjudication (T090 to T092): Implemented
 
 **Done:** All 26 criteria proven, by fast tests or tried in Docker. Last tried: two independent consumer groups, a row sent twice counts once, a person rejects and changes an

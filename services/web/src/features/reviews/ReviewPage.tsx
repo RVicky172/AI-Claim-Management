@@ -103,7 +103,8 @@ export function ReviewPage({ api, claimId }: { api: Api; claimId: string }) {
                   <span className="text-sm text-muted-foreground">{moment(entry.at)}</span>{" "}
                   <span className="text-sm text-muted-foreground">
                     by{" "}
-                    {entry.by === "STAFF" && entry.actor ? entry.actor : BY[entry.by ?? "SYSTEM"]}
+                    {(entry.by === "STAFF" && (entry.actor_name ?? entry.actor)) ||
+                      BY[entry.by ?? "SYSTEM"]}
                   </span>
                   {entry.note && <p className="note">{entry.note}</p>}
                 </li>
@@ -179,7 +180,8 @@ function Review({ review }: { review: NonNullable<ReviewClaim["review"]> }) {
       <dl className="details">
         <dt>Reviewed</dt>
         <dd>
-          {moment(review.reviewed_at)} by <code>{review.adjudicator_id}</code>
+          {moment(review.reviewed_at)} by{" "}
+          {review.adjudicator_name ?? <code>{review.adjudicator_id}</code>}
         </dd>
         <dt>Before</dt>
         <dd>

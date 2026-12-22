@@ -46,6 +46,8 @@ Every way the systems talk to each other. Kafka topics and their consumer groups
 | 5 | Kafka `claim.adjudicated.v1` | Adjudication, from its outbox | Claims: claims-worker, group `claims-results` | [claim.adjudicated.v1.schema.json](../../shared/contracts/events/claim.adjudicated.v1.schema.json) |
 | 6 | Kafka `claim.reviewed.v1` | Claims: claims-api, sent by claims-worker from the outbox | Adjudication: group `ai-feedback` | [claim.reviewed.v1.schema.json](../../shared/contracts/events/claim.reviewed.v1.schema.json) |
 | 7 | Kafka `claims.dead-letter.v1` | Any consumer, for an event it can never handle | People and alerts | [claims.dead-letter.v1.schema.json](../../shared/contracts/events/claims.dead-letter.v1.schema.json) |
+| 8 | Kafka `failed-event.changed.v1` | Any service with failed events, when one is dead, replayed, solved or discarded | Claims: group `failed-event-list`, for the admin page | [failed-event.changed.v1.schema.json](../../shared/contracts/events/failed-event.changed.v1.schema.json) |
+| 9 | Kafka `failed-event.action-requested.v1` | Claims: claims-api, for an admin | The service that failed: groups `claims-worker-actions`, `adjudicator-actions`, `data-uploader-actions` | [failed-event.action-requested.v1.schema.json](../../shared/contracts/events/failed-event.action-requested.v1.schema.json) |
 
 Inside AI pre-adjudication, data-uploader calls the agent over private HTTP: `POST /v1/assessments`,
 [ai-pre-adjudication.v1.yaml](../../shared/contracts/openapi/ai-pre-adjudication.v1.yaml).

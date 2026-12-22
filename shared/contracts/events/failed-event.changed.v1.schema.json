@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "failed-event.changed.v1",
+  "title": "State of a failed event",
+  "description": "Produced by every service that keeps failed events: when one becomes dead, is replayed, tried again after a replay, solved or discarded. Always the complete picture, without the content of the failed event. Kafka key: data.failure_id. Consumers must ignore unknown fields.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "const": "failed-event.changed.v1"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "failure_id",
+        "consumer_group",
+        "source_topic",
+        "key",
+        "status",
+        "error",
+        "attempts",
+        "first_failed_at",
+        "changed_at",
+        "next_attempt_at",
+        "handled_by",
+        "note"
+      ],
+      "properties": {
+        "failure_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID in the failed_events table of the service that failed"
+        },
+        "consumer_group": {
+          "type": "string",
+          "description": "Tells which service failed"
+        },
+        "source_topic": {
+          "type": "string",
+          "description": "The topic of the event that failed"
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The Kafka key of the event that failed. For all events about claims this is the claim ID."
+        },
+        "status": {
+          "enum": [
+            "WAITING",
+            "DEAD",
+            "RESOLVED",
+            "DISCARDED"
+          ],
+          "description": "WAITING: replayed, and tried again at next_attempt_at"
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "type",
+            "message"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "first_failed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "A picture with an earlier time than one already received is out of date"
+        },
+        "next_attempt_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "handled_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Who replayed or discarded it last: a user ID, or the name given to the command"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

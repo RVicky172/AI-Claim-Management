@@ -1,14 +1,14 @@
 # claims-api
 
-**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013), outcomes are saved and shown (022), staff review them (023)
+**Owner:** Claims team · **Status:** everything a claimant needs works (010 to 013), outcomes are saved and shown (022), staff review them (023), admins manage users and failed events (044)
 
 Public REST API for claims, plus the **claims-worker**, which runs from the same image: it publishes
-`claim.submitted.v1`, saves the outcome from `claim.adjudicated.v1` and reports claims that wait too long for it.
+`claim.submitted.v1`, saves the outcome from `claim.adjudicated.v1`, reports claims that wait too long for it, and keeps the list of failed events.
 
 | | |
 | --- | --- |
-| Provides | [claims-api.v1.yaml](../../shared/contracts/openapi/claims-api.v1.yaml), [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json) |
-| Consumes | [claim.adjudicated.v1](../../shared/contracts/events/claim.adjudicated.v1.schema.json), consumer group `claims-results` |
+| Provides | [claims-api.v1.yaml](../../shared/contracts/openapi/claims-api.v1.yaml), [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), [claim.reviewed.v1](../../shared/contracts/events/claim.reviewed.v1.schema.json), [failed-event.action-requested.v1](../../shared/contracts/events/failed-event.action-requested.v1.schema.json) |
+| Consumes | [claim.adjudicated.v1](../../shared/contracts/events/claim.adjudicated.v1.schema.json), consumer group `claims-results`; [failed-event.changed.v1](../../shared/contracts/events/failed-event.changed.v1.schema.json), group `failed-event-list`; its own requests, group `claims-worker-actions` |
 | Data | `claims` database, documents bucket |
 | Does not | Decide claims, call AI pre-adjudication, handle file bytes from users |
 
@@ -33,7 +33,7 @@ claims-worker needs only `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` (`none`
 | Variable | Meaning |
 | --- | --- |
 | `READY_FILE` | Exists while the worker runs; the local health check looks for it |
-| `READY_PORT` | 8081 on Google Cloud. This port opens when the consumer has its place in Kafka and the database answers. |
+| `READY_PORT` | 8081 on Google Cloud. This port opens when all three consumers have their place in Kafka and the database answers. |
 | `STUCK_AFTER_MINUTES` | A claim `SUBMITTED` for longer is logged as `claim_stuck`. Default 15, at least 1. |
 | `STUCK_CHECK_MINUTES` | Time between those checks, the first at start. Default 5, at least 1. |
 
@@ -53,6 +53,16 @@ unknown claim or a draft makes the event dead. The claimant's view leaves out `S
 anything else is 404. A decision locks the claim, saves one `claim_reviews` row, a history entry with the note and
 `claim.reviewed.v1` (without the note) in the outbox, all in one transaction. A second decision is 409.
 
+## Users and failed events, for admins
+
+`users.py` lists, creates and changes users. Each change is recorded before Firebase is changed, one at a time, never one's own. Only
+`firebase.py` talks to Firebase about users. `auth.py` refuses a staff token from before access was taken away.
+
+`failures.py` keeps the newest state of every failed event (claims-worker), and lists, replays and discards them (claims-api). A new consumer
+group in any service must be added to its `GROUPS`; a repository test names a missing one.
+
+Admins see the email address of a reviewer, adjudicators "you" or "another adjudicator" (`with_names` in `reviews.py`).
+
 ## Change a table
 
 Edit `claims_api/database.py`, then with `DATABASE_URL` set: `uv run alembic revision --autogenerate -m "what changed"`.
@@ -67,7 +77,7 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 | Runs as | Cloud Run service, public; the API checks every token | Cloud Run worker pool, no URL |
 | Size | 1 CPU, 512 MiB; 0 to 2 instances; concurrency 80; timeout 30 s | 1 CPU, 512 MiB; 1 instance, 0 when idle |
 | Network | No VPC access | Direct VPC egress, for Kafka |
-| Identity | `sa-claims-api`: Cloud SQL Client, Storage Object Creator and Viewer on the bucket, Token Creator on itself | `sa-claims-worker`: Cloud SQL Client, Managed Kafka Client |
+| Identity | `sa-claims-api`: Cloud SQL Client, Storage Object Creator and Viewer on the bucket, Token Creator on itself, `claimsUserAdmin` (044, not applied yet) | `sa-claims-worker`: Cloud SQL Client, Managed Kafka Client |
 | Settings | `GCP_PROJECT`, `ALLOWED_ORIGINS`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT`; no emulator settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081`, `GOOGLE_CLOUD_PROJECT` |
 | Secrets | `DATABASE_URL` from `claims-database-url` | `DATABASE_URL` from `claims-database-url` |
 
@@ -77,6 +87,6 @@ Target values; nothing is deployed yet (features 030 to 032). The canonical sour
 - Package `claims_api`, Python 3.13. Work only in this folder; a contract change is a separate, earlier change.
 - Plain modules, listed in the [repository guide](../../docs/shared/02-repository-and-teams.md#62-inside-a-service). `rules.py` does no I/O.
 - Every endpoint must exist in `shared/contracts/openapi/claims-api.v1.yaml` with the same `operationId`; a test checks it.
-- Never accept file bytes. Never put a file name in an object path. Never log tokens or signed URLs.
+- Never accept file bytes. Never put a file name in an object path. Never log tokens, signed URLs, passwords, email addresses or notes.
 - Check: `python scripts/check.py claims-api` from the root. Add a library: `uv add NAME` here, and record it in
   `specs/tech-stack.md`.

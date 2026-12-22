@@ -95,8 +95,15 @@ async def test_ready_only_while_running(parts: type[Part], capsys: pytest.Captur
             await asyncio.sleep(0)
         stop.set()
         await task
-    assert (parts.seen, parts.ready.exists()) == ([True] * 4, False)
+    assert (parts.seen, parts.ready.exists()) == ([True] * 5, False)
     consumers = [arguments[2:] for name, arguments in parts.made if name == "consumer"]
+    owned = {"adjudicator", "ai-results", "ai-feedback", "adjudicator-actions"}
+    actions = consumers.pop()
+    assert (actions[:2], actions[3]) == (
+        ("adjudicator-actions", ["failed-event.action-requested.v1"]),
+        "claims.dead-letter.v1",
+    )
+    assert actions[2].__self__._owned == owned
     assert consumers == [
         ("adjudicator", ["claim.submitted.v1"], nothing, "claims.dead-letter.v1"),
         ("ai-results", ["claim.pre-adjudicated.v1"], report, "claims.dead-letter.v1"),
@@ -115,10 +122,11 @@ async def test_port_opens_when_all_consumers_have_their_place(parts: type[Part],
                 stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, report, no_feedback, parts.ready
             )
         )
-        while len(parts.joined) < 3:  # noqa: ASYNC110 - the parts are made in the task
+        while len(parts.joined) < 4:  # noqa: ASYNC110 - the parts are made in the task
             await asyncio.sleep(0)
         parts.joined["adjudicator"]()
         parts.joined["ai-results"]()
+        parts.joined["adjudicator-actions"]()
         assert not await is_open(port)
         parts.joined["ai-feedback"]()
         while not await is_open(port):  # noqa: ASYNC110 - a port sends no signal

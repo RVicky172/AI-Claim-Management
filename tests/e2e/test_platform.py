@@ -28,6 +28,8 @@ TOPICS = {
     "claim.adjudicated.v1",
     "claim.reviewed.v1",
     "claims.dead-letter.v1",
+    "failed-event.changed.v1",
+    "failed-event.action-requested.v1",
 }
 WEB = "http://localhost:5173"
 

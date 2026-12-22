@@ -91,6 +91,8 @@ The user waits only for stage 1. Stage 2 runs in the background, so a slow AI an
 | `claim.pre-adjudicated.v1` | claim ID | data-uploader | `ai-results`, in the adjudicator service; later `audit` |
 | `claim.adjudicated.v1` | claim ID | adjudicator | `claims-results`; later `audit`, notifications |
 | `claim.reviewed.v1` | claim ID | claims-worker | `ai-feedback`, in the adjudicator service; later `audit` |
+| `failed-event.changed.v1` | failure ID | every worker | `failed-event-list`, in claims-worker, for the admin page |
+| `failed-event.action-requested.v1` | failure ID | claims-worker | `claims-worker-actions`, `adjudicator-actions`, `data-uploader-actions` |
 | `claims.dead-letter.v1` | original key | any consumer | None. Alerts and people. See [failure handling](../shared/04-failure-handling.md). |
 
 Each group receives every event, and inside a group each partition is read by one instance. With 3 partitions, at most

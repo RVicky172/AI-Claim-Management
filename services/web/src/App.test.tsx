@@ -64,19 +64,18 @@ test.each([
   render(<App session={session} api={fakeApi()} />);
   await screen.findByText("Sample Medical Clinic");
   expect(screen.queryByRole("link", { name: "Review claims" }) !== null).toBe(shown);
+  expect(screen.queryByRole("link", { name: "My claims" }) !== null).toBe(!shown);
 });
 
 test.each([
-  ["/", "My claims"],
-  ["/claims/claim-1", "My claims"],
-  ["/reviews", "Review claims"],
-])("on %s the header marks %s as the current page", async (path, current) => {
+  ["/", "My claims", "claimant"],
+  ["/claims/claim-1", "My claims", "claimant"],
+  ["/reviews", "Review claims", "adjudicator"],
+] as const)("on %s the header marks %s as the current page", async (path, current, role) => {
   window.history.replaceState(null, "", path);
-  render(
-    <App session={fakeSession("sample-user-001@example.com", "adjudicator")} api={fakeApi()} />,
-  );
+  render(<App session={fakeSession("sample-user-001@example.com", role)} api={fakeApi()} />);
   const nav = await screen.findByRole("navigation", { name: "Main" });
-  await screen.findByRole("link", { name: "Review claims" });
+  await screen.findByRole("link", { name: current });
   const marked = [...nav.querySelectorAll("[aria-current=page]")].map((link) => link.textContent);
   expect(marked).toEqual([current]);
 });

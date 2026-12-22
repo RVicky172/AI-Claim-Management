@@ -53,6 +53,8 @@ Three consequences to remember:
 | `claim.pre-adjudicated.v1` | data-uploader | `ai-results` (adjudicator) | The AI's report |
 | `claim.adjudicated.v1` | adjudicator | `claims-results` (claims-worker) | The outcome |
 | `claim.reviewed.v1` | claims-worker | `ai-feedback` (adjudicator) | A person decided; compare it with the AI |
+| `failed-event.changed.v1` | Every worker | `failed-event-list` (claims-worker) | An event failed for good, or was replayed, solved or discarded |
+| `failed-event.action-requested.v1` | claims-worker | One group per worker, `…-actions` | An admin wants to replay or discard |
 | `claims.dead-letter.v1` | Any reader | People and alerts | An event nobody could process |
 
 **Why not call the other service directly?** If the adjudicator is down, a direct call fails and the claim is stuck. With Kafka
@@ -158,7 +160,7 @@ terraform "-chdir=infra/terraform/demo" plan
 | --- | --- |
 | State | `ACTIVE` |
 | Size | 3 vCPU, `3221225472` bytes (3 GiB) |
-| Topics | The five above, 3 partitions and 3 copies each. Google adds internal ones whose names start with `__`; leave them alone. |
+| Topics | The seven above, 3 partitions and 3 copies each. Google adds internal ones whose names start with `__`; leave them alone. |
 | Consumer groups | Only Google's own, `__internal_...`, until services run (feature 031) |
 | `kafka_bootstrap` | The same as `bootstrapAddress` of the cluster; it ends in `:9092` |
 | `plan` | `No changes.` |
@@ -182,7 +184,7 @@ The full command is in the [deployment guide 5.4](04-deployment-guide.md#54-depl
 | Question | Where |
 | --- | --- |
 | Do readers keep up? | Console → cluster → **Consumer groups** → lag. It should return to 0. |
-| Did an event fail? | `python -m eventkit.failures list` ([failure handling](../shared/04-failure-handling.md)) |
+| Did an event fail? | The page *Failed events*, as admin, or `python -m eventkit.failures list` ([failure handling](../shared/04-failure-handling.md#84-replay-and-discard)) |
 | Can it handle more? | First more adjudicator instances, at most 3; then more partitions and vCPU |
 | What does it cost? | `python infra/status.py` now; Billing → Reports about a day later |
 

@@ -1,5 +1,7 @@
 """Events that could not be processed: stored, tried again, and repaired by a person.
 
+What happens to a dead event is reported as failed-event.changed.v1, for the admin page.
+
 Needs DATABASE_URL, for example postgresql+asyncpg://user:password@host/database
 
 python -m eventkit.failures list
@@ -25,9 +27,10 @@ from sqlalchemy import ColumnElement, Row, and_, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
+from eventkit.events import Event
 from eventkit.handling import Handler, Result, attempt, describe
 from eventkit.logs import log_fields
-from eventkit.outbox import add_message
+from eventkit.outbox import add_event, add_message
 from eventkit.settings import Settings
 from eventkit.tables import failed_events as table
 from eventkit.tracing import use_trace
@@ -35,6 +38,10 @@ from eventkit.tracing import use_trace
 log = logging.getLogger(__name__)
 
 LARGEST_COPY = 500_000  # bytes of the original in the dead-letter copy. The table always has all of it.
+
+CHANGED = "failed-event.changed.v1"
+# The consumer that saves those reports for the admin page. Its own failures are not: each would cause one more.
+LIST_GROUP = "failed-event-list"
 
 type Headers = list[tuple[str, bytes | None]]
 
@@ -118,6 +125,7 @@ async def store_failure(
             return  # stored before, and delivered again after a restart
         if dead:
             await _announce_dead(connection, row, dead_letter_topic)
+            await report(connection, row)
     _log_failure(row)
 
 
@@ -144,9 +152,33 @@ async def _announce_dead(connection: AsyncConnection, row: Row[Any], topic: str)
         "attempts": row.attempts,
         "payload_base64": base64.b64encode(row.payload[:LARGEST_COPY]).decode(),
     }
-    key = None if row.key is None else row.key.decode("utf-8", "replace").replace("\x00", "")
     # A new message ID, because after a replay the same failure can be announced again.
-    await add_message(connection, topic, key, uuid4(), copy)
+    await add_message(connection, topic, _key(row), uuid4(), copy)
+
+
+def _key(row: Row[Any]) -> str | None:
+    return None if row.key is None else row.key.decode("utf-8", "replace").replace("\x00", "")
+
+
+async def report(connection: AsyncConnection, row: Row[Any]) -> None:
+    """The complete state of a failed event, without its content. Saved with the change it describes."""
+    if row.consumer_group == LIST_GROUP:
+        return
+    data = {
+        "failure_id": str(row.id),
+        "consumer_group": row.consumer_group,
+        "source_topic": row.topic,
+        "key": _key(row),
+        "status": row.status,
+        "error": {"type": row.error_type, "message": row.error_message},
+        "attempts": row.attempts,
+        "first_failed_at": row.first_failed_at.isoformat(),
+        "changed_at": row.updated_at.isoformat(),
+        "next_attempt_at": None if row.next_attempt_at is None else row.next_attempt_at.isoformat(),
+        "handled_by": row.handled_by,
+        "note": row.note,
+    }
+    await add_event(connection, CHANGED, str(row.id), Event.new(CHANGED, data))
 
 
 class FailedEventRetrier:
@@ -215,17 +247,24 @@ class FailedEventRetrier:
             }
         # Only while the reservation is still ours: somebody may have replayed or discarded the event meanwhile.
         ours = and_(table.c.id == row.id, table.c.status == "WAITING", table.c.next_attempt_at == row.next_attempt_at)
-        change = update(table).where(ours).values(updated_at=func.now(), **values).returning(table)
+        change = update(table).where(ours).values(updated_at=func.clock_timestamp(), **values).returning(table)
         async with self._engine.begin() as connection:
             changed = (await connection.execute(change)).first()
             if changed is not None and dead:
                 await _announce_dead(connection, changed, self._dead_letter_topic)
+            # Until an event is dead for the first time, its delayed attempts are nobody's business.
+            if changed is not None and result is not Result.UNAVAILABLE and (dead or changed.handled_by is not None):
+                await report(connection, changed)
         if changed is None:
             log.warning("retry_result_ignored")
         elif result is Result.DONE:
             log.info("event_resolved")
         elif result is not Result.UNAVAILABLE:
             _log_failure(changed)
+
+
+REPLAYED: dict[str, Any] = {"status": "WAITING", "next_attempt_at": func.now(), "retries": 0}
+DISCARDED: dict[str, Any] = {"status": "DISCARDED", "next_attempt_at": None}
 
 
 async def list_failures(engine: AsyncEngine) -> list[Row[Any]]:
@@ -238,20 +277,24 @@ async def list_failures(engine: AsyncEngine) -> list[Row[Any]]:
 async def replay(engine: AsyncEngine, failure_id: UUID | None, by: str, note: str) -> int:
     """Give one event, or all dead ones, fresh attempts. The running service picks them up."""
     chosen = table.c.status == "DEAD" if failure_id is None else table.c.id == failure_id
-    return await _change(engine, chosen, by, note, status="WAITING", next_attempt_at=func.now(), retries=0)
+    async with engine.begin() as connection:
+        return await change(connection, chosen, by, note, **REPLAYED)
 
 
 async def discard(engine: AsyncEngine, failure_id: UUID, by: str, note: str) -> int:
     chosen = and_(table.c.id == failure_id, table.c.status.in_(("WAITING", "DEAD")))
-    return await _change(engine, chosen, by, note, status="DISCARDED", next_attempt_at=None)
-
-
-async def _change(engine: AsyncEngine, chosen: ColumnElement[bool], by: str, note: str, **values: Any) -> int:
     async with engine.begin() as connection:
-        changed = await connection.execute(
-            update(table).where(chosen).values(handled_by=by, note=note, updated_at=func.now(), **values)
-        )
-        return changed.rowcount
+        return await change(connection, chosen, by, note, **DISCARDED)
+
+
+async def change(connection: AsyncConnection, chosen: ColumnElement[bool], by: str, note: str, **values: Any) -> int:
+    """What a person does with failed events, and the report about it."""
+    # The clock and not now(): the later of two changes must have the later time, whichever began first.
+    values = {"handled_by": by, "note": note, "updated_at": func.clock_timestamp(), **values}
+    rows = (await connection.execute(update(table).where(chosen).values(**values).returning(table))).all()
+    for row in rows:
+        await report(connection, row)
+    return len(rows)
 
 
 async def run_command(arguments: argparse.Namespace) -> int:

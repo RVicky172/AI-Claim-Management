@@ -15,6 +15,14 @@ export type ReviewClaimPage = Schemas["ReviewClaimPage"];
 export type ReviewDecision = Schemas["ReviewDecision"];
 export type AiFeedback = Schemas["AiFeedback"];
 export type StaffStatus = Exclude<Claim["status"], "DRAFT">;
+export type Access = Schemas["Access"];
+export type User = Schemas["User"];
+export type UserDetails = Schemas["UserDetails"];
+export type UserCreated = Schemas["UserCreated"];
+export type Failure = Schemas["Failure"];
+export type FailureDetails = Schemas["FailureDetails"];
+export type FailureService = Schemas["FailureService"];
+export type FailureState = Schemas["FailureState"];
 export type FieldProblem = { field: string; message: string };
 
 export class ApiError extends Error {
@@ -39,6 +47,22 @@ export interface Api {
   listReviewClaims(status?: StaffStatus, cursor?: string): Promise<ReviewClaimPage>;
   getReviewClaim(claimId: string): Promise<ReviewClaim>;
   decideClaim(claimId: string, decision: ReviewDecision): Promise<ReviewClaim>;
+  listUsers(cursor?: string): Promise<Schemas["UserPage"]>;
+  getUser(userId: string): Promise<UserDetails>;
+  createUser(user: Schemas["UserCreate"]): Promise<UserCreated>;
+  changeAccess(userId: string, change: Schemas["AccessChange"]): Promise<UserDetails>;
+  listFailures(filter: {
+    service?: FailureService;
+    state?: FailureState;
+    claim_id?: string;
+    cursor?: string;
+  }): Promise<Schemas["FailurePage"]>;
+  getFailure(failureId: string): Promise<FailureDetails>;
+  requestFailureAction(
+    failureId: string,
+    action: "REPLAY" | "DISCARD",
+    note: string,
+  ): Promise<FailureDetails>;
 }
 
 export function createApi(apiUrl: string, session: Session): Api {
@@ -69,6 +93,13 @@ export function createApi(apiUrl: string, session: Session): Api {
 
   const at = (claimId: string) => `/claims/${encodeURIComponent(claimId)}`;
   const staff = (claimId: string) => `/reviews/claims/${encodeURIComponent(claimId)}`;
+  const user = (userId: string) => `/admin/users/${encodeURIComponent(userId)}`;
+  const failure = (failureId: string) => `/admin/failures/${encodeURIComponent(failureId)}`;
+  const withQuery = (path: string, values: Record<string, string | undefined>) => {
+    const query = new URLSearchParams();
+    for (const [name, value] of Object.entries(values)) if (value) query.set(name, value);
+    return query.size ? `${path}?${query}` : path;
+  };
   const json = (body: unknown) => ({
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
@@ -89,14 +120,18 @@ export function createApi(apiUrl: string, session: Session): Api {
       (await call<{ url: string }>("GET", `${at(claimId)}/documents/${documentId}/download-url`))
         .url,
     sendFile,
-    listReviewClaims: (status, cursor) => {
-      const query = new URLSearchParams();
-      if (status) query.set("status", status);
-      if (cursor) query.set("cursor", cursor);
-      return call("GET", `/reviews/claims${query.size ? `?${query}` : ""}`);
-    },
+    listReviewClaims: (status, cursor) =>
+      call("GET", withQuery("/reviews/claims", { status, cursor })),
     getReviewClaim: (claimId) => call("GET", staff(claimId)),
     decideClaim: (claimId, decision) => call("POST", `${staff(claimId)}/decision`, json(decision)),
+    listUsers: (cursor) => call("GET", withQuery("/admin/users", { cursor })),
+    getUser: (userId) => call("GET", user(userId)),
+    createUser: (newUser) => call("POST", "/admin/users", json(newUser)),
+    changeAccess: (userId, change) => call("POST", `${user(userId)}/access`, json(change)),
+    listFailures: (filter) => call("GET", withQuery("/admin/failures", filter)),
+    getFailure: (failureId) => call("GET", failure(failureId)),
+    requestFailureAction: (failureId, action, note) =>
+      call("POST", `${failure(failureId)}/actions`, json({ action, note })),
   };
 }
 

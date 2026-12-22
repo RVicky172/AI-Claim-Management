@@ -13,12 +13,13 @@
 <text x="95.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Request</text>
 <text x="95.0" y="108.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">with token</text>
 <rect x="230" y="60" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="330.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">1. Who is it?</text>
-<text x="330.0" y="108.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">valid Firebase token</text>
+<text x="330.0" y="84.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">1. Who is it?</text>
+<text x="330.0" y="100.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">valid Firebase token</text>
+<text x="330.0" y="116.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">staff: access not ended</text>
 <text x="205" y="87" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
 <rect x="260" y="200" width="140" height="60" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
 <text x="330.0" y="227.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">401</text>
-<text x="330.0" y="243.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">not signed in</text>
+<text x="330.0" y="243.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">sign in again</text>
 <text x="340" y="170" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
 <rect x="480" y="60" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
 <text x="580.0" y="92.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">2. May this role do it?</text>

@@ -79,7 +79,7 @@ def test_the_project_has_no_default(code):
 def test_topics_are_the_local_ones(root, code):
     script = (root / "infra/local/create-topics.sh").read_text(encoding="utf-8")
     local = set(re.search(r"for topic in (.*?);", script)[1].split())
-    assert set(re.findall(r'"(claims?\.[\w.-]+\.v\d+)"', code["demo/kafka.tf"])) == local
+    assert set(re.findall(r'"((?:claims?|failed-event)\.[\w.-]+\.v\d+)"', code["demo/kafka.tf"])) == local
 
 
 def test_the_setup_guide_enables_the_same_apis(root, code):

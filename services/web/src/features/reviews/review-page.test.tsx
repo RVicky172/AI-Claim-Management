@@ -169,3 +169,37 @@ test("no page anywhere writes raw HTML", () => {
     pages.filter(([, text]) => text.includes("dangerouslySetInnerHTML")).map(([path]) => path),
   ).toEqual([]);
 });
+
+test("staff are shown by the name the API gives, not by their user ID", async () => {
+  const api = fakeApi();
+  api.getReviewClaim.mockResolvedValueOnce(
+    reviewClaim({
+      status: "APPROVED",
+      history: [
+        {
+          status: "APPROVED",
+          at: "2026-11-03T11:00:00Z",
+          by: "STAFF",
+          actor: "staff-001",
+          actor_name: "another adjudicator",
+        },
+      ],
+      review: {
+        adjudicator_id: "staff-001",
+        adjudicator_name: "another adjudicator",
+        previous_outcome: "NEEDS_REVIEW",
+        previous_reason_codes: [],
+        note: "Checked",
+        ai_feedback: null,
+        reviewed_at: "2026-11-03T11:00:00Z",
+      },
+    }),
+  );
+  open(api);
+  const history = await screen.findByRole("list", { name: "History" });
+  expect(history.textContent).toContain("by another adjudicator");
+  expect(screen.getByRole("region", { name: "Review by a person" }).textContent).toContain(
+    "by another adjudicator",
+  );
+  expect(document.body.textContent).not.toContain("staff-001");
+});

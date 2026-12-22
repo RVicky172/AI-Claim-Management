@@ -1,0 +1,12 @@
+{
+  "event_id": "1a4c7b63-8d2f-4e3b-9ca0-3b2d4f6e8a01",
+  "event_type": "failed-event.action-requested.v1",
+  "occurred_at": "2026-12-20T12:30:00Z",
+  "data": {
+    "failure_id": "5e0a7c1d-2b3f-4a6e-9c8d-1f2e3d4c5b6a",
+    "consumer_group": "adjudicator",
+    "action": "REPLAY",
+    "by": "sample-admin-001",
+    "note": "Fixed in the new version"
+  }
+}

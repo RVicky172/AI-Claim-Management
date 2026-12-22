@@ -1,0 +1,22 @@
+{
+  "event_id": "0f3b6a52-7c1e-4d2a-8b9f-2a1c3e5d7f90",
+  "event_type": "failed-event.changed.v1",
+  "occurred_at": "2026-12-20T12:05:00Z",
+  "data": {
+    "failure_id": "5e0a7c1d-2b3f-4a6e-9c8d-1f2e3d4c5b6a",
+    "consumer_group": "adjudicator",
+    "source_topic": "claim.submitted.v1",
+    "key": "7b1c2f9e-4f5d-4c43-8f0a-0c6a0c1d2e3f",
+    "status": "DEAD",
+    "error": {
+      "type": "PermanentError",
+      "message": "data.claim_type: unknown"
+    },
+    "attempts": 1,
+    "first_failed_at": "2026-12-20T12:05:00Z",
+    "changed_at": "2026-12-20T12:05:00Z",
+    "next_attempt_at": null,
+    "handled_by": null,
+    "note": null
+  }
+}

@@ -42,8 +42,8 @@ Docker; nothing runs on Google Cloud yet.
 | FR-12 | An adjudicator sees the AI result next to the claim and its documents, and confirms or changes the outcome with a reason. Never for their own claim. | 2 | 023 | Built locally |
 | FR-13 | The adjudicator's feedback on the AI (correct, partly, wrong, and the right values) is stored beside the original AI result, which is never changed. | 2 | 023 | Built locally |
 | FR-14 | Every change to a claim records who made it, when, and what it was before. | 1 | 010 to 023 | Built locally |
-| FR-15 | An admin can list users and change their role and groups. | 2.5 | 044 | Planned |
-| FR-16 | Events that fail are kept, can be searched, and can be replayed. | 0 | 001; page in 044 | Command line built; admin page planned |
+| FR-15 | An admin can list and create users, and change their role and groups. | 2.5 | 044 | Built locally |
+| FR-16 | Events that fail are kept, can be searched, and can be replayed. | 0 | 001; page in 044 | Built locally: admin page and command line |
 | FR-17 | Another consumer group can be added without changing any existing service. | 4 | 042 | Designed; proven in 042 |
 | FR-18 | AI pre-adjudication runs apart from the main platform, started by the submitted claim, with its own copy of the documents. | 2.5 | 024 | Built locally; on Google Cloud in 034 |
 | FR-19 | Every AI result and every step of the agent is stored in BigQuery for later use. | 2.5 | 024 | Built with a local stand-in; BigQuery in 034 |

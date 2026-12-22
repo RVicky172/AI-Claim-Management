@@ -9,13 +9,15 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from claims_api import claims, reviews
+from claims_api import claims, failures, reviews, users
 from claims_api.auth import Caller, allowed, public
 from claims_api.claims import Claim, ClaimPage, DownloadUrl, NewClaim
 from claims_api.errors import database_unavailable
+from claims_api.failures import FailureAction, FailureDetails, FailurePage, Service, State
 from claims_api.reviews import ReviewClaim, ReviewClaimPage, ReviewDecision, StaffStatus
 from claims_api.rules import ClaimStatus
 from claims_api.storage import DocumentStorage, Upload
+from claims_api.users import AccessChange, UserCreate, UserCreated, UserDetails, UserPage
 
 router = APIRouter()
 
@@ -93,9 +95,9 @@ async def submit_claim(
     "/v1/claims/{claim_id}/documents/{document_id}/download-url", operation_id="getDownloadUrl", tags=["claims"]
 )
 async def get_download_url(
-    request: Request, claim_id: UUID, document_id: UUID, caller: Annotated[Caller, Depends(allowed("claim:read-own"))]
+    request: Request, claim_id: UUID, document_id: UUID, caller: Annotated[Caller, Depends(allowed("document:open"))]
 ) -> DownloadUrl:
-    """For staff the query also allows submitted claims of the types they review."""
+    """Claimants open documents of their own claims, staff those of submitted claims of the types they review."""
     request.scope["claim_id"] = str(claim_id)
     state = request.app.state
     return await claims.open_document(state.engine, state.storage, caller, claim_id, document_id)
@@ -117,7 +119,8 @@ async def get_review_claim(
     request: Request, claim_id: UUID, caller: Annotated[Caller, Depends(allowed("review:read"))]
 ) -> ReviewClaim:
     request.scope["claim_id"] = str(claim_id)
-    return await reviews.read_for_staff(request.app.state.engine, caller, claim_id)
+    claim = await reviews.read_for_staff(request.app.state.engine, caller, claim_id)
+    return await reviews.with_names(claim, caller, request.app.state.directory)
 
 
 @router.post("/v1/reviews/claims/{claim_id}/decision", operation_id="reviewClaim", tags=["reviews"])
@@ -128,7 +131,80 @@ async def review_claim(
     caller: Annotated[Caller, Depends(allowed("review:decide"))],
 ) -> ReviewClaim:
     request.scope["claim_id"] = str(claim_id)
-    return await reviews.decide(request.app.state.engine, caller, claim_id, decision, datetime.now(UTC))
+    claim = await reviews.decide(request.app.state.engine, caller, claim_id, decision, datetime.now(UTC))
+    return await reviews.with_names(claim, caller, request.app.state.directory)
+
+
+@router.get("/v1/admin/users", operation_id="listUsers", tags=["admin"])
+async def list_users(
+    request: Request, caller: Annotated[Caller, Depends(allowed("user:read"))], cursor: str | None = None
+) -> UserPage:
+    return await users.list_users(request.app.state.directory, cursor)
+
+
+@router.post("/v1/admin/users", operation_id="createUser", tags=["admin"], status_code=201)
+async def create_user(
+    request: Request,
+    response: Response,
+    wanted: UserCreate,
+    caller: Annotated[Caller, Depends(allowed("user:manage"))],
+) -> UserCreated:
+    response.headers["Cache-Control"] = "no-store"  # the answer holds the first password
+    state = request.app.state
+    return await users.create_user(state.engine, state.directory, caller, wanted, _now)
+
+
+@router.get("/v1/admin/users/{user_id}", operation_id="getUser", tags=["admin"])
+async def get_user(
+    request: Request, user_id: str, caller: Annotated[Caller, Depends(allowed("user:read"))]
+) -> UserDetails:
+    return await users.read_user(request.app.state.engine, request.app.state.directory, caller, user_id)
+
+
+@router.post("/v1/admin/users/{user_id}/access", operation_id="changeAccess", tags=["admin"])
+async def change_access(
+    request: Request, user_id: str, change: AccessChange, caller: Annotated[Caller, Depends(allowed("user:manage"))]
+) -> UserDetails:
+    state = request.app.state
+    return await users.change_access(state.engine, state.directory, caller, user_id, change, _now)
+
+
+@router.get("/v1/admin/failures", operation_id="listFailures", tags=["admin"])
+async def list_failures(
+    request: Request,
+    caller: Annotated[Caller, Depends(allowed("failure:read"))],
+    service: Service | None = None,
+    state: State | None = None,
+    claim_id: UUID | None = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: str | None = None,
+) -> FailurePage:
+    return await failures.list_failures(request.app.state.engine, service, state, claim_id, limit, cursor)
+
+
+@router.get("/v1/admin/failures/{failure_id}", operation_id="getFailure", tags=["admin"])
+async def get_failure(
+    request: Request, failure_id: UUID, caller: Annotated[Caller, Depends(allowed("failure:read"))]
+) -> FailureDetails:
+    failure = await failures.read_failure(request.app.state.engine, failure_id)
+    return failure.with_names(await request.app.state.directory.emails(failure.people()))
+
+
+@router.post(
+    "/v1/admin/failures/{failure_id}/actions", operation_id="requestFailureAction", tags=["admin"], status_code=202
+)
+async def request_failure_action(
+    request: Request,
+    failure_id: UUID,
+    wanted: FailureAction,
+    caller: Annotated[Caller, Depends(allowed("failure:replay"))],
+) -> FailureDetails:
+    failure = await failures.request_action(request.app.state.engine, caller, failure_id, wanted, _now())
+    return failure.with_names(await request.app.state.directory.emails(failure.people()))
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
 
 
 @router.get("/health/live", operation_id="live", tags=["operations"])

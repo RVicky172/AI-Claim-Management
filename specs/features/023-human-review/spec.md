@@ -179,3 +179,4 @@ Number them so answers can be referenced. Each has a proposed answer.
   AC-23 proof split between unit and 045.
 - 2026-12-21 — Plan approved, tasks written. In Progress.
 - 2026-12-21 — Implemented. AC-14, AC-16, AC-23 and AC-24 are proven in part; the rest of them and AC-25 wait for 045.
+- 2026-12-22 — Staff no longer see claims of their own as claimants: *My claims* is for claimants only (D-054, 044 AC-34).

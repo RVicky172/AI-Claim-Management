@@ -10,7 +10,7 @@ Decides each submitted claim with fixed rules, using the facts from AI pre-adjud
 
 | Service | Runs as | README |
 | --- | --- | --- |
-| adjudicator | Kafka worker with three consumers: groups `adjudicator` (claims) and `ai-results` (the AI's report) decide claims together, group `ai-feedback` keeps a person's feedback on the AI result | [services/adjudicator](../../../services/adjudicator/README.md) |
+| adjudicator | Kafka worker with four consumers: groups `adjudicator` (claims) and `ai-results` (the AI's report) decide claims together, group `ai-feedback` keeps a person's feedback on the AI result, group `adjudicator-actions` replays or discards its failed events for an admin | [services/adjudicator](../../../services/adjudicator/README.md) |
 
 Owner: Adjudication team.
 
@@ -27,6 +27,8 @@ and eventkit's `outbox`, `processed_events` and `failed_events` ([4.4](#44-adjud
 | Consumes | `claim.pre-adjudicated.v1`, consumer group `ai-results` | [schema](../../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json) |
 | Produces | `claim.adjudicated.v1`, through the outbox | [schema](../../../shared/contracts/events/claim.adjudicated.v1.schema.json) |
 | Consumes | `claim.reviewed.v1`, consumer group `ai-feedback` | [schema](../../../shared/contracts/events/claim.reviewed.v1.schema.json) |
+| Produces | `failed-event.changed.v1`, for the admin page | [schema](../../../shared/contracts/events/failed-event.changed.v1.schema.json) |
+| Consumes | `failed-event.action-requested.v1`, consumer group `adjudicator-actions` | [schema](../../../shared/contracts/events/failed-event.action-requested.v1.schema.json) |
 | Dead letters | `claims.dead-letter.v1` | [schema](../../../shared/contracts/events/claims.dead-letter.v1.schema.json) |
 
 ## Never

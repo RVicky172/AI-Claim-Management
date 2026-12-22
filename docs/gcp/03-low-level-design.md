@@ -77,7 +77,7 @@ One service account each, with only these roles.
 | Identity | Roles |
 | --- | --- |
 | `sa-web` | None |
-| `sa-claims-api` | Cloud SQL Client; Storage Object Creator and Viewer on the bucket; Token Creator on itself (to sign URLs); read its own secret |
+| `sa-claims-api` | Cloud SQL Client; Storage Object Creator and Viewer on the bucket; Token Creator on itself (to sign URLs); read its own secret; our own role `claimsUserAdmin`, below (044, *not applied yet*) |
 | `sa-claims-worker` | Cloud SQL Client; Managed Kafka Client; read the claims secret |
 | `sa-adjudicator` | Cloud SQL Client; Managed Kafka Client; read its own secret. Until 024 also Cloud Run Invoker on ai-pre-adjudication |
 | `sa-ai-pre-adjudication` | Storage Object Viewer on the bucket with the copies (024), no longer on the claims bucket; Vertex AI User |
@@ -86,6 +86,12 @@ One service account each, with only these roles.
 
 Google creates a default
 service account for Compute Engine; it has no role on the project, and we do not use it.
+
+**The role `claimsUserAdmin` (044, *not applied yet*).** For the page *Users*, claims-api may list, create and change users and end their
+sessions: `firebaseauth.users.get`, `.create`, `.update`. It cannot delete users or change the settings of sign-in. Google cannot limit this to our
+admin endpoints, and claims-api is public. So only `firebase.py` uses the right, only for callers who are admin in Firebase at that moment, and every
+change is recorded. An attacker who takes over claims-api completely could still change users (D-053). Whether these three rights are enough is tried
+in 034.
 
 **The role `claimsDeployer` (031).** Google's ready-made role *Cloud Run Developer* can also create and delete services and open a shell in
 a running container. GitHub needs none of that, so it gets only these rights (D-045):
@@ -150,7 +156,7 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 **Connections.** `db-f1-micro` allows about 25 per instance (confirmed on 2026-12-22). Budget: claims-api
 2 instances × 4, claims-worker 3 and migrations 1 make 12 on `claims-pg`; adjudicator 3 × 2 and migrations 1 make 7 on
 `adjudication-pg`. During a deployment the old and one new instance run side by side for a short time: 7 more on `claims-pg`, 2 more on
-`adjudication-pg`, still within the limit. Raising any instance limit means redoing this sum or choosing a larger machine.
+`adjudication-pg`, still within the limit. The admin pages (044) added consumers but no connections. Raising any instance limit means redoing this sum or choosing a larger machine.
 
 ## 4.15 Managed Kafka
 
@@ -159,7 +165,7 @@ New to Kafka, or creating it for the first time? See the [Kafka guide](05-kafka-
 | Aspect | Design |
 | --- | --- |
 | Cluster | `claims-kafka`, 3 vCPU and 3 GiB (the minimum), `us-central1`, created for a demo and deleted the same day |
-| Topics | `claim.submitted.v1`, `claim.pre-adjudicated.v1` (024, *not applied yet*), `claim.adjudicated.v1`, `claim.reviewed.v1`, `claims.dead-letter.v1`; 3 partitions, replication factor 3 |
+| Topics | `claim.submitted.v1`, `claim.pre-adjudicated.v1` (024, *not applied yet*), `claim.adjudicated.v1`, `claim.reviewed.v1`, `failed-event.changed.v1` and `failed-event.action-requested.v1` (044, *not applied yet*), `claims.dead-letter.v1`; 3 partitions, replication factor 3 |
 | Network | Reachable only inside the VPC. claims-worker and adjudicator use Direct VPC egress, `private-ranges-only`; data-uploader is on a subnet of the same network. |
 | Authentication | TLS and the service's Google identity: `KAFKA_AUTH=google`, role Managed Kafka Client |
 | `KAFKA_BOOTSTRAP` | The cluster's bootstrap address with port 9092: `terraform -chdir=infra/terraform/demo output kafka_bootstrap` |
@@ -211,6 +217,7 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Service accounts | `sa-web`, `sa-claims-api`, `sa-claims-worker`, `sa-adjudicator`, `sa-ai-pre-adjudication`; `sa-data-uploader` (024, *not applied yet*) | [4.10](#410-identities) | `google_service_account` |
 | Roles on the project | Cloud SQL Client, Managed Kafka Client, Vertex AI User | [4.10](#410-identities) | `google_project_iam_member` |
 | Role on itself | Token Creator for `sa-claims-api`, to sign URLs | [4.10](#410-identities) | `google_service_account_iam_member` |
+| Right to manage users (044, *not applied yet*) | `claimsUserAdmin` for `sa-claims-api` | [4.10](#410-identities) | `google_project_iam_custom_role`, `google_project_iam_member` |
 | Image store | `claims` | Docker format, `us-central1` | `google_artifact_registry_repository` |
 | Results of the AI (024, *not applied yet*) | Dataset `pre_adjudication` | `us-central1`. Stays after down, with all results (D-049). Terraform refuses to delete it while it holds tables. | `google_bigquery_dataset` |
 | Its tables (024, *not applied yet*) | `runs`, `agent_steps`; view `results` | Schemas in `infra/bigquery`; one part per day, sorted by claim; protected from deletion | `google_bigquery_table` |
@@ -228,7 +235,7 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Resource | Name | Settings | Terraform type |
 | --- | --- | --- | --- |
 | Kafka cluster | `claims-kafka` | [4.15](#415-managed-kafka) | `google_managed_kafka_cluster` |
-| Topics | The five in 4.15 | 3 partitions, 3 copies, 7 days | `google_managed_kafka_topic` |
+| Topics | The seven in 4.15 | 3 partitions, 3 copies, 7 days | `google_managed_kafka_topic` |
 | Database instances | `claims-pg`, `adjudication-pg` | [4.14](#414-cloud-sql); no backups, no deletion protection | `google_sql_database_instance` |
 | Databases | `claims`, `adjudication` | One per instance | `google_sql_database` |
 | Database users | `claims`, `adjudication` | New random password for every up | `google_sql_user` |

@@ -566,6 +566,69 @@ def claims_database():
     d.save("13-claims-database")
 
 
+def admin_tables():
+    d = Diagram(1090, 560, "Tables for the admin pages, in the claims database")
+    d.table(
+        20,
+        20,
+        "access_changes",
+        [
+            ("bigint", "id", "PK", ""),
+            ("text", "changed_by", "", ""),
+            ("text", "user_id", "", ""),
+            ("text", "old_role", "", "null for a new user"),
+            ("jsonb", "old_claim_types", "", "null for a new user"),
+            ("text", "new_role", "", ""),
+            ("jsonb", "new_claim_types", "", ""),
+            ("text", "status", "", "STARTED, DONE, FAILED"),
+            ("timestamptz", "created_at", "", ""),
+            ("timestamptz", "completed_at", "", ""),
+        ],
+    )
+    d.table(
+        20,
+        300,
+        "access_ended",
+        [("text", "user_id", "PK", ""), ("timestamptz", "ended_at", "", "older sessions are refused")],
+    )
+    reports = d.table(
+        585,
+        20,
+        "failure_reports",
+        [
+            ("uuid", "id", "PK", "ID of the failed event"),
+            ("text", "consumer_group", "", ""),
+            ("text", "source_topic", "", ""),
+            ("uuid", "claim_id", "", ""),
+            ("text", "status", "", "as in failed_events"),
+            ("text", "error_type", "", ""),
+            ("text", "error_message", "", ""),
+            ("integer", "attempts", "", ""),
+            ("timestamptz", "failed_at", "", ""),
+            ("timestamptz", "changed_at", "", "newest report wins"),
+            ("timestamptz", "next_attempt_at", "", ""),
+            ("text", "requested_action", "", "until answered"),
+        ],
+    )
+    d.table(
+        585,
+        355,
+        "failure_history",
+        [
+            ("bigint", "id", "PK", ""),
+            ("uuid", "failure_id", "FK", ""),
+            ("text", "event", "", ""),
+            ("timestamptz", "at", "", ""),
+            ("text", "by", "", ""),
+            ("text", "note", "", ""),
+            ("text", "error_type", "", ""),
+        ],
+    )
+    bottom = reports[1] + reports[3]
+    d.link([(820, bottom), (820, 355)], "records", (855, bottom + 25))
+    d.save("26-admin-tables")
+
+
 def adjudication_database():
     d = Diagram(1090, 760, "Tables of the adjudication database")
     adjudications = d.table(
@@ -754,6 +817,7 @@ def systems():
     d.box(485, 275, 265, 50, "event", "claim.submitted.v1")
     d.box(485, 385, 265, 50, "event", "claim.pre-adjudicated.v1")
     d.box(485, 500, 265, 50, "bad", "claims.dead-letter.v1", "from any consumer")
+    d.box(485, 640, 265, 50, "event", "failed-event.*.v1", "8, 9: workers and claims, for the admin page")
     d.text(615, 600, "contracts · eventkit", 13, 700, "#8430ce")
     d.text(615, 620, "no business logic", 12, color="#5f6368")
 
@@ -836,12 +900,12 @@ def architecture():
 
 
 def events():
-    d = Diagram(1140, 580, "Kafka topics, producers and consumer groups")
+    d = Diagram(1160, 760, "Kafka topics, producers and consumer groups")
     for x, label, anchor in (
         (105, "PRODUCER", "middle"),
-        (350, "TOPIC", "middle"),
-        (625, "CONSUMER GROUP", "middle"),
-        (765, "WHAT IT DOES", "start"),
+        (355, "TOPIC", "middle"),
+        (645, "CONSUMER GROUP", "middle"),
+        (785, "WHAT IT DOES", "start"),
     ):
         d.text(x, 24, label, 12, 700, "#5f6368", anchor)
     two = "Keeps the claim, decides when the report is here too"
@@ -851,22 +915,36 @@ def events():
         ("data-uploader", "claim.pre-adjudicated.v1", "ai-results", "in adjudicator", "Keeps the AI's report, decides"),
         ("adjudicator", "claim.adjudicated.v1", "claims-results", "in claims-worker", "Saves outcome and AI result"),
         ("claims-worker", "claim.reviewed.v1", "ai-feedback", "in adjudicator", "Saves a person's feedback on the AI"),
+        (
+            "every worker",
+            "failed-event.changed.v1",
+            "failed-event-list",
+            "in claims-worker",
+            "Keeps the list for the admin page",
+        ),
+        (
+            "claims-worker",
+            "failed-event.action-requested.v1",
+            "...-actions",
+            "one group in each worker",
+            "Replays or discards its own events",
+        ),
     ]
     for n, (producer, topic, group, where, purpose) in enumerate(rows):
         y = 45 + n * 90
-        d.box(520, y, 210, 60, "worker", group, where)
-        d.text(765, y + 35, purpose, 13, anchor="start")
+        d.box(540, y, 210, 60, "worker", group, where)
+        d.text(785, y + 35, purpose, 13, anchor="start")
         if not topic:  # a second group for the topic above
-            d.arrow([(485, y - 60), (485, y + 30), (520, y + 30)])
+            d.arrow([(515, y - 60), (515, y + 30), (540, y + 30)])
             continue
         d.box(20, y, 170, 60, "worker", producer)
-        d.box(250, y, 200, 60, "event", topic, "3 partitions")
-        d.arrow([(190, y + 30), (250, y + 30)])
-        d.arrow([(450, y + 30), (520, y + 30)])
-    d.box(20, 505, 170, 50, "worker", "any consumer")
-    d.box(250, 505, 200, 50, "bad", "claims.dead-letter.v1")
-    d.arrow([(190, 530), (250, 530)])
-    d.text(480, 535, "Copies of events that could not be processed, for alerts and people.", 13, anchor="start")
+        d.box(220, y, 270, 60, "event", topic, "3 partitions")
+        d.arrow([(190, y + 30), (220, y + 30)])
+        d.arrow([(490, y + 30), (540, y + 30)])
+    d.box(20, 685, 170, 50, "worker", "any consumer")
+    d.box(220, 685, 270, 50, "bad", "claims.dead-letter.v1")
+    d.arrow([(190, 710), (220, 710)])
+    d.text(520, 715, "Copies of events that could not be processed, for alerts and people.", 13, anchor="start")
     d.save("04-events")
 
 
@@ -906,30 +984,37 @@ def security():
 
 
 def components():
-    d = Diagram(1000, 480, "Inside claims-api: modules and who calls whom")
-    d.zone(20, 15, 960, 120, "STARTS THE WORK")
-    d.zone(20, 180, 960, 105, "DOES THE WORK", "#1a73e8", "#f3f7fe")
-    d.zone(20, 330, 960, 130, "TALKS TO THE OUTSIDE", "#f29900", "#fffbf0")
-    d.box(40, 48, 260, 70, "service", "routes.py", "REST · process claims-api")
-    d.box(380, 48, 260, 70, "worker", "worker.py", "Kafka · process claims-worker")
-    d.box(40, 212, 150, 56, "service", "claims.py", "create · submit · list")
-    d.box(205, 212, 150, 56, "service", "reviews.py", "staff list · decision")
-    d.box(370, 212, 130, 56, "service", "results.py", "save outcome")
-    d.box(515, 212, 125, 56, "service", "stuck.py", "late claims")
-    d.box(740, 212, 220, 56, "good", "rules.py", "states, limits · no I/O")
-    d.box(40, 370, 200, 60, "person", "auth.py", "Firebase, permissions")
-    d.box(270, 370, 200, 60, "data", "storage.py", "Cloud Storage")
-    d.box(500, 370, 200, 60, "data", "database.py", "Cloud SQL")
-    d.box(740, 370, 220, 60, "event", "eventkit", "Kafka, outbox, retries")
-    d.arrow([(115, 118), (115, 212)], "call", (125, 162), anchor="start")
-    d.arrow([(260, 118), (260, 212)])
-    d.arrow([(435, 118), (435, 212)], "call", (445, 162), anchor="start")
-    d.arrow([(577, 118), (577, 212)])
-    d.arrow([(640, 240), (740, 240)], "ask", (690, 232))
+    d = Diagram(1240, 480, "Inside claims-api: modules and who calls whom")
+    d.zone(20, 15, 1180, 120, "STARTS THE WORK")
+    d.zone(20, 180, 1180, 105, "DOES THE WORK", "#1a73e8", "#f3f7fe")
+    d.zone(20, 330, 1180, 130, "TALKS TO THE OUTSIDE", "#f29900", "#fffbf0")
+    d.box(40, 48, 525, 70, "service", "routes.py", "REST · process claims-api")
+    d.box(605, 48, 335, 70, "worker", "worker.py", "Kafka · process claims-worker")
+    d.box(40, 212, 145, 56, "service", "claims.py", "create · submit · list")
+    d.box(200, 212, 140, 56, "service", "reviews.py", "staff list · decision")
+    d.box(355, 212, 125, 56, "service", "users.py", "users, access")
+    d.box(495, 212, 170, 56, "service", "failures.py", "list · replay · discard")
+    d.box(680, 212, 125, 56, "service", "results.py", "save outcome")
+    d.box(820, 212, 120, 56, "service", "stuck.py", "late claims")
+    d.box(1005, 212, 175, 56, "good", "rules.py", "states, limits · no I/O")
+    d.box(40, 370, 200, 60, "person", "auth.py", "tokens, permissions")
+    d.box(265, 370, 200, 60, "data", "storage.py", "Cloud Storage")
+    d.box(490, 370, 200, 60, "person", "firebase.py", "accounts in Firebase")
+    d.box(715, 370, 200, 60, "data", "database.py", "Cloud SQL")
+    d.box(965, 370, 215, 60, "event", "eventkit", "Kafka, outbox, retries")
+    d.arrow([(112, 118), (112, 212)], "call", (122, 162), anchor="start")
+    d.arrow([(270, 118), (270, 212)])
+    d.arrow([(417, 118), (417, 212)])
+    d.arrow([(530, 118), (530, 212)])
+    d.arrow([(635, 118), (635, 212)])
+    d.arrow([(742, 118), (742, 212)], "call", (752, 162), anchor="start")
+    d.arrow([(880, 118), (880, 212)])
+    d.arrow([(940, 240), (1005, 240)], "ask", (971, 232))
     d.arrow([(70, 118), (70, 157), (10, 157), (10, 400), (40, 400)], "who?", (28, 308), anchor="start")
     d.arrow([(170, 268), (170, 300), (330, 300), (330, 370)], "sign, check files", (250, 314))
-    d.arrow([(600, 268), (600, 370)], "load, save", (610, 322), anchor="start")
-    d.arrow([(640, 83), (990, 83), (990, 400), (960, 400)], "send, receive", (895, 75))
+    d.arrow([(417, 268), (417, 308), (590, 308), (590, 370)], "read, change", (505, 322))
+    d.arrow([(742, 268), (742, 370)], "load, save", (752, 322), anchor="start")
+    d.arrow([(940, 83), (1222, 83), (1222, 400), (1180, 400)], "send, receive", (1080, 75))
     d.save("18-claims-components")
 
 
@@ -1019,7 +1104,7 @@ def failures():
     d.box(400, 370, 300, 60, "data", "Set aside: WAITING", "failed_events table")
     d.box(800, 370, 290, 60, "worker", "Try again later", "after 1, 5 and 30 minutes")
     d.box(800, 470, 290, 60, "bad", "DEAD", "dead-letter topic + alert")
-    d.box(800, 570, 290, 50, "person", "Person fixes and replays")
+    d.box(800, 570, 290, 50, "person", "Person fixes and replays", "admin page or command")
     d.box(400, 478, 300, 44, "good", "RESOLVED")
     d.arrow([(170, 84), (170, 140)])
     d.arrow([(170, 194), (170, 560)], "success", (180, 470), anchor="start")
@@ -1043,12 +1128,13 @@ def access():
     d = Diagram(1060, 300, "Access check for one request")
     d.box(20, 60, 150, 70, "person", "Request", "with token")
     checks = [
-        (230, "1. Who is it?", "valid Firebase token", "401", "not signed in"),
+        (230, "1. Who is it?", "valid Firebase token", "401", "sign in again"),
         (480, "2. May this role do it?", "role to permission table", "403", "not permitted"),
         (730, "3. May they, to this claim?", "owner; staff: group, not own", "404", "nothing to see"),
     ]
     for n, (x, title, subtitle, code, meaning) in enumerate(checks):
-        d.box(x, 60, 200, 70, "step", title, subtitle)
+        extra = ["staff: access not ended"] if n == 0 else []
+        d.box(x, 60, 200, 70, "step", title, subtitle, *extra)
         d.arrow([(170 if n == 0 else x - 50, 95), (x, 95)], "yes" if n else "", (x - 25, 87))
         d.box(x + 30, 200, 140, 60, "bad", code, meaning)
         d.arrow([(x + 100, 130), (x + 100, 200)], "no", (x + 110, 170), anchor="start")
@@ -1067,6 +1153,7 @@ if __name__ == "__main__":
         outbox,
         states,
         claims_database,
+        admin_tables,
         adjudication_database,
         assessment,
         pre_adjudication,

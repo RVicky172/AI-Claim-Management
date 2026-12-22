@@ -59,23 +59,22 @@ test("without claims it invites to create one", async () => {
 });
 
 test.each(["adjudicator", "admin"] as const)(
-  "an %s cannot create or finish a claim",
+  "an %s has no claims of their own, and cannot create one",
   async (role) => {
     const api = fakeApi();
-    api.listClaims.mockResolvedValue({ items: [], next_cursor: null });
     open("/", api, role);
-    expect(await screen.findByText(/Only claimants can create them/)).toBeDefined();
-    expect(screen.queryByRole("link", { name: "New claim" })).toBeNull();
+    expect(await screen.findByRole("heading", { name: "Review claims" })).toBeDefined();
+    expect(window.location.pathname).toBe("/reviews");
+    expect(screen.queryByRole("link", { name: "My claims" })).toBeNull();
     cleanup();
     open("/claims/new", api, role);
     expect(await screen.findByText(/Only claimants can create claims/)).toBeDefined();
     expect(screen.queryByLabelText(/^Amount/)).toBeNull();
     cleanup();
-    api.getClaim.mockResolvedValue(draft);
     open("/claims/claim-1", api, role);
-    expect(await screen.findByText("Sample Medical Clinic")).toBeDefined();
-    await screen.findByRole("link", { name: "Review claims" });
-    expect(screen.queryByRole("button", { name: "Submit claim" })).toBeNull();
+    await waitFor(() => expect(window.location.pathname).toBe("/reviews/claim-1"));
+    expect(api.listClaims).not.toHaveBeenCalled();
+    expect(api.getClaim).not.toHaveBeenCalled();
   },
 );
 

@@ -10,7 +10,7 @@ Reads a claim's documents and reports facts before the rules decide. It never de
 
 | Service | Runs as | README |
 | --- | --- | --- |
-| data-uploader | Kafka worker, group `data-uploader`: copies the documents, asks the agent, answers with an event, fills BigQuery | [services/data-uploader](../../../services/data-uploader/README.md) |
+| data-uploader | Kafka worker, group `data-uploader`: copies the documents, asks the agent, answers with an event, fills BigQuery. Group `data-uploader-actions` replays or discards its failed events for an admin | [services/data-uploader](../../../services/data-uploader/README.md) |
 | ai-pre-adjudication | Private REST service, the agent | [services/ai-pre-adjudication](../../../services/ai-pre-adjudication/README.md) |
 
 Owner: AI team.
@@ -33,6 +33,8 @@ Prompts and the answers of the fake reader are versioned files in the agent's fo
 | Produces | `claim.pre-adjudicated.v1`, through the outbox | [schema](../../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json) |
 | Inside the system | data-uploader calls the agent, `POST /v1/assessments` | [ai-pre-adjudication.v1.yaml](../../../shared/contracts/openapi/ai-pre-adjudication.v1.yaml) |
 | Copies | The exact file versions saved at submit, from the claims bucket into its own | — |
+| Produces | `failed-event.changed.v1`, for the admin page | [schema](../../../shared/contracts/events/failed-event.changed.v1.schema.json) |
+| Consumes | `failed-event.action-requested.v1`, consumer group `data-uploader-actions` | [schema](../../../shared/contracts/events/failed-event.action-requested.v1.schema.json) |
 | Dead letters | `claims.dead-letter.v1` | [schema](../../../shared/contracts/events/claims.dead-letter.v1.schema.json) |
 | Calls | Gemini on Vertex AI, or the fake reader locally | — |
 

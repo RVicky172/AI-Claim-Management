@@ -7,7 +7,7 @@ claim to the agent, answers with an event, and stores every result in BigQuery.
 
 | | |
 | --- | --- |
-| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `data-uploader` |
+| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `data-uploader`; [failed-event.action-requested.v1](../../shared/contracts/events/failed-event.action-requested.v1.schema.json), consumer group `data-uploader-actions` |
 | Provides | [claim.pre-adjudicated.v1](../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json) |
 | Calls | [ai-pre-adjudication.v1.yaml](../../shared/contracts/openapi/ai-pre-adjudication.v1.yaml) |
 | Data | `data_uploader` database (table `runs`), its own documents bucket, BigQuery dataset `pre_adjudication` ([tables](../../infra/bigquery/)) |
@@ -41,7 +41,7 @@ claim to the agent, answers with an event, and stores every result in BigQuery.
 | `SOURCE_BUCKET`, `DOCUMENTS_BUCKET` | Originals (read only) and our copies. Must differ. |
 | `STORAGE_EMULATOR_HOST`, `BIGQUERY_EMULATOR_URL` | Needed locally, refused on Google Cloud |
 | `READY_FILE` | Exists while the service runs; the local health check looks for it |
-| `READY_PORT` | Optional; opens when the consumer has its place in Kafka and the database answers |
+| `READY_PORT` | Optional; opens when both consumers have their place in Kafka and the database answers |
 
 A wrong or missing value stops the service at start, naming the setting.
 
@@ -55,7 +55,7 @@ A wrong or missing value stops the service at start, naming the setting.
 | `pre_adjudication.py` | Asks the agent: attempts, waits, limits, token |
 | `bigquery.py` | Sends finished runs to BigQuery, in batches |
 | `database.py` | Table `runs` and its short transactions |
-| `service.py`, `__main__.py` | Start the consumer, the relay and the export; stop cleanly |
+| `service.py`, `__main__.py` | Start both consumers, the relay and the export; stop cleanly |
 
 Migrations: `alembic upgrade head` in the same image, run locally by `data-uploader-db-migrate`.
 

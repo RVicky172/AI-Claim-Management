@@ -10,6 +10,8 @@ The only things services may share. Everything else inside a service is private 
 | [events/claim.pre-adjudicated.v1.schema.json](events/claim.pre-adjudicated.v1.schema.json) | data-uploader | adjudicator |
 | [events/claim.adjudicated.v1.schema.json](events/claim.adjudicated.v1.schema.json) | adjudicator | claims-api (results worker) |
 | [events/claim.reviewed.v1.schema.json](events/claim.reviewed.v1.schema.json) | claims-api | adjudicator (AI feedback) |
+| [events/failed-event.changed.v1.schema.json](events/failed-event.changed.v1.schema.json) | every service with a consumer (eventkit) | claims-api (admin page) |
+| [events/failed-event.action-requested.v1.schema.json](events/failed-event.action-requested.v1.schema.json) | claims-api | claims-api, adjudicator, data-uploader (eventkit) |
 | [events/claims.dead-letter.v1.schema.json](events/claims.dead-letter.v1.schema.json) | any consumer | People, alerts |
 
 ## Rules

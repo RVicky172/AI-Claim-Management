@@ -25,6 +25,7 @@ def part(running: list[str], name: str, fails: bool = False, ready: Path | None 
                 joined.append(on_joined)
             self.arguments = arguments
             made[name] = arguments
+            consumers.append(arguments)
 
         async def run(self, stop: asyncio.Event) -> None:
             if fails:
@@ -37,6 +38,7 @@ def part(running: list[str], name: str, fails: bool = False, ready: Path | None 
 
 
 made: dict[str, tuple[Any, ...]] = {}
+consumers: list[tuple[Any, ...]] = []
 joined: list[Callable[[], None]] = []
 
 
@@ -69,7 +71,7 @@ def start(stop: asyncio.Event, ready: Path) -> Any:
     return worker.run(stop, create_engine(SETTINGS.database_url), KAFKA, SETTINGS, ready)
 
 
-def test_ready_only_while_all_three_parts_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_ready_only_while_all_parts_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     ready, running = tmp_path / "ready", list[str]()
     for name in PARTS:
         monkeypatch.setattr(worker, name, part(running, name, ready=ready))
@@ -78,17 +80,20 @@ def test_ready_only_while_all_three_parts_run(monkeypatch: pytest.MonkeyPatch, t
         stop = asyncio.Event()
         task = asyncio.create_task(start(stop, ready))
         async with asyncio.timeout(5):
-            while len(running) < 3 or not ready.exists():  # noqa: ASYNC110, ASYNC240
+            while len(running) < 5 or not ready.exists():  # noqa: ASYNC110, ASYNC240
                 await asyncio.sleep(0.01)
             stop.set()
             await task
 
     asyncio.run(scenario())
-    assert sorted(running) == sorted([*PARTS, *(f"{name} saw ready=True" for name in PARTS)])
+    parts = [*PARTS, "EventConsumer", "EventConsumer"]
+    assert sorted(running) == sorted([*parts, *(f"{name} saw ready=True" for name in parts)])
     assert not ready.exists()
 
 
-def test_port_opens_when_the_consumer_has_its_place(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, port: int) -> None:
+def test_port_opens_when_all_consumers_have_their_place(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, port: int
+) -> None:
     running = list[str]()
     joined.clear()
     for name in PARTS:
@@ -98,11 +103,14 @@ def test_port_opens_when_the_consumer_has_its_place(monkeypatch: pytest.MonkeyPa
         stop = asyncio.Event()
         task = asyncio.create_task(start(stop, tmp_path / "ready"))
         async with asyncio.timeout(5):
-            while len(running) < 3:  # noqa: ASYNC110 - the parts start in the task
+            while len(running) < 5:  # noqa: ASYNC110 - the parts start in the task
                 await asyncio.sleep(0.01)
             assert not await is_open(port)
-            (report,) = joined
-            report()
+            first, second, third = joined
+            first()
+            second()
+            assert not await is_open(port)
+            third()
             while not await is_open(port):  # noqa: ASYNC110 - a port sends no signal
                 await asyncio.sleep(0.01)
             stop.set()
@@ -113,18 +121,19 @@ def test_port_opens_when_the_consumer_has_its_place(monkeypatch: pytest.MonkeyPa
 
 
 def test_outcomes_are_consumed_and_stuck_claims_checked_as_set(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    consumers.clear()
     for name in PARTS:
         monkeypatch.setattr(worker, name, part([], name, fails=name == "OutboxRelay"))
     with pytest.raises(ExceptionGroup):
         asyncio.run(start(asyncio.Event(), tmp_path / "ready"))
-    _, kafka, group, topics, handler, dead_letters = made["EventConsumer"]
-    assert (kafka, group, topics, dead_letters) == (
-        KAFKA,
-        "claims-results",
-        ["claim.adjudicated.v1"],
-        "claims.dead-letter.v1",
-    )
-    assert handler.__self__.__class__.__name__ == "Results"
+    found = [arguments for arguments in consumers if len(arguments) == 6]
+    assert all((arguments[1], arguments[5]) == (KAFKA, "claims.dead-letter.v1") for arguments in found)
+    assert [(group, topics, handler.__self__.__class__.__name__) for _, _, group, topics, handler, _ in found] == [
+        ("claims-results", ["claim.adjudicated.v1"], "Results"),
+        ("failed-event-list", ["failed-event.changed.v1"], "FailureReports"),
+        ("claims-worker-actions", ["failed-event.action-requested.v1"], "FailureActions"),
+    ]
+    assert found[2][4].__self__._owned == {"claims-results", "claims-worker-actions"}
     _, after, every = made["StuckCheck"]
     assert (after.total_seconds(), every.total_seconds()) == (15 * 60, 5 * 60)
 

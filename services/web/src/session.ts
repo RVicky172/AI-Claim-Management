@@ -35,6 +35,8 @@ const WRONG = [
   "auth/user-disabled",
 ];
 
+const ENDED = ["auth/user-token-expired", "auth/user-disabled", "auth/invalid-user-token"];
+
 export function firebaseSession(settings: Settings): Session {
   const app = initializeApp({
     apiKey: settings.firebaseApiKey,
@@ -56,7 +58,15 @@ export function firebaseSession(settings: Settings): Session {
       }
     },
     signOut: () => signOut(auth),
-    token: async (renew) => auth.currentUser?.getIdToken(renew),
+    async token(renew) {
+      try {
+        return await auth.currentUser?.getIdToken(renew);
+      } catch (error) {
+        // An admin ended the session: without a token, the API answers 401 and the sign-in page follows.
+        if (ENDED.includes((error as { code?: string }).code ?? "")) return undefined;
+        throw error;
+      }
+    },
     async role() {
       const role = (await auth.currentUser?.getIdTokenResult())?.claims.role;
       return STAFF.includes(role) ? (role as Role) : "claimant";

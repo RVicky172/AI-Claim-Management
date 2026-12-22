@@ -17,6 +17,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    Integer,
     MetaData,
     Row,
     Select,
@@ -138,6 +139,68 @@ claim_reviews = Table(
 # For the staff list: one status, oldest first.
 Index("ix_claims_review", claims.c.status, claims.c.submitted_at, claims.c.id)
 
+# Every change of somebody's access (044, AR-6). Only its status is ever updated; nothing deletes a row.
+access_changes = Table(
+    "access_changes",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("changed_by", Text, nullable=False),
+    Column("user_id", Text, nullable=False),
+    Column("old_role", Text),  # null: the user was created
+    Column("old_claim_types", JSONB(none_as_null=True)),
+    Column("new_role", Text, nullable=False),
+    Column("new_claim_types", JSONB, nullable=False),
+    Column("status", Text, nullable=False),  # STARTED if the service stopped before it knew the result
+    Column("created_at", _Time, nullable=False),
+    Column("completed_at", _Time),
+    CheckConstraint("status IN ('STARTED', 'DONE', 'FAILED')", name="ck_access_changes_status"),
+    CheckConstraint("changed_by <> user_id", name="ck_access_changes_not_own"),
+    Index("ix_access_changes_user", "user_id", "id"),
+)
+
+# Staff tokens of these people count only if they signed in after this time.
+access_ended = Table(
+    "access_ended",
+    metadata,
+    Column("user_id", Text, primary_key=True),
+    Column("ended_at", _Time, nullable=False),
+)
+
+# The newest state of each failed event of any service, as reported by failed-event.changed.v1. The working record is
+# `failed_events` in the database of the service that failed.
+failure_reports = Table(
+    "failure_reports",
+    metadata,
+    Column("id", Uuid, primary_key=True),  # the failure_id
+    Column("consumer_group", Text, nullable=False),
+    Column("source_topic", Text, nullable=False),
+    Column("claim_id", Uuid),
+    Column("status", Text, nullable=False),
+    Column("error_type", Text, nullable=False),
+    Column("error_message", Text, nullable=False),
+    Column("attempts", Integer, nullable=False),
+    Column("failed_at", _Time, nullable=False),
+    Column("changed_at", _Time, nullable=False),
+    Column("next_attempt_at", _Time),
+    Column("requested_action", Text),  # asked for on the admin page, no newer report yet
+    CheckConstraint("status IN ('WAITING', 'DEAD', 'RESOLVED', 'DISCARDED')", name="ck_failure_reports_status"),
+    CheckConstraint("requested_action IN ('REPLAY', 'DISCARD')", name="ck_failure_reports_requested"),
+    Index("ix_failure_reports_claim_id", "claim_id"),
+)
+Index("ix_failure_reports_list", failure_reports.c.failed_at.desc(), failure_reports.c.id)
+
+failure_history = Table(
+    "failure_history",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("failure_id", Uuid, ForeignKey("failure_reports.id"), nullable=False, index=True),
+    Column("event", Text, nullable=False),
+    Column("at", _Time, nullable=False),
+    Column("by", Text),
+    Column("note", Text),
+    Column("error_type", Text),
+)
+
 add_tables(metadata)
 
 
@@ -254,15 +317,15 @@ def staff_may_see(user_id: str, reviews: Collection[ClaimType]) -> ColumnElement
 
 
 async def find_document(
-    connection: AsyncConnection, user_id: str, reviews: Collection[ClaimType], claim_id: UUID, document_id: UUID
+    connection: AsyncConnection, user_id: str, reviews: Collection[ClaimType] | None, claim_id: UUID, document_id: UUID
 ) -> Row[Any] | None:
-    """A document this person may open: of their own claim, or of a claim they may see as staff."""
-    may_review = staff_may_see(user_id, reviews)
+    """A document this person may open: a claimant (`reviews` is None) their own, staff of claims they review."""
+    may_open = claims.c.claimant_id == user_id if reviews is None else staff_may_see(user_id, reviews)
     query: Select[Any] = (
         select(claims.c.status, documents.c.filename, documents.c.object_name, documents.c.generation)
         .join_from(documents, claims)
         .where(documents.c.id == document_id, claims.c.id == claim_id)
-        .where(or_(claims.c.claimant_id == user_id, may_review))
+        .where(may_open)
     )
     return (await connection.execute(query)).first()
 
@@ -323,6 +386,12 @@ async def save_review(
 
 async def find_review(connection: AsyncConnection, claim_id: UUID) -> Row[Any] | None:
     return (await connection.execute(select(claim_reviews).where(claim_reviews.c.claim_id == claim_id))).first()
+
+
+async def session_ended_at(connection: AsyncConnection, user_id: str) -> datetime | None:
+    """Sessions of this person from before this time no longer give access as staff."""
+    query = select(access_ended.c.ended_at).where(access_ended.c.user_id == user_id)
+    return (await connection.execute(query)).scalar_one_or_none()
 
 
 class Database:

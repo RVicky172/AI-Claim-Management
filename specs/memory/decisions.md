@@ -417,3 +417,25 @@ containers: a changed script, so also a new image, replaces the machine, while t
 the machine. PostgreSQL comes from `mirror.gcr.io`. An own role lets the machine add rows to BigQuery, not read or delete them. **Alternatives:** cloud-init (a change waits
 for a restart nobody makes); the password in Secret Manager (one more secret and right, for a database that only this machine can reach); Google's role
 BigQuery Data Editor (can delete tables). **Consequences:** `up` with a new image stops data-uploader for a short time; claims wait in Kafka.
+
+## D-052 — What the admin page can do (2026-12-22)
+
+**Context:** Open questions Q1 to Q7 of 044. **Decision:** (user) The page covers failed events of all three services that keep them; replays or discards one at a time, with a
+note and without showing the content; an admin can create users of every role and change the access of everybody else, also to admin. Every change is recorded.
+A local start keeps changed roles. **Alternatives:** Only claims-worker's failures; only changing roles, with users created by a script.
+**Consequences:** New events between the services. An admin could create a second person to decide claims: the record shows it, nothing prevents it.
+
+## D-053 — How the admin page changes users (2026-12-22)
+
+**Context:** Points P1 to P3 of the plan of 044. **Decision:** (user) The page shows a random first password once and the admin passes it on. claims-api changes the
+users, with an own role of three rights and none to delete. Removed access is looked up in our own database on every staff request, by comparing the time
+of sign-in. **Alternatives:** Invitations by email (not possible with `example.com`); a separate admin service, which keeps the right away from the public
+API but is one more service; asking Firebase on every request (too slow, NFR AN-3). **Consequences:** The admin knows the first password. Whoever takes over claims-api
+completely could change users. Changes made outside the page count within an hour, not at once.
+
+## D-054 — Only claimants have *My claims* (2026-12-22)
+
+**Context:** Since D-050 staff cannot create claims, but still saw an empty *My claims*, or their claims from before. The user decided that it is for claimants only.
+**Decision:** The list and the claimant's view of a claim need the role claimant; staff get 403 from the API, and the website starts on *Review claims*. Replaces the part of
+D-050 that let staff read their old claims. **Alternatives:** Hide only the link (the API would still answer). **Consequences:** Somebody who becomes staff
+no longer sees claims from before, and cannot follow one still being decided. Nothing is deleted.

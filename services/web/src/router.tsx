@@ -1,4 +1,4 @@
-/** Four addresses need no library. */
+/** A handful of addresses needs no library. */
 import { type AnchorHTMLAttributes, useEffect, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
@@ -25,6 +25,16 @@ export function navigate(path: string) {
   window.history.pushState(null, "", path);
   current = path;
   tell();
+}
+
+/** Goes on to another address at once. The one before does not stay in the browser's history. */
+export function GoTo({ path }: { path: string }) {
+  useEffect(() => {
+    window.history.replaceState(null, "", path);
+    current = path;
+    tell();
+  }, [path]);
+  return null;
 }
 
 export function usePath(): string {

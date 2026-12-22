@@ -1,6 +1,6 @@
 /** A pretended API and session for the page tests. */
 import { vi } from "vitest";
-import type { Api, Claim, ReviewClaim, Upload } from "../api";
+import type { Api, Claim, FailureDetails, ReviewClaim, Upload, UserDetails } from "../api";
 import type { Role, Session } from "../session";
 
 export const claim = (changes: Partial<Claim> = {}): Claim => ({
@@ -68,6 +68,42 @@ export const upload = (documentId = "doc-1"): Upload => ({
   expires_at: "2026-11-03T10:10:00Z",
 });
 
+export const user = (changes: Partial<UserDetails> = {}): UserDetails => ({
+  user_id: "user-1",
+  email: "alex.sample@example.com",
+  role: "adjudicator",
+  claim_types: ["DENTAL"],
+  last_sign_in_at: null,
+  own: false,
+  changes: [],
+  ...changes,
+});
+
+export const failure = (changes: Partial<FailureDetails> = {}): FailureDetails => ({
+  failure_id: "failure-1",
+  service: "adjudicator",
+  source_topic: "claim.submitted.v1",
+  claim_id: "claim-1",
+  state: "OPEN",
+  requested: null,
+  error_type: "PermanentError",
+  error_message: "unknown <b>claim</b> type",
+  attempts: 4,
+  failed_at: "2026-12-22T10:00:00Z",
+  changed_at: "2026-12-22T10:00:00Z",
+  next_attempt_at: null,
+  history: [
+    {
+      event: "FAILED",
+      at: "2026-12-22T10:00:00Z",
+      by: null,
+      note: null,
+      error_type: "PermanentError",
+    },
+  ],
+  ...changes,
+});
+
 export const fakeApi = () => ({
   createClaim: vi.fn<Api["createClaim"]>(async () => ({
     claim: claim({ status: "DRAFT" }),
@@ -85,6 +121,22 @@ export const fakeApi = () => ({
   })),
   getReviewClaim: vi.fn<Api["getReviewClaim"]>(async () => reviewClaim()),
   decideClaim: vi.fn<Api["decideClaim"]>(async () => reviewClaim({ may_decide: false })),
+  listUsers: vi.fn<Api["listUsers"]>(async () => ({ items: [user()], next_cursor: null })),
+  getUser: vi.fn<Api["getUser"]>(async () => user()),
+  createUser: vi.fn<Api["createUser"]>(async () => ({
+    user: user(),
+    first_password: "sample-first-password-1",
+    access_set: true,
+  })),
+  changeAccess: vi.fn<Api["changeAccess"]>(async () => user()),
+  listFailures: vi.fn<Api["listFailures"]>(async () => ({
+    items: [failure()],
+    next_cursor: null,
+  })),
+  getFailure: vi.fn<Api["getFailure"]>(async () => failure()),
+  requestFailureAction: vi.fn<Api["requestFailureAction"]>(async () =>
+    failure({ requested: "REPLAY", state: "REPLAYED" }),
+  ),
 });
 
 export function fakeSession(email?: string, role: Role = "claimant") {

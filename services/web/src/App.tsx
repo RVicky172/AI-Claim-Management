@@ -1,6 +1,12 @@
-import { ClipboardCheck, FileText, LogOut } from "lucide-react";
+import { ClipboardCheck, FileText, LogOut, RotateCcw, Users } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Api } from "./api";
+import { ROLE_NAME } from "./features/admin/access";
+import { FailureList } from "./features/admin/FailureList";
+import { FailurePage } from "./features/admin/FailurePage";
+import { NewUserPage } from "./features/admin/NewUserPage";
+import { UserList } from "./features/admin/UserList";
+import { UserPage } from "./features/admin/UserPage";
 import { ClaimList } from "./features/claims/ClaimList";
 import { ClaimPage } from "./features/claims/ClaimPage";
 import { NewClaimPage } from "./features/claims/NewClaimPage";
@@ -9,14 +15,8 @@ import { ReviewPage } from "./features/reviews/ReviewPage";
 import { SignIn } from "./features/sign-in/SignIn";
 import { cn } from "./lib/utils";
 import { Brand, Loading, NotFound, Page } from "./parts";
-import { Link, usePath } from "./router";
+import { GoTo, Link, usePath } from "./router";
 import type { Role, Session } from "./session";
-
-const ROLE_NAME: Record<Role, string> = {
-  claimant: "Claimant",
-  adjudicator: "Adjudicator",
-  admin: "Admin",
-};
 
 export function App({ session, api }: { session: Session; api: Api }) {
   const [user, setUser] = useState<{ email: string | undefined }>(); // undefined: not known yet
@@ -28,7 +28,9 @@ export function App({ session, api }: { session: Session; api: Api }) {
     // Links and buttons wait for the role; the API decides anyway.
     if (user?.email) session.role().then(setRole, () => setRole("claimant"));
   }, [session, user?.email]);
-  const staffPage = path.startsWith("/reviews");
+  const area = ["/reviews", "/admin/users", "/admin/failures"].find((start) =>
+    path.startsWith(start),
+  );
 
   if (!user) {
     return (
@@ -50,17 +52,37 @@ export function App({ session, api }: { session: Session; api: Api }) {
             <p className="hidden px-3 pb-1 font-mono text-[11px] tracking-widest text-soot-muted uppercase lg:block">
               Workspace
             </p>
-            <NavLink href="/" current={!staffPage} icon={<FileText aria-hidden="true" />}>
-              My claims
-            </NavLink>
+            {role === "claimant" && (
+              <NavLink href="/" current={!area} icon={<FileText aria-hidden="true" />}>
+                My claims
+              </NavLink>
+            )}
             {role && role !== "claimant" && (
               <NavLink
                 href="/reviews"
-                current={staffPage}
+                current={area === "/reviews"}
                 icon={<ClipboardCheck aria-hidden="true" />}
               >
                 Review claims
               </NavLink>
+            )}
+            {role === "admin" && (
+              <>
+                <NavLink
+                  href="/admin/users"
+                  current={area === "/admin/users"}
+                  icon={<Users aria-hidden="true" />}
+                >
+                  Users
+                </NavLink>
+                <NavLink
+                  href="/admin/failures"
+                  current={area === "/admin/failures"}
+                  icon={<RotateCcw aria-hidden="true" />}
+                >
+                  Failed events
+                </NavLink>
+              </>
             )}
           </nav>
           <div className="order-2 ml-auto flex items-center gap-3 lg:order-3 lg:mt-auto lg:ml-0 lg:block lg:rounded-xl lg:border lg:border-soot-line lg:bg-soot-surface lg:p-3">
@@ -92,7 +114,7 @@ export function App({ session, api }: { session: Session; api: Api }) {
       <main
         className={cn(
           "mx-auto w-full px-4 pt-8 pb-16 sm:px-8 lg:pt-12",
-          staffPage ? "max-w-6xl" : "max-w-4xl",
+          area ? "max-w-6xl" : "max-w-4xl",
         )}
       >
         <Content key={user.email} api={api} role={role} />
@@ -127,20 +149,49 @@ function ClaimantsOnly() {
   );
 }
 
+/** Convenience only: the API refuses everybody else anyway. */
+function AdminPages({ api, path }: { api: Api; path: string }) {
+  if (path === "/admin/users") return <UserList api={api} />;
+  if (path === "/admin/users/new") return <NewUserPage api={api} />;
+  if (path === "/admin/failures") return <FailureList api={api} />;
+  const [, area, id] = /^\/admin\/(users|failures)\/([^/]+)$/.exec(path) ?? [];
+  if (area === "users" && id)
+    return <UserPage key={id} api={api} userId={decodeURIComponent(id)} />;
+  if (area === "failures" && id) return <FailurePage key={id} api={api} failureId={id} />;
+  return <NotFound />;
+}
+
+function NoAccess() {
+  return (
+    <Page title="No access">
+      <p>You do not have access to this.</p>
+    </Page>
+  );
+}
+
 function Content({ api, role }: { api: Api; role: Role | undefined }) {
   const path = usePath();
-  if (path === "/") return <ClaimList api={api} role={role} />;
+  if (path === "/") {
+    if (!role) return <Loading />;
+    return role === "claimant" ? <ClaimList api={api} /> : <GoTo path="/reviews" />;
+  }
   if (path === "/claims/new") {
     if (!role) return <Loading />;
     return role === "claimant" ? <NewClaimPage api={api} /> : <ClaimantsOnly />;
+  }
+  if (path.startsWith("/admin/")) {
+    if (!role) return <Loading />;
+    return role === "admin" ? <AdminPages api={api} path={path} /> : <NoAccess />;
   }
   if (path === "/reviews") return <ReviewList api={api} />;
   const reviewId = /^\/reviews\/([^/]+)$/.exec(path)?.[1];
   if (reviewId) return <ReviewPage key={reviewId} api={api} claimId={reviewId} />;
   const claimId = /^\/claims\/([^/]+)$/.exec(path)?.[1];
-  return claimId ? (
-    <ClaimPage key={claimId} api={api} claimId={claimId} role={role} />
+  if (!claimId) return <NotFound />;
+  if (!role) return <Loading />;
+  return role === "claimant" ? (
+    <ClaimPage key={claimId} api={api} claimId={claimId} />
   ) : (
-    <NotFound />
+    <GoTo path={`/reviews/${claimId}`} />
   );
 }

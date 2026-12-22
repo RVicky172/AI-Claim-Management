@@ -1,6 +1,7 @@
 """Prepare the local stand-ins: buckets, BigQuery tables and test users. Standard library only, safe to repeat.
 
 Users come from .local/users.json. If that file is missing, it is created with random passwords. Git ignores it.
+A user who exists keeps their role: it may have been changed on the admin page (044). Only the password is set again.
 """
 
 import json
@@ -88,9 +89,17 @@ def load_or_create_users(file: Path) -> list[dict]:
     return json.loads(file.read_text(encoding="utf-8"))
 
 
-def add_users(auth: str, project: str, users: list[dict]) -> None:
+def add_users(auth: str, project: str, users: list[dict]) -> int:
+    """Returns how many were missing."""
+    base = f"{auth}/identitytoolkit.googleapis.com/v1/projects/{project}/accounts"
+    found = post(f"{base}:lookup", {"email": [user["email"] for user in users]}).get("users", [])
+    existing = {account["email"]: account["localId"] for account in found}
     accounts = []
     for user in users:
+        if user["email"] in existing:
+            # The file always has the right password, also after somebody deleted it to get new ones.
+            post(f"{base}:update", {"localId": existing[user["email"]], "password": user["password"]})
+            continue
         claims = {"role": user["role"]}
         if user.get("claim_types"):
             claims["claim_types"] = user["claim_types"]
@@ -103,10 +112,9 @@ def add_users(auth: str, project: str, users: list[dict]) -> None:
                 "customAttributes": json.dumps(claims),
             }
         )
-    url = f"{auth}/identitytoolkit.googleapis.com/v1/projects/{project}/accounts:batchCreate"
-    errors = post(url, {"users": accounts, "allowOverwrite": True}).get("error")
-    if errors:
+    if accounts and (errors := post(f"{base}:batchCreate", {"users": accounts}).get("error")):
         raise SystemExit(f"Could not create users: {errors}")
+    return len(accounts)
 
 
 def main() -> None:
@@ -115,8 +123,10 @@ def main() -> None:
         create_bucket(os.environ["STORAGE_URL"], project, bucket)
     create_tables(os.environ["BIGQUERY_URL"], project, os.environ["BIGQUERY_DATASET"], Path("/bigquery"))
     users = load_or_create_users(Path(os.environ["USERS_FILE"]))
-    add_users(os.environ["AUTH_URL"], project, users)
-    print(f"Buckets and tables ready. {len(users)} users ready; passwords are in .local/users.json")
+    added = add_users(os.environ["AUTH_URL"], project, users)
+    print(
+        f"Buckets and tables ready. {len(users)} users ready, {added} of them new; passwords are in .local/users.json"
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "failed-event.action-requested.v1",
+  "title": "Request to replay or discard a failed event",
+  "description": "Produced by claims-api for an admin. The service that owns the failed event carries it out if the state still allows it, and answers with failed-event.changed.v1 in every case. Kafka key: data.failure_id. Consumers must ignore unknown fields.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "const": "failed-event.action-requested.v1"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "failure_id",
+        "consumer_group",
+        "action",
+        "by",
+        "note"
+      ],
+      "properties": {
+        "failure_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "consumer_group": {
+          "type": "string",
+          "description": "As in failed-event.changed.v1. Each service skips the groups of others."
+        },
+        "action": {
+          "enum": [
+            "REPLAY",
+            "DISCARD"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "User ID of the admin"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

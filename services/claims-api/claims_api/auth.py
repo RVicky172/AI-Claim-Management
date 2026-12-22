@@ -7,6 +7,7 @@ Which claims somebody may touch is decided in the database queries.
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Any
 from uuid import uuid4
@@ -15,7 +16,9 @@ import firebase_admin
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth
+from sqlalchemy.ext.asyncio import AsyncEngine
 
+from claims_api.database import session_ended_at
 from claims_api.errors import Problem
 from claims_api.rules import ClaimType
 
@@ -26,9 +29,9 @@ class Role(StrEnum):
     ADMIN = "admin"
 
 
-EVERYONE = frozenset({"claim:read-own"})  # staff may have claims from before they became staff
+EVERYONE = frozenset({"document:open"})  # which documents: decided in the query
 PERMISSIONS: dict[Role, frozenset[str]] = {
-    Role.CLAIMANT: EVERYONE | {"claim:create", "claim:submit-own"},
+    Role.CLAIMANT: EVERYONE | {"claim:create", "claim:read-own", "claim:submit-own"},
     Role.ADJUDICATOR: EVERYONE | {"review:read", "review:decide"},
     Role.ADMIN: EVERYONE | {"review:read", "user:read", "user:manage", "failure:read", "failure:replay"},
 }
@@ -39,6 +42,7 @@ class Caller:
     user_id: str
     role: Role
     claim_types: frozenset[ClaimType]
+    signed_in_at: datetime | None = None
 
     @classmethod
     def from_token(cls, token: dict[str, Any]) -> "Caller":
@@ -47,7 +51,9 @@ class Caller:
         role = Role(value) if isinstance(value, str) and value in set(Role) else Role.CLAIMANT
         types = token.get("claim_types")
         known = {ClaimType(t) for t in types if t in list(ClaimType)} if isinstance(types, list) else set()
-        return cls(token["uid"], role, frozenset(known) if role is Role.ADJUDICATOR else frozenset())
+        time = token.get("auth_time")
+        signed_in = datetime.fromtimestamp(time, UTC) if type(time) is int else None
+        return cls(token["uid"], role, frozenset(known) if role is Role.ADJUDICATOR else frozenset(), signed_in)
 
     def may(self, permission: str) -> bool:
         return permission in PERMISSIONS[self.role]
@@ -68,12 +74,13 @@ class TokenVerifier:
     """
 
     def __init__(self, project: str, credential: Any = None) -> None:
-        self._app = firebase_admin.initialize_app(credential, {"projectId": project}, name=uuid4().hex)
+        options = {"projectId": project, "httpTimeout": 5}
+        self.app = firebase_admin.initialize_app(credential, options, name=uuid4().hex)
 
     async def verify(self, token: str) -> Caller:
         try:
             # In a thread, because now and then it downloads Google's public keys.
-            content = await asyncio.to_thread(auth.verify_id_token, token, self._app, clock_skew_seconds=10)
+            content = await asyncio.to_thread(auth.verify_id_token, token, self.app, clock_skew_seconds=10)
         except (auth.InvalidIdTokenError, ValueError):
             raise unauthenticated() from None
         return Caller.from_token(content)
@@ -93,7 +100,21 @@ async def caller(
     if credentials is None:
         raise unauthenticated()
     verifier: TokenVerifier = request.app.state.verifier
-    return await verifier.verify(credentials.credentials)
+    who = await verifier.verify(credentials.credentials)
+    if who.role is not Role.CLAIMANT:
+        await _check_not_ended(request.app.state.engine, who)
+    return who
+
+
+async def _check_not_ended(engine: AsyncEngine, who: Caller) -> None:
+    """A token is valid for an hour. If access was taken away meanwhile, it must not count any longer (AN-4).
+
+    If the database does not answer, this raises, and the answer is 503: nobody gets in on a guess.
+    """
+    async with engine.connect() as connection:
+        ended = await session_ended_at(connection, who.user_id)
+    if ended is not None and (who.signed_in_at is None or who.signed_in_at < ended):
+        raise unauthenticated()
 
 
 def allowed(permission: str) -> Callable[..., Awaitable[Caller]]:

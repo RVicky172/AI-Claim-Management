@@ -1,20 +1,24 @@
 """Roles, permissions, and that no endpoint is forgotten."""
 
 from collections.abc import Iterator
-from typing import Any
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
+from fastapi.security import HTTPAuthorizationCredentials
 
-from claims_api.auth import PERMISSIONS, Caller, Role, allowed, public
+from claims_api.auth import PERMISSIONS, Caller, Role, allowed, caller, public
 from claims_api.errors import Problem
 from claims_api.routes import router
 from claims_api.rules import ClaimType
 from claims_api.settings import Settings
 
 from . import LOCAL
+from .test_database import Engine
 
 ENVIRONMENT = {
     "DATABASE_URL": "x",
@@ -27,7 +31,8 @@ ENVIRONMENT = {
 TABLE = {
     "claim:create": (True, False, False),
     "claim:submit-own": (True, False, False),
-    "claim:read-own": (True, True, True),
+    "claim:read-own": (True, False, False),
+    "document:open": (True, True, True),
     "review:read": (False, True, True),
     "review:decide": (False, True, False),
     "user:read": (False, False, True),
@@ -150,6 +155,14 @@ ROUTES = {
     ("GET", "/v1/reviews/claims"): "review:read",
     ("GET", "/v1/reviews/claims/{claim_id}"): "review:read",
     ("POST", "/v1/reviews/claims/{claim_id}/decision"): "review:decide",  # admin and claimant: 403
+    # Admins only (044)
+    ("GET", "/v1/admin/users"): "user:read",
+    ("POST", "/v1/admin/users"): "user:manage",
+    ("GET", "/v1/admin/users/{user_id}"): "user:read",
+    ("POST", "/v1/admin/users/{user_id}/access"): "user:manage",
+    ("GET", "/v1/admin/failures"): "failure:read",
+    ("GET", "/v1/admin/failures/{failure_id}"): "failure:read",
+    ("POST", "/v1/admin/failures/{failure_id}/actions"): "failure:replay",
 }
 
 
@@ -170,3 +183,52 @@ async def test_routes_allow_and_refuse_as_the_table_says(permission: str, role: 
         with pytest.raises(Problem) as caught:
             await allowed(permission)(who)
         assert caught.value.status == 403
+
+
+def test_every_admin_route_is_in_the_table_above() -> None:
+    admin = {
+        (m, r.path) for r in router.routes if isinstance(r, APIRoute) and "/admin/" in r.path for m in r.methods or ()
+    }
+    assert admin == {route for route in ROUTES if "/admin/" in route[1]}
+
+
+# Access that was taken away (044, AN-4)
+
+ENDED = datetime(2026, 12, 22, 9, 0, 0, 500_000, tzinfo=UTC)
+
+
+async def enter(role: str, signed_in: datetime | None, engine: Engine) -> Caller:
+    token: dict[str, Any] = {"uid": "u", "role": role}
+    if signed_in:
+        token["auth_time"] = int(signed_in.timestamp())
+
+    async def verify(_: str) -> Caller:
+        return Caller.from_token(token)
+
+    state = SimpleNamespace(verifier=SimpleNamespace(verify=verify), engine=engine)
+    request = cast(Request, SimpleNamespace(app=SimpleNamespace(state=state)))
+    return await caller(request, HTTPAuthorizationCredentials(scheme="Bearer", credentials="x"))
+
+
+@pytest.mark.parametrize("role", ["adjudicator", "admin"])
+@pytest.mark.parametrize("signed_in", [ENDED - timedelta(minutes=1), ENDED, None])
+async def test_a_session_from_before_the_end_is_refused(role: str, signed_in: datetime | None) -> None:
+    with pytest.raises(Problem) as caught:
+        await enter(role, signed_in, Engine(ENDED))
+    assert (caught.value.status, caught.value.code) == (401, "UNAUTHENTICATED")
+
+
+async def test_a_new_session_counts_and_so_does_one_that_never_ended() -> None:
+    assert (await enter("admin", ENDED + timedelta(seconds=1), Engine(ENDED))).role is Role.ADMIN
+    engine = Engine(None)
+    assert (await enter("adjudicator", ENDED, engine)).role is Role.ADJUDICATOR
+    assert (len(engine.sql), engine.params[0]) == (1, {"user_id_1": "u"})
+
+
+async def test_no_answer_from_the_database_lets_no_staff_in_but_claimants() -> None:
+    down = OSError("refused")  # errors.UnexpectedErrors answers 503
+    with pytest.raises(OSError):  # noqa: PT011
+        await enter("admin", ENDED, Engine(down))
+    engine = Engine(down)
+    assert (await enter("claimant", ENDED, engine)).role is Role.CLAIMANT
+    assert engine.sql == []

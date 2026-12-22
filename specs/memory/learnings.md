@@ -47,6 +47,10 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - In Git Bash, `docker compose exec ... /opt/...` needs `MSYS_NO_PATHCONV=1`, or the path is rewritten.
 - `asyncio.to_thread` shares few threads (5 on one CPU). One hanging service can use them all and then also blocks token
   checks. Give slow services their own `ThreadPoolExecutor`.
+- The Firebase emulator renews tokens although `revoke_refresh_tokens` was called; real Firebase refuses. Compare `auth_time` yourself to see
+  ended sessions in both places (2026-12-22).
+- The Firebase emulator forgets its users when it stops. `--import` and `--export-on-exit` on a volume keep them, passwords and roles included, if
+  the container gets time to stop (`stop_grace_period`) (2026-12-22).
 - `google-cloud-storage` adds `Host` to the `headers` dictionary given to `generate_signed_url`. Pass a copy.
 - With the Firebase emulator, `firebase-admin` accepts expired tokens and changed roles. Test sign-in against the real
   verification with a key made in the test. Never set `FIREBASE_AUTH_EMULATOR_HOST` in the cloud.

@@ -108,3 +108,4 @@ None. Answered by the user on 2026-12-20:
 - 2026-12-20 — Implemented. AC-15, AC-16, AC-17 and AC-23 stay open until 045; each worked once in a real browser. A refused
   draft opened later names the wrong files and links to an empty form; only the page that was just sent keeps the details.
 - 2026-12-22 — Changed on the user's request (D-050): only claimants create claims. "New claim" and finishing a draft are offered to claimants only; for staff the address says so.
+- 2026-12-22 — Staff no longer see claims of their own as claimants: *My claims* is for claimants only (D-054, 044 AC-34).

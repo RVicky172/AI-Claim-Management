@@ -51,6 +51,9 @@
 <rect x="485" y="500" width="265" height="50" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
 <text x="617.5" y="522.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims.dead-letter.v1</text>
 <text x="617.5" y="538.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">from any consumer</text>
+<rect x="485" y="640" width="265" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="617.5" y="662.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">failed-event.*.v1</text>
+<text x="617.5" y="678.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">8, 9: workers and claims, for the admin page</text>
 <text x="615" y="600" font-size="13" font-weight="700" fill="#8430ce" text-anchor="middle">contracts · eventkit</text>
 <text x="615" y="620" font-size="12" font-weight="400" fill="#5f6368" text-anchor="middle">no business logic</text>
 <rect x="870" y="65" width="310" height="85" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>

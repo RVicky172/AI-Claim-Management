@@ -1,6 +1,6 @@
 # adjudicator
 
-**Owner:** Adjudication team · **Status:** built in feature 021; feedback on the AI in 023
+**Owner:** Adjudication team · **Status:** built in feature 021; feedback on the AI in 023; failed events for the admin page in 044
 
 Kafka worker that decides claims. It waits for two events, the submitted claim and the report of AI pre-adjudication, in any order, and applies
 rules to both. It never calls the AI. Another consumer keeps what a person said about the AI result, beside that result, which never changes.
@@ -8,7 +8,7 @@ rules to both. It never calls the AI. Another consumer keeps what a person said 
 | | |
 | --- | --- |
 | Provides | [claim.adjudicated.v1](../../shared/contracts/events/claim.adjudicated.v1.schema.json) |
-| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `adjudicator`; [claim.pre-adjudicated.v1](../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json), consumer group `ai-results`; [claim.reviewed.v1](../../shared/contracts/events/claim.reviewed.v1.schema.json), consumer group `ai-feedback` |
+| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `adjudicator`; [claim.pre-adjudicated.v1](../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json), consumer group `ai-results`; [claim.reviewed.v1](../../shared/contracts/events/claim.reviewed.v1.schema.json), consumer group `ai-feedback`; [failed-event.action-requested.v1](../../shared/contracts/events/failed-event.action-requested.v1.schema.json), consumer group `adjudicator-actions` |
 | Data | `adjudication` database |
 | Does not | Read documents, call Gemini, write to the claims database |
 
@@ -23,7 +23,7 @@ rules to both. It never calls the AI. Another consumer keeps what a person said 
 | `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` | As in claims-worker |
 | `CLAIM_WINDOW_DAYS`, `MIN_CONFIDENCE`, `AUTO_APPROVAL_LIMIT_CENTS` | Limits of the rules; defaults 180, 0.80, 100000 |
 | `READY_FILE` | Exists while the service runs; the local health check looks for it |
-| `READY_PORT` | Optional; 8081 on Google Cloud. This port opens when all three consumers have their place in Kafka and the database answers. |
+| `READY_PORT` | Optional; 8081 on Google Cloud. This port opens when all four consumers have their place in Kafka and the database answers. |
 
 A wrong or missing value stops the service at start, naming the setting.
 
@@ -36,7 +36,7 @@ A wrong or missing value stops the service at start, naming the setting.
 | `adjudication.py` | One claim: keep what arrived, decide once claim and report are both here |
 | `feedback.py` | One `claim.reviewed.v1`: check, keep beside the AI result |
 | `database.py` | Tables `adjudications` and `assessment_feedback`, their short transactions, the accuracy query |
-| `service.py`, `__main__.py` | Start the three consumers and the relay; stop cleanly |
+| `service.py`, `__main__.py` | Start the four consumers and the relay; stop cleanly |
 
 How often the AI was judged right, per model and prompt version: `database.accuracy()`, the query of LLD 4.12.
 

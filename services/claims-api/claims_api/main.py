@@ -13,6 +13,7 @@ from starlette.middleware.cors import CORSMiddleware
 from claims_api.auth import TokenVerifier
 from claims_api.database import create_engine
 from claims_api.errors import RequestLog, UnexpectedErrors, add_error_answers
+from claims_api.firebase import Directory
 from claims_api.routes import router
 from claims_api.settings import Settings
 from claims_api.storage import DocumentStorage
@@ -30,6 +31,7 @@ def create_app(settings: Settings, credential: Any = None) -> FastAPI:
     app = FastAPI(title="Claims API", version="1.0.0", lifespan=lifespan)
     app.state.engine = create_engine(settings.database_url)  # connects when first used
     app.state.verifier = TokenVerifier(settings.project, credential)
+    app.state.directory = Directory(app.state.verifier.app)
     app.state.storage = DocumentStorage(settings)
     app.include_router(router)
     add_error_answers(app)

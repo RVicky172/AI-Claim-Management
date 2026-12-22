@@ -88,3 +88,4 @@ None. Answered by the user on 2026-12-20:
 
 - 2026-12-20 — Created.
 - 2026-12-20 — Approved; Q1 and Q2 answered as proposed. AC-16 added for Q1.
+- 2026-12-22 — Staff no longer see claims of their own as claimants: *My claims* is for claimants only (D-054, 044 AC-34).

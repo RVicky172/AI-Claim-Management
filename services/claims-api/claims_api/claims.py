@@ -282,7 +282,8 @@ async def open_document(
     engine: AsyncEngine, storage: DocumentStorage, caller: Caller, claim_id: UUID, document_id: UUID
 ) -> DownloadUrl:
     async with engine.connect() as connection:
-        file = await database.find_document(connection, caller.user_id, caller.reviews, claim_id, document_id)
+        reviews = None if caller.may("claim:read-own") else caller.reviews
+        file = await database.find_document(connection, caller.user_id, reviews, claim_id, document_id)
     if file is None:
         raise not_found()
     if file.status == ClaimStatus.DRAFT or file.generation is None:  # nobody has checked this file yet

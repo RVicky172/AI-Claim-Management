@@ -63,7 +63,7 @@ Two folders with separate states, because their parts live for different times:
 | --- | --- |
 | `versions.tf` | Versions of Terraform and providers, and where the state is kept |
 | `variables.tf`, `outputs.tf` | Values in and out |
-| `base/main.tf`, `base/github.tf`, `base/bigquery.tf` | The base: foundation, sign-in of GitHub, results of the AI |
+| `base/main.tf`, `base/github.tf`, `base/bigquery.tf`, `base/users.tf` | The base: foundation, sign-in of GitHub, results of the AI, right of claims-api to manage users |
 | `demo/kafka.tf`, `demo/database.tf`, `demo/bucket.tf` | One file per topic of the demo |
 | `demo/machine.tf`, `demo/data-uploader.sh.tftpl` | The virtual machine of data-uploader and the script it runs at every start |
 | `tests/*.tftest.hcl` | Tests with a stand-in for Google Cloud |
@@ -168,7 +168,7 @@ terraform "-chdir=infra/terraform/demo" apply demo.tfplan    # does not ask agai
 docker compose up --build --wait
 ```
 
-Kafka and its four topics are then ready. Look at them in Kafka UI: [http://localhost:8085](http://localhost:8085).
+Kafka and its seven topics are then ready. Look at them in Kafka UI: [http://localhost:8085](http://localhost:8085).
 
 **On Google Cloud, about $0.23 per hour for Kafka:**
 

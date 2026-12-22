@@ -40,7 +40,8 @@
 <text x="945.0" y="497.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">DEAD</text>
 <text x="945.0" y="513.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">dead-letter topic + alert</text>
 <rect x="800" y="570" width="290" height="50" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
-<text x="945.0" y="600.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Person fixes and replays</text>
+<text x="945.0" y="592.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Person fixes and replays</text>
+<text x="945.0" y="608.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">admin page or command</text>
 <rect x="400" y="478" width="300" height="44" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
 <text x="550.0" y="505.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">RESOLVED</text>
 <text x="180" y="470" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">success</text>

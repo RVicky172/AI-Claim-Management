@@ -62,10 +62,10 @@ open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
 | 024 | Event-driven AI pre-adjudication: service `data-uploader` with its own consumer group and document copies, LangGraph agent, results in BigQuery, facts returned as an event; Terraform code for the virtual machine | AI, Adjudication, Platform | [spec](features/024-event-driven-pre-adjudication/spec.md) | ✔️ |
-| 044 | Admin page: users, roles, failed events and replay | Claims, Web | — | ⬜ |
+| 044 | Admin page: users, roles, failed events and replay | Claims, Web | [spec](features/044-admin-page/spec.md) | ✔️ |
 
 **Exit criteria:** all eight samples end as expected in Docker while the adjudicator never calls the AI; every result can be read
-from the BigQuery stand-in; an admin can change a role and replay a failed event on a page.
+from the BigQuery stand-in; an admin can change a role and replay a failed event on a page. **Met on 2026-12-22**, tried by hand in Docker.
 
 044 comes after 024 and was moved here from Phase 4; it keeps its number.
 
@@ -122,6 +122,9 @@ BigQuery; `down` leaves nothing running.
   storage, agent, BigQuery and data-uploader's own database down, then back; a stop during a run; the changed end-to-end tests, also that staff
   cannot create claims (D-050), and the staff and claimant pages in a real browser (AC-26); the start script of the virtual machine on an imitation
   of the machine, as tried once by hand in T061.
+- 044: the SQL of users and failed events against real PostgreSQL; two admins at the same moment and a service that stops between the steps of a change, as
+  repeatable tests; the integration fixture of claims-api (repaired: it did not empty `claim_reviews`) and the end-to-end tests with seven topics, both changed and not run; replay in each service while it
+  is stopped; the admin pages in a real browser with keyboard only and 375 pixels wide (done once by hand).
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/shared/01-requirements.md` has recorded evidence.

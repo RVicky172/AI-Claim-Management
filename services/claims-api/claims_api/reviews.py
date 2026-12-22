@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from claims_api import database, rules
-from claims_api.auth import Caller
+from claims_api.auth import Caller, Role
 from claims_api.claims import (
     Claim,
     Decision,
@@ -29,6 +29,7 @@ from claims_api.claims import (
     read_cursor,
 )
 from claims_api.errors import CHECK_INPUT, Problem, not_found
+from claims_api.firebase import Directory
 from claims_api.rules import ClaimStatus, ClaimType, OnReview, Outcome, Verdict
 
 REVIEWED = "claim.reviewed.v1"
@@ -45,11 +46,13 @@ class StaffHistoryEntry(BaseModel):
     at: datetime
     by: Literal["CLAIMANT", "SYSTEM", "STAFF"]
     actor: str
+    actor_name: str | None = _left_out_if_empty
     note: str | None = _left_out_if_empty
 
 
 class Review(BaseModel):
     adjudicator_id: str
+    adjudicator_name: str | None = _left_out_if_empty
     previous_outcome: Outcome
     previous_reason_codes: list[str]  # SUSPICIOUS_CONTENT included: staff only
     note: str
@@ -121,6 +124,22 @@ async def load(connection: AsyncConnection, caller: Caller, claim_id: UUID) -> R
     review = await database.find_review(connection, claim_id) if row.reviewed else None
     files, history = await database.find_details(connection, [claim_id])
     return staff_view(caller, row, review, files[claim_id], history[claim_id])
+
+
+async def with_names(claim: ReviewClaim, caller: Caller, directory: Directory) -> ReviewClaim:
+    """Who of the staff it was: for admins the email, for adjudicators only whether it was themselves (044, Q6)."""
+    people = {entry.actor for entry in claim.history if entry.by == "STAFF"}
+    if claim.review:
+        people.add(claim.review.adjudicator_id)
+    if caller.role is Role.ADMIN:
+        names = await directory.emails(people)
+    else:
+        names = {person: "you" if person == caller.user_id else "another adjudicator" for person in people}
+    history = [h.model_copy(update={"actor_name": names.get(h.actor)}) for h in claim.history]
+    review = claim.review and claim.review.model_copy(
+        update={"adjudicator_name": names.get(claim.review.adjudicator_id)}
+    )
+    return claim.model_copy(update={"history": history, "review": review})
 
 
 def staff_view(

@@ -114,15 +114,14 @@ async def test_damaged_cursor(api: Api, cursor: str) -> None:
     assert [e["field"] for e in answer.json()["errors"]] == ["cursor"]
 
 
-async def test_staff_and_borrowed_cursors_show_only_own_claims(api: Api) -> None:
+async def test_borrowed_cursors_show_only_own_claims_and_staff_have_no_list(api: Api) -> None:
     await save(api, "claimant", 5)
-    own = await save(api, "adjudicator", 1)
+    await save(api, "adjudicator", 1)
     cursor = (await api.list_claims("claimant", limit=1)).json()["next_cursor"]
     assert (await api.list_claims("claimant2", cursor=cursor)).json()["items"] == []
-    for user, role, expected in (("adjudicator", "adjudicator", own), ("admin", "admin", [])):
-        headers = api.headers(user, role=role, claim_types=["MEDICAL", "DENTAL", "OPTICAL"])
-        answer = await api.client.get("/v1/claims", headers=headers)
-        assert [c["claim_id"] for c in answer.json()["items"]] == expected
+    for role in ("adjudicator", "admin"):
+        headers = api.headers(role, role=role, claim_types=["MEDICAL", "DENTAL", "OPTICAL"])
+        assert (await api.client.get("/v1/claims", headers=headers)).status_code == 403
     assert (await api.client.get("/v1/claims")).status_code == 401
 
 

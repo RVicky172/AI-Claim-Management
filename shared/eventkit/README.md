@@ -81,6 +81,17 @@ worker stops: it says that the start went well, not that Kafka answers now.
 
 ## Failed events
 
+Every change of a dead event is reported with `failed-event.changed.v1`, without its content, so that the admin page can show it. To let an admin
+replay or discard the failed events of your service, add one consumer, with the groups whose failures are yours:
+
+```python
+actions = FailureActions(engine, "my-service-actions", ("my-group", "my-service-actions"))
+consumer = EventConsumer(engine, settings, "my-service-actions", [REQUESTED], actions.handle, "orders.dead.v1")
+```
+
+Add new groups to `GROUPS` in claims-api's `failures.py`. The page and the two events: [failure
+handling](../../docs/shared/04-failure-handling.md#84-replay-and-discard). The commands do the same, and more:
+
 With `DATABASE_URL` of the service, for example `postgresql+asyncpg://user:password@host/database`:
 
 ```bash

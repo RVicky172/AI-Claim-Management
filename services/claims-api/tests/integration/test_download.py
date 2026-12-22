@@ -67,9 +67,9 @@ async def test_staff_open_submitted_claims_they_review(api: Api, who: str, may: 
     assert refused.status_code == 404
 
 
-async def test_adjudicator_opens_own_claim_of_any_type(api: Api) -> None:
+async def test_adjudicator_cannot_open_own_claim(api: Api) -> None:
     claim_id, document_id = await submitted(api, "adjudicator")
-    assert (await api.open_document("adjudicator", claim_id, document_id, **STAFF["medical"])).status_code == 200
+    assert (await api.open_document("adjudicator", claim_id, document_id, **STAFF["all groups"])).status_code == 404
 
 
 async def test_every_reason_for_not_found_looks_the_same(api: Api) -> None:

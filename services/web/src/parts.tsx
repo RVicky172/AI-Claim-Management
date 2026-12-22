@@ -84,7 +84,7 @@ export function NotFound() {
         <CardContent className="flex flex-col items-start gap-4">
           <p>This page does not exist, or you cannot see it.</p>
           <Button asChild variant="outline">
-            <Link href="/">Back to my claims</Link>
+            <Link href="/">Go to the start page</Link>
           </Button>
         </CardContent>
       </Card>

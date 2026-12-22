@@ -99,3 +99,24 @@ test("a staff call also renews the token once after a 401", async () => {
   await api.getReviewClaim("c1");
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+test("the admin calls send what the contract asks for", async () => {
+  const { fetch, api } = setUp(answer(200, {}), answer(200, {}), answer(202, {}));
+  await api.listFailures({ state: "OPEN", service: undefined, cursor: "a/b" });
+  await api.changeAccess("a/b", {
+    role: "admin",
+    claim_types: [],
+    expected: { role: "claimant", claim_types: [] },
+  });
+  await api.requestFailureAction("failure-1", "REPLAY", "Fixed");
+  const base = "https://api.example.com/v1/admin";
+  expect(fetch.mock.calls.map(([url, init]) => [init.method, url, init.body])).toEqual([
+    ["GET", `${base}/failures?state=OPEN&cursor=a%2Fb`, undefined],
+    [
+      "POST",
+      `${base}/users/a%2Fb/access`,
+      '{"role":"admin","claim_types":[],"expected":{"role":"claimant","claim_types":[]}}',
+    ],
+    ["POST", `${base}/failures/failure-1/actions`, '{"action":"REPLAY","note":"Fixed"}'],
+  ]);
+});

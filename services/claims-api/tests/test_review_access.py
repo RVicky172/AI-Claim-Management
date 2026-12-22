@@ -55,12 +55,15 @@ def test_a_claimant_sees_no_claim_of_others() -> None:
     assert "1 != 1" in sql(may(Caller("user-001", Role.CLAIMANT, frozenset())))
 
 
-async def test_documents_open_for_the_owner_or_for_staff_under_the_same_condition() -> None:
+async def test_documents_open_for_the_owner_as_claimant_or_for_staff_who_review() -> None:
     engine = Engine(None)
-    await find_document(cast(AsyncConnection, engine), "staff-001", {ClaimType.DENTAL}, uuid4(), uuid4())
-    [query] = engine.sql
-    where = query.split(" WHERE ", 1)[1]
-    assert "(claims.claimant_id = %(claimant_id_1)s::VARCHAR OR claims.status != %(status_1)s::VARCHAR" in where
-    assert "AND claims.claimant_id != %(claimant_id_2)s::VARCHAR)" in where
-    params = engine.params[0]
-    assert params["claimant_id_1"] == params["claimant_id_2"] == "staff-001"  # own claim: as owner, never as staff
+    connection = cast(AsyncConnection, engine)
+    await find_document(connection, "user-001", None, uuid4(), uuid4())
+    await find_document(connection, "staff-001", {ClaimType.DENTAL}, uuid4(), uuid4())
+    await find_document(connection, "staff-001", set(), uuid4(), uuid4())
+    owner, staff, no_groups = (query.split(" WHERE ", 1)[1] for query in engine.sql)
+    assert "claims.claimant_id = " in owner
+    assert "claims.status" not in owner
+    for where in (staff, no_groups):  # never their own claim, also not as its owner
+        assert "claims.claimant_id != " in where
+        assert "claims.claimant_id = " not in where

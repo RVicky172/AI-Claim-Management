@@ -233,6 +233,8 @@ services:
   auth-emulator:
     build: ./infra/local/auth
     ports: ["127.0.0.1:9099:9099"]
+    volumes: ["auth:/data"]
+    stop_grace_period: 30s  # it saves the users while it stops
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9099/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 3s
@@ -307,6 +309,7 @@ configs:
 volumes:
   postgres:
   data-uploader-postgres:
+  auth:
   bigquery:
   kafka:
   storage:

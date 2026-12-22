@@ -28,9 +28,9 @@ run "cluster" {
   assert {
     condition = toset(keys(google_managed_kafka_topic.claims)) == toset([
       "claim.submitted.v1", "claim.pre-adjudicated.v1", "claim.adjudicated.v1", "claim.reviewed.v1",
-      "claims.dead-letter.v1"
+      "claims.dead-letter.v1", "failed-event.changed.v1", "failed-event.action-requested.v1"
     ])
-    error_message = "The five topics."
+    error_message = "The seven topics."
   }
 
   assert {
