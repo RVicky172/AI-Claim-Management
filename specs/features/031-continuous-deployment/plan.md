@@ -29,7 +29,7 @@ on your computer:
 3. claims-api and adjudicator: point the migration job to the new image, run it, wait. Failure: stop, nothing else has changed (AC-10).
 4. Create the new version **without** giving it traffic, and wait until its start check passes.
 5. Give it all traffic, or all instances of a worker. If step 4 or 5 fails, everything changed so far goes back, and the run fails.
-   For claims-api this covers the API and claims-worker together.
+   For claims-api this covers the API and claims-worker together; the worker is switched first, because it can still fail.
 
 `rollback <service>` returns to the ready version before the one that runs. Tables are not changed back (AC-14).
 
@@ -40,7 +40,7 @@ The workers have no address, and today they say `ready` **before** they reach Ka
 database has answered and Kafka has given every consumer its place in its group, it opens a port inside the container (`READY_PORT`).
 Cloud Run checks that port for at most 120 seconds (AC-12). It does not stop a faulty worker, though (S1): after 5 minutes it reports
 success. So `deploy.py` creates the version with `--no-promote` and a new name, starts the switch with `--async`, and watches
-`MinInstancesProvisioned` of that version for 2 minutes. Not `True` by then: it puts the old version back and fails. Without the setting nothing changes, so the local platform stays as it is.
+`Active` and `MinInstancesProvisioned` of that version for 2 minutes. Not `True` by then: it puts the old version back and fails. Without the setting nothing changes, so the local platform stays as it is.
 *Not used:* reading the logs, which would give GitHub access to all logs.
 
 **§7 Workflows.** The check job of each service stays as it is, read-only, with the same name, so the rule on `main` stays valid. A
@@ -93,9 +93,9 @@ python infra/deploy.py rollback <service>              to the version before
 ```
 
 ```python
-# infra/deploy.py: decisions are pure functions; only Gcloud talks to the outside, and tests replace it
-def next_step(running: str | None, wanted: str, is_ancestor: Callable[[str, str], bool]) -> Step: ...
-def previous(revisions: list[Revision], serving: str) -> Revision | None: ...
+# infra/deploy.py: decisions are pure functions; only Tools talks to the outside, and tests replace it
+def next_step(running: list[set[str]], wanted: str, is_ancestor: Callable[[str, str], bool]) -> Step: ...  # per part
+def previous(parts: list[tuple[list[Revision], str]]) -> list[Revision] | None: ...  # good in all parts
 
 
 # shared/eventkit/eventkit/ready.py

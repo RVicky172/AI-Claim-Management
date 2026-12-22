@@ -52,13 +52,19 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## The deployment script
 
-- [ ] **T020** — Failing tests for the decisions: platform up, down or unreadable; older, same or newer commit; which version was before; an
+- [x] **T020** — Failing tests for the decisions: platform up, down or unreadable; older, same or newer commit; which version was before; an
       image that exists is not overwritten; `main` moves only forward · files: `tests/repo/test_deploy.py` · AC-5, AC-7, AC-13, AC-14
-- [ ] **T021** — `store` and the pure decisions · files: `infra/deploy.py` · test: T020
-- [ ] **T022** — Failing tests with a stand-in for `gcloud`: tables first; stop if they fail; no traffic before the start check; put
+- [x] **T021** — `store` and the pure decisions · files: `infra/deploy.py` · test: T020
+      **Result (2026-12-22):** Written together with T023, after all tests of T020 and T022 had failed. `store` expects the image name that
+      `docker compose build` gives, and docker signed in to the image store: T051 must do that.
+- [x] **T022** — Failing tests with a stand-in for `gcloud`: tables first; stop if they fail; no traffic before the start check; put
       back after a failure, API and worker together; exit codes; no project value in the output · files:
       `tests/repo/test_deploy.py` · AC-4, AC-10, AC-11, AC-12
-- [ ] **T023** — `deploy` and `rollback`, with `gcloud`'s own Python on Windows · files: `infra/deploy.py` · test: T022
+- [x] **T023** — `deploy` and `rollback`, with `gcloud`'s own Python on Windows · files: `infra/deploy.py` · test: T022
+      **Result (2026-12-22):** 44 tests in under a second, with an imitation of Cloud Run that has the faults found in T002. Nine mistakes
+      made on purpose; one was not noticed (going back to a worker that no longer starts), so a test was added. Run against the real,
+      empty project: `deploy` says that the platform is down and ends green. Storing, switching and putting back are not yet
+      tried for real (T061, T065, T066). A rollback skips versions that never worked and versions with the same image.
 
 ## Base: sign-in for GitHub and image store
 

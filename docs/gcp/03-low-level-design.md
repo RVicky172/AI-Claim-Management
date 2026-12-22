@@ -42,7 +42,7 @@ in its group. Without this setting no port is opened, as locally.
 
 **A faulty worker is not stopped by Cloud Run** (tried on 2026-12-22). It restarts the new version again and again, and after 5 minutes
 reports it as deployed and moves the worker to it. So `infra/deploy.py` decides: it starts the switch without waiting and watches
-the condition `MinInstancesProvisioned` of the new version. If that is not `True` within 2 minutes, it puts the old version back. The old
+the conditions `Active` and `MinInstancesProvisioned` of the new version. If both are not `True` within 2 minutes, it puts the old version back. The old
 worker keeps running until the new one has passed.
 
 **Migration jobs (031).** `claims-api-migrations` and `adjudicator-migrations` are Cloud Run jobs. Each uses the image, identity, secret and
