@@ -52,7 +52,7 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   `Caller.reviews` says which types of other people's submitted claims somebody may see; use it in queries. Only
   `storage.py` talks to Cloud Storage, in its own threads and after the database connection is given back. A route
   asks for a permission with `allowed("…")` from `auth.py`, or is `@public`. Errors: raise `Problem` from `errors.py`.
-  Tables in `database.py`, migrations by Alembic, run by the one-shot container `claims-migrate`. Integration tests
+  Tables in `database.py`, migrations by Alembic, run by the one-shot container `claims-db-migrate`. Integration tests
   compare every answer with the contract by themselves.
 - claims-worker: same image, `python -m claims_api.worker`. Three parts: eventkit's outbox relay, eventkit's consumer of
   `claim.adjudicated.v1` with `results.py` (check, then save outcome, history and AI report in one transaction through
@@ -63,7 +63,7 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
 - adjudicator: `service.py` runs eventkit's consumer and outbox relay. Per claim, `adjudication.py` opens the row, asks the
   AI pre-adjudication (`pre_adjudication.py`) only if rule 1 does not match and no facts are saved, keeps the facts, then decides with the pure
   `rules.py` from the facts in the row. Each step is one short transaction in `database.py`; none is open during the AI
-  call. `messages.py` checks what arrives and builds `claim.adjudicated.v1`. Migrations run in `adjudication-migrate`.
+  call. `messages.py` checks what arrives and builds `claim.adjudicated.v1`. Migrations run in `adjudication-db-migrate`.
   Healthy while the ready file exists; stops on SIGTERM.
 - web: one static page. nginx sends unknown paths to `index.html`, and answers `/health/live` itself. It fills the public
   settings (`/config.json`) and the Content-Security-Policy from environment variables, so one image runs everywhere.

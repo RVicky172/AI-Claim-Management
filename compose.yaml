@@ -22,7 +22,7 @@ services:
       start_period: 20s
       start_interval: 1s
 
-  claims-migrate:  # runs once: brings the claims database up to date
+  claims-db-migrate:  # runs once: brings the claims database up to date
     build: &claims-build
       context: ./services/claims-api
       additional_contexts:
@@ -41,12 +41,12 @@ services:
       GCP_PROJECT: demo-claims
       ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173  # the website, by either local address
       DOCUMENTS_BUCKET: claims-documents
-      STORAGE_EMULATOR_HOST: http://storage:4443     # local only: how this service reaches storage
+      STORAGE_EMULATOR_HOST: http://storage-emulator:4443     # local only: how this service reaches storage
       STORAGE_PUBLIC_URL: http://127.0.0.1:4443      # how the browser reaches it; localhost is slow on Windows, see kafka
-      FIREBASE_AUTH_EMULATOR_HOST: auth:9099  # never in the cloud; the service refuses to start there
+      FIREBASE_AUTH_EMULATOR_HOST: auth-emulator:9099  # never in the cloud; the service refuses to start there
     depends_on:
-      claims-migrate: { condition: service_completed_successfully }
-      setup: { condition: service_completed_successfully }
+      claims-db-migrate: { condition: service_completed_successfully }
+      seed-local-data: { condition: service_completed_successfully }
     healthcheck: &api-health
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=2)"]
       interval: 5s
@@ -63,8 +63,8 @@ services:
       KAFKA_BOOTSTRAP: kafka:19092
       READY_FILE: /tmp/ready
     depends_on:
-      claims-migrate: { condition: service_completed_successfully }
-      kafka-topics: { condition: service_completed_successfully }
+      claims-db-migrate: { condition: service_completed_successfully }
+      kafka-create-topics: { condition: service_completed_successfully }
     stop_grace_period: 10s  # Cloud Run also allows 10 seconds
     healthcheck: &worker-health
       test: ["CMD", "test", "-f", "/tmp/ready"]
@@ -74,7 +74,7 @@ services:
       start_period: 20s
       start_interval: 1s
 
-  adjudication-migrate:  # runs once: brings the adjudication database up to date
+  adjudication-db-migrate:  # runs once: brings the adjudication database up to date
     build: &adjudicator-build
       context: ./services/adjudicator
       additional_contexts:
@@ -94,8 +94,8 @@ services:
       AI_PRE_ADJUDICATION_AUTH: none  # "google" on Google Cloud: a Google-signed token for AI pre-adjudication
       READY_FILE: /tmp/ready
     depends_on:
-      adjudication-migrate: { condition: service_completed_successfully }
-      kafka-topics: { condition: service_completed_successfully }
+      adjudication-db-migrate: { condition: service_completed_successfully }
+      kafka-create-topics: { condition: service_completed_successfully }
       ai-pre-adjudication: { condition: service_healthy }
     stop_grace_period: 10s  # Cloud Run also allows 10 seconds
     healthcheck: *worker-health
@@ -107,9 +107,9 @@ services:
       AI_PROVIDER: fake  # knows only tests/samples; "gemini" needs a Google account and costs money
       GCP_PROJECT: demo-claims
       DOCUMENTS_BUCKET: claims-documents
-      STORAGE_EMULATOR_HOST: http://storage:4443  # local only
+      STORAGE_EMULATOR_HOST: http://storage-emulator:4443  # local only
     depends_on:
-      setup: { condition: service_completed_successfully }
+      seed-local-data: { condition: service_completed_successfully }
     healthcheck: *api-health
 
   # ---- Local stand-ins for Google Cloud, see infra/local/README.md ----
@@ -158,7 +158,7 @@ services:
       timeout: 3s
       retries: 30
 
-  kafka-topics:
+  kafka-create-topics:
     image: apache/kafka:3.9.1
     entrypoint: ["bash", "/create-topics.sh"]
     environment:
@@ -167,7 +167,7 @@ services:
     depends_on:
       kafka: { condition: service_healthy }
 
-  storage:
+  storage-emulator:
     image: fsouza/fake-gcs-server:1.52.3
     command:
       - -scheme=http
@@ -180,7 +180,7 @@ services:
     ports: ["127.0.0.1:4443:4443"]
     volumes: ["storage:/storage"]
 
-  auth:
+  auth-emulator:
     build: ./infra/local/auth
     ports: ["127.0.0.1:9099:9099"]
     healthcheck:
@@ -189,12 +189,12 @@ services:
       timeout: 3s
       retries: 30
 
-  setup:
+  seed-local-data:
     image: python:3.13-slim
     command: ["python", "/setup.py"]
     environment:
-      STORAGE_URL: http://storage:4443
-      AUTH_URL: http://auth:9099
+      STORAGE_URL: http://storage-emulator:4443
+      AUTH_URL: http://auth-emulator:9099
       GCP_PROJECT: demo-claims
       DOCUMENTS_BUCKET: claims-documents
       USERS_FILE: /private/users.json
@@ -202,8 +202,8 @@ services:
       - ./infra/local/setup.py:/setup.py:ro
       - ./.local:/private
     depends_on:
-      auth: { condition: service_healthy }
-      storage: { condition: service_started }
+      auth-emulator: { condition: service_healthy }
+      storage-emulator: { condition: service_started }
 
   kafka-ui:
     image: kafbat/kafka-ui:v1.4.2
@@ -219,8 +219,34 @@ services:
       retries: 30
     # Waiting for both one-shot containers here keeps `docker compose up --wait` from reporting them as failed.
     depends_on:
-      kafka-topics: { condition: service_completed_successfully }
-      setup: { condition: service_completed_successfully }
+      kafka-create-topics: { condition: service_completed_successfully }
+      seed-local-data: { condition: service_completed_successfully }
+
+  pgadmin:  # look at the claims and adjudication databases, each as its own user; no sign-in
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com  # the image insists on both; neither is asked for
+      PGADMIN_DEFAULT_PASSWORD: local-only
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    volumes: ["./infra/local/pgadmin-servers.json:/pgadmin4/servers.json:ro"]
+    configs:
+      # A config, not a mounted file: PostgreSQL ignores a password file that others can read, as Windows files are.
+      - { source: pgadmin-passwords, target: /pgadmin4/pgpass, uid: "5050", gid: "0", mode: 0400 }
+    ports: ["127.0.0.1:8086:80"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/misc/ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    depends_on:
+      postgres: { condition: service_healthy }
+
+configs:
+  pgadmin-passwords:
+    content: |
+      postgres:5432:claims:claims:local-only
+      postgres:5432:adjudication:adjudication:local-only
 
 volumes:
   postgres:

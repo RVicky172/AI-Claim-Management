@@ -118,3 +118,6 @@ None. Answered by the user on 2026-12-20:
   aside and replayable (AC-5, AC-13 to AC-15, AC-22 to AC-24), topic `claim.reviewed.v1`.
 - 2026-12-20 — Folders renamed by D-017. Paths in this feature were updated where the file still exists; its Compose
   files per service, `src/` folders, `--unit` and `CLAUDE.md` per service no longer do.
+- 2026-12-22 — At the user's request: a database viewer (pgAdmin, `pgadmin`) joins the local platform, and vague Compose
+  services were renamed: `storage-emulator`, `auth-emulator`, `seed-local-data`, `kafka-create-topics`,
+  `claims-db-migrate`, `adjudication-db-migrate` (D-038).

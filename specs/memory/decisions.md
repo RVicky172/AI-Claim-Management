@@ -302,3 +302,12 @@ same SVG twice. **Decision:** All diagrams, sequences, states and tables include
 14, 17, 19 and the CI/CD flow) are converted in feature 005, and a repository test refuses `.mmd` files and
 ```` ```mermaid ```` blocks. **Alternatives:** Keep the existing Mermaid diagrams and only stop adding new ones. **Consequences:**
 More drawing code to maintain; one style, one command, and no Node.js or browser needed for diagrams.
+
+## D-038 — pgAdmin as the local database viewer; clearer Compose service names (2026-12-22)
+
+**Context:** The user asked for a database viewer in Docker and meaningful service names. **Decision:** pgAdmin
+(`pgadmin`, port 8086) without sign-in, with one pre-set server per database, each as that database's own user. Services
+`storage`, `auth`, `setup`, `kafka-topics` and the two migrations are renamed by what they do; volumes keep their names,
+so data stays. **Alternatives:** DbGate (tried first; the user did not like it), Adminer (no pre-set connections), one
+superuser connection (hides the separation between the databases). **Consequences:** After pulling, run
+`docker compose up --build --wait --remove-orphans` once to remove the containers with the old names.

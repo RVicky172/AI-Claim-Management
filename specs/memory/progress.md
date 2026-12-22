@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — chore: database viewer and service names (001)
+
+**Done:** Added pgAdmin (`pgadmin`, http://localhost:8086; DbGate was tried first and replaced) and renamed the vague Compose services (D-038). Checked on the
+running system: all services healthy, each database user refused by the other database, pgAdmin loads both
+servers and their passwords work. `python scripts/check.py` run; end-to-end tests not run.
+**Next:** 002 (continuous integration).
+**Blockers:** none
+
 ## 2026-12-21 — 005-four-systems-and-ai-pre-adjudication (commit B: four systems and diagrams)
 
 **Done:** Commit A (the rename) pushed as 970bbb2. `docs/system/` renamed to `docs/shared/`; the detailed design split

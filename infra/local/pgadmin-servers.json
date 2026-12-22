@@ -1,0 +1,22 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "claims",
+      "Group": "Claims platform",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "claims",
+      "Username": "claims",
+      "ConnectionParameters": { "passfile": "/pgadmin4/pgpass" }
+    },
+    "2": {
+      "Name": "adjudication",
+      "Group": "Claims platform",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "adjudication",
+      "Username": "adjudication",
+      "ConnectionParameters": { "passfile": "/pgadmin4/pgpass" }
+    }
+  }
+}

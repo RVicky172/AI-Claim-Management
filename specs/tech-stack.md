@@ -47,7 +47,7 @@
 | Lint and format | Ruff (Python), Biome (web) |
 | Types | mypy (strict), TypeScript |
 | Tests | pytest, pytest-asyncio, Testcontainers; Vitest, Testing Library, jsdom; Playwright; k6 |
-| Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`) |
+| Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`), pgAdmin (`dpage/pgadmin4`) |
 | CI/CD | GitHub Actions |
 | Infrastructure | `gcloud` scripts |
 

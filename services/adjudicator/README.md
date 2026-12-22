@@ -42,7 +42,7 @@ A wrong or missing value stops the service at start, naming the setting.
 
 How often the AI was judged right, per model and prompt version: `database.accuracy()`, the query of LLD 4.12.
 
-Migrations: `alembic upgrade head` in the same image, run locally by `adjudication-migrate`.
+Migrations: `alembic upgrade head` in the same image, run locally by `adjudication-db-migrate`.
 
 ## On Google Cloud
 

@@ -33,8 +33,8 @@ Web app http://localhost:5173, claims API http://localhost:8080/docs, AI pre-adj
 http://localhost:8085. Every address, with databases, Kafka, storage and sign-in:
 [local platform addresses](../../infra/local/README.md#addresses).
 
-Three containers run once and stop, which is normal: `kafka-topics` creates the topics, `setup` the bucket and the
-users, and `claims-migrate` / `adjudication-migrate` the tables.
+Three containers run once and stop, which is normal: `kafka-create-topics` creates the topics, `seed-local-data` the
+bucket and the users, and `claims-db-migrate` / `adjudication-db-migrate` the tables.
 
 What the stand-ins do not copy from Google Cloud: [local platform](../../infra/local/README.md#what-the-stand-ins-do-not-copy).
 
@@ -108,8 +108,8 @@ $env:FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
 uv run python -m claims_api.main          # listens on port 8080, or $env:PORT
 ```
 
-The settings each service needs are in its README and in `compose.yaml`; change `postgres`, `kafka:19092`, `storage`
-and `auth` to the `127.0.0.1` addresses in 9.2. A wrong or missing setting stops a service at start and names it.
+The settings each service needs are in its README and in `compose.yaml`; change `postgres`, `kafka:19092`, `storage-emulator`
+and `auth-emulator` to the `127.0.0.1` addresses in 9.2. A wrong or missing setting stops a service at start and names it.
 
 | Service | Start command | Notes |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ API contract change, run `npm run api-types` in `services/web`.
 
 | Problem | Fix |
 | --- | --- |
-| `docker compose up --wait` fails on a one-shot container | Read its log: `docker compose logs setup` (or `kafka-topics`, `claims-migrate`, `adjudication-migrate`) |
+| `docker compose up --wait` fails on a one-shot container | Read its log: `docker compose logs seed-local-data` (or `kafka-create-topics`, `claims-db-migrate`, `adjudication-db-migrate`) |
 | A port is already in use | Stop the other program, or the container of the service you run with `uv` |
 | Connections take 2 seconds each | Use `127.0.0.1` instead of `localhost` |
 | Signed in at one address but not the other | `localhost:5173` and `127.0.0.1:5173` are different origins with separate sessions; stay on one |

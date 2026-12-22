@@ -14,13 +14,14 @@ Local setup and daily development: [local documentation](../../docs/local/README
 | `claims-worker` | Publishes the claims-api outbox and saves claim outcomes | Cloud Run worker pool |
 | `adjudicator` | Consumes submitted claims, applies rules and emits outcomes | Cloud Run worker pool |
 | `ai-pre-adjudication` | Returns document facts using the fake provider by default | Private Cloud Run service; Gemini is optional locally |
-| `claims-migrate`, `adjudication-migrate` | One-shot database migrations | Cloud Run jobs |
+| `claims-db-migrate`, `adjudication-db-migrate` | One-shot database migrations | Cloud Run jobs |
 | `postgres` | `claims` and `adjudication` databases | Cloud SQL for PostgreSQL |
-| `kafka`, `kafka-topics` | Single-node Kafka and topic setup | Managed Service for Apache Kafka |
-| `storage` | Local document bucket | Cloud Storage |
-| `auth` | Local sign-in and token emulator | Firebase Authentication |
-| `setup` | Creates the local bucket and test users | No separate cloud service |
+| `kafka`, `kafka-create-topics` | Single-node Kafka and topic setup | Managed Service for Apache Kafka |
+| `storage-emulator` | Local document bucket | Cloud Storage |
+| `auth-emulator` | Local sign-in and token emulator | Firebase Authentication |
+| `seed-local-data` | Creates the local bucket and test users | No separate cloud service |
 | `kafka-ui` | Local topic and consumer inspection | Cloud console and observability tools |
+| `pgadmin` | Local database viewer | Cloud SQL Studio |
 
 ## Addresses
 
@@ -33,13 +34,17 @@ This is the one list of local addresses; other documents link here. A test check
 | http://localhost:8080/docs | Claims API, OpenAPI page | Firebase token from the emulator |
 | http://localhost:8090/docs | AI pre-adjudication, OpenAPI page | None locally |
 | http://localhost:8085 | Kafka UI: topics, messages, consumer groups | None |
+| http://localhost:8086 | pgAdmin: tables and rows of both databases | None |
 | `127.0.0.1:5432` | PostgreSQL 16: databases `claims` and `adjudication` | User = database name, password `local-only` |
 | `127.0.0.1:9092` | Kafka (containers use `kafka:19092`) | None |
 | `127.0.0.1:4443` | Cloud Storage stand-in, bucket `claims-documents` | None |
 | `127.0.0.1:9099` | Firebase Auth emulator, project `demo-claims` | Users in `.local/users.json` |
 
-Three containers run once and stop, which is normal: `kafka-topics` creates the topics, `setup` the bucket and the users,
-and `claims-migrate` / `adjudication-migrate` the tables.
+Three containers run once and stop, which is normal: `kafka-create-topics` creates the topics, `seed-local-data` the bucket and
+the users, and `claims-db-migrate` / `adjudication-db-migrate` the tables.
+
+pgAdmin lists two servers, `claims` and `adjudication`, each signed in as that database's own user, so it keeps the
+same separation as the services. It can change rows: what you edit there skips the services' rules and events.
 
 ## Users
 
