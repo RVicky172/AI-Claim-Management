@@ -11,6 +11,16 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 002-continuous-integration
+
+**Done:** Six GitHub workflows around one shared `check.yml`; `scripts/changed.py` decides what a change affects; 33 fast
+tests guard the workflow files (D-040). All six passed on the first Linux run, the slowest (`web`) in 51 s. A rule on `main` requires
+the six checks. Two trial pull requests proved it: one document change was mergeable after 10 s, a formatting mistake was
+blocked; both closed, branches deleted. The project moved to a public repository, branch `main` (D-039). Integration and
+end-to-end tests not run.
+**Next:** Phase 3 (030, Google Cloud) after the user's go-ahead.
+**Blockers:** none
+
 ## 2026-12-22 — chore: database viewer and service names (001)
 
 **Done:** Added pgAdmin (`pgadmin`, http://localhost:8086; DbGate was tried first and replaced) and renamed the vague Compose services (D-038). Checked on the

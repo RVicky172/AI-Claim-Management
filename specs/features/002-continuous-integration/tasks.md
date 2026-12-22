@@ -46,21 +46,32 @@ anything surprising or deferred.
 
 ## On GitHub
 
-- [ ] **T040** **(ask)** — Commit and push to `main`. All six workflows run and pass on Linux, each within 5 minutes; fix
+- [x] **T040** **(ask)** — Commit and push to `main`. All six workflows run and pass on Linux, each within 5 minutes; fix
       what differs from Windows · files: as needed · test: `gh run list`; record the time of each and the exact check names
-- [ ] **T041** **(ask)** — Rule on `main`: the six checks, by the names read in T040, must pass before a pull request is
+      Result (2026-12-22, commit `8a74690`): all six passed on the first run, no Linux differences. Times: `web` 51 s,
+      `claims-api` 41 s, `ai-pre-adjudication` 34 s, `adjudicator` 32 s, `eventkit` 18 s, `repository` 16 s. The logs show
+      each check ran and the four images were built. Check names: `<workflow> / check`, for example `claims-api / check`.
+- [x] **T041** **(ask)** — Rule on `main`: the six checks, by the names read in T040, must pass before a pull request is
       merged; the owner may still push directly (P1) · files: none · test: the rule read back with `gh api`
-- [ ] **T042** **(ask)** — Two trial pull requests. One changes only a document: the unaffected services pass within 1
+      Result (2026-12-22): ruleset 30190480 "Checks must pass before merging into main" is active, requires the six checks
+      and nothing else. The repository admin role may bypass it, which allows direct pushes.
+- [x] **T042** **(ask)** — Two trial pull requests. One changes only a document: the unaffected services pass within 1
       minute, their logs say nothing changed, and it can be merged. One has a formatting mistake in adjudicator: only that
       check fails, the log names the step, and merging is blocked; a second commit during the run cancels the older run.
       Close both without merging and delete their branches · files: none kept · test: `gh pr checks`; record the times
+      Result (2026-12-22): pull request 1 (one document): all six passed in 5 to 10 s, five logs say "nothing to check",
+      mergeable. Pull request 2 (formatting mistake): only `adjudicator / check` failed, after 12 s, with
+      "FAIL  adjudicator: format"; merging `BLOCKED`. The second commit cancelled the one older run that was still going
+      (`repository`); the other five had already finished. Both closed without merging, branches deleted.
 
 ## Verify
 
-- [ ] **T090** — Update `specs/architecture.md` with what this feature established, and guide 5.5 with the measured times.
-- [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the
+- [x] **T090** — Update `specs/architecture.md` with what this feature established, and guide 5.5 with the measured times.
+- [x] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the
       numbers.
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
+      Result (2026-12-22): `python scripts/check.py` 5.9 s, all six pass; the 33 new tests 0.7 s; `docker compose build`
+      succeeds (all 8 images, mostly from Docker's cache; built from nothing on GitHub in T040). Integration and end-to-end tests not run.
+- [x] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`.
 
 ## AC coverage

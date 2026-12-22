@@ -82,6 +82,10 @@ Afterwards each service deploys alone.
   for ever and block the merge.
 - They start for a pull request into `main` and for a push to `main`. They may only read the repository, and use no
   secret. The image is not stored.
+- A rule on `main` blocks merging a pull request until all six checks pass. The repository admin may bypass it and push
+  directly; the checks then run after the push.
+- Measured on 2026-12-22, one run each, without stored downloads: `web` 51 s, `claims-api` 41 s, `ai-pre-adjudication`
+  34 s, `adjudicator` 32 s, `eventkit` 18 s, repository checks 16 s. An unaffected project takes 5 to 10 s.
 - Integration and end-to-end tests do not run here yet; feature 045 decides.
 
 **Deployment, after merging** († feature 031)

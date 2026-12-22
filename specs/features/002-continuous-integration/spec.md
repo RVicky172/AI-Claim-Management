@@ -1,6 +1,6 @@
 # 002 — Continuous Integration
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 0 · **Created:** 2026-12-22 · **Owner:** Platform
 
 ## Summary
@@ -23,11 +23,11 @@ which also finds files that exist on only one computer.
 
 ### What runs
 
-- [ ] **AC-1:** Each folder in `services/`, and `shared/eventkit`, has its own workflow, named after the folder. One more
+- [x] **AC-1:** Each folder in `services/`, and `shared/eventkit`, has its own workflow, named after the folder. One more
       workflow covers the repository checks (documents, contracts, boundaries, names). _(unit, in `tests/repo`)_
-- [ ] **AC-2:** Each workflow runs `python scripts/check.py <name>`, the same command as on a developer's machine. No
+- [x] **AC-2:** Each workflow runs `python scripts/check.py <name>`, the same command as on a developer's machine. No
       check is defined only on GitHub, except the image build of AC-5. _(unit)_
-- [ ] **AC-3:** The checks that run are exactly those in this table. The repository checks run for every change.
+- [x] **AC-3:** The checks that run are exactly those in this table. The repository checks run for every change.
       The workflow of an unaffected service says so and passes within 1 minute, without installing or building
       anything. _(unit; manual for one real run)_
 
@@ -40,34 +40,34 @@ which also finds files that exist on only one computer.
       | `scripts/check.py`, or a part that all workflows share | All |
       | Only documents, `specs/`, `infra/` or `compose.yaml` | Nothing else |
 
-- [ ] **AC-4:** When a folder in `services/` has no workflow, or a workflow does not list a shared folder its service
+- [x] **AC-4:** When a folder in `services/` has no workflow, or a workflow does not list a shared folder its service
       uses, then `python scripts/check.py` fails and names it. _(unit)_
-- [ ] **AC-5:** The workflow of a service also builds its Docker image and fails if the build fails. The image is not
+- [x] **AC-5:** The workflow of a service also builds its Docker image and fails if the build fails. The image is not
       stored anywhere. _(manual: one real run)_
 
 ### When it runs
 
-- [ ] **AC-6:** Workflows start for a pull request into `main` and for a push to `main`. _(unit;
+- [x] **AC-6:** Workflows start for a pull request into `main` and for a push to `main`. _(unit;
       manual for one push)_
-- [ ] **AC-7:** When a newer commit arrives on the same pull request, the older run is cancelled. Runs
+- [x] **AC-7:** When a newer commit arrives on the same pull request, the older run is cancelled. Runs
       on `main` are never cancelled. _(unit)_
 
 ### Result
 
-- [ ] **AC-8:** Given a commit with a formatting mistake in one service, then that service's workflow fails, its log
+- [x] **AC-8:** Given a commit with a formatting mistake in one service, then that service's workflow fails, its log
       names the failed step, and the other services are not affected. The mistake is removed afterwards. _(manual)_
-- [ ] **AC-9:** On the first complete run, every workflow passes on Linux. _(manual)_
+- [x] **AC-9:** On the first complete run, every workflow passes on Linux. _(manual)_
 
-- [ ] **AC-13:** A pull request into `main` cannot be merged while a check has failed or is still running, and an
+- [x] **AC-13:** A pull request into `main` cannot be merged while a check has failed or is still running, and an
       unaffected service never blocks it. _(manual: one failing and one documents-only pull request)_
 
 ### Safety and cost
 
-- [ ] **AC-10:** Workflows may only read the repository. They use no secret, no Google Cloud access and no service
+- [x] **AC-10:** Workflows may only read the repository. They use no secret, no Google Cloud access and no service
       account key. _(unit)_
-- [ ] **AC-11:** Every action from outside the repository is fixed to a full commit hash, with its version in a comment.
+- [x] **AC-11:** Every action from outside the repository is fixed to a full commit hash, with its version in a comment.
       _(unit)_
-- [ ] **AC-12:** Every job stops after at most 10 minutes. _(unit)_
+- [x] **AC-12:** Every job stops after at most 10 minutes. _(unit)_
 
 ## Non-Functional Requirements
 
@@ -98,3 +98,4 @@ None. Answered by the user on 2026-12-22:
 - 2026-12-22 — Approved with the proposed answers to Q1 to Q3; AC-13 added for Q3.
 - 2026-12-22 — AC-3 reworded while planning: every workflow starts, but an unaffected service is not checked. GitHub
   leaves a required check pending for ever when its workflow does not start, which would block every merge.
+- 2026-12-22 — Implemented. Every criterion is proven by a fast test or a run recorded in `tasks.md`.

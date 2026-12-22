@@ -3,7 +3,7 @@
 > Short working reference for people changing code. The reasoning is in `docs/`. Each feature's verify step updates
 > this file with what it established.
 
-**Last updated:** 2026-12-21 (after feature 005: four systems, AI pre-adjudication name, diagrams without Mermaid)
+**Last updated:** 2026-12-22 (after feature 002: continuous integration)
 
 ## Directory Layout
 
@@ -46,7 +46,7 @@ README names its system; `tests/repo/test_systems.py` checks this. Every diagram
 Inside a service there are plain modules, no nested layers (D-017). `routes.py` and `worker.py` start work, `claims.py`
 or its equivalent does it, `database.py` and `storage.py` talk to the outside. `rules.py` is pure and imports none of them.
 
-## What exists (features 000, 001, 010–015 and 020–023)
+## What exists (features 000 to 002, 010–015 and 020–023)
 
 - claims-api: `createClaim`, `getClaim`, `listClaims`, `renewUploadUrls`, `submitClaim`, `getDownloadUrl`, health.
   `Caller.reviews` says which types of other people's submitted claims somebody may see; use it in queries. Only
@@ -82,6 +82,10 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
 - A service image gets eventkit through the named build context `eventkit`.
 - `scripts/check.py` finds projects by folder under `services/` and `shared/`. A test fails if a service is missing from
   `compose.yaml` or a new top-level folder appears.
+- `.github/workflows/` (002): one small workflow per service, one for eventkit and one for the repository checks, all
+  calling `check.yml`. Each always starts; `scripts/changed.py` decides whether the change affects its project. A new
+  service, or a new shared folder a service uses, must be listed there; `tests/repo/test_workflows.py` names what is
+  missing. All six checks must pass before a pull request is merged into `main`; the owner may push directly (D-040).
 
 ## Conventions
 
