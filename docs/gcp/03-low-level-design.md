@@ -212,10 +212,10 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Right to read a secret | Only the identities in 4.10 | Per secret | `google_secret_manager_secret_iam_member` |
 | Bucket | `$PROJECT_ID-claims-documents` | [4.13](#413-cloud-storage); deleted with its files, soft delete off | `google_storage_bucket` |
 | Rights on the bucket | Only the identities in 4.10 | Per bucket | `google_storage_bucket_iam_member` |
-| Services (031, not applied yet) | `web`, `claims-api`, `ai-pre-adjudication` | [4.9](#49-cloud-run-settings), [4.16](#416-configuration-and-secrets) | `google_cloud_run_v2_service` |
-| Right to call a service (031, not applied yet) | Everybody for web and claims-api; only `sa-adjudicator` for ai-pre-adjudication | Per service | `google_cloud_run_v2_service_iam_member` |
+| Services (031) | `web`, `claims-api`, `ai-pre-adjudication` | [4.9](#49-cloud-run-settings), [4.16](#416-configuration-and-secrets) | `google_cloud_run_v2_service` |
+| Right to call a service (031) | Everybody for web and claims-api; only `sa-adjudicator` for ai-pre-adjudication | Per service | `google_cloud_run_v2_service_iam_member` |
 | Worker pools (031, not applied yet) | `claims-worker`, `adjudicator` | [4.9](#49-cloud-run-settings); only together with Kafka | `google_cloud_run_v2_worker_pool` |
-| Migration jobs (031, not applied yet) | `claims-api-migrations`, `adjudicator-migrations` | [4.9](#49-cloud-run-settings); run once before the services are created | `google_cloud_run_v2_job` |
+| Migration jobs (031) | `claims-api-migrations`, `adjudicator-migrations` | [4.9](#49-cloud-run-settings); run once before the services are created | `google_cloud_run_v2_job` |
 
 **State.** Terraform's list of what it created is kept in a private bucket, `$PROJECT_ID-terraform-state`, with old versions. It
 is made once by hand, because Terraform needs it before it can start. It must never be deleted while a demo is up:

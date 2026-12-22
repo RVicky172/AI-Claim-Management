@@ -87,7 +87,7 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   service, or a new shared folder a service uses, must be listed there; `tests/repo/test_workflows.py` names what is
   missing. All seven checks must pass before a pull request is merged into `main`; the owner may push directly (D-040).
 - `deploy.yml` (031): called by the four service workflows after a passed check of a push to `main`, and by `release.yml` (the button).
-  The only workflow that may sign in to Google Cloud; it runs `infra/deploy.py`. It has stored images; it has not deployed yet.
+  The only workflow that may sign in to Google Cloud; it runs `infra/deploy.py`. It has deployed claims-api; no worker yet.
 - `infra/terraform/` (030): `base` (APIs, identities, roles, image store, sign-in) is applied once and kept; `demo` (Kafka, two
   database instances, secrets, document bucket) is created before a demo and destroyed after it. Separate states in a private bucket.
   A new kind of resource must be listed in LLD 4.18, and passwords go only into write-only arguments

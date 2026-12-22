@@ -9,7 +9,7 @@ network. GitHub only changes **which image runs**. So Terraform ignores later ch
 versions; `up` never puts an older version back (AC-19), and GitHub needs no right to create or delete anything (Q3).
 
 **§2 Images.** One image per service and commit, `claims/<service>:<commit>`. The script refuses to overwrite one. A second tag, `main`,
-points to the newest commit and moves only forward. Deployments use the image's fixed digest, never a tag. `up` looks up
+points to the newest commit and moves only forward, by pushing the stored image again: `gcloud` would need the right to delete tags. Deployments use the image's fixed digest, never a tag. `up` looks up
 `main`; if it is missing, Terraform stops while planning, before anything is created (AC-16). A clean-up rule of the image store
 keeps the newest 5 per service. Google documents that Cloud Run keeps its own copy of an image that is in use, so clean-up cannot
 break what runs. *Not used:* tags that the store itself locks; Google cannot clean up such a store.

@@ -57,7 +57,7 @@ Two folders with separate states, because their parts live for different times:
 | Life | Created once and kept | Up before a demo, down after it |
 | Contains | APIs, identities, roles, image store, sign-in | Kafka, databases, secrets, document bucket |
 | Cost | About nothing | About $0.30 per hour |
-| Measured on 2026-12-22 | 43 resources | 22 resources: up about 29 minutes, down 8 |
+| Measured on 2026-12-22 | 43 resources | Without services: 22 resources, up about 29 minutes, down 8. With services but without Kafka: 25, up 11 minutes, down 2.5 |
 
 | File | Content |
 | --- | --- |

@@ -127,7 +127,7 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       green, four deployments skipped. Then the button for each service: all green in 72 to 97 s with the check, four images stored with the commit
       and `main`, no extra build record; each run says that the platform is down. `status`: nothing is running. The logs of the four
       runs (3,501 lines) hold no project ID, number, account address or token. **Open:** storing an image after a *push*; the next push that
-      changes a service shows it. Until then only the button has signed in.
+      changes a service shows it. Until then only the button has signed in. T063: a second image of a service failed at the tag `main`; corrected there.
 - [x] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.
       The branch is deleted · AC-2, AC-3
       **Result (2026-12-22):** The button, started from a temporary branch, failed at the sign-in: "The given credential is rejected by the attribute
@@ -135,10 +135,19 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       for `secretmanager.versions.access`, while listing the services worked. Of 14 rights asked on the project, it holds only
       `run.services.update`: none for secrets, files, databases, logs, keys, changing rights, or creating and deleting services. A pull request
       and a fork were not tried; the same condition covers them. Branch, secret and the temporary right are deleted.
-- [ ] **T063** **(ask)** — R3: up without Kafka, about $0.02 per hour. Website opens; 401 and 403 as in AC-18; settings compared with the
+- [x] **T063** **(ask)** — R3: up without Kafka, about $0.02 per hour. Website opens; 401 and 403 as in AC-18; settings compared with the
       LLD; passwords differ from those of the last up (030 AC-9); down · AC-10, AC-16, AC-17, AC-18
-- [ ] **T064** **(ask)** — R4a: complete up, about $0.30 per hour from here; record the time; up again: no changes · AC-12, AC-16, AC-17,
-      AC-19, AC-20
+      **Result (2026-12-22):** Up: 25 resources in 11 min 17 s, down 2 min 28 s, nothing left. Read back and equal to LLD 4.9, 4.10 and 4.16: size,
+      limits, identity, settings, callers and start checks of the three services; both migrations ran once. Website 200; claims-api 401 without and with
+      a wrong token, 200 for `/health/ready`; ai-pre-adjudication 403 without an identity (a project owner is let in, because owners hold every right).
+      Planned again: no changes, also after GitHub had deployed claims-api with the button. That took 2 min 58 s from the button, with check
+      and migration; the other two services kept their version. Its log holds nothing private.
+      **Fault found:** the first try could not move the tag `main`: `gcloud` deletes a tag before moving it, and `sa-deployer` may not delete.
+      `deploy.py` now pushes the stored image under the tag (`bd49587`); no new right was needed.
+      **Moved to T064:** new passwords at every up. Nothing was kept from the earlier up to compare with, so fingerprints of today's passwords
+      are in `.local/t063-password-fingerprints.json`. Not tried: a failing migration (T066), a deployment of web with its empty setting (T065).
+- [ ] **T064** **(ask)** — R4a: complete up, about $0.30 per hour from here; record the time; up again: no changes; passwords
+      differ from the fingerprints of T063 (030 AC-9) · AC-12, AC-16, AC-17, AC-19, AC-20
 - [ ] **T065** **(ask)** — R4b: push a small change to one service; record the time from push to running; the other services were not
       restarted; plan again: no changes; search the logs of the run · AC-4, AC-9, AC-15, AC-19
 - [ ] **T066** — R4c, from this computer: a faulty claims-api, a faulty worker and a failing migration, each stopped or put back; a rollback with

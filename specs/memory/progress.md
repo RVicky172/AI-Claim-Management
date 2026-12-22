@@ -11,7 +11,7 @@ Newest first. One entry per working session.
 
 ---
 
-## 2026-12-22 — 031-continuous-deployment (T001 to T062)
+## 2026-12-22 — 031-continuous-deployment (T001 to T063)
 
 **Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,
 marked *target*; a test keeps the marks honest). Both spikes run on Google Cloud with temporary resources, all deleted: the small role is
@@ -20,12 +20,14 @@ eventkit: `Ready` opens a port when the consumers have their place in Kafka and 
 The adjudicator and claims-worker use it.
 `infra/deploy.py` stores, deploys and rolls back one service; tested with an imitation of Cloud Run only.
 Sign-in for GitHub, `sa-deployer` with its small role and the image clean-up are in `infra/terraform/base`, applied: 12 added, 1 changed; a second plan shows no changes.
-Services, workers and migration jobs are written in `infra/terraform/demo`, not applied.
+Services, workers and migration jobs are in `infra/terraform/demo`; the workers are not applied yet.
 Workflows: `deploy.yml`, called by the four services and by the button `release.yml`; the button has stored the first image of all four services.
 The user stored the two GitHub secrets.
 The first push failed while building, because Compose on GitHub is older; corrected.
 Google refused a sign-in from another branch, and refused `sa-deployer` a secret.
-**Next:** T063 with a go-ahead: up without Kafka. T061 closes with the next push that changes a service.
+Up without Kafka, all settings as designed, GitHub deployed claims-api, plan showed no changes, down. `deploy.py` corrected: moving `main` needed
+a right that GitHub does not have.
+**Next:** T064 to T067 with a go-ahead, on one day: complete up. T061 closes with the next push that changes a service.
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T041 to T045)

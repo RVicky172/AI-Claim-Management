@@ -80,8 +80,8 @@ Afterwards each service deploys alone.
 
 **Deployment, after merging** († feature 031)
 
-*On 2026-12-22 the button stored the first image of each service, in 72 to 97 s with the check. Nothing was deployed yet: the platform
-was down (031).*
+*On 2026-12-22 the button stored the first image of each service, in 72 to 97 s with the check, while the
+platform was down. While it was up without Kafka, it deployed claims-api in 2 min 58 s. The workers have not been deployed yet (031).*
 
 - After a push to `main`, the workflow of each affected service goes on when its check has passed: it calls `deploy.yml`, which builds the
   image, stores it under its commit and deploys it. While the platform is down, it only stores the image and ends green.

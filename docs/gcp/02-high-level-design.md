@@ -1,8 +1,8 @@
 # 3. High-level design
 
 > **Status (2026-12-22):** The infrastructure (Kafka, databases, bucket, secrets, identities, sign-in) was created, checked and
-> deleted again on Google Cloud; only the free base remains. The services are not deployed there yet (features 031 and
-> 032); they run [locally](../local/README.md). Start here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
+> deleted again on Google Cloud, and so were web, claims-api and ai-pre-adjudication. The two workers have not run there yet (features 031
+> and 032). Only the free base remains; everything runs [locally](../local/README.md). Start here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
 > exists between demos ([3.11](#311-up-and-down-what-exists-when)).
 
 ## 3.1 The system at a glance
