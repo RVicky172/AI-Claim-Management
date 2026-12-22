@@ -126,7 +126,7 @@ GitHub secrets, set once by the user: `GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`.
 
 - **Sign-in action:** `google-github-actions/auth`, by Google, fixed to a commit (v3.1.0). `gcloud` is already on GitHub's machines.
 - **The tested code is what is stored:** the deploy job builds the same commit with `docker compose build`, as the check does.
-  Extra build records are switched off (`--provenance=false`), because each would count as an image in the clean-up rule.
+  Extra build records are switched off (`BUILDX_NO_DEFAULT_ATTESTATIONS`; Compose on GitHub is too old for `--provenance`), because each would count as an image in the clean-up rule.
 - **`gcloud` on this computer** picks the separately installed Python 3.14 and then cannot load the commands that change worker pools.
   With its own Python they load. `deploy.py` sets `CLOUDSDK_PYTHON` itself. `status.py` is not affected: checked on 2026-12-22.
 - **Tables:** migrations only add (LLD 4.14), so the version before still works after a rollback.

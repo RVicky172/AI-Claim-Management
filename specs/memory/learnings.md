@@ -105,3 +105,8 @@ for a cloud must check `event_name` too.
 By default only one run waits; the next one to arrive cancels it, even if it belongs to an older commit whose check was slow. For
 deployments use `queue: max` (up to 100 wait; not together with `cancel-in-progress: true`). Order is by arrival, so the script must still
 refuse an older commit. actionlint 1.7.12 reports `queue` as unknown.
+
+## 2026-12-22 — GitHub's machines have an older Docker Compose
+
+`docker compose build --provenance=false` works locally (v5.8) but fails on `ubuntu-24.04` with `unknown flag`. Use the environment variable
+`BUILDX_NO_DEFAULT_ATTESTATIONS=1`. A change of `deploy.yml` starts no deployment, so after repairing it use the button.

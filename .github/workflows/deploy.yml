@@ -45,7 +45,9 @@ jobs:
       # Before the sign-in, because it runs code from outside. Provenance would count as an image in the clean-up rule.
       - name: Build the image
         if: inputs.action == 'deploy'
-        run: docker compose build --provenance=false "$SERVICE"
+        env:
+          BUILDX_NO_DEFAULT_ATTESTATIONS: "1"  # no provenance; the option --provenance needs a newer Compose
+        run: docker compose build "$SERVICE"
 
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77  # v3.1.0
         with:

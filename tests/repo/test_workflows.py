@@ -267,10 +267,12 @@ def test_the_steps_of_a_deployment(deploy_job):
     ]
     assert order == sorted(order)  # the build runs code from outside, so it comes before the sign-in
     assert deploy_job["env"] == {"SERVICE": "${{ inputs.service }}", "COMMIT": "${{ github.sha }}"}
+    build = deploy_job["steps"][position(deploy_job, "docker compose build")]
+    assert build["env"] == {"BUILDX_NO_DEFAULT_ATTESTATIONS": "1"}  # GitHub's Compose does not know --provenance
     conditions = {step["run"].split("\n")[0]: step.get("if") for step in deploy_job["steps"] if "run" in step}
     deploying, going_back = "inputs.action == 'deploy'", "inputs.action == 'rollback'"
     assert conditions == {
-        'docker compose build --provenance=false "$SERVICE"': deploying,
+        'docker compose build "$SERVICE"': deploying,
         "gcloud auth configure-docker us-central1-docker.pkg.dev --quiet": deploying,
         'exec python infra/deploy.py store "$SERVICE" "$COMMIT"': deploying,
         'exec python infra/deploy.py deploy "$SERVICE" "$COMMIT"': deploying,
