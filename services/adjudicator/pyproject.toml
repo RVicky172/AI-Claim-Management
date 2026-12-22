@@ -7,10 +7,7 @@ dependencies = [
     "alembic>=1.16",
     "asyncpg>=0.30",
     "eventkit",
-    "google-auth>=2.40",
-    "httpx>=0.28",
     "pydantic>=2.11",
-    "requests>=2.32",
     "sqlalchemy[asyncio]>=2.0.40",
 ]
 

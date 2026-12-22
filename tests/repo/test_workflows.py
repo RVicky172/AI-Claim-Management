@@ -13,7 +13,7 @@ DEPLOY = "deploy.yml"
 RELEASE = "release.yml"  # the button
 SECRETS = {name: f"${{{{ secrets.{name} }}}}" for name in ("GCP_PROJECT_ID", "GCP_PROJECT_NUMBER")}
 MAY_SIGN_IN = {"contents": "read", "id-token": "write"}
-SERVICES = {"claims-api", "adjudicator", "ai-pre-adjudication", "web"}
+SERVICES = {"claims-api", "adjudicator", "ai-pre-adjudication", "data-uploader", "web"}
 ALL = SERVICES | {"eventkit"}
 EVERY = ALL | {"terraform"}
 # AC-3, row by row. The repository checks run for every change.
@@ -22,7 +22,9 @@ TABLE = [
     ("services/adjudicator/README.md", {"adjudicator"}),
     ("services/ai-pre-adjudication/Dockerfile", {"ai-pre-adjudication"}),
     ("services/web/package.json", {"web"}),
-    ("shared/eventkit/eventkit/outbox.py", {"eventkit", "claims-api", "adjudicator"}),
+    ("shared/eventkit/eventkit/outbox.py", {"eventkit", "claims-api", "adjudicator", "data-uploader"}),
+    ("services/data-uploader/README.md", {"data-uploader"}),
+    ("infra/bigquery/runs.json", {"data-uploader"}),
     ("shared/contracts/openapi/claims-api.v1.yaml", ALL),
     ("tests/samples/01-dental-approve/claim.json", {"adjudicator", "ai-pre-adjudication"}),
     ("scripts/check.py", EVERY),

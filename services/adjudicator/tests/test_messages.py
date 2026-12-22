@@ -7,12 +7,12 @@ from uuid import uuid4
 import pytest
 from eventkit.events import PermanentError
 
-from adjudicator.messages import Claim, InvalidFacts, Reviewed, adjudicated, parse_facts
+from adjudicator.messages import Claim, InvalidFacts, Report, Reviewed, adjudicated, parse_facts
 from adjudicator.rules import Limits, Outcome, Reason, decide, text_for
-from tests.conftest import CLAIM, CONTRACTS, FACTS, SUBMITTED, claim, event_schema, facts, pre_adjudication_schema
+from tests.conftest import CLAIM, CONTRACTS, FACTS, SUBMITTED, claim, event_schema, facts, facts_schema
 
 SUBMITTED_SCHEMA, ADJUDICATED_SCHEMA = event_schema("claim.submitted.v1"), event_schema("claim.adjudicated.v1")
-FACTS_SCHEMA = pre_adjudication_schema("components", "schemas", "Assessment")
+FACTS_SCHEMA = facts_schema()
 DATA, DOCUMENT = SUBMITTED["data"], SUBMITTED["data"]["documents"][0]
 
 
@@ -150,6 +150,39 @@ def test_the_event_fits_the_contract_for_every_reason() -> None:
         assert data["decided_at"] == "2026-12-20T10:16:00Z"
         reasons.add(decision.reason)
     assert reasons == set(Reason)
+
+
+# 024: claim.pre-adjudicated.v1, the report of the AI
+
+REPORT_SCHEMA = event_schema("claim.pre-adjudicated.v1")
+REPORT_EVENT = json.loads((CONTRACTS / "events/examples/claim.pre-adjudicated.v1.json").read_text("utf-8"))
+REPORT = REPORT_EVENT["data"]
+NOTHING = changed(REPORT, status="UNAVAILABLE", failure_code="AGENT_UNAVAILABLE", assessment=None)
+
+
+@pytest.mark.parametrize("data", [REPORT, NOTHING, {**REPORT, "later": 1}])
+def test_a_report_that_fits_the_contract_is_read(data: dict[str, Any]) -> None:
+    assert REPORT_SCHEMA.is_valid({**REPORT_EVENT, "data": data})
+    assert Report.of(data).assessment == data["assessment"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        *(changed(REPORT, **{field: ...}) for field in REPORT),
+        changed(REPORT, status="DONE"),
+        changed(REPORT, assessment=None),
+        changed(REPORT, failure_code="AGENT_UNAVAILABLE"),
+        changed(REPORT, assessment=changed(REPORT["assessment"], model=...)),
+        changed(REPORT, assessment=changed(REPORT["assessment"], confidence=2)),
+        changed(NOTHING, assessment=REPORT["assessment"]),
+        changed(NOTHING, failure_code=None),
+    ],
+)
+def test_a_report_that_breaks_the_contract_is_dead(data: dict[str, Any]) -> None:
+    assert not REPORT_SCHEMA.is_valid({**REPORT_EVENT, "data": data})
+    with pytest.raises(PermanentError):
+        Report.of(data)
 
 
 # 023: claim.reviewed.v1, the feedback of a person on the AI

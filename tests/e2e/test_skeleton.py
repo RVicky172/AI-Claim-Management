@@ -25,7 +25,7 @@ def test_web_page_has_its_title():
     assert "<title>Claims Reimbursement</title>" in body
 
 
-@pytest.mark.parametrize("worker", ["adjudicator", "claims-worker"])
+@pytest.mark.parametrize("worker", ["adjudicator", "claims-worker", "data-uploader"])
 def test_worker_stops_quickly_and_cleanly(worker):
     try:
         started = time.monotonic()

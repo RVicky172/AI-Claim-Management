@@ -1,4 +1,4 @@
-"""What arrives and what is sent: the submitted claim, the facts from AI pre-adjudication, the outcome event."""
+"""What arrives and what is sent: the submitted claim, the report of AI pre-adjudication, the outcome event."""
 
 import json
 import math
@@ -14,12 +14,13 @@ from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Fiel
 if TYPE_CHECKING:
     from adjudicator.rules import Decision
 
-SUBMITTED, ADJUDICATED, REVIEWED = "claim.submitted.v1", "claim.adjudicated.v1", "claim.reviewed.v1"
+SUBMITTED, PRE_ADJUDICATED = "claim.submitted.v1", "claim.pre-adjudicated.v1"
+ADJUDICATED, REVIEWED = "claim.adjudicated.v1", "claim.reviewed.v1"
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 class InvalidFacts(Exception):
-    """The AI pre-adjudication service's answer cannot be used."""
+    """The facts in a report cannot be used."""
 
 
 def _only_a_day(value: Any) -> Any:
@@ -76,7 +77,7 @@ class LineItem(_Form):
 
 
 class Facts(_Form):
-    """Assessment in ai-pre-adjudication.v1.yaml."""
+    """The assessment in claim.pre-adjudicated.v1."""
 
     has_valid_invoice: bool
     provider_name: str | None
@@ -92,7 +93,7 @@ class Facts(_Form):
 
 
 def parse_facts(body: bytes) -> dict[str, Any]:
-    """The answer exactly as received, after checking that it has the right form and can be stored."""
+    """The facts exactly as received, after checking that it has the right form and can be stored."""
     try:
         received = json.loads(body)
         if not all(_can_be_stored(value) for value in _values(received)):
@@ -104,6 +105,32 @@ def parse_facts(body: bytes) -> dict[str, Any]:
         raise InvalidFacts("not valid JSON") from None
     assert isinstance(received, dict)  # checked by Facts
     return received
+
+
+class Report(_Form):
+    """The data of claim.pre-adjudicated.v1: what the AI found, or why it found nothing."""
+
+    claim_id: UUID
+    run_id: UUID
+    status: Literal["COMPLETED", "UNAVAILABLE"]
+    failure_code: str | None = Field(max_length=50)
+    assessment: dict[str, Any] | None  # as received; checked by parse_facts
+    completed_at: AwareDatetime
+
+    @classmethod
+    def of(cls, data: dict[str, Any]) -> Self:
+        try:
+            report = cls.model_validate_json(json.dumps(data))
+            if report.assessment is not None:
+                parse_facts(json.dumps(report.assessment).encode())
+        except ValidationError as error:
+            raise PermanentError(_problems(error)) from None
+        except InvalidFacts as error:
+            raise PermanentError(f"assessment: {error}") from None
+        found = report.status == "COMPLETED"
+        if found is (report.assessment is None) or found is (report.failure_code is not None):
+            raise PermanentError("data: status, failure_code and assessment do not fit together")
+        return report
 
 
 def adjudicated(

@@ -8,7 +8,7 @@ on:
       service:
         description: Service; claims-api includes claims-worker
         type: choice
-        options: [web, claims-api, adjudicator, ai-pre-adjudication]
+        options: [web, claims-api, adjudicator, ai-pre-adjudication, data-uploader]
         required: true
       action:
         description: What to do

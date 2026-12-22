@@ -3,7 +3,6 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
 from jsonschema import Draft202012Validator
 
 from adjudicator.messages import Claim, Facts
@@ -17,11 +16,9 @@ def event_schema(name: str) -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
 
 
-def pre_adjudication_schema(*path: str) -> Draft202012Validator:
-    """A part of ai-pre-adjudication.v1.yaml."""
-    part: Any = yaml.safe_load((CONTRACTS / "openapi/ai-pre-adjudication.v1.yaml").read_text("utf-8"))
-    for step in path:
-        part = part[step]
+def facts_schema() -> Draft202012Validator:
+    schema = json.loads((CONTRACTS / "events/claim.pre-adjudicated.v1.schema.json").read_text("utf-8"))
+    part = schema["properties"]["data"]["properties"]["assessment"]
     return Draft202012Validator(part, format_checker=Draft202012Validator.FORMAT_CHECKER)
 
 

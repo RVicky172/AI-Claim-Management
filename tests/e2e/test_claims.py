@@ -31,9 +31,13 @@ def create(user: dict[str, str], documents: list[dict] | None = None) -> dict:
     return answer["claim"]
 
 
-def test_every_user_can_save_a_draft_that_only_they_can_read(users):
+def test_only_claimants_can_save_a_draft_and_only_they_can_read_it(users):
     assert len(users) == 5
     for name, user in users.items():
+        if not name.startswith("claimant"):
+            headers = {**user, "Idempotency-Key": str(uuid.uuid4())}
+            assert call("POST", f"{API}/v1/claims", body(), headers)[0] == 403
+            continue
         claim_id = create(user)["claim_id"]
         answers = {other: call("GET", f"{API}/v1/claims/{claim_id}", headers=h)[0] for other, h in users.items()}
         assert answers == {other: 200 if other == name else 404 for other in users}

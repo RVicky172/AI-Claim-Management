@@ -11,10 +11,12 @@ import pytest
 from eventkit.events import DependencyUnavailable
 from eventkit.tracing import use_trace
 
-from adjudicator.pre_adjudication import LARGEST_ANSWER, PreAdjudication, google_token
-from tests.conftest import CLAIM, FACTS, pre_adjudication_schema
+from data_uploader.messages import Result
+from data_uploader.pre_adjudication import LARGEST_ANSWER, PreAdjudication, google_token
+from tests.conftest import ANSWER, CLAIM, COPIES, FACTS, SUBMITTED, pre_adjudication_schema
 
-GOOD = httpx.Response(200, json=FACTS)
+GOOD = httpx.Response(200, json=ANSWER)
+FOUND = Result(assessment=FACTS, comparison=ANSWER["comparison"], trace=ANSWER["trace"])
 REQUEST_SCHEMA = pre_adjudication_schema(
     "paths", "/v1/assessments", "post", "requestBody", "content", "application/json", "schema"
 )
@@ -49,16 +51,19 @@ def status(code: int) -> httpx.Response:
 async def test_the_request() -> None:
     network = Network(GOOD)
     with use_trace("00-" + "a" * 32 + "-" + "b" * 16 + "-01"):
-        assert await network.pre_adjudication.ask(CLAIM) == FACTS
+        assert await network.pre_adjudication.ask(CLAIM, COPIES) == FOUND
     (request,) = network.requests
     body = json.loads(request.content)
     REQUEST_SCHEMA.validate(body)
     assert (request.method, str(request.url)) == ("POST", "http://pre-adjudication/v1/assessments")
     assert request.headers["traceparent"] == "00-" + "a" * 32 + "-" + "b" * 16 + "-01"
     assert "authorization" not in request.headers
-    assert set(body) == {"claim_id", "claim_type", "documents"}
+    assert set(body) == {"claim_id", "claim_type", "claim", "documents"}
+    said = {"provider_name", "service_date", "amount_cents", "currency", "submitted_at"}
+    assert body["claim"] == {name: SUBMITTED["data"][name] for name in said}
+    assert "sample-user" not in request.content.decode()  # never who it was
     assert set(body["documents"][0]) == {"document_id", "uri", "generation", "content_type"}
-    assert body["documents"][0]["generation"] == CLAIM.documents[0].generation
+    assert (body["documents"][0]["uri"], body["documents"][0]["generation"]) == (COPIES[0].uri, "77")
 
 
 @pytest.mark.parametrize(
@@ -66,10 +71,10 @@ async def test_the_request() -> None:
 )
 async def test_trying_again(problem: Answer) -> None:
     network = Network(problem, problem, GOOD)
-    assert await network.pre_adjudication.ask(CLAIM) == FACTS
+    assert await network.pre_adjudication.ask(CLAIM, COPIES) == FOUND
     assert network.waits == [2, 8]
     network = Network(*[problem] * 4)
-    assert await network.pre_adjudication.ask(CLAIM) is None
+    assert await network.pre_adjudication.ask(CLAIM, COPIES) == Result("AGENT_UNAVAILABLE")
     assert (len(network.requests), network.waits) == (3, [2, 8])
 
 
@@ -88,7 +93,7 @@ async def test_no_answer_in_time_is_tried_again() -> None:
     client = httpx.AsyncClient(transport=httpx.MockTransport(hang))
     pre_adjudication = PreAdjudication(client, "http://pre-adjudication", None, sleep=no_wait, attempt_seconds=0.01)
     async with asyncio.timeout(5):
-        assert await pre_adjudication.ask(CLAIM) is None
+        assert await pre_adjudication.ask(CLAIM, COPIES) == Result("AGENT_UNAVAILABLE")
     assert calls == 3
 
 
@@ -102,32 +107,41 @@ def test_waiting_times() -> None:
     "answer",
     [
         status(422),
+        httpx.Response(422, content=b"[]"),
         httpx.Response(200, content=b"<html>"),
+        httpx.Response(200, json={**ANSWER, "trace": [{"step": 1}]}),
         httpx.Response(200, json={**FACTS, "confidence": 2}),
         httpx.Response(200, content=b" " * LARGEST_ANSWER + json.dumps(FACTS).encode()),
     ],
 )
 async def test_giving_up_at_once(answer: httpx.Response) -> None:
     network = Network(answer)
-    assert await network.pre_adjudication.ask(CLAIM) is None
+    assert await network.pre_adjudication.ask(CLAIM, COPIES) == Result("ANSWER_UNUSABLE")
     assert (len(network.requests), network.waits) == (1, [])
+
+
+@pytest.mark.parametrize("code", ["DOCUMENT_NOT_FOUND", "DOCUMENT_UNREADABLE", "TOO_MANY_PAGES"])
+async def test_a_problem_with_a_document_keeps_its_name(code: str) -> None:
+    network = Network(httpx.Response(422, json={"code": code}))
+    assert (await network.pre_adjudication.ask(CLAIM, COPIES)).failure == code
+    assert len(network.requests) == 1
 
 
 @pytest.mark.parametrize("code", [401, 403, 404])
 async def test_a_wrong_setup_pauses_the_consumer(code: int) -> None:
     with pytest.raises(DependencyUnavailable, match=str(code)):
-        await Network(status(code)).pre_adjudication.ask(CLAIM)
+        await Network(status(code)).pre_adjudication.ask(CLAIM, COPIES)
 
 
 @pytest.mark.parametrize("code", [204, 302, 400])
 async def test_an_unexpected_answer_concerns_only_this_claim(code: int) -> None:
     with pytest.raises(RuntimeError, match=str(code)):
-        await Network(status(code)).pre_adjudication.ask(CLAIM)
+        await Network(status(code)).pre_adjudication.ask(CLAIM, COPIES)
 
 
 async def test_the_token_is_sent() -> None:
     network = Network(status(503), GOOD, token=lambda: "a-token")
-    await network.pre_adjudication.ask(CLAIM)
+    await network.pre_adjudication.ask(CLAIM, COPIES)
     assert [r.headers["authorization"] for r in network.requests] == ["Bearer a-token"] * 2
 
 
@@ -137,7 +151,7 @@ async def test_without_a_token_the_consumer_pauses() -> None:
 
     network = Network(GOOD, token=fail)
     with pytest.raises(DependencyUnavailable, match="token"):
-        await network.pre_adjudication.ask(CLAIM)
+        await network.pre_adjudication.ask(CLAIM, COPIES)
     assert network.requests == []
 
 
@@ -162,11 +176,11 @@ def test_a_google_token_is_kept_while_it_is_valid(monkeypatch: pytest.MonkeyPatc
 
 
 async def test_logs_name_the_problem_and_nothing_private(caplog: pytest.LogCaptureFixture) -> None:
-    caplog.set_level(logging.DEBUG, logger="adjudicator")
+    caplog.set_level(logging.DEBUG, logger="data_uploader")
     secret = {**FACTS, "notes": "SECRET", "confidence": 7}
     await Network(status(503), httpx.ConnectError("SECRET"), httpx.Response(200, json=secret)).pre_adjudication.ask(
-        CLAIM
+        CLAIM, COPIES
     )
-    records = [r for r in caplog.records if r.name.startswith("adjudicator")]
+    records = [r for r in caplog.records if r.name.startswith("data_uploader")]
     assert len(records) == 3
     assert "SECRET" not in str([vars(r) for r in records])

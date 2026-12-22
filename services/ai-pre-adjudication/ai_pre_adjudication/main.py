@@ -4,28 +4,23 @@ import asyncio
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated, Literal, Protocol
+from typing import Annotated, Literal
 from uuid import UUID
 
 import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel, Field, StringConstraints
 
-from ai_pre_adjudication.documents import Document, DocumentStore
+from ai_pre_adjudication.compare import Claimed
+from ai_pre_adjudication.documents import DocumentStore
 from ai_pre_adjudication.errors import RequestLog, add_error_answers, model_unavailable
-from ai_pre_adjudication.facts import Facts, Seen, to_facts
+from ai_pre_adjudication.facts import Facts
 from ai_pre_adjudication.fake import FakeReader
+from ai_pre_adjudication.graph import Agent, Reader
 from ai_pre_adjudication.logs import request_fields, setup_logging
 from ai_pre_adjudication.settings import Settings
 
-REQUEST_SECONDS = 38.0  # the contract promises 40, and the adjudicator waits 45
-
-
-class Reader(Protocol):
-    model: str
-    prompt_version: str
-
-    async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Seen: ...
+REQUEST_SECONDS = 38.0  # the contract promises 40, and data-uploader waits 45
 
 
 class DocumentReference(BaseModel):
@@ -39,6 +34,7 @@ class AssessmentRequest(BaseModel):
     claim_id: UUID
     claim_type: Literal["MEDICAL", "DENTAL", "OPTICAL"]
     documents: list[DocumentReference] = Field(min_length=1, max_length=3)
+    claim: Claimed | None = None
 
 
 def choose_reader(settings: Settings) -> Reader:
@@ -52,6 +48,7 @@ def choose_reader(settings: Settings) -> Reader:
 def create_app(settings: Settings, reader: Reader | None = None, store: DocumentStore | None = None) -> FastAPI:
     """`reader` and `store` can be replaced in tests."""
     reader, store = reader or choose_reader(settings), store or DocumentStore(settings)
+    agent = Agent(store, reader)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -70,11 +67,9 @@ def create_app(settings: Settings, reader: Reader | None = None, store: Document
         deadline = asyncio.get_running_loop().time() + REQUEST_SECONDS
         try:
             async with asyncio.timeout_at(deadline):
-                documents = await store.fetch(request.documents)
-                seen = await reader.read(request.claim_type, documents, deadline)
+                return await agent.run(request.claim_type, request.documents, request.claim, deadline)
         except TimeoutError:
             raise model_unavailable() from None
-        return to_facts(seen, reader.model, reader.prompt_version)
 
     add_error_answers(app)
     app.add_middleware(RequestLog)

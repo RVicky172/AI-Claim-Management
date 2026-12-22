@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       service:
-        description: web, claims-api (with claims-worker), adjudicator or ai-pre-adjudication
+        description: web, claims-api (with claims-worker), adjudicator, ai-pre-adjudication or data-uploader
         type: string
         required: true
       action:

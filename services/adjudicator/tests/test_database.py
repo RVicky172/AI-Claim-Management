@@ -3,7 +3,9 @@
 import re
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 from uuid import uuid4
 
@@ -14,9 +16,11 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.schema import CreateTable
 
+from adjudicator.adjudication import Adjudication, State
 from adjudicator.database import Database, accuracy, assessment_feedback
 from adjudicator.feedback import Kept
-from adjudicator.messages import Reviewed
+from adjudicator.messages import Claim, Report, Reviewed
+from adjudicator.rules import Decision, Limits
 from tests.conftest import CONTRACTS
 
 MIGRATION = Path(__file__).resolve().parents[1] / "migrations/versions/0002_feedback.py"
@@ -35,6 +39,9 @@ class Answer:
         self.value = value
 
     def first(self) -> object:
+        return self.value
+
+    def one(self) -> object:
         return self.value
 
     def scalar_one_or_none(self) -> object:
@@ -157,3 +164,62 @@ def test_the_accuracy_query_of_lld_4_12() -> None:
         " WHERE assessment_feedback.verdict IS NOT NULL"
         " GROUP BY adjudications.model, adjudications.prompt_version, assessment_feedback.verdict"
     )
+
+
+# 024: the claim and the AI's report arrive as two events and meet in one row.
+def example(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = __import__("json").loads((CONTRACTS / f"events/examples/{name}.json").read_text("utf-8"))
+    return data["data"]  # type: ignore[no-any-return]
+
+
+CLAIM = Claim.of(example("claim.submitted.v1"))
+REPORT = Report.of({**example("claim.pre-adjudicated.v1"), "claim_id": str(CLAIM.claim_id)})
+NOW = datetime(2026, 12, 22, 9, 30, tzinfo=UTC)
+
+
+def row(**changes: Any) -> SimpleNamespace:
+    empty = {"outcome": None, "claim": None, "assessment": None, "assessment_received_at": None}
+    return SimpleNamespace(**{"id": uuid4(), **empty, **changes})
+
+
+SAVED_CLAIM = {"claim": CLAIM.model_dump(mode="json")}
+SAVED_REPORT = {"assessment": REPORT.assessment, "assessment_received_at": NOW}
+
+
+def adjudication(engine: Engine) -> Adjudication:
+    return Adjudication(Database(cast(AsyncEngine, engine)), Limits(), lambda: NOW)
+
+
+async def test_the_first_event_is_kept_and_nothing_is_decided() -> None:
+    engine = Engine(None, row(), row(**SAVED_REPORT))
+    decided = await Database(cast(AsyncEngine, engine)).keep_report(REPORT, uuid4(), adjudication(engine)._conclude)
+    assert decided is State.WAITING
+    add, lock, keep_it = engine.sql
+    assert add.endswith("ON CONFLICT (claim_id) DO NOTHING")
+    assert lock.endswith("FOR UPDATE")  # the consumer of the other event waits here
+    assert keep_it.startswith("UPDATE adjudications SET assessment=")
+    assert engine.committed
+
+
+async def test_the_second_event_decides_and_sends_in_the_same_transaction() -> None:
+    engine = Engine(None, row(**SAVED_REPORT), row(**SAVED_REPORT, **SAVED_CLAIM))
+    decided = await Database(cast(AsyncEngine, engine)).keep_claim(CLAIM, uuid4(), adjudication(engine)._conclude)
+    assert isinstance(decided, Decision)
+    decide, send = engine.sql[3:]
+    assert decide.startswith("UPDATE adjudications SET outcome=")
+    assert send.startswith("INSERT INTO outbox")
+    assert (engine.params[4]["topic"], engine.params[4]["key"]) == ("claim.adjudicated.v1", str(CLAIM.claim_id))
+
+
+async def test_a_repeated_report_never_replaces_the_first() -> None:
+    engine = Engine(None, row(**SAVED_REPORT))
+    decided = await Database(cast(AsyncEngine, engine)).keep_report(REPORT, uuid4(), adjudication(engine)._conclude)
+    assert decided is State.WAITING
+    assert len(engine.sql) == 2
+
+
+async def test_after_the_outcome_nothing_changes() -> None:
+    engine = Engine(None, row(outcome="APPROVED"))
+    decided = await Database(cast(AsyncEngine, engine)).keep_report(REPORT, uuid4(), adjudication(engine)._conclude)
+    assert decided is State.DECIDED_BEFORE
+    assert len(engine.sql) == 2

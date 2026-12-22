@@ -21,6 +21,9 @@ KAFKA = Settings("127.0.0.1:1")
 async def nothing(_: Event) -> None: ...
 
 
+async def report(_: Event) -> None: ...
+
+
 async def no_feedback(_: Event) -> None: ...
 
 
@@ -84,16 +87,19 @@ async def test_ready_only_while_running(parts: type[Part], capsys: pytest.Captur
     stop = asyncio.Event()
     async with asyncio.timeout(5):
         task = asyncio.create_task(
-            service.run(stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, no_feedback, parts.ready)
+            service.run(
+                stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, report, no_feedback, parts.ready
+            )
         )
         while not parts.ready.exists():  # noqa: ASYNC110 - the file is the real signal
             await asyncio.sleep(0)
         stop.set()
         await task
-    assert (parts.seen, parts.ready.exists()) == ([True, True, True], False)
+    assert (parts.seen, parts.ready.exists()) == ([True] * 4, False)
     consumers = [arguments[2:] for name, arguments in parts.made if name == "consumer"]
     assert consumers == [
         ("adjudicator", ["claim.submitted.v1"], nothing, "claims.dead-letter.v1"),
+        ("ai-results", ["claim.pre-adjudicated.v1"], report, "claims.dead-letter.v1"),
         ("ai-feedback", ["claim.reviewed.v1"], no_feedback, "claims.dead-letter.v1"),
     ]
     assert [name for name, _ in parts.made].count("relay") == 1
@@ -101,15 +107,18 @@ async def test_ready_only_while_running(parts: type[Part], capsys: pytest.Captur
     assert [line["message"] for line in lines] == ["ready", "stopped"]
 
 
-async def test_port_opens_when_both_consumers_have_their_place(parts: type[Part], port: int) -> None:
+async def test_port_opens_when_all_consumers_have_their_place(parts: type[Part], port: int) -> None:
     stop = asyncio.Event()
     async with asyncio.timeout(5):
         task = asyncio.create_task(
-            service.run(stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, no_feedback, parts.ready)
+            service.run(
+                stop, create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, report, no_feedback, parts.ready
+            )
         )
-        while len(parts.joined) < 2:  # noqa: ASYNC110 - the parts are made in the task
+        while len(parts.joined) < 3:  # noqa: ASYNC110 - the parts are made in the task
             await asyncio.sleep(0)
         parts.joined["adjudicator"]()
+        parts.joined["ai-results"]()
         assert not await is_open(port)
         parts.joined["ai-feedback"]()
         while not await is_open(port):  # noqa: ASYNC110 - a port sends no signal
@@ -125,13 +134,19 @@ async def test_ends_if_a_part_fails(parts: type[Part], broken: str) -> None:
     with pytest.raises(ExceptionGroup):
         async with asyncio.timeout(5):
             await service.run(
-                asyncio.Event(), create_engine("postgresql+asyncpg://x/x"), KAFKA, nothing, no_feedback, parts.ready
+                asyncio.Event(),
+                create_engine("postgresql+asyncpg://x/x"),
+                KAFKA,
+                nothing,
+                report,
+                no_feedback,
+                parts.ready,
             )
     assert not parts.ready.exists()
 
 
 def test_a_missing_setting_stops_it_at_start(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("DATABASE_URL", "AI_PRE_ADJUDICATION_URL", "AI_PRE_ADJUDICATION_AUTH"):
+    for name in ("DATABASE_URL",):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(__main__, "setup_logging", lambda _: None)
     with pytest.raises(ValueError, match="DATABASE_URL"):

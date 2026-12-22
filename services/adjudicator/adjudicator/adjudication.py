@@ -1,100 +1,89 @@
-"""Handles one submitted claim in the steps of plan §1: open, ask AI pre-adjudication, keep the facts, decide."""
+"""Decides a claim once two events are here: the submitted claim and the report of AI pre-adjudication, in any order."""
 
 import json
 import logging
-import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import Enum
 from typing import Any, Protocol
 from uuid import UUID
 
 from eventkit.events import Event, PermanentError
 from eventkit.logs import log_fields
 
-from adjudicator.messages import SUBMITTED, Claim, Facts, adjudicated
+from adjudicator.messages import PRE_ADJUDICATED, SUBMITTED, Claim, Facts, Report, adjudicated
 from adjudicator.rules import Decision, Limits, decide, text_for, too_old
+
+REPORT_GROUP = "ai-results"  # the consumer group for the report; the one for claims is in service.py
 
 log = logging.getLogger(__name__)
 
-# Given the saved facts and the ID of the row, returns the outcome and the event to send.
-type Conclude = Callable[[dict[str, Any] | None, UUID], tuple[Decision, Event]]
-
 
 @dataclass(frozen=True)
-class Saved:
-    decided: bool
-    facts: dict[str, Any] | None
+class Known:
+    """What is saved about a claim, this event included."""
+
+    row_id: UUID
+    claim: Claim | None
+    reported: bool
+    facts: dict[str, Any] | None  # as the AI reported them; None also if it found nothing
+
+
+class State(Enum):
+    WAITING = "waiting"  # the other event is not here yet
+    DECIDED_BEFORE = "decided before"
+
+
+# Given what is known, returns the outcome and the event to send. None: wait for the other event.
+type Conclude = Callable[[Known], tuple[Decision, Event] | None]
 
 
 class Store(Protocol):
-    """database.py. Each method is one short transaction; none is open while the AI pre-adjudication service works."""
+    """database.py. One short transaction each: lock the row of the claim, keep what arrived, conclude, save outcome
+    and event together. The lock makes the order of the two events unimportant. What is kept never changes."""
 
-    async def open(self, claim_id: UUID, event_id: UUID) -> Saved:
-        """Adds a row for the claim if there is none."""
-        ...
+    async def keep_claim(self, claim: Claim, event_id: UUID, conclude: Conclude) -> Decision | State: ...
 
-    async def keep_facts(self, claim_id: UUID, facts: dict[str, Any]) -> None:
-        """Only if no facts are saved yet: saved facts never change."""
-        ...
-
-    async def finish(self, claim: Claim, conclude: Conclude) -> Decision | None:
-        """Locks the row, concludes from the facts in it, saves outcome and event together. None if decided before."""
-        ...
-
-
-class Asks(Protocol):
-    async def ask(self, claim: Claim) -> dict[str, Any] | None: ...
+    async def keep_report(self, report: Report, event_id: UUID, conclude: Conclude) -> Decision | State: ...
 
 
 class Adjudication:
-    def __init__(
-        self,
-        store: Store,
-        pre_adjudication: Asks,
-        limits: Limits,
-        now: Callable[[], datetime] = lambda: datetime.now(UTC),
-        clock: Callable[[], float] = time.monotonic,
-    ) -> None:
-        self._store, self._pre_adjudication, self._limits, self._now, self._clock = (
-            store,
-            pre_adjudication,
-            limits,
-            now,
-            clock,
-        )
+    def __init__(self, store: Store, limits: Limits, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
+        self._store, self._limits, self._now = store, limits, now
 
-    async def handle(self, event: Event) -> None:
+    async def submitted(self, event: Event) -> None:
         """For eventkit's consumer. Repeated events and repeated attempts are harmless."""
         if event.event_type != SUBMITTED:
             raise PermanentError(f"Not {SUBMITTED}")
         claim = Claim.of(event.data)
         with log_fields(claim_id=str(claim.claim_id)):
-            started = self._clock()
-            saved = await self._store.open(claim.claim_id, event.event_id)
-            if saved.decided:
-                log.info("claim_already_decided")
-                return
-            if saved.facts is None and not too_old(claim, self._limits):
-                facts = await self._pre_adjudication.ask(claim)
-                if facts is not None:
-                    await self._store.keep_facts(claim.claim_id, facts)
-            decision = await self._store.finish(claim, lambda facts, row_id: self._conclude(claim, facts, row_id))
-            if decision is None:  # another instance was quicker
-                log.info("claim_already_decided")
-                return
-            log.info(
-                "claim_decided",
-                extra={
-                    "outcome": str(decision.outcome),
-                    "reason_code": str(decision.reason),
-                    "duration_ms": round((self._clock() - started) * 1000),
-                },
-            )
+            _tell(await self._store.keep_claim(claim, event.event_id, self._conclude), "report")
 
-    def _conclude(self, claim: Claim, facts: dict[str, Any] | None, row_id: UUID) -> tuple[Decision, Event]:
-        """Only the saved facts count, so that the event always carries the facts behind its outcome."""
+    async def reported(self, event: Event) -> None:
+        """For eventkit's consumer. Repeated events and repeated attempts are harmless."""
+        if event.event_type != PRE_ADJUDICATED:
+            raise PermanentError(f"Not {PRE_ADJUDICATED}")
+        report = Report.of(event.data)
+        with log_fields(claim_id=str(report.claim_id)):
+            _tell(await self._store.keep_report(report, event.event_id, self._conclude), "claim")
+
+    def _conclude(self, known: Known) -> tuple[Decision, Event] | None:
+        """Only what is saved counts, so that the event always carries the facts behind its outcome."""
+        claim = known.claim
+        if claim is None or not (known.reported or too_old(claim, self._limits)):
+            return None
+        facts = known.facts
         checked = None if facts is None else Facts.model_validate_json(json.dumps(facts))
         decision = decide(claim, checked, self._limits)
         text = text_for(decision.reason, self._limits)
-        return decision, adjudicated(claim, decision, text, facts, row_id, self._now())
+        return decision, adjudicated(claim, decision, text, facts, known.row_id, self._now())
+
+
+def _tell(result: Decision | State, missing: str) -> None:
+    if result is State.WAITING:
+        log.info("claim_waiting", extra={"for": missing})
+    elif result is State.DECIDED_BEFORE:
+        log.info("claim_already_decided")
+    else:
+        log.info("claim_decided", extra={"outcome": str(result.outcome), "reason_code": str(result.reason)})

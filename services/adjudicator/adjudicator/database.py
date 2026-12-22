@@ -1,4 +1,4 @@
-"""Table and the three short transactions of plan §1. After changing a table: alembic revision --autogenerate"""
+"""Tables and short transactions. After changing a table: alembic revision --autogenerate"""
 
 from datetime import datetime
 from typing import Any
@@ -26,10 +26,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from adjudicator.adjudication import Conclude, Saved
+from adjudicator.adjudication import Conclude, Known, State
 from adjudicator.feedback import GROUP as FEEDBACK_GROUP
 from adjudicator.feedback import Kept
-from adjudicator.messages import ADJUDICATED, Claim, Reviewed
+from adjudicator.messages import ADJUDICATED, Claim, Report, Reviewed
 from adjudicator.rules import Decision, Outcome, Reason
 
 metadata = MetaData(
@@ -53,8 +53,11 @@ adjudications = Table(
     metadata,
     Column("id", Uuid, primary_key=True),
     Column("claim_id", Uuid, nullable=False, unique=True),  # one outcome per claim, also with two instances
-    Column("source_event_id", Uuid, nullable=False),
-    Column("assessment", JSONB(none_as_null=True)),  # the answer of AI pre-adjudication as received; never changed
+    Column("source_event_id", Uuid, nullable=False),  # of whichever event came first
+    Column("claim", JSONB(none_as_null=True)),  # null until claim.submitted.v1 is here
+    Column("assessment", JSONB(none_as_null=True)),  # the facts of AI pre-adjudication as received; never changed
+    Column("assessment_failure", Text),  # why the AI found nothing
+    Column("assessment_received_at", _Time),  # null until claim.pre-adjudicated.v1 is here
     Column("model", Text),
     Column("prompt_version", Text),
     Column("outcome", Text),  # null while in progress
@@ -114,7 +117,7 @@ def accuracy() -> Select[Any, Any, Any, int]:
 def create_engine(url: str) -> AsyncEngine:
     return create_async_engine(
         url,
-        pool_size=2,  # the share of one instance, LLD 4.4; no connection is held while AI pre-adjudication works
+        pool_size=2,  # the share of one instance, LLD 4.4; each consumer holds one for a short transaction only
         max_overflow=0,
         pool_timeout=10,
         pool_pre_ping=True,  # recovers by itself after the database was away
@@ -129,46 +132,47 @@ class Database:
     def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
 
-    async def open(self, claim_id: UUID, event_id: UUID) -> Saved:
+    async def keep_claim(self, claim: Claim, event_id: UUID, conclude: Conclude) -> Decision | State:
+        return await self._keep(claim.claim_id, event_id, conclude, {"claim": claim.model_dump(mode="json")}, "claim")
+
+    async def keep_report(self, report: Report, event_id: UUID, conclude: Conclude) -> Decision | State:
+        facts = report.assessment
+        values = {
+            "assessment": facts,
+            "model": facts["model"] if facts else None,
+            "prompt_version": facts["prompt_version"] if facts else None,
+            "assessment_failure": report.failure_code,
+            "assessment_received_at": func.now(),
+        }
+        return await self._keep(report.claim_id, event_id, conclude, values, "assessment_received_at")
+
+    async def _keep(
+        self, claim_id: UUID, event_id: UUID, conclude: Conclude, values: dict[str, Any], mark: str
+    ) -> Decision | State:
+        """`mark` is the column that says whether this kind of event was kept before."""
         async with self._engine.begin() as connection:
             await connection.execute(
                 insert(adjudications)
                 .values(id=uuid4(), claim_id=claim_id, source_event_id=event_id)
                 .on_conflict_do_nothing(index_elements=["claim_id"])
             )
-            row = (
-                await connection.execute(
-                    select(adjudications.c.outcome, adjudications.c.assessment).where(
-                        adjudications.c.claim_id == claim_id
-                    )
-                )
-            ).one()
-        return Saved(row.outcome is not None, row.assessment)
-
-    async def keep_facts(self, claim_id: UUID, facts: dict[str, Any]) -> None:
-        async with self._engine.begin() as connection:
-            await connection.execute(
-                update(adjudications)
-                .where(
-                    adjudications.c.claim_id == claim_id,
-                    adjudications.c.assessment.is_(None),
-                    adjudications.c.outcome.is_(None),
-                )
-                .values(assessment=facts, model=facts["model"], prompt_version=facts["prompt_version"])
-            )
-
-    async def finish(self, claim: Claim, conclude: Conclude) -> Decision | None:
-        async with self._engine.begin() as connection:
-            row = (
-                await connection.execute(
-                    select(adjudications.c.id, adjudications.c.outcome, adjudications.c.assessment)
-                    .where(adjudications.c.claim_id == claim.claim_id)
-                    .with_for_update()  # a second instance waits here, then finds the outcome
-                )
-            ).one()
+            # The other consumer, or a second instance, waits here and then sees what we saved.
+            locked = select(adjudications).where(adjudications.c.claim_id == claim_id).with_for_update()
+            row = (await connection.execute(locked)).one()
             if row.outcome is not None:
-                return None
-            decision, event = conclude(row.assessment, row.id)
+                return State.DECIDED_BEFORE
+            if getattr(row, mark) is None:
+                this_row = adjudications.c.id == row.id
+                row = (
+                    await connection.execute(
+                        update(adjudications).where(this_row).values(values).returning(*adjudications.c)
+                    )
+                ).one()
+            claim = None if row.claim is None else Claim.of(row.claim)
+            concluded = conclude(Known(row.id, claim, row.assessment_received_at is not None, row.assessment))
+            if concluded is None:
+                return State.WAITING
+            decision, event = concluded
             await connection.execute(
                 update(adjudications)
                 .where(adjudications.c.id == row.id)
@@ -179,7 +183,7 @@ class Database:
                     decided_at=datetime.fromisoformat(event.data["decided_at"]),
                 )
             )
-            await add_event(connection, ADJUDICATED, str(claim.claim_id), event)
+            await add_event(connection, ADJUDICATED, str(claim_id), event)
         return decision
 
     async def keep(self, event: Event, reviewed: Reviewed) -> Kept:

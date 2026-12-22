@@ -59,12 +59,12 @@ def text_for(reason: Reason, limits: Limits) -> str:
 
 
 def too_old(claim: Claim, limits: Limits) -> bool:
-    """Rule 1. Also asked before the AI pre-adjudication service, to save that call."""
+    """Rule 1. Also asked before the AI's report is here: such a claim need not wait for it."""
     return (claim.submitted_at.astimezone(UTC).date() - claim.service_date).days > limits.window_days
 
 
 def decide(claim: Claim, facts: Facts | None, limits: Limits) -> Decision:
-    """The first rule that matches decides. `facts` is None if the AI pre-adjudication service gave no usable answer."""
+    """The first rule that matches decides. `facts` is None if the AI found nothing usable."""
     if too_old(claim, limits):
         return Decision(Outcome.REJECTED, Reason.SERVICE_DATE_TOO_OLD)
     if facts is None:

@@ -1,0 +1,36 @@
+name: data-uploader
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:  # a newer commit replaces the run of its pull request; every commit on main is checked
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  data-uploader:
+    uses: ./.github/workflows/check.yml
+    with:
+      name: data-uploader
+      folders: services/data-uploader shared/eventkit shared/contracts infra/bigquery
+      image: true
+
+  deploy:  # only after a push to main that changed something it depends on, and only if the check passed
+    needs: data-uploader
+    if: github.event_name == 'push' && needs.data-uploader.outputs.affected == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      service: data-uploader
+      action: deploy
+    secrets:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_PROJECT_NUMBER: ${{ secrets.GCP_PROJECT_NUMBER }}

@@ -9,7 +9,7 @@ from eventkit.logs import log_fields
 
 from adjudicator.messages import REVIEWED, Reviewed
 
-GROUP = "ai-feedback"  # a second consumer group in this service
+GROUP = "ai-feedback"
 
 log = logging.getLogger(__name__)
 

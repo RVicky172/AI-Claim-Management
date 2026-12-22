@@ -348,6 +348,14 @@ def test_the_local_image_has_the_name_compose_gives_it(deploy, root):
 # --- Deploy
 
 
+def test_a_service_on_the_virtual_machine_is_stored_but_not_deployed(start, google):
+    google.stored("data-uploader", NEW, main=NEW)
+    code, output = start("deploy", "data-uploader", NEW)
+    assert (code, google.changes, "next up" in output) == (0, [], True)
+    code, output = start("rollback", "data-uploader")
+    assert (code, google.changes, "virtual machine" in output) == (1, [], True)
+
+
 def test_platform_down_deploys_nothing_and_is_green(start, google):
     google.stored("claims-api", NEW, main=NEW)
     code, output = start("deploy", "claims-api", NEW)

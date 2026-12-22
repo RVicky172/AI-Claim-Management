@@ -12,13 +12,12 @@ from pydantic import ValidationError
 
 from ai_pre_adjudication.documents import Document
 from ai_pre_adjudication.errors import Problem, model_unavailable
-from ai_pre_adjudication.facts import Seen
+from ai_pre_adjudication.facts import Reading, Seen
 from ai_pre_adjudication.settings import Settings
 
 PROMPT_VERSION = "v1"
 PROMPT = files("ai_pre_adjudication").joinpath(f"prompts/{PROMPT_VERSION}.md").read_text("utf-8")
 CALL_SECONDS = 25.0
-SECOND_CALL_NEEDS = 10.0  # seconds left, otherwise it is not worth starting
 MAX_ANSWER_TOKENS = 4096
 
 log = logging.getLogger(__name__)
@@ -50,22 +49,15 @@ class GeminiReader:
             response_json_schema=Seen.model_json_schema(),
         )
 
-    async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Seen:
-        """`deadline` is a time of the event loop. An answer in the wrong form is asked for once more."""
-        now = asyncio.get_running_loop().time
+    async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Reading:
+        """One call. `deadline` is a time of the event loop. The graph decides whether to ask once more."""
         content = [
             types.Part.from_text(text=f"Type of claim: {claim_type}. Number of documents: {len(documents)}."),
             *[types.Part.from_bytes(data=d.data, mime_type=d.content_type) for d in documents],
         ]
-        seen = await self._ask(content, deadline - now())
-        if seen is None and deadline - now() >= SECOND_CALL_NEEDS:
-            seen = await self._ask(content, deadline - now())
-        if seen is None:
-            raise model_unavailable()
-        return seen
+        return await self._ask(content, deadline - asyncio.get_running_loop().time())
 
-    async def _ask(self, content: list[types.Part], seconds_left: float) -> Seen | None:
-        """None if the answer does not fit the form."""
+    async def _ask(self, content: list[types.Part], seconds_left: float) -> Reading:
         started = time.perf_counter()
         try:
             async with asyncio.timeout(min(CALL_SECONDS, seconds_left)):
@@ -88,7 +80,7 @@ class GeminiReader:
         except ValidationError:
             seen = None
         usage = answer.usage_metadata
-        fields = {
+        fields: dict[str, Any] = {
             "model": self.model,
             "prompt_version": PROMPT_VERSION,
             "input_tokens": usage.prompt_token_count if usage else None,
@@ -97,4 +89,4 @@ class GeminiReader:
             "fits_form": seen is not None,
         }
         log.info("model_answered", extra=fields)
-        return seen
+        return Reading(seen, fields["input_tokens"], fields["output_tokens"])

@@ -22,7 +22,13 @@ from google.oauth2 import service_account
 
 ROOT = Path(__file__).resolve().parents[2]
 KAFKA = {"bootstrap.servers": "127.0.0.1:9092"}
-TOPICS = {"claim.submitted.v1", "claim.adjudicated.v1", "claim.reviewed.v1", "claims.dead-letter.v1"}
+TOPICS = {
+    "claim.submitted.v1",
+    "claim.pre-adjudicated.v1",
+    "claim.adjudicated.v1",
+    "claim.reviewed.v1",
+    "claims.dead-letter.v1",
+}
 WEB = "http://localhost:5173"
 
 

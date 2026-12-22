@@ -19,6 +19,7 @@ SERVICE_SYSTEM = {
     "services/web": "claims",
     "services/claims-api": "claims",
     "services/ai-pre-adjudication": "ai-pre-adjudication",
+    "services/data-uploader": "ai-pre-adjudication",
     "services/adjudicator": "adjudication",
     "shared/eventkit": "integration",
 }

@@ -4,7 +4,8 @@ python infra/deploy.py store    <service> <commit>     push the image that was b
 python infra/deploy.py deploy   <service> <commit>     run that image, if the platform is up
 python infra/deploy.py rollback <service>              return to the version before; tables are not changed back
 
-<service> is web, claims-api (with claims-worker), adjudicator or ai-pre-adjudication; <commit> has 40 characters.
+<service> is web, claims-api (with claims-worker), adjudicator, ai-pre-adjudication or
+data-uploader; <commit> has 40 characters.
 Exit code 0: done, or nothing to do · 1: failed, and what was changed is put back.
 
 Terraform creates the services; this script only changes which image runs (docs/gcp/03-low-level-design.md 4.9). The
@@ -49,6 +50,7 @@ RELEASES = {
     "claims-api": Release((Part("claims-api"), Part("claims-worker", worker=True)), "claims-api-migrations"),
     "adjudicator": Release((Part("adjudicator", worker=True),), "adjudicator-migrations"),
     "ai-pre-adjudication": Release((Part("ai-pre-adjudication"),)),
+    "data-uploader": Release(()),  # on a virtual machine, not Cloud Run: only its image is stored (D-049)
 }
 
 
@@ -356,6 +358,9 @@ def store(cloud: Cloud, service: str, commit: str) -> None:
 
 def deploy(cloud: Cloud, service: str, commit: str) -> None:
     release = RELEASES[service]
+    if not release.parts:
+        say(f"{service} runs on a virtual machine. The next up gives it the stored image.")
+        return
     serving = cloud.serving(release)
     if not serving:
         say(
@@ -387,6 +392,8 @@ def deploy(cloud: Cloud, service: str, commit: str) -> None:
 
 
 def rollback(cloud: Cloud, service: str) -> None:
+    if not RELEASES[service].parts:
+        raise Failed(f"{service} runs on a virtual machine and cannot be rolled back here; revert the change instead")
     serving = cloud.serving(RELEASES[service])
     if not serving:
         raise Failed(f"{service} does not run")

@@ -90,14 +90,45 @@ services:
     environment:
       DATABASE_URL: *adjudication-database
       KAFKA_BOOTSTRAP: kafka:19092
-      AI_PRE_ADJUDICATION_URL: http://ai-pre-adjudication:8080
-      AI_PRE_ADJUDICATION_AUTH: none  # "google" on Google Cloud: a Google-signed token for AI pre-adjudication
       READY_FILE: /tmp/ready
     depends_on:
       adjudication-db-migrate: { condition: service_completed_successfully }
       kafka-create-topics: { condition: service_completed_successfully }
-      ai-pre-adjudication: { condition: service_healthy }
     stop_grace_period: 10s  # Cloud Run also allows 10 seconds
+    healthcheck: *worker-health
+
+  # data-uploader and its database run together on one virtual machine on Google Cloud (024).
+  data-uploader-db-migrate:  # runs once: brings the database of data-uploader up to date
+    build: &data-uploader-build
+      context: ./services/data-uploader
+      additional_contexts:
+        eventkit: ./shared/eventkit
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: &data-uploader-database postgresql+asyncpg://data_uploader:local-only@data-uploader-postgres:5432/data_uploader
+    depends_on:
+      data-uploader-postgres: { condition: service_healthy }
+
+  data-uploader:  # hears every submitted claim, copies its documents, asks the AI, fills BigQuery
+    build: *data-uploader-build
+    environment:
+      DATABASE_URL: *data-uploader-database
+      KAFKA_BOOTSTRAP: kafka:19092
+      AI_PRE_ADJUDICATION_URL: http://ai-pre-adjudication:8080
+      AI_PRE_ADJUDICATION_AUTH: none  # "google" on Google Cloud: signs in to the agent and BigQuery
+      GCP_PROJECT: demo-claims
+      SOURCE_BUCKET: claims-documents
+      DOCUMENTS_BUCKET: data-uploader-documents
+      BIGQUERY_DATASET: pre_adjudication
+      STORAGE_EMULATOR_HOST: http://storage-emulator:4443  # local only
+      BIGQUERY_EMULATOR_URL: http://bigquery-emulator:9050  # local only
+      READY_FILE: /tmp/ready
+    depends_on:
+      data-uploader-db-migrate: { condition: service_completed_successfully }
+      kafka-create-topics: { condition: service_completed_successfully }
+      seed-local-data: { condition: service_completed_successfully }
+      ai-pre-adjudication: { condition: service_healthy }
+    stop_grace_period: 10s
     healthcheck: *worker-health
 
   ai-pre-adjudication:
@@ -106,7 +137,7 @@ services:
     environment:
       AI_PROVIDER: fake  # knows only tests/samples; "gemini" needs a Google account and costs money
       GCP_PROJECT: demo-claims
-      DOCUMENTS_BUCKET: claims-documents
+      DOCUMENTS_BUCKET: data-uploader-documents  # the copies, never the originals
       STORAGE_EMULATOR_HOST: http://storage-emulator:4443  # local only
     depends_on:
       seed-local-data: { condition: service_completed_successfully }
@@ -129,6 +160,25 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  data-uploader-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: data_uploader
+      POSTGRES_PASSWORD: local-only
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["data-uploader-postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "data_uploader"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  bigquery-emulator:
+    image: ghcr.io/goccy/bigquery-emulator:0.8.1
+    command: ["--project=demo-claims", "--database=/data/bigquery.db"]
+    ports: ["127.0.0.1:9050:9050"]
+    volumes: ["bigquery:/data"]
 
   kafka:
     image: apache/kafka:3.9.1
@@ -196,14 +246,18 @@ services:
       STORAGE_URL: http://storage-emulator:4443
       AUTH_URL: http://auth-emulator:9099
       GCP_PROJECT: demo-claims
-      DOCUMENTS_BUCKET: claims-documents
+      BUCKETS: claims-documents,data-uploader-documents
+      BIGQUERY_URL: http://bigquery-emulator:9050
+      BIGQUERY_DATASET: pre_adjudication
       USERS_FILE: /private/users.json
     volumes:
       - ./infra/local/setup.py:/setup.py:ro
+      - ./infra/bigquery:/bigquery:ro
       - ./.local:/private
     depends_on:
       auth-emulator: { condition: service_healthy }
       storage-emulator: { condition: service_started }
+      bigquery-emulator: { condition: service_started }
 
   kafka-ui:
     image: kafbat/kafka-ui:v1.4.2
@@ -222,7 +276,7 @@ services:
       kafka-create-topics: { condition: service_completed_successfully }
       seed-local-data: { condition: service_completed_successfully }
 
-  pgadmin:  # look at the claims and adjudication databases, each as its own user; no sign-in
+  pgadmin:  # look at the three databases, each as its own user; no sign-in
     image: dpage/pgadmin4:9.20
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@example.com  # the image insists on both; neither is asked for
@@ -241,14 +295,18 @@ services:
       retries: 40
     depends_on:
       postgres: { condition: service_healthy }
+      data-uploader-postgres: { condition: service_healthy }
 
 configs:
   pgadmin-passwords:
     content: |
       postgres:5432:claims:claims:local-only
       postgres:5432:adjudication:adjudication:local-only
+      data-uploader-postgres:5432:data_uploader:data_uploader:local-only
 
 volumes:
   postgres:
+  data-uploader-postgres:
+  bigquery:
   kafka:
   storage:

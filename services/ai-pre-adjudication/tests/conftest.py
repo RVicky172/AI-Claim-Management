@@ -10,7 +10,8 @@ from google.api_core.exceptions import NotFound
 from pypdf import PdfWriter
 
 from ai_pre_adjudication.documents import DocumentStore
-from ai_pre_adjudication.main import Reader, create_app
+from ai_pre_adjudication.graph import Reader
+from ai_pre_adjudication.main import create_app
 from ai_pre_adjudication.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[3]

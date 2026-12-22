@@ -2,12 +2,16 @@
 
 **Owner:** AI team · **Status:** ready with the fake reader; Gemini is built, but first called for real in feature 032
 
-Private REST service that reads claim documents with Gemini and returns structured facts.
+Private REST service that reads claim documents with Gemini and returns structured facts. Inside it is a small LangGraph graph
+(`graph.py`): load, extract, check, compare, report. Only `data-uploader` calls it.
+
+The model never sees what the claimant wrote. Plain code (`compare.py`) compares the claim with the documents afterwards, for information
+only: the rules do not use it. LangGraph's tracing service LangSmith is blocked in code, and a test checks it.
 
 | | |
 | --- | --- |
 | Provides | [ai-pre-adjudication.v1.yaml](../../shared/contracts/openapi/ai-pre-adjudication.v1.yaml) |
-| Consumes | Documents bucket (read only); fake provider locally, Gemini in cloud |
+| Consumes | The documents bucket of data-uploader (read only); fake provider locally, Gemini in cloud |
 | Data | None. Prompts are versioned files in this folder. |
 | Does not | Approve or reject, use Kafka, store or log document text |
 

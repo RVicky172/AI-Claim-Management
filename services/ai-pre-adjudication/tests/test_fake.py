@@ -15,7 +15,8 @@ READ = [name for name, claim in CLAIMS.items() if claim["expected"]["stage"] == 
 
 
 async def read(*files: bytes) -> Facts:
-    seen = await FakeReader().read("DENTAL", [Document("application/pdf", data) for data in files], 0)
+    seen = (await FakeReader().read("DENTAL", [Document("application/pdf", data) for data in files], 0)).seen
+    assert seen
     return to_facts(seen, "fake", "none")
 
 
@@ -27,7 +28,9 @@ def files_of(name: str) -> list[bytes]:
 @pytest.mark.parametrize("turn", [1, -1])
 async def test_samples_give_the_facts_written_beside_them(name: str, turn: int) -> None:
     facts = await read(*files_of(name)[::turn])
-    assert facts.model_dump(mode="json") == json.loads((SAMPLES / name / "facts.json").read_text("utf-8"))
+    assert facts.model_dump(mode="json", exclude={"comparison", "trace"}) == json.loads(
+        (SAMPLES / name / "facts.json").read_text("utf-8")
+    )
 
 
 def test_answers_fit_the_samples() -> None:

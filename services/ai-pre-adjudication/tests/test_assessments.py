@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator
 import ai_pre_adjudication.documents
 import ai_pre_adjudication.main
 from ai_pre_adjudication.documents import Document
-from ai_pre_adjudication.facts import Seen
+from ai_pre_adjudication.facts import Reading, Seen
 from ai_pre_adjudication.logs import setup_logging
 from tests.conftest import CLAIM_ID, SAMPLES, Bucket, client, pdf
 from tests.test_facts import SEEN
@@ -32,10 +32,10 @@ class Scripted:
     def __init__(self, wait: float = 0, **changes: Any) -> None:
         self.wait, self.seen, self.calls = wait, Seen.model_validate({**SEEN, **changes}), 0
 
-    async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Seen:
+    async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Reading:
         self.calls += 1
         await asyncio.sleep(self.wait)
-        return self.seen
+        return Reading(self.seen)
 
 
 def check(contract: dict[str, Any], name: str, response: httpx.Response) -> None:
@@ -137,7 +137,7 @@ async def test_a_slow_request_holds_nobody_up(bucket: Bucket, monkeypatch: pytes
 
 async def test_logs_hold_no_text_from_documents(bucket: Bucket, capsys: pytest.CaptureFixture[str]) -> None:
     class Broken(Scripted):
-        async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Seen:
+        async def read(self, claim_type: str, documents: list[Document], deadline: float) -> Reading:
             raise RuntimeError("SECRET from an error")
 
     before = logging.getLogger().handlers[:]

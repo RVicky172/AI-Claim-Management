@@ -2,13 +2,13 @@
 
 **Owner:** Adjudication team · **Status:** built in feature 021; feedback on the AI in 023
 
-Kafka consumer that decides claims. It applies rules to the claim and to the facts returned by the AI pre-adjudication service. A second
-consumer keeps what a person said about the AI result, beside that result, which never changes.
+Kafka worker that decides claims. It waits for two events, the submitted claim and the report of AI pre-adjudication, in any order, and applies
+rules to both. It never calls the AI. Another consumer keeps what a person said about the AI result, beside that result, which never changes.
 
 | | |
 | --- | --- |
 | Provides | [claim.adjudicated.v1](../../shared/contracts/events/claim.adjudicated.v1.schema.json) |
-| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `adjudicator`; [claim.reviewed.v1](../../shared/contracts/events/claim.reviewed.v1.schema.json), consumer group `ai-feedback`; [ai-pre-adjudication.v1.yaml](../../shared/contracts/openapi/ai-pre-adjudication.v1.yaml) |
+| Consumes | [claim.submitted.v1](../../shared/contracts/events/claim.submitted.v1.schema.json), consumer group `adjudicator`; [claim.pre-adjudicated.v1](../../shared/contracts/events/claim.pre-adjudicated.v1.schema.json), consumer group `ai-results`; [claim.reviewed.v1](../../shared/contracts/events/claim.reviewed.v1.schema.json), consumer group `ai-feedback` |
 | Data | `adjudication` database |
 | Does not | Read documents, call Gemini, write to the claims database |
 
@@ -21,11 +21,9 @@ consumer keeps what a person said about the AI result, beside that result, which
 | Variable | Meaning |
 | --- | --- |
 | `DATABASE_URL`, `KAFKA_BOOTSTRAP`, `KAFKA_AUTH` | As in claims-worker |
-| `AI_PRE_ADJUDICATION_URL` | Address of the AI pre-adjudication service |
-| `AI_PRE_ADJUDICATION_AUTH` | `none` locally, `google` on Google Cloud. No default. |
 | `CLAIM_WINDOW_DAYS`, `MIN_CONFIDENCE`, `AUTO_APPROVAL_LIMIT_CENTS` | Limits of the rules; defaults 180, 0.80, 100000 |
 | `READY_FILE` | Exists while the service runs; the local health check looks for it |
-| `READY_PORT` | Optional; 8081 on Google Cloud. This port opens when both consumers have their place in Kafka and the database answers. |
+| `READY_PORT` | Optional; 8081 on Google Cloud. This port opens when all three consumers have their place in Kafka and the database answers. |
 
 A wrong or missing value stops the service at start, naming the setting.
 
@@ -34,12 +32,11 @@ A wrong or missing value stops the service at start, naming the setting.
 | Module | Does |
 | --- | --- |
 | `rules.py` | The nine rules, limits and fixed texts for the claimant; no input or output |
-| `messages.py` | Checks the received events and the AI pre-adjudication service's answer; builds the event to send |
-| `pre_adjudication.py` | Asks the AI pre-adjudication service: three attempts, waits, 45 seconds each, token |
-| `adjudication.py` | One claim: open, ask, keep facts, decide |
+| `messages.py` | Checks the received events; builds the event to send |
+| `adjudication.py` | One claim: keep what arrived, decide once claim and report are both here |
 | `feedback.py` | One `claim.reviewed.v1`: check, keep beside the AI result |
 | `database.py` | Tables `adjudications` and `assessment_feedback`, their short transactions, the accuracy query |
-| `service.py`, `__main__.py` | Start both consumers and the relay; stop cleanly |
+| `service.py`, `__main__.py` | Start the three consumers and the relay; stop cleanly |
 
 How often the AI was judged right, per model and prompt version: `database.accuracy()`, the query of LLD 4.12.
 

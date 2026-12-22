@@ -4,8 +4,9 @@ There is no field for a decision on purpose: rules or a person decide about a cl
 """
 
 import re
+from dataclasses import dataclass
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSchema
 
@@ -68,9 +69,36 @@ class Seen(Form):
     notes: Annotated[str, _at_most(MAX_NOTES)] = Field(description="For staff, at most 500 characters")
 
 
+@dataclass(frozen=True)
+class Reading:
+    """What one call of a reader gave. `seen` is None if the answer does not fit the form."""
+
+    seen: Seen | None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
 class LineItem(BaseModel):
     description: str
     amount_cents: int
+
+
+class Compared(BaseModel):
+    field: Literal["provider_name", "service_date", "amount_cents", "currency"]
+    claimed: str
+    found: str | None
+    agrees: bool
+
+
+class Step(BaseModel):
+    """One step of the agent. Never add a text that comes from a document or the model."""
+
+    step: str
+    attempt: int
+    result: Literal["OK", "WRONG_FORM"]
+    duration_ms: int
+    input_tokens: int | None
+    output_tokens: int | None
 
 
 class Facts(BaseModel):
@@ -87,6 +115,8 @@ class Facts(BaseModel):
     notes: str
     model: str
     prompt_version: str
+    comparison: list[Compared] = []
+    trace: list[Step] = []
 
 
 def to_facts(seen: Seen, model: str, prompt_version: str) -> Facts:

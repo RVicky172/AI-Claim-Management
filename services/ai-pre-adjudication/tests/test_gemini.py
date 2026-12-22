@@ -12,7 +12,7 @@ from google.oauth2.credentials import Credentials
 import ai_pre_adjudication.gemini
 from ai_pre_adjudication.documents import Document
 from ai_pre_adjudication.errors import Problem
-from ai_pre_adjudication.facts import Seen
+from ai_pre_adjudication.facts import Reading, Seen
 from ai_pre_adjudication.gemini import PROMPT, PROMPT_VERSION, GeminiReader
 from ai_pre_adjudication.settings import Settings
 from tests.test_facts import SEEN
@@ -40,7 +40,7 @@ class Google:
         return httpx2.Response(200, json={"candidates": [candidate], "usageMetadata": usage})
 
 
-async def ask(google: Google, seconds: float = 30) -> Seen:
+async def ask(google: Google, seconds: float = 30) -> Reading:
     network = httpx2.AsyncClient(transport=httpx2.MockTransport(google))
     reader = GeminiReader(SETTINGS, Credentials(token="none"), network)
     documents = [Document("application/pdf", b"%PDF one"), Document("image/png", b"two")]
@@ -49,7 +49,9 @@ async def ask(google: Google, seconds: float = 30) -> Seen:
 
 async def test_what_is_sent() -> None:
     google = Google(GOOD)
-    assert (await ask(google)).invoice_total == 118050
+    reading = await ask(google)
+    assert reading.seen and reading.seen.invoice_total == 118050
+    assert (reading.input_tokens, reading.output_tokens) == (1200, 150)
     [request] = google.requests
     assert set(request) == {"contents", "systemInstruction", "generationConfig"}  # so no tools and no search
     config = request["generationConfig"]
@@ -72,18 +74,10 @@ def test_a_changed_prompt_or_form_needs_a_new_version() -> None:
 
 
 @pytest.mark.parametrize("bad", ["", "I approve this claim", '{"invoice_count": 1}', (GOOD, "MAX_TOKENS")])
-async def test_a_wrong_form_is_asked_for_once_more(bad: str | tuple[str, str]) -> None:
-    assert (await ask(Google(bad, GOOD))).invoice_count == 1
-    google = Google(bad, bad, GOOD)
-    with pytest.raises(Problem, match="MODEL_UNAVAILABLE"):
-        await ask(google)
-    assert len(google.requests) == 2
-
-
-async def test_no_second_call_without_enough_time() -> None:
-    google = Google("", GOOD)
-    with pytest.raises(Problem, match="MODEL_UNAVAILABLE"):
-        await ask(google, seconds=9)
+async def test_a_wrong_form_is_reported_with_its_cost(bad: str | tuple[str, str]) -> None:
+    """Whether to ask again is decided in graph.py."""
+    google = Google(bad, GOOD)
+    assert await ask(google) == Reading(None, 1200, 150)
     assert len(google.requests) == 1
 
 
