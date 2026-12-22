@@ -101,11 +101,16 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Workflows
 
-- [ ] **T050** — Failing tests: only `deploy.yml` may sign in; only after a passed check, a push to `main` and an affected service; one
+- [x] **T050** — Failing tests: only `deploy.yml` may sign in; only after a passed check, a push to `main` and an affected service; one
       deployment per service at a time; the names of the seven checks unchanged; secrets only where needed · files:
       `tests/repo/test_workflows.py` · AC-2, AC-5, AC-6, AC-13
-- [ ] **T051** — `deploy.yml`, the second job of the four services, `release.yml` with the button; workflow linter · files:
+      **Result (2026-12-22):** 8 tests failed before T051; 35 in the file now, in 0.3 s. 14 mistakes made on purpose, all noticed.
+- [x] **T051** — `deploy.yml`, the second job of the four services, `release.yml` with the button; workflow linter · files:
       `.github/workflows/*.yml` · test: T050 · AC-14
+      **Result (2026-12-22):** Written, never run on GitHub. Deployments wait with `queue: max` (plan §7). The image is built before the sign-in, so
+      code from outside never sees it. The linter actionlint 1.7.12 has two notes: the intended `$FOLDERS`, and `queue`, which it does not
+      know yet but GitHub documents. **Do not push before T060:** the deploy jobs would fail at the sign-in. To check at T061: GitHub accepts
+      `queue`, and no extra build record is stored.
 
 ## Real runs
 

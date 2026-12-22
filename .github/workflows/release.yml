@@ -1,0 +1,43 @@
+# The button: Actions → release → Run workflow. Deploys the newest commit of main, or returns one service to the version
+# before. A rollback lasts until the next deployment or the next up, so also revert the faulty change.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service; claims-api includes claims-worker
+        type: choice
+        options: [web, claims-api, adjudicator, ai-pre-adjudication]
+        required: true
+      action:
+        description: What to do
+        type: choice
+        options: [deploy, rollback]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:  # a rollback does not wait for it
+    if: inputs.action == 'deploy'
+    uses: ./.github/workflows/check.yml
+    with:
+      name: ${{ inputs.service }}
+      folders: "."  # there is no commit to compare with, so everything is checked
+      image: true
+
+  deploy:
+    needs: check
+    if: "!cancelled() && (needs.check.result == 'success' || inputs.action == 'rollback')"
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      service: ${{ inputs.service }}
+      action: ${{ inputs.action }}
+    secrets:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_PROJECT_NUMBER: ${{ secrets.GCP_PROJECT_NUMBER }}

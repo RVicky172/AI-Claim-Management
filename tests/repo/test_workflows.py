@@ -1,4 +1,5 @@
-"""Feature 002: the GitHub workflows check every project, for the right changes, and may only read."""
+"""The GitHub workflows check every project, for the right changes, and may only read (002). Only deploy.yml signs in to
+Google Cloud, and only for a checked service on main (031)."""
 
 import importlib.util
 import re
@@ -8,6 +9,10 @@ import pytest
 import yaml
 
 SHARED = "check.yml"
+DEPLOY = "deploy.yml"
+RELEASE = "release.yml"  # the button
+SECRETS = {name: f"${{{{ secrets.{name} }}}}" for name in ("GCP_PROJECT_ID", "GCP_PROJECT_NUMBER")}
+MAY_SIGN_IN = {"contents": "read", "id-token": "write"}
 SERVICES = {"claims-api", "adjudicator", "ai-pre-adjudication", "web"}
 ALL = SERVICES | {"eventkit"}
 EVERY = ALL | {"terraform"}
@@ -28,6 +33,8 @@ TABLE = [
     ("specs/roadmap.md", set()),
     ("infra/terraform/demo/kafka.tf", {"terraform"}),
     ("infra/status.py", set()),
+    ("infra/deploy.py", set()),
+    (".github/workflows/deploy.yml", set()),
     ("infra/README.md", set()),
     ("compose.yaml", set()),
 ]
@@ -50,12 +57,11 @@ def projects(root):
 
 def callers(root):
     folder = root / ".github/workflows"
-    return {p.stem: load(p) for p in sorted(folder.glob("*.yml")) if p.name != SHARED}
+    return {p.stem: load(p) for p in sorted(folder.glob("*.yml")) if p.name not in (SHARED, DEPLOY, RELEASE)}
 
 
 def inputs(workflow):
-    [job] = workflow["jobs"].values()
-    return job["with"]
+    return next(iter(workflow["jobs"].values()))["with"]
 
 
 def needs(project):
@@ -89,6 +95,27 @@ def shared_job(root):
     return job
 
 
+@pytest.fixture(scope="module")
+def deployment(root):
+    return load(root / ".github/workflows" / DEPLOY)
+
+
+@pytest.fixture(scope="module")
+def deploy_job(deployment):
+    [job] = deployment["jobs"].values()
+    return job
+
+
+@pytest.fixture(scope="module")
+def release(root):
+    return load(root / ".github/workflows" / RELEASE)
+
+
+def position(job, text):
+    [index] = [i for i, step in enumerate(job["steps"]) if text in step.get("run", "") + step.get("uses", "")]
+    return index
+
+
 def test_checker_names_what_is_missing(tmp_path):
     for name in ("one", "two"):
         (tmp_path / "services" / name).mkdir(parents=True)
@@ -114,7 +141,8 @@ def test_every_workflow_is_a_known_project_and_uses_the_shared_steps(root):
     assert set(workflows) == {p.name for p in projects(root)} | {"repository"}
     for name, workflow in workflows.items():
         assert workflow["name"] == name
-        assert list(workflow["jobs"]) == [name]
+        # GitHub calls the check "<name> / check"; the rule on main waits for exactly these names.
+        assert list(workflow["jobs"]) == ([name, "deploy"] if name in SERVICES else [name])
         assert workflow["jobs"][name]["uses"] == f"./.github/workflows/{SHARED}"
         assert inputs(workflow)["name"] == name
         assert inputs(workflow).get("image", False) is (root / "services" / name / "Dockerfile").exists(), name
@@ -160,8 +188,12 @@ def test_workflows_may_only_read(root):
     for path in (root / ".github/workflows").iterdir():
         text, workflow = path.read_text(encoding="utf-8"), load(path)
         assert workflow["permissions"] == {"contents": "read"}, path.name
-        assert "secrets" not in text and "pull_request_target" not in text, path.name
-        assert [name for name, job in workflow["jobs"].items() if "permissions" in job] == [], path.name
+        assert "pull_request_target" not in text and "secrets: inherit" not in text, path.name
+        for name, job in workflow["jobs"].items():
+            if job.get("uses") == f"./.github/workflows/{DEPLOY}":  # GitHub wants the right in the calling job too
+                assert (job["permissions"], job["secrets"]) == (MAY_SIGN_IN, SECRETS), path.name
+            elif path.name != DEPLOY:
+                assert "permissions" not in job and "secrets" not in str(job), f"{path.name}: {name}"
         commands = [step["run"] for job in workflow["jobs"].values() for step in job.get("steps", []) if "run" in step]
         assert [c for c in commands if "${{" in c] == [], path.name  # values reach the shell as variables
 
@@ -179,3 +211,87 @@ def test_outside_actions_are_fixed_to_a_commit(root):
 
 def test_every_job_has_a_time_limit(shared_job):
     assert shared_job["timeout-minutes"] <= 10
+
+
+def test_a_service_is_deployed_only_after_its_check_a_push_and_a_change(root, shared_job):
+    check = load(root / ".github/workflows" / SHARED)
+    assert check["on"]["workflow_call"]["outputs"]["affected"]["value"] == "${{ jobs.check.outputs.affected }}"
+    assert shared_job["outputs"] == {"affected": "${{ steps.changed.outputs.run }}"}
+    for name in SERVICES:
+        job = callers(root)[name]["jobs"]["deploy"]
+        assert job["needs"] == name  # without always(): a failed check ends here
+        assert job["if"] == f"github.event_name == 'push' && needs.{name}.outputs.affected == 'true'"
+        assert job["uses"] == f"./.github/workflows/{DEPLOY}"
+        assert job["with"] == {"service": name, "action": "deploy"}
+
+
+def test_deploy_is_the_only_file_that_signs_in(root, deployment, deploy_job):
+    assert [
+        p.name for p in (root / ".github/workflows").iterdir() if "google-github-actions" in p.read_text("utf-8")
+    ] == [DEPLOY]
+    assert list(deployment["on"]) == ["workflow_call"]  # never started by an event of its own
+    assert deployment["on"]["workflow_call"]["secrets"] == {name: {"required": True} for name in SECRETS}
+    assert deploy_job["permissions"] == MAY_SIGN_IN
+    sign_in = deploy_job["steps"][position(deploy_job, "google-github-actions/auth@")]["with"]
+    assert sign_in == {
+        "project_id": SECRETS["GCP_PROJECT_ID"],
+        "workload_identity_provider": f"projects/{SECRETS['GCP_PROJECT_NUMBER']}"
+        "/locations/global/workloadIdentityPools/github/providers/github",
+        "service_account": f"sa-deployer@{SECRETS['GCP_PROJECT_ID']}.iam.gserviceaccount.com",
+    }
+
+
+def test_secrets_reach_only_the_sign_in(deploy_job):
+    using = [step.get("uses", "").split("@")[0] for step in deploy_job["steps"] if "secrets." in str(step)]
+    assert using == ["google-github-actions/auth"]
+    assert "secrets." not in str(deploy_job.get("env"))
+
+
+def test_one_deployment_per_service_at_a_time_and_none_is_dropped(deploy_job):
+    """Without the queue, GitHub keeps one waiting run: an older commit with a slow check could replace a newer one."""
+    assert deploy_job["concurrency"] == {"group": "deploy-${{ inputs.service }}", "queue": "max"}
+
+
+def test_the_steps_of_a_deployment(deploy_job):
+    checkout = deploy_job["steps"][0]["with"]
+    assert checkout == {"fetch-depth": 0, "persist-credentials": False}  # deploy.py compares commits
+    order = [
+        position(deploy_job, text)
+        for text in (
+            "docker compose build",
+            "google-github-actions/auth@",
+            "configure-docker",
+            "store",
+            "deploy.py deploy",
+        )
+    ]
+    assert order == sorted(order)  # the build runs code from outside, so it comes before the sign-in
+    assert deploy_job["env"] == {"SERVICE": "${{ inputs.service }}", "COMMIT": "${{ github.sha }}"}
+    conditions = {step["run"].split("\n")[0]: step.get("if") for step in deploy_job["steps"] if "run" in step}
+    deploying, going_back = "inputs.action == 'deploy'", "inputs.action == 'rollback'"
+    assert conditions == {
+        'docker compose build --provenance=false "$SERVICE"': deploying,
+        "gcloud auth configure-docker us-central1-docker.pkg.dev --quiet": deploying,
+        'exec python infra/deploy.py store "$SERVICE" "$COMMIT"': deploying,
+        'exec python infra/deploy.py deploy "$SERVICE" "$COMMIT"': deploying,
+        'exec python infra/deploy.py rollback "$SERVICE"': going_back,
+    }
+
+
+def test_the_limit_leaves_time_to_put_a_version_back(deploy_job):
+    assert 15 <= deploy_job["timeout-minutes"] <= 30
+
+
+def test_the_button_checks_before_it_deploys(release):
+    assert list(release["on"]) == ["workflow_dispatch"]
+    choices = release["on"]["workflow_dispatch"]["inputs"]
+    assert set(choices["service"]["options"]) == SERVICES
+    assert choices["action"]["options"] == ["deploy", "rollback"]
+    check, deploy = release["jobs"]["check"], release["jobs"]["deploy"]
+    assert check["if"] == "inputs.action == 'deploy'"
+    assert check["uses"] == f"./.github/workflows/{SHARED}"
+    assert check["with"] == {"name": "${{ inputs.service }}", "folders": ".", "image": True}
+    assert deploy["needs"] == "check"
+    assert deploy["if"] == "!cancelled() && (needs.check.result == 'success' || inputs.action == 'rollback')"
+    assert deploy["uses"] == f"./.github/workflows/{DEPLOY}"
+    assert deploy["with"] == {"service": "${{ inputs.service }}", "action": "${{ inputs.action }}"}

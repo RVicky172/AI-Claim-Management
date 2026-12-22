@@ -70,8 +70,8 @@ Afterwards each service deploys alone.
 - Every workflow starts, but checks its service only if something it depends on changed: its own folder, or the shared
   folders listed in its file. Otherwise it passes at once. If it did not start at all, GitHub would wait for its result
   for ever and block the merge.
-- They start for a pull request into `main` and for a push to `main`. They may only read the repository, and use no
-  secret. The image is not stored.
+- They start for a pull request into `main` and for a push to `main`. The checks may only read the repository, and use no
+  secret. They do not store the image.
 - A rule on `main` blocks merging a pull request until all seven checks pass. The repository admin may bypass it and push
   directly; the checks then run after the push.
 - Measured on 2026-12-22, one run each, without stored downloads: `web` 51 s, `claims-api` 41 s, `ai-pre-adjudication`
@@ -80,17 +80,26 @@ Afterwards each service deploys alone.
 
 **Deployment, after merging** († feature 031)
 
-- GitHub signs in with a short-lived token through Workload Identity Federation. No key is stored.
+*Written, but not used for real yet: access for GitHub must first be created on Google Cloud (031, T060).*
+
+- After a push to `main`, the workflow of each affected service goes on when its check has passed: it calls `deploy.yml`, which builds the
+  image, stores it under its commit and deploys it. While the platform is down, it only stores the image and ends green.
+- **The button** `release.yml`: Actions → release → Run workflow. It deploys one service at the newest commit of `main`, after
+  checking it, or rolls it back. Use it after a push that came while `up` was still running.
+- One deployment per service runs at a time; others wait. If an older commit comes last, it is not deployed.
+- GitHub signs in with a short-lived token through Workload Identity Federation. No key is stored. Only `deploy.yml` does this. It
+  needs two repository secrets, `GCP_PROJECT_ID` and `GCP_PROJECT_NUMBER`: not passwords, but GitHub hides secrets in its public logs.
 - Worker pools have no address. A new version counts as deployed when it is connected to Kafka and its database
   ([start checks](03-low-level-design.md#49-cloud-run-settings)).
 - Migrations only add things. Remove a column one release after the code stops using it, so rollback stays possible.
 
-Roll back a service:
+Roll back a service with the button, or from your computer. claims-api and claims-worker go back together; tables are not changed back:
 
 ```bash
-gcloud run revisions list --service=claims-api --region=us-central1
-gcloud run services update-traffic claims-api --to-revisions=REVISION=100 --region=us-central1
+python infra/deploy.py rollback claims-api
 ```
+
+A rollback lasts until the next deployment or the next `up`, because `main` still holds the faulty change. Revert that change too.
 
 **Before feature 031:** federation must trust the numbers of the repository and its owner, not their names
 ([LLD 4.10](03-low-level-design.md#410-identities)), and some repository settings can be changed only by the owner account.

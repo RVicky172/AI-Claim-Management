@@ -1,0 +1,71 @@
+# Stores the image of one service and deploys it, or returns to the version before. The only workflow that signs in to
+# Google Cloud: without a key, and Google accepts only main. Called by the workflow of each service and by release.yml.
+# While the platform is down, the image is only stored. See docs/gcp/04-deployment-guide.md 5.5.
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: web, claims-api (with claims-worker), adjudicator or ai-pre-adjudication
+        type: string
+        required: true
+      action:
+        description: deploy or rollback
+        type: string
+        required: true
+    secrets:  # not passwords; as secrets, GitHub hides them in the public logs
+      GCP_PROJECT_ID:
+        required: true
+      GCP_PROJECT_NUMBER:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20  # longer than every limit in deploy.py, so that it can put a faulty version back itself
+    permissions:
+      contents: read
+      id-token: write  # ask GitHub for the token that Google checks
+    concurrency:  # one at a time; all others wait, because a late older commit must not replace a newer one
+      group: deploy-${{ inputs.service }}
+      queue: max
+    env:
+      SERVICE: ${{ inputs.service }}
+      COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # deploy.py asks which of two commits is newer
+          persist-credentials: false
+
+      # Before the sign-in, because it runs code from outside. Provenance would count as an image in the clean-up rule.
+      - name: Build the image
+        if: inputs.action == 'deploy'
+        run: docker compose build --provenance=false "$SERVICE"
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77  # v3.1.0
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          workload_identity_provider: projects/${{ secrets.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github/providers/github
+          service_account: sa-deployer@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+
+      - name: Let docker use the sign-in
+        if: inputs.action == 'deploy'
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+      # exec: if somebody cancels the run, Python hears it and puts the old version back.
+      - name: Store the image
+        if: inputs.action == 'deploy'
+        run: exec python infra/deploy.py store "$SERVICE" "$COMMIT"
+
+      - name: Deploy
+        if: inputs.action == 'deploy'
+        run: exec python infra/deploy.py deploy "$SERVICE" "$COMMIT"
+
+      - name: Roll back
+        if: inputs.action == 'rollback'
+        run: exec python infra/deploy.py rollback "$SERVICE"

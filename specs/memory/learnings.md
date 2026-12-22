@@ -99,3 +99,9 @@ minutes. Services were not tried with a faulty version. New IAM rights can need 
 
 GitHub's event `pull_request_target` runs for a pull request, also from a fork, but its token says `refs/heads/main`. A sign-in condition
 for a cloud must check `event_name` too.
+
+## 2026-12-22 — GitHub drops waiting runs of a concurrency group
+
+By default only one run waits; the next one to arrive cancels it, even if it belongs to an older commit whose check was slow. For
+deployments use `queue: max` (up to 100 wait; not together with `cancel-in-progress: true`). Order is by arrival, so the script must still
+refuse an older commit. actionlint 1.7.12 reports `queue` as unknown.

@@ -11,7 +11,7 @@ Newest first. One entry per working session.
 
 ---
 
-## 2026-12-22 — 031-continuous-deployment (T001 to T043)
+## 2026-12-22 — 031-continuous-deployment (T001 to T051)
 
 **Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,
 marked *target*; a test keeps the marks honest). Both spikes run on Google Cloud with temporary resources, all deleted: the small role is
@@ -21,7 +21,8 @@ The adjudicator and claims-worker use it.
 `infra/deploy.py` stores, deploys and rolls back one service; tested with an imitation of Cloud Run only.
 Sign-in for GitHub, `sa-deployer` with its small role and the image clean-up are written in `infra/terraform/base`, not applied.
 Services, workers and migration jobs are written in `infra/terraform/demo`, not applied.
-**Next:** T050 and T051: the workflows on GitHub.
+Workflows: `deploy.yml`, called by the four services and by the button `release.yml`; tested as files, never run on GitHub.
+**Next:** T060 with the user's go-ahead: apply `base`, store the two GitHub secrets. Push only after that (T061).
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T041 to T045)

@@ -18,6 +18,10 @@ on:
         description: Also build its Docker image
         type: boolean
         default: false
+    outputs:
+      affected:
+        description: Whether anything it depends on changed; "true" or "false"
+        value: ${{ jobs.check.outputs.affected }}
 
 permissions:
   contents: read
@@ -26,6 +30,8 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      affected: ${{ steps.changed.outputs.run }}
     env:
       NAME: ${{ inputs.name }}
       FOLDERS: ${{ inputs.folders }}

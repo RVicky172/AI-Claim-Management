@@ -46,7 +46,11 @@ success. So `deploy.py` creates the version with `--no-promote`, reads the name 
 
 **§7 Workflows.** The check job of each service stays as it is, read-only, with the same name, so the rule on `main` stays valid. A
 second job follows only for a push to `main`, when the first passed and the service was affected. It calls a shared `deploy.yml`, the only
-place with the right to sign in. `release.yml` adds the button: deploy or roll back one service by hand.
+place with the right to sign in. `release.yml` adds the button: deploy or roll back one service by hand. Before
+the button deploys, it runs the check, so no unchecked image is stored; a rollback does not wait for it.
+
+Deployments of one service wait for each other with `queue: max`. By default GitHub keeps only one waiting run and cancels the one before
+it, so an older commit with a slow check could have replaced a newer one (AC-13).
 
 **§8 Nothing private in public logs.** Project ID and number are stored as GitHub *secrets*, although they are not passwords, because
 GitHub then hides them in logs. `deploy.py` prints service names and commits, and not the raw output of `gcloud`.
@@ -122,7 +126,7 @@ GitHub secrets, set once by the user: `GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`.
 
 - **Sign-in action:** `google-github-actions/auth`, by Google, fixed to a commit (v3.1.0). `gcloud` is already on GitHub's machines.
 - **The tested code is what is stored:** the deploy job builds the same commit with `docker compose build`, as the check does.
-  Extra build records are switched off, because each would count as an image in the clean-up rule.
+  Extra build records are switched off (`--provenance=false`), because each would count as an image in the clean-up rule.
 - **`gcloud` on this computer** picks the separately installed Python 3.14 and then cannot load the commands that change worker pools.
   With its own Python they load. `deploy.py` sets `CLOUDSDK_PYTHON` itself. `status.py` is not affected: checked on 2026-12-22.
 - **Tables:** migrations only add (LLD 4.14), so the version before still works after a rollback.

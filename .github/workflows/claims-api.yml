@@ -20,3 +20,17 @@ jobs:
       name: claims-api
       folders: services/claims-api shared/eventkit shared/contracts
       image: true
+
+  deploy:  # only after a push to main that changed something it depends on, and only if the check passed
+    needs: claims-api
+    if: github.event_name == 'push' && needs.claims-api.outputs.affected == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      service: claims-api
+      action: deploy
+    secrets:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_PROJECT_NUMBER: ${{ secrets.GCP_PROJECT_NUMBER }}
