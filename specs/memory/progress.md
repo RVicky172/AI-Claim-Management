@@ -11,7 +11,7 @@ Newest first. One entry per working session.
 
 ---
 
-## 2026-12-22 — 031-continuous-deployment (T001 to T061)
+## 2026-12-22 — 031-continuous-deployment (T001 to T062)
 
 **Done:** LLD 4.9 (start checks, migration jobs), 4.10 (role `claimsDeployer`, sign-in condition), 4.14, 4.16 and 4.18 (new resources,
 marked *target*; a test keeps the marks honest). Both spikes run on Google Cloud with temporary resources, all deleted: the small role is
@@ -24,7 +24,8 @@ Services, workers and migration jobs are written in `infra/terraform/demo`, not 
 Workflows: `deploy.yml`, called by the four services and by the button `release.yml`; the button has stored the first image of all four services.
 The user stored the two GitHub secrets.
 The first push failed while building, because Compose on GitHub is older; corrected.
-**Next:** T062 with a go-ahead: refused sign-ins. T061 closes with the next push that changes a service.
+Google refused a sign-in from another branch, and refused `sa-deployer` a secret.
+**Next:** T063 with a go-ahead: up without Kafka. T061 closes with the next push that changes a service.
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T041 to T045)

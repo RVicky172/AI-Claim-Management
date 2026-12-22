@@ -128,8 +128,13 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       and `main`, no extra build record; each run says that the platform is down. `status`: nothing is running. The logs of the four
       runs (3,501 lines) hold no project ID, number, account address or token. **Open:** storing an image after a *push*; the next push that
       changes a service shows it. Until then only the button has signed in.
-- [ ] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.
+- [x] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.
       The branch is deleted · AC-2, AC-3
+      **Result (2026-12-22):** The button, started from a temporary branch, failed at the sign-in: "The given credential is rejected by the attribute
+      condition". The same button on `main` had worked (T061). As `sa-deployer`, reading a temporary secret gave `PERMISSION_DENIED`
+      for `secretmanager.versions.access`, while listing the services worked. Of 14 rights asked on the project, it holds only
+      `run.services.update`: none for secrets, files, databases, logs, keys, changing rights, or creating and deleting services. A pull request
+      and a fork were not tried; the same condition covers them. Branch, secret and the temporary right are deleted.
 - [ ] **T063** **(ask)** — R3: up without Kafka, about $0.02 per hour. Website opens; 401 and 403 as in AC-18; settings compared with the
       LLD; passwords differ from those of the last up (030 AC-9); down · AC-10, AC-16, AC-17, AC-18
 - [ ] **T064** **(ask)** — R4a: complete up, about $0.30 per hour from here; record the time; up again: no changes · AC-12, AC-16, AC-17,
