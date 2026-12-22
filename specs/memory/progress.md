@@ -22,7 +22,7 @@ running. Corrected: `kafka_bootstrap` had no port. New: `docs/gcp/05-kafka-guide
 `06-terraform-guide.md`, for learning and setup.
 Design documents, figure 24 and `specs/architecture.md` corrected to what was built (T090).
 The user approved them. All gates green, images build (T091).
-**Next:** The cost in Billing from 2026-12-23 (T045), then T092 closes 030.
+**Next:** The cost in Billing from 2026-12-23 (T045), then T092 closes 030. 031: spec and plan approved, tasks written (D-044, D-045); next T001.
 **Blockers:** none
 
 ## 2026-12-22 — 030-cloud-foundation (T001 to T040)

@@ -11,6 +11,9 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 - On Windows `terraform test -filter` needs `tests\name.tftest.hcl`; with `/` it finds nothing and still says `Success! 0 passed`.
 - Google always reports `sign_in.phone_number` in `google_identity_platform_config`. Without that block in the code, every
   plan shows a change. The mocked tests cannot see this: plan twice against the real project (2026-12-22).
+- `gcloud` on Windows may pick a separately installed Python; then `gcloud run worker-pools deploy`, `update` and others fail with
+  "gRPC is not installed". Set `CLOUDSDK_PYTHON` to `platform/bundledpython/python.exe` of the SDK (2026-12-22).
+- Artifact Registry cannot clean up tagged images while immutable tags are on (2026-12-22).
 - `terraform init` can fail with "connection was forcibly closed" when IPv6 to the registry is unstable. Run it again.
 - `gcloud sql users create` puts PostgreSQL users in `cloudsqlsuperuser`. Make users with SQL if databases must be separate.
 - A deleted Cloud SQL instance keeps a final backup by default, and Cloud Storage keeps deleted files, billed, for 7 days.

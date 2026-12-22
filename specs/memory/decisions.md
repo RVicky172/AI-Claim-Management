@@ -355,3 +355,18 @@ project must always belong to this organization; the guides check it before Terr
 repository. Terraform manages the project only, not the organization or its policies. **Alternatives:** A project without an organization, refused by the user.
 **Consequences:** The organization's policies apply: no service account keys, uniform bucket access, no automatic
 Editor role. The code already meets them. A policy that limits members to a domain would block the public services.
+
+## D-044 — Terraform creates the services, GitHub only changes the image (2026-12-22)
+
+**Context:** The platform exists only during a demo, but a push should reach it while it is up (031). **Decision:** Terraform creates services,
+workers and migration jobs and then ignores image and traffic. GitHub stores an image for every commit, and deploys it with
+`infra/deploy.py` if the platform is up. GitHub never runs up or down. **Alternatives:** Terraform run by GitHub (needs rights over
+everything, could start costs); services created by the pipeline (down would not know them). **Consequences:** Size and settings
+change only through `up`; a rollback lasts until the next push or `up`.
+
+## D-045 — GitHub gets a small role of our own (2026-12-22)
+
+**Context:** The role Cloud Run Developer can also create and delete services and open a shell in a running worker. **Decision:** A
+role of our own that can only read and update what exists and run jobs. The sign-in action of Google is added, fixed to a commit.
+**Alternatives:** The ready-made role; own code for the sign-in. **Consequences:** The list of rights is ours to maintain; a missing
+one shows as a refused deployment.

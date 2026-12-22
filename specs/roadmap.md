@@ -61,7 +61,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free tr
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
 | 030 | Cloud foundation: complete infrastructure up and down; services explained with figures | Platform | [spec](features/030-cloud-foundation/spec.md) | 🚧 |
-| 031 | Continuous deployment with keyless GitHub sign-in | Platform | — | ⬜ |
+| 031 | Continuous deployment with keyless GitHub sign-in | Platform | [spec](features/031-continuous-deployment/spec.md) | 🚧 |
 | 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011); first real Gemini calls with the samples and their cost (020) | All | — | ⬜ |
 
 **Exit criteria:** a claim submitted on the public URL is decided by real Gemini; `down` leaves nothing running.

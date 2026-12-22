@@ -1,0 +1,119 @@
+# 031 — Continuous Deployment · Tasks
+
+**Plan:** `./plan.md`
+Legend: `[P]` = can run in parallel with the previous task. **(ask)** = needs the user's go-ahead for that step.
+Test-first: each "tests" task must fail before its paired implementation makes it pass.
+When a task is done, tick it and add an indented **Result (YYYY-MM-DD):** note: what was done, numbers measured,
+anything surprising or deferred. After each task: `python scripts/check.py`. After each cloud task: `python infra/status.py`.
+
+## Setup and spikes
+
+- [ ] **T001** — Design first: LLD 4.9 (start checks and their limits), 4.10 (the smaller role of `sa-deployer`, right by right), 4.18 (new kinds
+      of resources, marked as target) · files: `docs/gcp/03-low-level-design.md` · test: `tests/repo/test_docs.py`
+- [ ] **T002** **(ask)** — R1, spike S1: a worker pool with a tiny public image, then a version whose start check fails. Does the old
+      version keep running? Which command puts it back? Everything deleted afterwards; no Kafka, cents · files: none kept · test: answer
+      written here and in plan §5
+- [ ] **T003** **(ask)** — R1, spike S2: which rights `gcloud` needs to update a service, a worker and a job and to run a job, tried
+      with a temporary identity; does a private service accept its predictable address in a caller's token? Everything deleted afterwards
+      · files: none kept · test: list of rights compared with LLD 4.10
+
+## Ready means connected (eventkit first, as its own change)
+
+- [ ] **T010** — Failing tests: the port opens only after every named part has reported; never without `READY_PORT`; closes at stop
+      · files: `shared/eventkit/tests/test_ready.py` · AC-12
+- [ ] **T011** — `Ready`, and a report from the consumer when Kafka has given it its place in the group for the first time · files:
+      `shared/eventkit/eventkit/ready.py`, `consumer.py`, `README.md` · test: T010
+- [ ] **T012** — Adjudicator: reports the database and both consumers; test first · files:
+      `services/adjudicator/adjudicator/service.py`, `__main__.py`, `tests/test_service.py`, `README.md` · AC-12
+- [ ] **T013** `[P]` — claims-worker: the same with its consumer and the database; test first · files:
+      `services/claims-api/claims_api/worker.py`, `tests/test_worker.py`, `README.md` · AC-12
+
+## The deployment script
+
+- [ ] **T020** — Failing tests for the decisions: platform up, down or unreadable; older, same or newer commit; which version was before; an
+      image that exists is not overwritten; `main` moves only forward · files: `tests/repo/test_deploy.py` · AC-5, AC-7, AC-13, AC-14
+- [ ] **T021** — `store` and the pure decisions · files: `infra/deploy.py` · test: T020
+- [ ] **T022** — Failing tests with a stand-in for `gcloud`: tables first; stop if they fail; no traffic before the start check; put
+      back after a failure, API and worker together; exit codes; no project value in the output · files:
+      `tests/repo/test_deploy.py` · AC-4, AC-10, AC-11, AC-12
+- [ ] **T023** — `deploy` and `rollback`, with `gcloud`'s own Python on Windows · files: `infra/deploy.py` · test: T022
+
+## Base: sign-in for GitHub and image store
+
+- [ ] **T030** — Failing tests: condition with both numbers and `main`; exactly the rights of LLD 4.10; no key; five identities to act as;
+      clean-up keeps 5 · files: `infra/terraform/base/tests/github.tftest.hcl` · AC-1, AC-2, AC-3, AC-8
+- [ ] **T031** — Pool, provider, role, `sa-deployer`, clean-up rule · files: `infra/terraform/base/github.tf`, `main.tf`, `variables.tf`,
+      `infra/terraform/README.md` · test: T030
+
+## Demo: services, workers, migrations
+
+- [ ] **T040** — Failing tests for the migration jobs and the three services: image by tag `main`; size, limits, identity, settings and
+      start checks of LLD 4.9, 4.10, 4.16; who may call them; ignored fields · files: `infra/terraform/demo/tests/services.tftest.hcl`
+      · AC-11, AC-16, AC-17, AC-18, AC-19
+- [ ] **T041** — Images, migration jobs that run before the services, web, claims-api, ai-pre-adjudication · files:
+      `infra/terraform/demo/images.tf`, `migrations.tf`, `services.tf`, `variables.tf` · test: T040
+- [ ] **T042** — Workers: failing test, then code: network, 120 s start check, one instance, only with Kafka, right to call
+      ai-pre-adjudication · files: `infra/terraform/demo/workers.tf`, `tests/workers.tftest.hcl` · AC-12, AC-16, AC-17
+- [ ] **T043** `[P]` — Outputs: web address, cost per hour with workers. `status` with services, workers and jobs: test, and code only if a
+      gap shows · files: `infra/terraform/demo/outputs.tf`, `tests/repo/test_status.py`, `infra/status.py` · AC-20
+
+## Workflows
+
+- [ ] **T050** — Failing tests: only `deploy.yml` may sign in; only after a passed check, a push to `main` and an affected service; one
+      deployment per service at a time; the names of the seven checks unchanged; secrets only where needed · files:
+      `tests/repo/test_workflows.py` · AC-2, AC-5, AC-6, AC-13
+- [ ] **T051** — `deploy.yml`, the second job of the four services, `release.yml` with the button; workflow linter · files:
+      `.github/workflows/*.yml` · test: T050 · AC-14
+
+## Real runs
+
+- [ ] **T060** **(ask)** — R2a: apply `base`, twice, second time no changes. The user stores the two GitHub secrets. Must come
+      before T061, or the first push fails · AC-1, AC-3, AC-8
+- [ ] **T061** **(ask)** — R2b: commit and push. All checks pass, four images are stored, nothing is deployed, the run is green.
+      A change of documents only builds nothing · AC-5, AC-6, AC-7
+- [ ] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.
+      The branch is deleted · AC-2, AC-3
+- [ ] **T063** **(ask)** — R3: up without Kafka, about $0.02 per hour. Website opens; 401 and 403 as in AC-18; settings compared with the
+      LLD; passwords differ from those of the last up (030 AC-9); down · AC-10, AC-16, AC-17, AC-18
+- [ ] **T064** **(ask)** — R4a: complete up, about $0.30 per hour from here; record the time; up again: no changes · AC-12, AC-16, AC-17,
+      AC-19, AC-20
+- [ ] **T065** **(ask)** — R4b: push a small change to one service; record the time from push to running; the other services were not
+      restarted; plan again: no changes; search the logs of the run · AC-4, AC-9, AC-15, AC-19
+- [ ] **T066** — R4c, from this computer: a faulty claims-api, a faulty worker and a failing migration, each stopped or put back; a rollback with
+      its time · AC-10, AC-11, AC-12, AC-14
+- [ ] **T067** — R4d: down, the same day; `status` shows nothing; record times. A day later: cost in Billing, number of stored images · AC-8, AC-20
+
+## Verify
+
+- [ ] **T090** — Deployment guide for beginners (after a push, following it, rolling back, what to do when it fails), Terraform guide, HLD, LLD,
+      service READMEs, figures 22 and 24, † removed; `specs/architecture.md`; the user reviews them · AC-21
+- [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers. Slow
+      faults listed under 045.
+- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, NFR-6 in `docs/shared/01-requirements.md`,
+      `specs/memory/progress.md`, `specs/memory/MEMORY.md`.
+
+## AC coverage
+
+| AC | Tasks |
+| --- | --- |
+| AC-1 | T030, T031, T060 |
+| AC-2 | T030, T031, T050, T062 |
+| AC-3 | T001, T003, T030, T031, T060, T062 |
+| AC-4 | T022, T023, T065 |
+| AC-5 | T020, T021, T050, T051, T061 |
+| AC-6 | T050, T051, T061 |
+| AC-7 | T020, T021, T061 |
+| AC-8 | T030, T031, T060, T067 |
+| AC-9 | T065 |
+| AC-10 | T022, T023, T063, T066 |
+| AC-11 | T022, T023, T040, T041, T066 |
+| AC-12 | T002, T010 to T013, T022, T023, T042, T064, T066 |
+| AC-13 | T020, T021, T050, T051 |
+| AC-14 | T020, T023, T051, T066 |
+| AC-15 | T065 |
+| AC-16 | T040, T041, T042, T063, T064 |
+| AC-17 | T040, T041, T042, T063, T064 |
+| AC-18 | T040, T041, T063 |
+| AC-19 | T040, T041, T064, T065 |
+| AC-20 | T043, T064, T067 |
+| AC-21 | T090 |

@@ -48,7 +48,7 @@
 | Types | mypy (strict), TypeScript |
 | Tests | pytest, pytest-asyncio, Testcontainers; Vitest, Testing Library, jsdom; Playwright; k6 |
 | Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, Kafka UI (`kafbat/kafka-ui`), pgAdmin (`dpage/pgadmin4`) |
-| CI/CD | GitHub Actions |
+| CI/CD | GitHub Actions; `google-github-actions/auth` (by Google, Apache 2.0, fixed to a commit) to sign in without a key (031) |
 | Infrastructure | Terraform with the providers `hashicorp/google` and `hashicorp/random` (passwords that never reach the state) (D-042) |
 
 ## Explicitly Not Used (and why)
