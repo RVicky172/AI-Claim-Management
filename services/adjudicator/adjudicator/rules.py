@@ -9,7 +9,7 @@ from adjudicator.messages import Claim, Facts
 
 
 class Outcome(StrEnum):
-    APPROVED = "APPROVED"
+    APPROVED   =   "APPROVED"
     REJECTED = "REJECTED"
     NEEDS_REVIEW = "NEEDS_REVIEW"
 
