@@ -25,8 +25,8 @@ ENVIRONMENT = {
 
 # docs/shared/03-users-and-access.md 7.2, row by row: claimant, adjudicator, admin
 TABLE = {
-    "claim:create": (True, True, True),
-    "claim:submit-own": (True, True, True),
+    "claim:create": (True, False, False),
+    "claim:submit-own": (True, False, False),
     "claim:read-own": (True, True, True),
     "review:read": (False, True, True),
     "review:decide": (False, True, False),
@@ -142,24 +142,27 @@ def test_every_website_at_once_is_refused() -> None:
         Settings.from_env({**ENVIRONMENT, "ALLOWED_ORIGINS": "*"})
 
 
-# 023: which permission each staff route asks for. With TABLE above, this is table 7.2 for these routes.
-STAFF_ROUTES = {
+# Which permission these routes ask for. With TABLE above, this is table 7.2 for these routes.
+ROUTES = {
+    ("POST", "/v1/claims"): "claim:create",  # staff: 403 (D-050)
+    ("POST", "/v1/claims/{claim_id}/upload-urls"): "claim:create",
+    ("POST", "/v1/claims/{claim_id}/submit"): "claim:submit-own",
     ("GET", "/v1/reviews/claims"): "review:read",
     ("GET", "/v1/reviews/claims/{claim_id}"): "review:read",
     ("POST", "/v1/reviews/claims/{claim_id}/decision"): "review:decide",  # admin and claimant: 403
 }
 
 
-@pytest.mark.parametrize(("route", "permission"), STAFF_ROUTES.items())
-def test_staff_routes_ask_for_their_permission(route: tuple[str, str], permission: str) -> None:
+@pytest.mark.parametrize(("route", "permission"), ROUTES.items())
+def test_routes_ask_for_their_permission(route: tuple[str, str], permission: str) -> None:
     method, path = route
     found = [r for r in router.routes if isinstance(r, APIRoute) and r.path == path and method in (r.methods or set())]
     assert [list(permissions_asked(r.dependant)) for r in found] == [[permission]]
 
 
-@pytest.mark.parametrize("permission", sorted(set(STAFF_ROUTES.values())))
+@pytest.mark.parametrize("permission", sorted(set(ROUTES.values())))
 @pytest.mark.parametrize("role", list(Role))
-async def test_staff_routes_allow_and_refuse_as_the_table_says(permission: str, role: Role) -> None:
+async def test_routes_allow_and_refuse_as_the_table_says(permission: str, role: Role) -> None:
     who = Caller("u", role, frozenset())
     if TABLE[permission][list(Role).index(role)]:
         assert await allowed(permission)(who) is who

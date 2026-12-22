@@ -17,7 +17,7 @@ paths:
     post:
       tags: [claims]
       operationId: createClaim
-      summary: Create a draft claim and get one upload URL per document
+      summary: Create a draft claim and get one upload URL per document (claimants only)
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -36,6 +36,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ClaimCreated" }
         "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
@@ -91,6 +92,7 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/Upload" }
         "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
@@ -112,6 +114,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Claim" }
         "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }

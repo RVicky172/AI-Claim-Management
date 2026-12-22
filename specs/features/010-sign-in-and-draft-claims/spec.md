@@ -92,3 +92,4 @@ None. Answered by the user on 2026-12-20:
 
 - 2026-12-20 — Created.
 - 2026-12-20 — Approved; Q1 and Q2 answered as proposed.
+- 2026-12-22 — Changed on the user's request (D-050): only claimants create claims. AC-5 follows the new table: creating and submitting give 403 to adjudicators and admins.

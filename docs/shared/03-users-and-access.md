@@ -7,11 +7,12 @@ whole process from start to end.
 
 | Role | Who | In short |
 | --- | --- | --- |
-| **Claimant** | Anyone who signs in | Submits claims and sees only their own |
+| **Claimant** | Anyone who signs in and is not staff | Submits claims and sees only their own. **Only claimants submit claims.** |
 | **Adjudicator** | Staff who check claims | Sees the claims of their groups, checks the AI result, confirms or changes the outcome |
 | **Admin** | Runs the platform | Sees all claims and all users, gives out roles and groups. Never decides a claim. |
 
-Everybody who signs in is a claimant. Adjudicator and admin add to that; a person has at most one of them.
+A person has exactly one role. Whoever signs in without a staff role is a claimant. Adjudicators and admins cannot create or submit
+claims (D-050): the people who check claims, or give out rights, should not send any.
 
 **Group** = the claim types an adjudicator works on: `MEDICAL`, `DENTAL`, `OPTICAL`, or several. A group is not another
 role. It only narrows which claims an adjudicator sees.
@@ -23,7 +24,7 @@ applies the automatic rules.
 
 | Action | Claimant | Adjudicator | Admin |
 | --- | --- | --- | --- |
-| Create, upload, submit a claim | Own | Own | Own |
+| Create, upload, submit a claim | Own | No | No |
 | See a claim, its status and documents | Own | Own, and submitted claims in their groups | All submitted claims |
 | See what the AI reported, and reviews | No | In their groups | All |
 | Confirm or change an outcome, give AI feedback | No | In their groups, **never their own claim** | No |
@@ -31,7 +32,8 @@ applies the automatic rules.
 | See and replay failed events | No | No | Yes |
 
 Staff views leave out a person's own claims completely: an adjudicator or admin who opens one there gets 404, as for a
-claim that does not exist. They follow their own claims as claimants.
+claim that does not exist. Staff can only have claims from the time before they became staff. They can still read those under *My claims*;
+a draft among them can no longer be submitted.
 
 Why an admin cannot decide claims: whoever can hand out permissions should not also be able to approve money. This
 separation of duties means that a fraudulent payment needs two people.

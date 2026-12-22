@@ -1,14 +1,15 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { App } from "../../App";
 import { ApiError } from "../../api";
+import type { Role } from "../../session";
 import { claim, fakeApi, fakeSession, pdf, upload } from "../../testing/fakes";
 
 const draft = claim({ status: "DRAFT", history: [] });
-function open(path: string, api: ReturnType<typeof fakeApi>) {
+function open(path: string, api: ReturnType<typeof fakeApi>, role: Role = "claimant") {
   window.history.replaceState(null, "", path);
-  render(<App session={fakeSession("sample-user-001@example.com")} api={api} />);
+  render(<App session={fakeSession("sample-user-001@example.com", role)} api={api} />);
 }
 const click = async (name: string) => userEvent.click(await screen.findByRole("button", { name }));
 
@@ -55,6 +56,32 @@ test("without claims it invites to create one", async () => {
   api.listClaims.mockResolvedValue({ items: [], next_cursor: null });
   open("/", api);
   expect(await screen.findByText(/Create your first one/)).toBeDefined();
+});
+
+test.each(["adjudicator", "admin"] as const)(
+  "an %s cannot create or finish a claim",
+  async (role) => {
+    const api = fakeApi();
+    api.listClaims.mockResolvedValue({ items: [], next_cursor: null });
+    open("/", api, role);
+    expect(await screen.findByText(/Only claimants can create them/)).toBeDefined();
+    expect(screen.queryByRole("link", { name: "New claim" })).toBeNull();
+    cleanup();
+    open("/claims/new", api, role);
+    expect(await screen.findByText(/Only claimants can create claims/)).toBeDefined();
+    expect(screen.queryByLabelText(/^Amount/)).toBeNull();
+    cleanup();
+    api.getClaim.mockResolvedValue(draft);
+    open("/claims/claim-1", api, role);
+    expect(await screen.findByText("Sample Medical Clinic")).toBeDefined();
+    await screen.findByRole("link", { name: "Review claims" });
+    expect(screen.queryByRole("button", { name: "Submit claim" })).toBeNull();
+  },
+);
+
+test("a claimant is offered a new claim", async () => {
+  open("/", fakeApi());
+  expect(await screen.findByRole("link", { name: "New claim" })).toBeDefined();
 });
 
 test("a document opens in a new tab with a link fetched at the click", async () => {

@@ -8,7 +8,7 @@ import { ReviewList } from "./features/reviews/ReviewList";
 import { ReviewPage } from "./features/reviews/ReviewPage";
 import { SignIn } from "./features/sign-in/SignIn";
 import { cn } from "./lib/utils";
-import { Brand, Loading, NotFound } from "./parts";
+import { Brand, Loading, NotFound, Page } from "./parts";
 import { Link, usePath } from "./router";
 import type { Role, Session } from "./session";
 
@@ -20,12 +20,13 @@ const ROLE_NAME: Record<Role, string> = {
 
 export function App({ session, api }: { session: Session; api: Api }) {
   const [user, setUser] = useState<{ email: string | undefined }>(); // undefined: not known yet
-  const [role, setRole] = useState<Role>("claimant");
+  const [role, setRole] = useState<Role>(); // undefined: not known yet
   const path = usePath();
   useEffect(() => session.onChange((email) => setUser({ email })), [session]);
   useEffect(() => {
-    setRole("claimant");
-    if (user?.email) session.role().then(setRole, () => {}); // the link waits; the API decides anyway
+    setRole(undefined);
+    // Links and buttons wait for the role; the API decides anyway.
+    if (user?.email) session.role().then(setRole, () => setRole("claimant"));
   }, [session, user?.email]);
   const staffPage = path.startsWith("/reviews");
 
@@ -52,7 +53,7 @@ export function App({ session, api }: { session: Session; api: Api }) {
             <NavLink href="/" current={!staffPage} icon={<FileText aria-hidden="true" />}>
               My claims
             </NavLink>
-            {role !== "claimant" && (
+            {role && role !== "claimant" && (
               <NavLink
                 href="/reviews"
                 current={staffPage}
@@ -74,7 +75,7 @@ export function App({ session, api }: { session: Session; api: Api }) {
                 <p className="m-0 truncate text-sm font-medium" title={user.email}>
                   {user.email}
                 </p>
-                <p className="m-0 text-xs text-soot-muted">{ROLE_NAME[role]}</p>
+                <p className="m-0 text-xs text-soot-muted">{role && ROLE_NAME[role]}</p>
               </div>
             </div>
             <button
@@ -94,7 +95,7 @@ export function App({ session, api }: { session: Session; api: Api }) {
           staffPage ? "max-w-6xl" : "max-w-4xl",
         )}
       >
-        <Content key={user.email} api={api} />
+        <Content key={user.email} api={api} role={role} />
       </main>
     </div>
   );
@@ -118,13 +119,28 @@ function NavLink(props: { href: string; current: boolean; icon: ReactNode; child
   );
 }
 
-function Content({ api }: { api: Api }) {
+function ClaimantsOnly() {
+  return (
+    <Page title="New claim">
+      <p>Only claimants can create claims. Adjudicators and admins cannot.</p>
+    </Page>
+  );
+}
+
+function Content({ api, role }: { api: Api; role: Role | undefined }) {
   const path = usePath();
-  if (path === "/") return <ClaimList api={api} />;
-  if (path === "/claims/new") return <NewClaimPage api={api} />;
+  if (path === "/") return <ClaimList api={api} role={role} />;
+  if (path === "/claims/new") {
+    if (!role) return <Loading />;
+    return role === "claimant" ? <NewClaimPage api={api} /> : <ClaimantsOnly />;
+  }
   if (path === "/reviews") return <ReviewList api={api} />;
   const reviewId = /^\/reviews\/([^/]+)$/.exec(path)?.[1];
   if (reviewId) return <ReviewPage key={reviewId} api={api} claimId={reviewId} />;
   const claimId = /^\/claims\/([^/]+)$/.exec(path)?.[1];
-  return claimId ? <ClaimPage key={claimId} api={api} claimId={claimId} /> : <NotFound />;
+  return claimId ? (
+    <ClaimPage key={claimId} api={api} claimId={claimId} role={role} />
+  ) : (
+    <NotFound />
+  );
 }

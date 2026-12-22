@@ -26,9 +26,9 @@ class Role(StrEnum):
     ADMIN = "admin"
 
 
-EVERYONE = frozenset({"claim:create", "claim:read-own", "claim:submit-own"})
+EVERYONE = frozenset({"claim:read-own"})  # staff may have claims from before they became staff
 PERMISSIONS: dict[Role, frozenset[str]] = {
-    Role.CLAIMANT: EVERYONE,
+    Role.CLAIMANT: EVERYONE | {"claim:create", "claim:submit-own"},
     Role.ADJUDICATOR: EVERYONE | {"review:read", "review:decide"},
     Role.ADMIN: EVERYONE | {"review:read", "user:read", "user:manage", "failure:read", "failure:replay"},
 }

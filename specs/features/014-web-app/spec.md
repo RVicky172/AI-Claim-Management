@@ -107,3 +107,4 @@ None. Answered by the user on 2026-12-20:
 - 2026-12-20 — Approved; Q1 to Q3 answered as proposed. AC-21 to AC-23 added for them.
 - 2026-12-20 — Implemented. AC-15, AC-16, AC-17 and AC-23 stay open until 045; each worked once in a real browser. A refused
   draft opened later names the wrong files and links to an empty form; only the page that was just sent keeps the details.
+- 2026-12-22 — Changed on the user's request (D-050): only claimants create claims. "New claim" and finishing a draft are offered to claimants only; for staff the address says so.

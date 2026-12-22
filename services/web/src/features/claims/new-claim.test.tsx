@@ -12,6 +12,7 @@ const click = (name: string) => userEvent.click(screen.getByRole("button", { nam
 async function fillIn(api = fakeApi()) {
   window.history.replaceState(null, "", "/claims/new");
   render(<App session={fakeSession("sample-user-001@example.com")} api={api} />);
+  await screen.findByLabelText(/^Type/); // the form waits for the role
   const type = (label: RegExp, value: string) =>
     fireEvent.change(field(label), { target: { value } });
   type(/^Type/, "MEDICAL");

@@ -67,11 +67,11 @@ Principles: nouns in paths, `/v1` prefix, JSON, RFC 9457 errors with a stable `c
 
 | Method and path | Who | Success | Main errors |
 | --- | --- | --- | --- |
-| `POST /v1/claims` | Claimant | 201 draft + upload URLs | 409 key reused with another body, 422 |
+| `POST /v1/claims` | Claimant | 201 draft + upload URLs | 403 staff, 409 key reused with another body, 422 |
 | `GET /v1/claims` | Claimant | 200 own claims | 422 wrong cursor |
 | `GET /v1/claims/{id}` | Owner | 200 | 404 |
-| `POST /v1/claims/{id}/upload-urls` | Owner | 200 fresh URLs | 409 not a draft |
-| `POST /v1/claims/{id}/submit` | Owner | 202 | 409 files missing, 422 file content wrong |
+| `POST /v1/claims/{id}/upload-urls` | Owner, claimant | 200 fresh URLs | 403 staff, 409 not a draft |
+| `POST /v1/claims/{id}/submit` | Owner, claimant | 202 | 403 staff, 409 files missing, 422 file content wrong |
 | `GET /v1/claims/{id}/documents/{doc}/download-url` | Owner, adjudicator, admin | 200 five-minute URL | 404, 409 not submitted |
 | `GET /v1/reviews/claims` | Adjudicator (their groups), admin | 200 list | 403, 422 wrong cursor or filter |
 | `GET /v1/reviews/claims/{id}` | Adjudicator (their groups), admin | 200 claim, AI result, review | 403, 404 |

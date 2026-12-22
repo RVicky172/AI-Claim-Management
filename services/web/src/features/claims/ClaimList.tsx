@@ -5,9 +5,10 @@ import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { day, ErrorBox, Loading, money, Page, Status } from "../../parts";
 import { Link } from "../../router";
+import type { Role } from "../../session";
 import { TYPES } from "./check-claim";
 
-export function ClaimList({ api }: { api: Api }) {
+export function ClaimList({ api, role }: { api: Api; role: Role | undefined }) {
   const [claims, setClaims] = useState<Claim[]>();
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<unknown>();
@@ -37,19 +38,25 @@ export function ClaimList({ api }: { api: Api }) {
       title="My claims"
       description="Your claims, newest first."
       actions={
-        <Button asChild>
-          <Link href="/claims/new">
-            <FilePlus2 aria-hidden="true" />
-            New claim
-          </Link>
-        </Button>
+        role === "claimant" && (
+          <Button asChild>
+            <Link href="/claims/new">
+              <FilePlus2 aria-hidden="true" />
+              New claim
+            </Link>
+          </Button>
+        )
       }
     >
-      {claims?.length === 0 && (
+      {claims?.length === 0 && role && (
         <Card>
           <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
             <Inbox aria-hidden="true" className="size-10 text-muted-foreground" />
-            <p>You have no claims yet. Create your first one.</p>
+            <p>
+              {role === "claimant"
+                ? "You have no claims yet. Create your first one."
+                : "You have no claims. Only claimants can create them."}
+            </p>
           </CardContent>
         </Card>
       )}
