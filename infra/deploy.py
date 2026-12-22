@@ -28,6 +28,7 @@ from typing import Any
 REGION = "us-central1"
 COMPOSE_PROJECT = "claims-platform"  # `name` in compose.yaml; docker compose build names its images after it
 CONNECT_SECONDS = 120  # for a new worker to reach Kafka and its database
+PUT_BACK_SECONDS = 30  # for a service to show its old version again
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
@@ -232,8 +233,8 @@ class Cloud:
         place = ("worker-pools", "revisions") if part.worker else ("revisions",)
         owner = f"--{'worker-pool' if part.worker else 'service'}={part.name}"
         items = self._read(f"list the versions of {part.name}", "run", *place, "list", owner, f"--region={REGION}")
-        # Cloud Run also calls a faulty worker "Ready", see LLD 4.9.
-        proof = "MinInstancesProvisioned" if part.worker else "Ready"
+        # Not "Ready": Cloud Run says that of a faulty version too, once it is retired. See LLD 4.9.
+        proof = "MinInstancesProvisioned" if part.worker else "ContainerHealthy"
         return [
             Revision(
                 item["metadata"]["name"],
@@ -251,7 +252,7 @@ class Cloud:
         self._change(f"finish {job}", "run", "jobs", "execute", job, "--wait", f"--region={REGION}", seconds=420)
 
     def create(self, part: Part, image: str, serving: str) -> str:
-        """A new version that receives no work yet. For a service, Cloud Run runs the start check now.
+        """A new version that receives no work yet. Cloud Run checks its start only when `switch` gives it work.
 
         Cloud Run chooses its name. A name of ours would stay in the settings, and the next up would want to remove it.
         """
@@ -266,13 +267,37 @@ class Cloud:
         return name
 
     def switch(self, part: Part, revision: str) -> None:
-        """Give all work to this version. For a worker the answer comes before the switch is complete."""
+        """Give all work to this version. A service gets it only after its start check; if that fails, so does this.
+
+        For a worker the answer comes before the switch is complete.
+        """
         share, place = f"--to-revisions={revision}=100", f"--region={REGION}"
         task = f"switch {part.name}"
         if part.worker:
             self._change(task, "run", "worker-pools", "update-instance-split", part.name, share, "--async", place)
         else:
             self._change(task, "run", "services", "update-traffic", part.name, share, place)
+
+    def switch_back(self, part: Part, revision: str) -> None:
+        """After a failed start check, gcloud reports that failure once more although the service is put back."""
+        try:
+            self.switch(part, revision)
+        except Failed:
+            if part.worker or not self._has_all_traffic(part, revision):
+                raise
+
+    def _has_all_traffic(self, part: Part, revision: str) -> bool:
+        """Both what is asked for and what is the case, because Cloud Run needs a moment between the two."""
+        end = self.tools.now() + PUT_BACK_SECONDS
+        while True:
+            place = f"--region={REGION}"
+            now = self._read(f"read the state of {part.name}", "run", "services", "describe", part.name, place)
+            shares = [now.get(side, {}).get("traffic", []) for side in ("spec", "status")]
+            if all([s.get("revisionName") for s in share if s.get("percent")] == [revision] for share in shares):
+                return True
+            if self.tools.now() >= end:
+                return False
+            self.tools.sleep(3)
 
     def wait_until_connected(self, part: Part, revision: str) -> None:
         """Cloud Run calls a faulty worker deployed after 5 minutes, so the limit must be ours."""
@@ -398,7 +423,7 @@ def put_back(cloud: Cloud, old: Mapping[Part, str], check: bool) -> None:
                 say(f"COULD NOT PUT BACK {part.name} to {old[part]}: {error}. Do it in the Cloud Run console.")
         return done
 
-    for part in (switched := attempt(old, cloud.switch)):
+    for part in (switched := attempt(old, cloud.switch_back)):
         say(f"{part.name}: put back to {old[part]}")
     if check:  # not after a cancelled run: GitHub gives it only a few seconds
         attempt([part for part in switched if part.worker], cloud.wait_until_connected)

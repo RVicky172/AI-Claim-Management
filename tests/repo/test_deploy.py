@@ -46,8 +46,9 @@ class Google:
             self.tags[service]["main"] = digest(main)
 
     def runs(self, name, commit, kind="services"):
-        self.parts[name] = {"kind": kind, "serving": f"{name}-first", "revisions": []}
-        self._add(name, f"{name}-first", digest(commit), good=True)
+        first = f"{name}-first"
+        self.parts[name] = {"kind": kind, "serving": first, "wanted": first, "failed": False, "revisions": []}
+        self._add(name, first, digest(commit), good=True)
 
     def _add(self, name, revision, image, good):
         self.clock += 1
@@ -163,11 +164,13 @@ class Google:
     def _revision(self, name, revision):
         worker = self.parts[name]["kind"] == "worker-pools"
         active = self.parts[name]["serving"] == revision["name"]
-        conditions = {"Ready": "True" if worker or revision["good"] else "False"}
+        conditions = {"Ready": "True"}  # also for a faulty version, once it is retired (T066)
         starts = revision["good"] and not (("ended", name) in self.broken and revision["name"].endswith("-first"))
         conditions["Active"] = ("True" if starts else "Unknown") if active else "False"
         if worker and revision["good"]:  # stays "True" after the version was replaced
             conditions["MinInstancesProvisioned"] = "True"
+        if not worker:
+            conditions["ContainerHealthy"] = "True" if revision["good"] else "False"
         return {
             "metadata": {
                 "name": revision["name"],
@@ -192,7 +195,15 @@ class Google:
         name = rest[1]
         if verb == "describe":
             newest = self.parts[name]["revisions"][-1]["name"]
-            return 0, {"metadata": {"name": name}, "status": {"latestCreatedRevisionName": newest}}
+            shares = {
+                key: [{"revisionName": self.parts[name][value], "percent": 100}]
+                for key, value in (("spec", "wanted"), ("status", "serving"))
+            }
+            return 0, {
+                "metadata": {"name": name},
+                "spec": {split: shares["spec"]},
+                "status": {split: shares["status"], "latestCreatedRevisionName": newest},
+            }
         if verb == "update":
             assert hold in arguments, "a new version must not receive work before it is checked"
             assert "--revision-suffix" not in option, "Terraform would want to remove the name at the next up"
@@ -202,9 +213,7 @@ class Google:
             good = ("faulty", name) not in self.broken
             self._add(name, revision, image, good)
             self.changes.append(f"new {name} {image[7]}")
-            if kind == "services" and not good:  # Cloud Run checks a service at once, a worker only after the switch
-                return 1, f"ERROR: Revision is not ready and cannot serve traffic. {PRIVATE[0]}"
-            return 0, ""
+            return 0, ""  # also for a faulty version: Cloud Run checks it only when it is given work (T066)
         assert verb == switch
         if kind == "worker-pools":
             assert "--async" in arguments, "gcloud would wait 5 minutes for a faulty worker"
@@ -212,7 +221,17 @@ class Google:
         assert share == "100"
         if ("stuck", name) in self.broken and revision.endswith("-first"):
             return 1, f"ERROR: UNAVAILABLE {PRIVATE[0]}"
-        self.parts[name]["serving"] = revision
+        part = self.parts[name]
+        part["wanted"] = revision
+        if kind == "services":
+            if not next(r for r in part["revisions"] if r["name"] == revision)["good"]:
+                part["failed"] = True  # users stay with the version before
+                return 1, f"ERROR: The user-provided container failed the startup probe. {PRIVATE[0]}"
+            if part["failed"]:  # the change works, but gcloud reports the failure before it once more (T066)
+                part["failed"] = False
+                part["serving"] = revision
+                return 1, f"ERROR: The user-provided container failed the startup probe. {PRIVATE[0]}"
+        part["serving"] = revision
         self.changes.append(f"switch {name} {self.serving(name)['digest'][7]}")
         return 0, ""
 
@@ -384,8 +403,13 @@ def test_failed_tables_stop_everything(start, google):
 def test_a_faulty_service_never_gets_users(start, google):
     claims(google)
     google.broken.add(("faulty", "claims-api"))
-    assert start("deploy", "claims-api", NEW)[0] == 1
-    assert [c for c in google.changes if c.startswith("switch")] == []
+    code, output = start("deploy", "claims-api", NEW)
+    assert code == 1
+    assert [c for c in google.changes if c.startswith("switch claims-api")] == []
+    for part in ("claims-api", "claims-worker"):
+        assert google.serving(part)["digest"] == digest(OLD)
+        assert f"{part}: put back" in output
+    assert "COULD NOT" not in output  # gcloud says so, but it is not true
 
 
 def test_a_faulty_worker_is_put_back_within_the_limit(start, google):
@@ -426,7 +450,7 @@ def test_a_cancelled_run_puts_the_worker_back(deploy, google):
 
 def test_if_putting_back_fails_it_says_so_and_goes_on(start, google):
     claims(google)
-    google.broken |= {"update-traffic claims-api --to-revisions=claims-api-00001", ("stuck", "claims-api")}
+    google.broken |= {("faulty", "claims-api"), ("stuck", "claims-api")}
     code, output = start("deploy", "claims-api", NEW)
     assert code == 1
     assert "COULD NOT PUT BACK claims-api" in output
@@ -476,6 +500,17 @@ def test_rollback_skips_a_version_that_never_worked(start, google):
     assert start("deploy", "adjudicator", NEW)[0] == 0
     assert start("rollback", "adjudicator")[0] == 0
     assert google.serving("adjudicator")["digest"] == digest(OLD)
+
+
+def test_rollback_skips_a_service_that_never_worked(start, google):
+    google.stored("web", OLD, MIDDLE, NEW, main=NEW)
+    google.runs("web", OLD)
+    google.broken.add(("faulty", "web"))
+    assert start("deploy", "web", MIDDLE)[0] == 1
+    google.broken.clear()
+    assert start("deploy", "web", NEW)[0] == 0
+    assert start("rollback", "web")[0] == 0
+    assert google.serving("web")["digest"] == digest(OLD)
 
 
 def test_rollback_to_a_worker_that_no_longer_starts_is_undone(start, google):
