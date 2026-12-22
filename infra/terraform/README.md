@@ -5,7 +5,7 @@
 | Folder | When | Cost |
 | --- | --- | --- |
 | [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub | About nothing |
-| [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket, services, migration jobs; workers (031, not applied yet) | About $0.30 per hour |
+| [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket, services, migration jobs, workers | About $0.30 per hour |
 
 New to Terraform? Start with the [Terraform guide](../../docs/gcp/06-terraform-guide.md). Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
 built this way: [HLD 3.11](../../docs/gcp/02-high-level-design.md#311-up-and-down-what-exists-when).

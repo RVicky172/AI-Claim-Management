@@ -28,7 +28,7 @@ on your computer:
 1. Is the platform up? Asked by listing, so "not there" and "could not ask" are different. Down: say so and end green (AC-7).
 2. Is the version that runs newer than this commit? Then stop, green (AC-13). GitHub also runs only one deployment per service at a time.
 3. claims-api and adjudicator: point the migration job to the new image, run it, wait. Failure: stop, nothing else has changed (AC-10).
-4. Create the new version **without** giving it traffic, and wait until its start check passes.
+4. Create the new version **without** giving it traffic. (T066: Cloud Run checks its start only in step 5, before the first request.)
 5. Give it all traffic, or all instances of a worker. If step 4 or 5 fails, everything changed so far goes back, and the run fails.
    For claims-api this covers the API and claims-worker together; the worker is switched first, because it can still fail.
 

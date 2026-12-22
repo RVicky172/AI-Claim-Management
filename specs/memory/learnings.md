@@ -115,3 +115,14 @@ refuse an older commit. actionlint 1.7.12 reports `queue` as unknown.
 
 Moving an existing tag with it deletes the tag first, which *Artifact Registry Writer* may not do (`artifactregistry.tags.delete`). The first
 image works, the second fails. Pull the stored image by its digest and push it under the tag: that only needs `tags.update`.
+
+## 2026-12-22 — Cloud Run checks a service version only when it gets traffic
+
+`gcloud run services update --no-traffic` ends with 0 for an image that cannot start. The start check runs at `update-traffic`, which then fails, and
+users stay on the old version. The next `update-traffic`, back to the old version, works but ends with an error too, repeating the
+old failure: read `spec.traffic` and `status.traffic`. After it is retired, the faulty version says `Ready: True`; look at `ContainerHealthy`.
+
+## 2026-12-22 — Parallel image builds of one service can mix their contents
+
+Two builds of claims-api from different commits at the same time shared uv's cache (`--mount=type=cache`): one image got the code of the other.
+Build versions of the same package one after another, with `--no-cache`, and look inside. GitHub is not affected: one machine per build.

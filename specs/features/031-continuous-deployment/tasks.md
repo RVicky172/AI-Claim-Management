@@ -120,14 +120,14 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       condition with both numbers, `main` and the event; no key on any of the six identities; `claimsDeployer` is the only project
       role of `sa-deployer`; clean-up keeps 5. `status`: nothing is running. The folder had two remotes, so the README now says to
       choose the repository first. The user stored the two GitHub secrets.
-- [ ] **T061** **(ask)** — R2b: commit and push. All checks pass, four images are stored, nothing is deployed, the run is green.
+- [x] **T061** **(ask)** — R2b: commit and push. All checks pass, four images are stored, nothing is deployed, the run is green.
       A change of documents only builds nothing · AC-5, AC-6, AC-7
       **So far (2026-12-22):** First push (`c06247b`): all seven checks passed, GitHub accepted `queue`, but all four deploy jobs failed while
       building, before the sign-in: Compose on GitHub does not know `--provenance`. Corrected in `55f8759`. That push changed no service: checks
       green, four deployments skipped. Then the button for each service: all green in 72 to 97 s with the check, four images stored with the commit
       and `main`, no extra build record; each run says that the platform is down. `status`: nothing is running. The logs of the four
-      runs (3,501 lines) hold no project ID, number, account address or token. **Open:** storing an image after a *push*; the next push that
-      changes a service shows it. Until then only the button has signed in. T063: a second image of a service failed at the tag `main`; corrected there.
+      runs (3,501 lines) hold no project ID, number, account address or token. The first image stored
+      by a *push* came in T065. T063: a second image of a service failed at the tag `main`; corrected there.
 - [x] **T062** **(ask)** — R2c: a temporary branch tries to sign in and is refused; `sa-deployer` tries to read a secret and is refused.
       The branch is deleted · AC-2, AC-3
       **Result (2026-12-22):** The button, started from a temporary branch, failed at the sign-in: "The given credential is rejected by the attribute
@@ -146,12 +146,27 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       `deploy.py` now pushes the stored image under the tag (`bd49587`); no new right was needed.
       **Moved to T064:** new passwords at every up. Nothing was kept from the earlier up to compare with, so fingerprints of today's passwords
       are in `.local/t063-password-fingerprints.json`. Not tried: a failing migration (T066), a deployment of web with its empty setting (T065).
-- [ ] **T064** **(ask)** — R4a: complete up, about $0.30 per hour from here; record the time; up again: no changes; passwords
+- [x] **T064** **(ask)** — R4a: complete up, about $0.30 per hour from here; record the time; up again: no changes; passwords
       differ from the fingerprints of T063 (030 AC-9) · AC-12, AC-16, AC-17, AC-19, AC-20
-- [ ] **T065** **(ask)** — R4b: push a small change to one service; record the time from push to running; the other services were not
+      **Result (2026-12-22):** 32 resources in 29 min 49 s, Kafka alone 28 min 53 s. All five parts run the image `main`; both workers wrote
+      `connected` and equal LLD 4.9, 4.10 and 4.16. Both passwords are new. Planned again: no changes. `status`: about $0.30 per hour, both workers counted.
+- [x] **T065** **(ask)** — R4b: push a small change to one service; record the time from push to running; the other services were not
       restarted; plan again: no changes; search the logs of the run · AC-4, AC-9, AC-15, AC-19
-- [ ] **T066** — R4c, from this computer: a faulty claims-api, a faulty worker and a failing migration, each stopped or put back; a rollback with
+      **Result (2026-12-22):** One line in the website (`d01383b`), pushed together with 033 (`c93fc49`). The new version answered 115 s after the push; all
+      46 requests meanwhile were answered with 200. The other four parts kept version and start time. Planned again: no changes. The 818 lines
+      of the log hold no project ID, number, account address, password or token.
+- [x] **T066** — R4c, from this computer: a faulty claims-api, a faulty worker and a failing migration, each stopped or put back; a rollback with
       its time · AC-10, AC-11, AC-12, AC-14
+      **Result (2026-12-22):** Requests to claims-api were answered with 200 during every trial.
+      *Failing migration* (adjudicator): stopped after 104 s, no new version was made. *Worker that never connects*: put back after 265 s, the API was
+      not switched. *API that does not start*: refused by its start check, API and worker put back. *Rollback* of API and worker: 65.5 s; it skipped the
+      faulty versions. Before it, the button had deployed API and worker together in 4 min 10 s.
+      **Faults found in `deploy.py`,** each first shown by a test, then corrected and tried again for real: (1) after a failed start check it
+      reported `COULD NOT PUT BACK claims-api` although that had worked; (2) it took a faulty service version for a good one, because Cloud Run calls it
+      `Ready` once it is retired, so a later rollback could have chosen it. Also learned: Cloud Run checks the start of a service only when
+      it is given requests, so the worker is switched before a faulty API is noticed.
+      *Trial images:* two parallel builds mixed their contents, so the first API trial was in truth a second worker fault; repeated with a clean image. Three
+      faulty images of claims-api and one of adjudicator are in the store under their own tags, never as `main`; count and delete them at T067.
 - [ ] **T067** — R4d: down, the same day; `status` shows nothing; record times. A day later: cost in Billing, number of stored images · AC-8, AC-20
 
 ## Verify

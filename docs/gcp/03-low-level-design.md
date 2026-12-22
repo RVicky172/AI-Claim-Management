@@ -35,7 +35,7 @@ commands that create them are in the [deployment guide](04-deployment-guide.md).
 | Start check | `GET /health/live` | `GET /health/ready`, asks the database | port `READY_PORT` is open | port `READY_PORT` is open | `GET /health/live` |
 | Time to pass it | 60 s: 12 tries, 5 s apart | 60 s: 12 tries, 5 s apart | 120 s: 12 tries, 10 s apart | 120 s: 12 tries, 10 s apart | 60 s: 12 tries, 5 s apart |
 
-**Start checks (031).** Cloud Run asks every new version itself. Until the check passes, a new version of a service gets no requests; if
+**Start checks (031).** Cloud Run asks every new version itself, for a service at the moment when it is given requests (tried on 2026-12-22). Until the check passes, a new version of a service gets no requests; if
 it does not pass in time, the deployment fails and the version before it stays. A worker has no address. It
 opens `READY_PORT` (8081) inside its container only when its database has answered and Kafka has given each of its consumers a place
 in its group. Without this setting no port is opened, as locally.
@@ -44,6 +44,9 @@ in its group. Without this setting no port is opened, as locally.
 reports it as deployed and moves the worker to it. So `infra/deploy.py` decides: it starts the switch without waiting and watches
 the conditions `Active` and `MinInstancesProvisioned` of the new version. If both are not `True` within 2 minutes, it puts the old version back. The old
 worker keeps running until the new one has passed.
+
+**Which version was good.** Do not trust `Ready`: Cloud Run says it of a faulty version too, once that is retired. A rollback looks at
+`ContainerHealthy` for a service and at `MinInstancesProvisioned` for a worker.
 
 **Migration jobs (031).** `claims-api-migrations` and `adjudicator-migrations` are Cloud Run jobs. Each uses the image, identity, secret and
 database connection of its service and runs `alembic upgrade head`: 1 CPU, 512 MiB, one task, no retry, at most 5 minutes.
@@ -214,7 +217,7 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Rights on the bucket | Only the identities in 4.10 | Per bucket | `google_storage_bucket_iam_member` |
 | Services (031) | `web`, `claims-api`, `ai-pre-adjudication` | [4.9](#49-cloud-run-settings), [4.16](#416-configuration-and-secrets) | `google_cloud_run_v2_service` |
 | Right to call a service (031) | Everybody for web and claims-api; only `sa-adjudicator` for ai-pre-adjudication | Per service | `google_cloud_run_v2_service_iam_member` |
-| Worker pools (031, not applied yet) | `claims-worker`, `adjudicator` | [4.9](#49-cloud-run-settings); only together with Kafka | `google_cloud_run_v2_worker_pool` |
+| Worker pools (031) | `claims-worker`, `adjudicator` | [4.9](#49-cloud-run-settings); only together with Kafka | `google_cloud_run_v2_worker_pool` |
 | Migration jobs (031) | `claims-api-migrations`, `adjudicator-migrations` | [4.9](#49-cloud-run-settings); run once before the services are created | `google_cloud_run_v2_job` |
 
 **State.** Terraform's list of what it created is kept in a private bucket, `$PROJECT_ID-terraform-state`, with old versions. It
