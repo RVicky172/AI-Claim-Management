@@ -21,7 +21,7 @@ servers and their passwords work. `python scripts/check.py` run; end-to-end test
 
 ## 2026-12-21 — 005-four-systems-and-ai-pre-adjudication (commit B: four systems and diagrams)
 
-**Done:** Commit A (the rename) pushed as 970bbb2. `docs/system/` renamed to `docs/shared/`; the detailed design split
+**Done:** Commit A (the rename) pushed as 89c62bb. `docs/system/` renamed to `docs/shared/`; the detailed design split
 into one page per system in `docs/systems/` (Claims, Integration, AI pre-adjudication, Adjudication), each with the same
 nine headings, plus a context page with every connection. Every service README names its system
 (`tests/repo/test_systems.py`). Diagrams reviewed against the code: 03, 13, 14, 18, 21 and 01 corrected; new 00 (four

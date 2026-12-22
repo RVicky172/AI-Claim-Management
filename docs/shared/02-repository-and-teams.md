@@ -100,8 +100,7 @@ docker compose up --build --wait adjudicator        # only this service and what
 ## 6.6 Branches and reviews
 
 - `main` is always deployable. Work in short branches named `<service>/<feature-number>-<name>`, for example
-  `adjudicator/021-rules`. The current redesign branch, `feature/claims-reimbursement-gcp-redesign`, merges after
-  Phase 0.
+  `adjudicator/021-rules`. The redesign is on `main` since 2026-12-22.
 - Keep a pull request inside one service folder. Contract changes go in their own.
 - Commit style: `feat(adjudicator): 021 add amount rule`.
 - A `CODEOWNERS` file maps folders to reviewers. On a private repository GitHub enforces it only on paid plans, so

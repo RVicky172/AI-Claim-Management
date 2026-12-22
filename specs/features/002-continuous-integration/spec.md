@@ -46,9 +46,9 @@ which also finds files that exist on only one computer.
 
 ### When it runs
 
-- [ ] **AC-6:** Workflows start for a pull request into `main` and for a push to `main`. Until the redesign branch is
-      merged, they also start for a push to `feature/claims-reimbursement-gcp-redesign`. _(unit; manual for one push)_
-- [ ] **AC-7:** When a newer commit arrives on the same pull request or feature branch, the older run is cancelled. Runs
+- [ ] **AC-6:** Workflows start for a pull request into `main` and for a push to `main`. _(unit;
+      manual for one push)_
+- [ ] **AC-7:** When a newer commit arrives on the same pull request, the older run is cancelled. Runs
       on `main` are never cancelled. _(unit)_
 
 ### Result
@@ -68,8 +68,7 @@ which also finds files that exist on only one computer.
 ## Non-Functional Requirements
 
 - Speed: each workflow finishes within 5 minutes, measured on a real run without stored downloads.
-- Cost: the repository is private, so runs use the account's included GitHub Actions minutes. The minutes of one change
-  to a single service, and of one change to all, are measured and written in the deployment guide.
+- Cost: none. The repository is public, and GitHub's standard runners are free for public repositories.
 - The new repository tests keep `python scripts/check.py` under 10 seconds.
 - `docs/gcp/04-deployment-guide.md` 5.5 and its CI/CD diagram match what is built.
 
@@ -85,11 +84,12 @@ which also finds files that exist on only one computer.
   diagram shows them, but the project rule leaves every test over 10 seconds to feature 045.
   _Proposed:_ No. Follow the rule, correct the diagram, and decide again in 045.
 - **Q2** [NEEDS CLARIFICATION] Should each run build the Docker image (AC-5)? It finds mistakes the fast checks cannot,
-  but uses more minutes. _Proposed:_ Yes, only for the services that are checked.
-- **Q3** [NEEDS CLARIFICATION] Must a failed check block merging? That is a repository setting only the owner account can
-  change, and GitHub offers it for private repositories only on paid plans. _Proposed:_ No. The result is shown on the
-  pull request, and the team agrees not to merge a failed one.
+  but makes the run longer. _Proposed:_ Yes, only for the services that are checked.
+- **Q3** [NEEDS CLARIFICATION] Must a failed check block merging? That is a repository setting, free for public
+  repositories. _Proposed:_ Yes, for pull requests into `main`, set up once every workflow has passed.
 
 ## Changelog
 
 - 2026-12-22 — Created.
+- 2026-12-22 — Adjusted to the new public repository (D-039): no feature-branch trigger, no cost for minutes, new proposal
+  for Q3.

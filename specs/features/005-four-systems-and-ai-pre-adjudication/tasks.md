@@ -96,7 +96,7 @@ systems and diagrams). Commit A is finished, checked and committed before T030 s
 - [x] **T029** — **Commit A** after the user's go-ahead: `refactor: 005 rename ai-agent to AI pre-adjudication` (it
       also carries the uncommitted 003 changes in the same files; say so in the body) · test: `python scripts/check.py`
       green before committing
-      **Result (2026-12-21):** Committed as `970bbb2` (105 files, with the uncommitted 003 work, said in the body) and pushed to `feature/claims-reimbursement-gcp-redesign`. `python scripts/check.py` green before (6.1 s).
+      **Result (2026-12-21):** Committed as `89c62bb` (105 files, with the uncommitted 003 work, said in the body) and pushed to `feature/claims-reimbursement-gcp-redesign`. `python scripts/check.py` green before (6.1 s).
 
 ## Commit B — four systems (plan §3) and diagrams (plan §4)
 

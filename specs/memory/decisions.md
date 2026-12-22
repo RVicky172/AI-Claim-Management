@@ -311,3 +311,11 @@ More drawing code to maintain; one style, one command, and no Node.js or browser
 so data stays. **Alternatives:** DbGate (tried first; the user did not like it), Adminer (no pre-set connections), one
 superuser connection (hides the separation between the databases). **Consequences:** After pulling, run
 `docker compose up --build --wait --remove-orphans` once to remove the containers with the old names.
+
+## D-039 — Continue in a new public repository (2026-12-22)
+
+**Context:** The user wants to continue in their own public repository, with only their own work. **Decision:** The commits
+of the redesign branch were copied to `main` there. The commits of the earlier uploader, and the one that removed it, are
+left out. Commits use the GitHub no-reply address. **Alternatives:** The full history, or one single commit.
+**Consequences:** Commit hashes changed; the ones cited in `specs/` were updated. The old branches exist only locally and
+in the old repository, and must never be pushed to the new one.

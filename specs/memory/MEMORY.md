@@ -5,11 +5,11 @@
 ## Current State (2026-12-22)
 
 - **Phase:** 2 (Adjudication). Phase 1 is built. Phase 0 lacks only 002, continuous integration.
-- **Active feature:** 002 (continuous integration): spec drafted, waits for answers to Q1 to Q3 and approval. 005 (four systems in docs and diagrams; AI service renamed to AI pre-adjudication) is Implemented: committed (970bbb2, efb1b32). 000 to 001, 003 to 005, 010 to 015 and 020 to 023 are Implemented. Phase 0 lacks 002; Phase 2 is built and its slow tests wait in 045.
+- **Active feature:** 002 (continuous integration): spec drafted, waits for answers to Q1 to Q3 and approval. 005 (four systems in docs and diagrams; AI service renamed to AI pre-adjudication) is Implemented: committed (89c62bb, efda8d8). 000 to 001, 003 to 005, 010 to 015 and 020 to 023 are Implemented. Phase 0 lacks 002; Phase 2 is built and its slow tests wait in 045.
 - **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api, claims-worker (sends
   events, saves outcomes, reports stuck claims), staff review with AI feedback (023), the website for claimants and staff, the AI pre-adjudication service (fake reader in
   use; Gemini reader built, never called for real) and the adjudicator. Every sample ends as expected locally.
-- **Branch:** `feature/claims-reimbursement-gcp-redesign`. No Google Cloud resources have been created.
+- **Branch:** `main`, in a public repository since 2026-12-22 (D-039). No Google Cloud resources have been created.
 - **Next step:** user reviews the 002 spec, then its plan. Phase 3 (030, Google Cloud) needs the user's go-ahead.
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none
