@@ -1,6 +1,6 @@
 # 024 — Event-Driven AI Pre-Adjudication
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 2.5 · **Created:** 2026-12-22 · **Owner:** AI team
 
 ## Summary
@@ -29,58 +29,58 @@ A **run** is the AI's work on one claim.
 
 ### Listen and copy
 
-- [ ] **AC-1:** Given a submitted claim, when the worker runs, then it receives `claim.submitted.v1` in the consumer group `data-uploader`.
+- [x] **AC-1:** Given a submitted claim, when the worker runs, then it receives `claim.submitted.v1` in the consumer group `data-uploader`.
       The group `adjudicator` receives the same event independently. _(manual)_
-- [ ] **AC-2:** All details of the claim that the run needs come from the event. The worker calls no claims API and reads no claims database.
+- [x] **AC-2:** All details of the claim that the run needs come from the event. The worker calls no claims API and reads no claims database.
       _(unit: settings and boundaries)_
-- [ ] **AC-3:** Each document is copied in exactly the version named in the event to `claims/{claim_id}/{document_id}` in the worker's own bucket.
+- [x] **AC-3:** Each document is copied in exactly the version named in the event to `claims/{claim_id}/{document_id}` in the worker's own bucket.
       The original is not changed. _(unit; manual)_
-- [ ] **AC-4:** Repeating the event, or stopping between two copies, ends with exactly one copy of each document. _(unit)_
+- [x] **AC-4:** Repeating the event, or stopping between two copies, ends with exactly one copy of each document. _(unit)_
 
 ### Ask the agent
 
-- [ ] **AC-5:** The agent gets the whole claim (ID, type, provider, service date, amount, currency, time of submission) and the addresses of the
+- [x] **AC-5:** The agent gets the whole claim (ID, type, provider, service date, amount, currency, time of submission) and the addresses of the
       copies, but no claimant ID. The model that reads the documents is not shown the claimed provider, date or amount, so that it cannot
       repeat them instead of reading. _(unit)_
-- [ ] **AC-6:** The agent accepts only documents in the worker's bucket. _(unit)_
-- [ ] **AC-7:** The agent is a LangGraph graph with the steps load, extract, check, compare and report. For all sample documents its
+- [x] **AC-6:** The agent accepts only documents in the worker's bucket. _(unit)_
+- [x] **AC-7:** The agent is a LangGraph graph with the steps load, extract, check, compare and report. For all sample documents its
       facts are the same as before this feature. _(unit)_
-- [ ] **AC-8:** An answer in the wrong form is asked for at most once more, and every request ends within 40 seconds. _(unit)_
-- [ ] **AC-9:** The answer has one new optional field, `trace`: name, attempt, result, duration and token counts of each step. It never contains
+- [x] **AC-8:** An answer in the wrong form is asked for at most once more, and every request ends within 40 seconds. _(unit)_
+- [x] **AC-9:** The answer has one new optional field, `trace`: name, attempt, result, duration and token counts of each step. It never contains
       document text or a prompt. _(unit; contract)_
-- [ ] **AC-25:** The step *compare* sets the claimed provider, date, amount and currency beside those found in the documents and says for each
+- [x] **AC-25:** The step *compare* sets the claimed provider, date, amount and currency beside those found in the documents and says for each
       whether they agree. This `comparison` is stored in BigQuery. It is information only: the adjudicator's rules do not use it. _(unit; contract)_
-- [ ] **AC-10:** Nothing is sent to LangSmith or any other tracing service, even if somebody sets its environment variables. _(unit)_
+- [x] **AC-10:** Nothing is sent to LangSmith or any other tracing service, even if somebody sets its environment variables. _(unit)_
 
 ### Report back and decide
 
-- [ ] **AC-11:** Each run ends with exactly one logical `claim.pre-adjudicated.v1`, saved in the same transaction as the result. _(unit; contract)_
-- [ ] **AC-12:** If the agent has no usable answer after 3 attempts, or a document cannot be read, the event says `UNAVAILABLE` with a code, and the
+- [x] **AC-11:** Each run ends with exactly one logical `claim.pre-adjudicated.v1`, saved in the same transaction as the result. _(unit; contract)_
+- [x] **AC-12:** If the agent has no usable answer after 3 attempts, or a document cannot be read, the event says `UNAVAILABLE` with a code, and the
       claim becomes `NEEDS_REVIEW`. _(unit)_
-- [ ] **AC-13:** The adjudicator decides when it has both the claim and the AI's report, whichever arrives first, once per claim. _(unit)_
-- [ ] **AC-14:** A claim that is too old is still rejected at once, without waiting for the AI. _(unit)_
-- [ ] **AC-15:** The adjudicator no longer calls the AI: its address and sign-in settings are gone. _(unit)_
-- [ ] **AC-16:** `claim.submitted.v1`, `claim.adjudicated.v1`, the claims API and the web pages are unchanged. All eight samples get the expected
+- [x] **AC-13:** The adjudicator decides when it has both the claim and the AI's report, whichever arrives first, once per claim. _(unit)_
+- [x] **AC-14:** A claim that is too old is still rejected at once, without waiting for the AI. _(unit)_
+- [x] **AC-15:** The adjudicator no longer calls the AI: its address and sign-in settings are gone. _(unit)_
+- [x] **AC-16:** `claim.submitted.v1`, `claim.adjudicated.v1`, the claims API and the web pages are unchanged. All eight samples get the expected
       outcome. _(unit; manual)_
-- [ ] **AC-26:** An adjudicator (a person) finds the submitted claim, its outcome and the AI's facts on today's staff pages, and can approve, reject or
+- [x] **AC-26:** An adjudicator (a person) finds the submitted claim, its outcome and the AI's facts on today's staff pages, and can approve, reject or
       change the outcome exactly as before. _(manual)_
-- [ ] **AC-17:** While the worker is stopped, claims stay `SUBMITTED`; after its restart all are decided. _(manual)_
+- [x] **AC-17:** While the worker is stopped, claims stay `SUBMITTED`; after its restart all are decided. _(manual)_
 
 ### BigQuery
 
-- [ ] **AC-18:** Each finished run, `UNAVAILABLE` included, gives one row in `runs`, and each completed run one row per step in `agent_steps`: facts, confidence, model,
+- [x] **AC-18:** Each finished run, `UNAVAILABLE` included, gives one row in `runs`, and each completed run one row per step in `agent_steps`: facts, confidence, model,
       prompt version, documents, times and tokens. _(unit; manual)_
-- [ ] **AC-19:** While BigQuery does not answer, claims are still decided. Its rows wait in the worker's database and are sent later. _(unit)_
-- [ ] **AC-20:** A row sent twice counts once in the view `results`. _(unit: same insert ID; manual)_
-- [ ] **AC-21:** BigQuery holds no claimant ID, email address, file name, description or complete document text. _(unit)_
+- [x] **AC-19:** While BigQuery does not answer, claims are still decided. Its rows wait in the worker's database and are sent later. _(unit)_
+- [x] **AC-20:** A row sent twice counts once in the view `results`. _(unit: same insert ID; manual)_
+- [x] **AC-21:** BigQuery holds no claimant ID, email address, file name, description or complete document text. _(unit)_
 
 ### Local and cloud
 
-- [ ] **AC-22:** `docker compose up --build --wait` starts the complete flow without a Google account, with a stand-in for BigQuery. One command shows
+- [x] **AC-22:** `docker compose up --build --wait` starts the complete flow without a Google account, with a stand-in for BigQuery. One command shows
       the stored results. _(manual)_
-- [ ] **AC-23:** The Terraform code describes the virtual machine with a fixed internal address and no public one, its identity, the bucket and
+- [x] **AC-23:** The Terraform code describes the virtual machine with a fixed internal address and no public one, its identity, the bucket and
       the dataset. Nothing is created on Google Cloud in this feature. _(unit: mocked Terraform tests)_
-- [ ] **AC-24:** `infra/status.py` lists the virtual machine and its disks with their hourly cost. _(unit)_
+- [x] **AC-24:** `infra/status.py` lists the virtual machine and its disks with their hourly cost. _(unit)_
 
 ## Non-Functional Requirements
 
@@ -122,3 +122,4 @@ Defaults, valid unless the review changes them:
   compares it with the documents (AC-25); the unchanged staff flow has its own criterion (AC-26).
 - 2026-12-22 — Approved by the user, with the defaults Q5 to Q7.
 - 2026-12-22 — AC-18 made exact: the agent sends its steps only with an answer, so an `UNAVAILABLE` run has no rows in `agent_steps`.
+- 2026-12-22 — Implemented: every criterion proven by a fast test or tried in Docker. Google Cloud follows in 034, slow tests in 045.

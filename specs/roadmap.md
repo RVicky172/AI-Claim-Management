@@ -61,7 +61,7 @@ open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 024 | Event-driven AI pre-adjudication: service `data-uploader` with its own consumer group and document copies, LangGraph agent, results in BigQuery, facts returned as an event; Terraform code for the virtual machine | AI, Adjudication, Platform | [spec](features/024-event-driven-pre-adjudication/spec.md) | 🚧 |
+| 024 | Event-driven AI pre-adjudication: service `data-uploader` with its own consumer group and document copies, LangGraph agent, results in BigQuery, facts returned as an event; Terraform code for the virtual machine | AI, Adjudication, Platform | [spec](features/024-event-driven-pre-adjudication/spec.md) | ✔️ |
 | 044 | Admin page: users, roles, failed events and replay | Claims, Web | — | ⬜ |
 
 **Exit criteria:** all eight samples end as expected in Docker while the adjudicator never calls the AI; every result can be read
@@ -117,6 +117,11 @@ BigQuery; `down` leaves nothing running.
   decision form.
 - 030: up stopped on purpose at several points, then repeated, and then down (AC-4, AC-5, AC-14); passwords differ from those of the
   up before (AC-9; can be seen at the first up of 031).
+- 024: joining claim and report against real PostgreSQL, both events at the same moment included, with one outcome and one event (AC-13);
+  the export to the BigQuery stand-in, repeated rows included, as a repeatable test (AC-18 to AC-20); two data-uploaders on one claim give one report;
+  storage, agent, BigQuery and data-uploader's own database down, then back; a stop during a run; the changed end-to-end tests, also that staff
+  cannot create claims (D-050), and the staff and claimant pages in a real browser (AC-26); the start script of the virtual machine on an imitation
+  of the machine, as tried once by hand in T061.
 - Every later feature: outages; speed; faults made on purpose.
 
 **Exit criteria:** every requirement in `docs/shared/01-requirements.md` has recorded evidence.

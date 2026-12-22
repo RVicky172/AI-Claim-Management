@@ -104,9 +104,14 @@ anything surprising or deferred. No task creates anything on Google Cloud.
       `scripts/draw_diagrams.py` redrawn
       **Result (2026-12-22):** Diagrams 00, 01, 03, 04, 05, 14, 15, 17, 19, 22, 23 and 24 redrawn, 25 (data-uploader) new; each looked at as a picture. The path of a claim in
       01 now has 19 steps, and the tables that name them follow. HLD, LLD and deployment guide describe data-uploader; cloud parts are marked *not applied yet*.
-- [ ] **T090** — Update `specs/architecture.md`; slow tests of the plan added to 045 in `specs/roadmap.md`
-- [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`, `specs/memory/MEMORY.md`
+- [x] **T090** — Update `specs/architecture.md`; slow tests of the plan added to 045 in `specs/roadmap.md`
+      **Result (2026-12-22):** Both done.
+- [x] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers
+      **Result (2026-12-22):** `python scripts/check.py`: all green in 7.4 s (limit 10). `docker compose build`: all images, 6 s with stored layers. Tried once more on
+      the running system: samples 01 to 07 as expected within 1.4 s; the groups `adjudicator` and `data-uploader` each read all of `claim.submitted.v1`; one run sent
+      twice: 2 rows in `runs`, 1 in `results`; a person rejected 05 and changed 01 from approved to rejected; agent stopped: `NEEDS_REVIEW` after 17 s, stored as
+      `UNAVAILABLE`, `AGENT_UNAVAILABLE`, without steps. Not run: `--integration` and `--e2e` (045); no browser.
+- [x] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`, `specs/memory/MEMORY.md`
 
 ## AC coverage
 

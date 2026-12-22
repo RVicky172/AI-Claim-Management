@@ -11,6 +11,13 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 024-event-driven-pre-adjudication (T090 to T092): Implemented
+
+**Done:** All 26 criteria proven, by fast tests or tried in Docker. Last tried: two independent consumer groups, a row sent twice counts once, a person rejects and changes an
+outcome, a stopped agent leads to `NEEDS_REVIEW`. Slow tests listed under 045. All gates green, images build.
+**Next:** 044 (admin page): spec first. Before a pull request is merged: add `data-uploader / check` to GitHub's rule for `main`, after the first push.
+**Blockers:** none. No `up` on Google Cloud before 034.
+
 ## 2026-12-22 — 024-event-driven-pre-adjudication (T081)
 
 **Done:** Twelve diagrams redrawn, one new (25, data-uploader). HLD, deployment guide and system pages describe the new flow; the notes about old diagrams are gone.
