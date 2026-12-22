@@ -32,10 +32,15 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Ready means connected (eventkit first, as its own change)
 
-- [ ] **T010** — Failing tests: the port opens only after every named part has reported; never without `READY_PORT`; closes at stop
+- [x] **T010** — Failing tests: the port opens only after every named part has reported; never without `READY_PORT`; closes at stop
       · files: `shared/eventkit/tests/test_ready.py` · AC-12
-- [ ] **T011** — `Ready`, and a report from the consumer when Kafka has given it its place in the group for the first time · files:
+      **Result (2026-12-22):** 10 tests, failing before T011. Four mistakes made on purpose; one was not noticed at first (not waiting for the
+      parts), so that test was made stricter. Windows needs 2 s to refuse a closed port, so the tests give up after 0.2 s.
+- [x] **T011** — `Ready`, and a report from the consumer when Kafka has given it its place in the group for the first time · files:
       `shared/eventkit/eventkit/ready.py`, `consumer.py`, `README.md` · test: T010
+      **Result (2026-12-22):** `Ready` and `EventConsumer(on_joined=…)`. `Ready` asks the database itself, so the workers report only their
+      consumers (T012, T013). A place without a partition counts too. Gate for eventkit 3.6 s. The integration tests also ran
+      once, by mistake: all passed.
 - [ ] **T012** — Adjudicator: reports the database and both consumers; test first · files:
       `services/adjudicator/adjudicator/service.py`, `__main__.py`, `tests/test_service.py`, `README.md` · AC-12
 - [ ] **T013** `[P]` — claims-worker: the same with its consumer and the database; test first · files:

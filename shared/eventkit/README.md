@@ -22,6 +22,7 @@ that. Why it works this way: [failure handling](../../docs/shared/04-failure-han
 | `KAFKA_BOOTSTRAP` | `kafka:19092` in containers; the address of the cluster on Google Cloud |
 | `KAFKA_AUTH` | `none` (default) or `google` |
 | `GOOGLE_MANAGED_KAFKA_AUTH_PRINCIPAL` | Only with `google`, and only if the identity's email cannot be found by itself |
+| `READY_PORT` | Optional. The port that `Ready` opens, 8081 on Google Cloud. Without it no port is opened. |
 | `GOOGLE_CLOUD_PROJECT` | Optional. When set, log lines carry `logging.googleapis.com/trace`, which links them to their trace in Cloud Logging. Cloud Run does not set it. |
 
 ## Use it
@@ -61,6 +62,22 @@ async with asyncio.TaskGroup() as tasks:
 | raises anything else | If the database does not answer: waits and repeats. Otherwise three quick attempts, then set aside and tried again after 1, 5 and 30 minutes. |
 
 A handler must finish within 10 minutes, and every network call in it needs a timeout.
+
+## Tell Cloud Run that the worker is connected
+
+A worker has no address, so Cloud Run cannot ask it anything. `Ready` opens `READY_PORT` inside the container when every named part has
+reported and the database answers. Cloud Run's start check looks for that port ([LLD 4.9](../../docs/gcp/03-low-level-design.md#49-cloud-run-settings)).
+
+```python
+ready = Ready.from_env(engine, ["my-group"])
+consumer = EventConsumer(..., on_joined=lambda: ready.done("my-group"))
+async with asyncio.TaskGroup() as tasks:
+    tasks.create_task(ready.run(stop))
+    tasks.create_task(consumer.run(stop))
+```
+
+A consumer reports when Kafka has given it its place in the group, even if that place has no partition. The port stays open until the
+worker stops: it says that the start went well, not that Kafka answers now.
 
 ## Failed events
 

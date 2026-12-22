@@ -100,9 +100,10 @@ def previous(revisions: list[Revision], serving: str) -> Revision | None: ...
 
 # shared/eventkit/eventkit/ready.py
 class Ready:
-    """Opens READY_PORT once every named part has reported; does nothing without the setting."""
+    """Opens READY_PORT once every named part has reported and the database answers; without the setting: nothing."""
 
     def done(self, part: str) -> None: ...
+    async def run(self, stop: asyncio.Event) -> None: ...  # asks the database itself; parts are the consumers
 ```
 
 ```hcl

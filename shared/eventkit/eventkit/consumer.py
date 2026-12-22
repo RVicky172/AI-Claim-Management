@@ -32,6 +32,8 @@ class EventConsumer:
     anything else                           a few quick attempts, then set aside, next event
 
     Events can arrive twice. Use `eventkit.handling.first_time` or an equivalent check in the handler.
+
+    `on_joined` is called once, when Kafka has given this consumer its place in the group for the first time.
     """
 
     def __init__(
@@ -42,11 +44,14 @@ class EventConsumer:
         topics: list[str],
         handler: Handler,
         dead_letter_topic: str,
+        on_joined: Callable[[], None] | None = None,
     ) -> None:
         self._engine, self._settings, self._group, self._topics = engine, settings, group, topics
         self._handler, self._dead_letter_topic = handler, dead_letter_topic
         self._retrier = FailedEventRetrier(engine, settings, group, handler, dead_letter_topic)
         self._paused = False
+        self._joined = False
+        self._on_joined = on_joined
 
     async def run(self, stop: asyncio.Event) -> None:
         """Work until `stop` is set. Also tries events again that were set aside."""
@@ -84,6 +89,9 @@ class EventConsumer:
             await call(lambda: consumer.subscribe(self._topics, on_assign=self._on_assign))
             while not stop.is_set():
                 message: Message | None = await call(lambda: consumer.poll(0.2))
+                if self._joined and self._on_joined:
+                    self._on_joined()  # here, not in `_on_assign`, which runs in the Kafka thread
+                    self._on_joined = None
                 if message is None:
                     continue
                 if error := message.error():
@@ -138,6 +146,7 @@ class EventConsumer:
 
     def _on_assign(self, consumer: Consumer, partitions: list[TopicPartition]) -> None:
         consumer.assign(partitions)
+        self._joined = True
         if self._paused:
             consumer.pause(partitions)
 
