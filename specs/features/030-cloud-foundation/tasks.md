@@ -73,8 +73,10 @@ anything surprising or deferred.
 
 ## On GitHub and Google Cloud
 
-- [ ] **T040** **(ask)** — Commit and push; all seven workflows pass; add `terraform / check` to the merge rule · test: `gh run
+- [x] **T040** **(ask)** — Commit and push; all seven workflows pass; add `terraform / check` to the merge rule · test: `gh run
       list`, the rule read back
+      **Result (2026-12-22):** commit `1907cad`: all seven passed on the first run, `terraform` in 21 s. The rule now requires
+      seven checks.
 - [ ] **T041** — **By the user:** account, project, budget alert, `gcloud` and sign-in (setup guide 1.2 to 1.5), and the Kafka limit
       (1.8). The trial starts here. Read the price page of sign-in · test: `gcloud config list`
 - [ ] **T042** **(ask)** — Create the state bucket and apply base, then apply it again: no changes · AC-1, AC-4, AC-7, AC-18
