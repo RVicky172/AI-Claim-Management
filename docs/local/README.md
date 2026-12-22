@@ -1,7 +1,7 @@
 # Local development and testing
 
 Use this track to run, change and test the platform on your own machine. Docker Compose provides the full local system;
-no Google Cloud account or cloud resources are needed for the normal development path.
+no Google Cloud account or cloud resources are needed for normal development.
 
 ## Read in this order
 
