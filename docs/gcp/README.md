@@ -3,8 +3,8 @@
 This track describes the target Google Cloud architecture, account setup, deployment and operation. It is separate from
 the [local development and testing track](../local/README.md).
 
-> **Status (2026-12-21):** The application is implemented and tested locally. No Google Cloud resources or deployment
-> scripts have been created. Cloud architecture and commands below are the target for roadmap features 030–032, not
+> **Status (2026-12-22):** The application is implemented and tested locally. On Google Cloud
+> only the free base exists; nothing is deployed. Cloud architecture and commands below are the target for roadmap features 030–032, not
 > evidence of a deployed system. Do not create, change or delete resources without the user's approval.
 
 ## Read in this order
@@ -17,6 +17,8 @@ the [local development and testing track](../local/README.md).
    Cloud SQL, Managed Kafka, configuration and secrets, Gemini, and the life of every resource. Behaviour shared with local is in the
    [detailed design](../systems/README.md).
 4. [04 — Deployment guide](04-deployment-guide.md) — planned cloud setup, deploy, demo, rollback and teardown steps.
+5. [05 — Kafka guide](05-kafka-guide.md) — Kafka for beginners, and creating, checking and deleting it step by step.
+6. [06 — Terraform guide](06-terraform-guide.md) — why we use Terraform, what our code does and every command.
 
 Shared behavior and service boundaries are in the [system documentation](../shared/README.md).
 Current implementation details are in each [service README](../../services/).

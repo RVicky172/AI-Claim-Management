@@ -1,13 +1,13 @@
 # Google Cloud as code
 
-**Owner:** Platform team · **Status:** tested with a stand-in; not yet run on Google Cloud
+**Owner:** Platform team · **Status:** `base` applied on 2026-12-22; `demo` up and down tried the same day
 
 | Folder | When | Cost |
 | --- | --- | --- |
 | [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in | About nothing |
 | [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket | About $0.25 per hour |
 
-Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
+New to Terraform? Start with the [Terraform guide](../../docs/gcp/06-terraform-guide.md). Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
 built this way: [HLD 3.11](../../docs/gcp/02-high-level-design.md#311-up-and-down-what-exists-when).
 
 ## Once: connect Terraform to your project
@@ -16,6 +16,8 @@ Do the [account setup](../../docs/gcp/01-account-and-cli-setup.md) first. Then, 
 
 ```powershell
 $PROJECT_ID = gcloud config get-value project
+$PROJECT_ID    # stop if this is not the project for the demo: the organization can have others
+gcloud projects describe $PROJECT_ID --format="value(parent.type)"    # must say: organization. If not, stop: setup guide 1.4
 
 # The bucket for Terraform's state: its list of what it created. Old versions are kept.
 gcloud storage buckets create gs://$PROJECT_ID-terraform-state --location=us-central1 `

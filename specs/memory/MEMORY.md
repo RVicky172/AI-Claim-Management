@@ -5,12 +5,12 @@
 ## Current State (2026-12-22)
 
 - **Phase:** Phases 0, 1 and 2 are built. Their slow tests wait in 045.
-- **Active feature:** 030 (cloud foundation, Terraform): T001 to T034 done and tested with a stand-in; T040 pushed. 000 to 005, 010 to 015 and 020 to 023 are Implemented; 002 (continuous integration) was the last.
+- **Active feature:** 030 (cloud foundation, Terraform): T001 to T044 done; T045 done except the cost in Billing. Up and down tried for real, Kafka included. 000 to 005, 010 to 015 and 020 to 023 are Implemented; 002 (continuous integration) was the last.
 - **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api, claims-worker (sends
   events, saves outcomes, reports stuck claims), staff review with AI feedback (023), the website for claimants and staff, the AI pre-adjudication service (fake reader in
   use; Gemini reader built, never called for real) and the adjudicator. Every sample ends as expected locally.
-- **Branch:** `main`, in a public repository since 2026-12-22 (D-039). No Google Cloud resources have been created.
-- **Next step:** 030 T041, by the user: Google account and project. Creating anything on Google Cloud needs the user's go-ahead each time.
+- **Branch:** `main`, in a public repository since 2026-12-22 (D-039). The cloud project is in the test organization, which is mandatory (D-043); the free base and the state bucket exist there.
+- **Next step:** 030 T045: read the cost in Billing from 2026-12-23; then T090 to T092. Only the free base is up. Creating anything on Google Cloud needs the user's go-ahead each time.
 - **GitHub:** seven checks must pass before a pull request is merged into `main`; the owner may push directly (D-040).
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none

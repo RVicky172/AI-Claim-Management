@@ -1,7 +1,7 @@
 # 5. Google Cloud deployment guide
 
 > **Status (2026-12-22):** this is the target. Cloud scripts and workflows marked † do not exist yet; the named roadmap
-> feature creates them. No cloud resources have been created. Do not execute resource-changing commands without the
+> feature creates them. Only the free base has been created. Do not execute resource-changing commands without the
 > user's approval.
 
 ## 5.1 Cloud environment

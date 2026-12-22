@@ -1,7 +1,7 @@
 # 4. Low-level design on Google Cloud
 
 > **Status (2026-12-22):** target design. The services run and are tested locally; cloud resources, identities and
-> deployment arrive in features 030 to 032. Nothing here has been created yet.
+> deployment arrive in features 030 to 032. Only the free base (4.18) has been created, on 2026-12-22.
 
 This document holds only what is specific to Google Cloud. How the services behave (API, states, tables, events, rules,
 AI pre-adjudication, human review) is the same everywhere and lives in the [detailed design](../systems/README.md),
@@ -83,11 +83,13 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 | Migrations | A Cloud Run job from the same image runs `alembic upgrade head` before each deployment; migrations only add |
 | Life | Created by up, deleted by down with all data; no backup is kept ([4.18](#418-resources-and-their-life)) |
 
-**Connections.** `db-f1-micro` allows about 25 per instance (confirm with `SHOW max_connections`). Budget: claims-api
+**Connections.** `db-f1-micro` allows about 25 per instance (confirmed on 2026-12-22). Budget: claims-api
 2 instances × 4, claims-worker 3 and migrations 1 make 12 on `claims-pg`; adjudicator 3 × 2 and migrations 1 make 7 on
 `adjudication-pg`. Raising any instance limit means redoing this sum or choosing a larger machine.
 
 ## 4.15 Managed Kafka
+
+New to Kafka, or creating it for the first time? See the [Kafka guide](05-kafka-guide.md).
 
 | Aspect | Design |
 | --- | --- |
@@ -95,7 +97,7 @@ share of `ASSESSMENT_UNAVAILABLE`, and database connections.
 | Topics | `claim.submitted.v1`, `claim.adjudicated.v1`, `claim.reviewed.v1`, `claims.dead-letter.v1`; 3 partitions, replication factor 3 |
 | Network | Reachable only inside the VPC. claims-worker and adjudicator use Direct VPC egress, `private-ranges-only`. |
 | Authentication | TLS and the service's Google identity: `KAFKA_AUTH=google`, role Managed Kafka Client |
-| `KAFKA_BOOTSTRAP` | The cluster's bootstrap address, shown by `gcloud managed-kafka clusters describe` |
+| `KAFKA_BOOTSTRAP` | The cluster's bootstrap address with port 9092: `terraform -chdir=infra/terraform/demo output kafka_bootstrap` |
 | Deletion | Down deletes the cluster at once, unread events included. The databases go with it, so no claim is left half done. While the platform is up, a Kafka failure loses nothing: events wait in the outbox. |
 
 If Managed Kafka is not available, the [deployment guide 5.7](04-deployment-guide.md#57-if-managed-kafka-is-not-available)
@@ -132,7 +134,7 @@ The list of settings each service accepts is in its README; this table only give
 
 ## 4.18 Resources and their life
 
-Terraform code in two folders, each with its own state. Written and tested in feature 030, not yet applied. The reasons are in
+Terraform code in two folders, each with its own state. Written in feature 030 and applied for the first time on 2026-12-22. The reasons are in
 [HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when).
 
 **`infra/terraform/base`: applied once and kept**
@@ -144,7 +146,7 @@ Terraform code in two folders, each with its own state. Written and tested in fe
 | Roles on the project | Cloud SQL Client, Managed Kafka Client, Vertex AI User | [4.10](#410-identities) | `google_project_iam_member` |
 | Role on itself | Token Creator for `sa-claims-api`, to sign URLs | [4.10](#410-identities) | `google_service_account_iam_member` |
 | Image store | `claims` | Docker format, `us-central1` | `google_artifact_registry_repository` |
-| Sign-in | Settings of the project | Email and password; own registration off | `google_identity_platform_config` |
+| Sign-in | Settings of the project | Email and password; phone and own registration off | `google_identity_platform_config` |
 
 **`infra/terraform/demo`: applied before a demo, destroyed after it**
 

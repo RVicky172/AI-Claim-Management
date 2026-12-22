@@ -347,3 +347,11 @@ arguments. Each database has its own instance: Terraform's database users share 
 separating them there needs extra SQL. Replaces D-007. **Alternatives:** Scripts; OpenTofu (the same language, freer
 license; can replace Terraform later); one instance with SQL run in a container. **Consequences:** One new tool; the state must be
 protected; the second instance costs about a cent per hour.
+
+## D-043 — The cloud project belongs to a test organization (2026-12-22)
+
+**Context:** The user has a Google Cloud organization for testing and moved the demo project into it. **Decision:** The
+project must always belong to this organization; the guides check it before Terraform runs. Real IDs stay out of the
+repository. Terraform manages the project only, not the organization or its policies. **Alternatives:** A project without an organization, refused by the user.
+**Consequences:** The organization's policies apply: no service account keys, uniform bucket access, no automatic
+Editor role. The code already meets them. A policy that limits members to a domain would block the public services.

@@ -1,6 +1,6 @@
 # infra
 
-**Owner:** Platform team · **Status:** `local/` works; `terraform/` is tested, not yet run
+**Owner:** Platform team · **Status:** `local/` works; `terraform/` applied for the first time on 2026-12-22
 
 - [`local/`](local/README.md): Kafka, PostgreSQL, storage, sign-in and test users for Docker Compose
 - [`terraform/`](terraform/README.md): Google Cloud as code: `base`, made once, and `demo`, up and down for every demo

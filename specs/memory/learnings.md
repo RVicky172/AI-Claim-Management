@@ -7,6 +7,10 @@ something cost more than ~10 minutes or the fix was non-obvious. Delete entries 
 
 - Terraform: `google_sql_user`, `google_sql_database` and Kafka topics need `deletion_policy = "ABANDON"`, or `destroy` can fail
   on a user that owns tables, and waits for each topic. They go with their instance or cluster.
+- `google_managed_kafka_cluster.bootstrap_address` has no port, although `gcloud` shows one. Our output adds `:9092` (2026-12-22).
+- On Windows `terraform test -filter` needs `tests\name.tftest.hcl`; with `/` it finds nothing and still says `Success! 0 passed`.
+- Google always reports `sign_in.phone_number` in `google_identity_platform_config`. Without that block in the code, every
+  plan shows a change. The mocked tests cannot see this: plan twice against the real project (2026-12-22).
 - `terraform init` can fail with "connection was forcibly closed" when IPv6 to the registry is unstable. Run it again.
 - `gcloud sql users create` puts PostgreSQL users in `cloudsqlsuperuser`. Make users with SQL if databases must be separate.
 - A deleted Cloud SQL instance keeps a final backup by default, and Cloud Storage keeps deleted files, billed, for 7 days.

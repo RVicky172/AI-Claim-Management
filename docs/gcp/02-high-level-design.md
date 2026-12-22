@@ -1,7 +1,7 @@
 # 3. High-level design
 
 > **Status (2026-12-22):** This is the target Google Cloud design, not a deployed environment. The working and tested
-> path is [local](../local/README.md); no Google Cloud resources have been created. Cloud work is planned in roadmap
+> path is [local](../local/README.md); only the free base (LLD 4.18) exists on Google Cloud since 2026-12-22. Cloud work is planned in roadmap
 > features 030–032. New here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
 > exists between demos ([3.11](#311-up-and-down-what-exists-when)).
 

@@ -77,15 +77,31 @@ anything surprising or deferred.
       list`, the rule read back
       **Result (2026-12-22):** commit `1907cad`: all seven passed on the first run, `terraform` in 21 s. The rule now requires
       seven checks.
-- [ ] **T041** — **By the user:** account, project, budget alert, `gcloud` and sign-in (setup guide 1.2 to 1.5), and the Kafka limit
+- [x] **T041** — **By the user:** account, project, budget alert, `gcloud` and sign-in (setup guide 1.2 to 1.5), and the Kafka limit
       (1.8). The trial starts here. Read the price page of sign-in · test: `gcloud config list`
-- [ ] **T042** **(ask)** — Create the state bucket and apply base, then apply it again: no changes · AC-1, AC-4, AC-7, AC-18
-- [ ] **T043** **(ask)** — Up without Kafka. Check: each user connects to its own database and is refused by the other; the state
+      **Progress (2026-12-22):** `gcloud` installed and signed in; project created and in the test organization (D-043).
+      It is selected, billing is linked, Gemini answered. Kafka limit in `us-central1`: 300 vCPU, 5 clusters. Budget alert set, credits
+      excluded. The user has read the price page of sign-in.
+- [x] **T042** **(ask)** — Create the state bucket and apply base, then apply it again: no changes · AC-1, AC-4, AC-7, AC-18
+      **Result (2026-12-22):** 31 resources created. The second run changed one: Google reports a phone sign-in block that the
+      code did not have. Code and test corrected; then no changes. Project roles as in LLD 4.10, no user-made keys, own
+      registration refused (`ADMIN_ONLY_OPERATION`), `status`: nothing is running. Applied from a reviewed saved plan, not by typing `yes`.
+- [x] **T043** **(ask)** — Up without Kafka. Check: each user connects to its own database and is refused by the other; the state
       holds no password; uploads from another address are refused by the browser rule. Costs cents · AC-3, AC-8, AC-9, AC-10
-- [ ] **T044** **(ask)** — Up with Kafka; record the time; `status`; up again: no changes. About $0.25 per hour from here ·
+      **Result (2026-12-22):** 17 resources in 8 min 15 s, databases 7 min 50 s of it. Each user opens its own database (PostgreSQL
+      16.16, 25 connections) and is refused by the other instance; no direct connection from outside. Passwords: 32
+      characters, different, not in the state. Secrets and bucket rights as in LLD 4.10. The browser rule allows only the web
+      address. Planned again: no changes. That passwords are new for every up is left for the next up.
+- [x] **T044** **(ask)** — Up with Kafka; record the time; `status`; up again: no changes. About $0.25 per hour from here ·
       AC-4, AC-11, AC-17
+      **Result (2026-12-22):** The trial allows Kafka. Cluster in 28 min 43 s, all in 28 min 56 s, added to the databases of T043. 3 vCPU,
+      3 GiB, Kafka 3.7, four topics with 3 partitions and 3 copies. Planned again: no changes. `status` shows Kafka first and
+      $0.25 per hour. Fault found: the output `kafka_bootstrap` had no port; corrected, with a test.
 - [ ] **T045** **(ask)** — Down, the same day; record the time; `status` shows nothing; down again: no changes. Record the cost
       shown by Billing a day later · AC-12, AC-14, AC-15, AC-16
+      **Progress (2026-12-22):** 22 resources deleted in 7 min 37 s, Kafka 7 min 27 s of it, databases under 2 min. `status`: nothing
+      is running; no Cloud SQL backup is left. Planning down again: nothing to delete. Base unchanged. No deletion failed, so AC-14 was not
+      tried (feature 045). Open: the cost shown by Billing, from 2026-12-23.
 
 ## Verify
 

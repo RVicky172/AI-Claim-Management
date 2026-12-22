@@ -1,6 +1,6 @@
 # 1. Google Cloud account and CLI setup
 
-For a Windows machine with PowerShell. At the end you have an account, a project with a budget alert, a working
+For a Windows machine. Use a **PowerShell** terminal (the prompt starts with `PS`): most commands here fail in Git Bash. At the end you have an account, a project with a budget alert, a working
 `gcloud`, and one container deployed and deleted. Allow about an hour.
 
 > **When to start:** the trial clock runs for 90 days from sign-up and cannot be paused. If you have not signed up
@@ -49,20 +49,75 @@ If PowerShell refuses to run `gcloud.ps1`, use `gcloud.cmd` or run
 
 ## 1.4 Sign in and create the project
 
-Project IDs are unique worldwide and cannot be changed, so add your own suffix.
+**Required:** the project must belong to our Google Cloud **organization**, used only for testing. Do not continue with a
+project outside it. The organization sits above its projects, and its policies apply to all of them. Sign in and find its ID:
 
 ```powershell
+gcloud auth login
+gcloud organizations list      # the number in the ID column
+```
+
+Project IDs are unique worldwide and cannot be changed, so add your own suffix. Never commit the real organization,
+project or billing ID: this repository is public.
+
+```powershell
+$ORG_ID     = "YOUR-ORGANIZATION-ID"
 $PROJECT_ID = "claims-demo-CHANGE-ME"
 $REGION     = "us-central1"
 
-gcloud auth login
-gcloud projects create $PROJECT_ID --name="Claims Demo"
+gcloud projects create $PROJECT_ID --name="Claims Demo" --organization=$ORG_ID
 gcloud config set project $PROJECT_ID
 gcloud config set run/region $REGION
 
 gcloud billing accounts list
 gcloud billing projects link $PROJECT_ID --billing-account=YOUR-BILLING-ACCOUNT-ID
 ```
+
+Check the result. Continue only if all three are right:
+
+```powershell
+gcloud config get-value project                                              # your project ID
+gcloud projects describe $PROJECT_ID --format="value(parent.type,parent.id)"  # organization and its ID
+gcloud billing projects describe $PROJECT_ID --format="value(billingEnabled)" # True
+```
+
+If the second command prints nothing, the project is outside the organization and must be moved. Its ID stays the same, but
+treat the move as one-way. You need Project Mover and Project Creator on the organization, and Owner on the project.
+
+```powershell
+gcloud components install beta
+gcloud beta projects move $PROJECT_ID --organization=$ORG_ID
+```
+
+### Organization policies: check them, create none
+
+**You do not need to create or change any policy.** A policy is a rule set on the organization that every project in it
+follows automatically. Ours already has the ones we want. Only check them, once, before Terraform:
+
+**Step 1. Show the policies that apply to the project.** This only reads.
+
+```powershell
+foreach ($policy in "iam.disableServiceAccountKeyCreation", "storage.uniformBucketLevelAccess",
+    "iam.allowedPolicyMemberDomains", "sql.restrictPublicIp", "compute.skipDefaultNetworkCreation") {
+  "== $policy"
+  gcloud resource-manager org-policies describe $policy --project=$PROJECT_ID --effective
+}
+```
+
+**Step 2. Compare.** `enforced: true` means on. `booleanPolicy: {}` or `allValues: ALLOW` means off.
+
+| Policy | Must be | Why |
+| --- | --- | --- |
+| `iam.disableServiceAccountKeyCreation` | On | Nobody can create a key file that could leak. We use none. |
+| `storage.uniformBucketLevelAccess` | On | Access is set per bucket, not per file. Our buckets are built this way. |
+| `iam.allowedPolicyMemberDomains` | Off | On, it would block public access to the website and claims-api. |
+| `sql.restrictPublicIp` | Off | On, it would block our databases. They have a public address, but no network is allowed to use it. |
+| `compute.skipDefaultNetworkCreation` | Off | On, a new project would have no `default` network, which Kafka needs. |
+
+**Step 3. Decide.** All five as in the table: continue. This was the case on 2026-12-22. If one differs, stop and find out
+who changed it and why, before changing anything: a policy on the organization affects all its projects.
+
+The organization has a few more policies, which Google sets by default. They do not affect this project.
 
 We use `us-central1` because the Cloud Storage free allowance applies only to US regions and it is Google's
 lowest price tier. Samples are fictional, so data location is not a constraint here.
@@ -89,14 +144,10 @@ A budget sends email. It does not stop anything.
 
 ## 1.6 Enable the APIs
 
+One line, so that it works in PowerShell and in Git Bash:
+
 ```powershell
-gcloud services enable `
-  run.googleapis.com artifactregistry.googleapis.com sqladmin.googleapis.com `
-  storage.googleapis.com secretmanager.googleapis.com managedkafka.googleapis.com `
-  aiplatform.googleapis.com identitytoolkit.googleapis.com compute.googleapis.com `
-  iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com `
-  logging.googleapis.com monitoring.googleapis.com cloudtrace.googleapis.com `
-  cloudresourcemanager.googleapis.com serviceusage.googleapis.com
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com sqladmin.googleapis.com storage.googleapis.com secretmanager.googleapis.com managedkafka.googleapis.com aiplatform.googleapis.com identitytoolkit.googleapis.com compute.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com logging.googleapis.com monitoring.googleapis.com cloudtrace.googleapis.com cloudresourcemanager.googleapis.com serviceusage.googleapis.com
 ```
 
 Enabling an API is free. It takes a minute or two to apply.
@@ -162,6 +213,8 @@ Read the [price page of sign-in](https://cloud.google.com/identity-platform/pric
 | Message | Cause and fix |
 | --- | --- |
 | `PERMISSION_DENIED ... API has not been used` | API not enabled or still applying. Repeat 1.6 and wait two minutes. |
+| The project is missing in the console | The project picker shows one organization at a time. Choose yours or the **All** tab, and check that the console uses the same account as `gcloud`. |
+| `Key creation is not allowed on this service account` | A policy of the organization, on purpose. Use your own sign-in from 1.4, not a key file. |
 | `Billing account not found` or `billing disabled` | Project not linked. Repeat the link command in 1.4. |
 | `Reauthentication required` | `gcloud auth login` again. For local programs, `gcloud auth application-default login`. |
 | `The project to be billed is not set` | Run the `set-quota-project` command in 1.4. |

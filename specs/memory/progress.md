@@ -11,6 +11,18 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 030-cloud-foundation (T041 to T045)
+
+**Done:** The user installed `gcloud`, created the project and moved it into their test organization (D-043). Setup guide 1.4
+and 1.10 describe the organization, its policies and the checks. Billing, budget, APIs, Gemini and the Kafka limit checked.
+State bucket created and base applied: 31 resources, nothing billed by the hour. Phone sign-in set to off in the code, because each run
+reported a change.
+Up without Kafka took 8 min 15 s, adding Kafka 28 min 56 s, down 7 min 37 s; all checks passed and `status` says that nothing is
+running. Corrected: `kafka_bootstrap` had no port. New: `docs/gcp/05-kafka-guide.md` and
+`06-terraform-guide.md`, for learning and setup.
+**Next:** The cost in Billing from 2026-12-23 (T045), then T090 to T092.
+**Blockers:** none
+
 ## 2026-12-22 — 030-cloud-foundation (T001 to T040)
 
 **Done:** Spec, plan and tasks approved; changed on request from `gcloud` scripts to Terraform, with everything up and
