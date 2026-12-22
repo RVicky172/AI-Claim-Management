@@ -6,7 +6,7 @@
 
 - **Phase:** Phases 0, 1 and 2 are built. Their slow tests wait in 045. **Phase 2.5 has priority** (user, 2026-12-22).
 - **Active feature:** 024 (AI pre-adjudication started by an event; new service `data-uploader` on a virtual machine; results in BigQuery): spec, plan and tasks
-  approved; it runs locally (T001 to T051, T070, T080) and its Terraform is written, tested with mocks only (T060 to T062, D-051). Next T081. **No `up` on Google Cloud before 034**, which needs the user's go-ahead and starts with `base`. Then 044 (admin page), then 034 (024 on Google Cloud).
+  approved; it runs locally (T001 to T051, T070, T080) and its Terraform is written, tested with mocks only (T060 to T062, D-051); diagrams and guides are redrawn (T081). Next T090. **No `up` on Google Cloud before 034**, which needs the user's go-ahead and starts with `base`. Then 044 (admin page), then 034 (024 on Google Cloud).
 - **Also open:** 030 (cloud foundation, Terraform): T001 to T044 done; T045 done except the cost in Billing. Up and down tried for real, Kafka included. 000 to 005, 010 to 015 and 020 to 023 are Implemented; 002 (continuous integration) was the last.
 - **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api, claims-worker (sends
   events, saves outcomes, reports stuck claims), staff review with AI feedback (023), the website for claimants and staff, the AI pre-adjudication service (fake reader in

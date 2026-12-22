@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 790" width="1240" height="790" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 890" width="1240" height="890" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
 <title>Architecture: the numbered path of one claim through Google Cloud</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
-<rect width="1240" height="790" fill="#ffffff"/>
-<rect x="195" y="12" width="1030" height="766" rx="12" fill="#ffffff" stroke="#80868b" stroke-dasharray="6 4"/>
+<rect width="1240" height="890" fill="#ffffff"/>
+<rect x="195" y="12" width="1030" height="866" rx="12" fill="#ffffff" stroke="#80868b" stroke-dasharray="6 4"/>
 <text x="209" y="34" font-size="12" font-weight="700" fill="#80868b" text-anchor="start">GOOGLE CLOUD</text>
 <rect x="215" y="45" width="990" height="310" rx="12" fill="#f3f7fe" stroke="#1a73e8"/>
 <text x="229" y="67" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">CLAIMS SYSTEM · submit a claim, show the outcome</text>
-<rect x="795" y="385" width="410" height="110" rx="12" fill="#fbf5ff" stroke="#8430ce"/>
-<text x="809" y="407" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">INTEGRATION · Managed Kafka</text>
-<rect x="215" y="530" width="520" height="125" rx="12" fill="#f3f7fe" stroke="#1a73e8"/>
-<text x="229" y="552" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">AI PRE-ADJUDICATION · read the documents</text>
-<rect x="795" y="530" width="410" height="225" rx="12" fill="#f2faf4" stroke="#188038"/>
-<text x="809" y="552" font-size="12" font-weight="700" fill="#188038" text-anchor="start">ADJUDICATION SYSTEM · decide</text>
+<rect x="470" y="385" width="735" height="120" rx="12" fill="#fbf5ff" stroke="#8430ce"/>
+<text x="484" y="407" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">INTEGRATION · Managed Kafka</text>
+<rect x="215" y="570" width="610" height="290" rx="12" fill="#f3f7fe" stroke="#1a73e8"/>
+<text x="229" y="592" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">AI PRE-ADJUDICATION</text>
+<rect x="845" y="570" width="360" height="290" rx="12" fill="#f2faf4" stroke="#188038"/>
+<text x="859" y="592" font-size="12" font-weight="700" fill="#188038" text-anchor="start"></text>
 <polyline points="130,115 330,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="130,190 330,190" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="130,300 330,300" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
@@ -19,15 +19,22 @@
 <polyline points="415,246 415,270" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="500,207 620,207" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="790,195 940,195" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="975,247 975,423" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="975,473 975,568" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="920,600 710,600" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="615,568 615,300 500,300" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="520,600 365,600" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="1015,632 1015,682" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="1060,568 1060,473" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="1060,423 1060,247" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="975,247 975,370 692,370 692,440" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="525,490 525,608" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="710,465 727,465 727,423 975,423 975,608" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="400,608 400,330" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="360,672 360,760" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="535,672 535,760" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="440,790 400,790" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="630,790 675,790" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="555,608 555,540 790,540 790,490" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="570,640 660,640" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="880,490 880,608" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="995,672 995,760" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1095,608 1095,490" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1095,440 1095,247" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="940,225 790,225" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<text x="859" y="847" font-size="12" font-weight="700" fill="#188038" text-anchor="start">ADJUDICATION SYSTEM · decide</text>
 <rect x="15" y="85" width="115" height="245" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
 <text x="72.5" y="188.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Browser</text>
 <text x="72.5" y="204.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claimant</text>
@@ -48,22 +55,33 @@
 <rect x="940" y="167" width="230" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
 <text x="1055.0" y="204.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
 <text x="1055.0" y="220.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run worker pool</text>
-<rect x="815" y="423" width="180" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
-<text x="905.0" y="453.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.submitted.v1</text>
-<rect x="1015" y="423" width="175" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
-<text x="1102.5" y="453.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.adjudicated.v1</text>
-<rect x="920" y="568" width="190" height="64" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="1015.0" y="597.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
-<text x="1015.0" y="613.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run worker pool</text>
-<rect x="920" y="682" width="190" height="56" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
-<text x="1015.0" y="707.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudication database</text>
-<text x="1015.0" y="723.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud SQL</text>
-<rect x="520" y="568" width="190" height="64" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
-<text x="615.0" y="597.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
-<text x="615.0" y="613.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">private Cloud Run service</text>
-<rect x="235" y="568" width="130" height="64" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text x="300.0" y="597.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini</text>
-<text x="300.0" y="613.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Google AI model</text>
+<rect x="500" y="440" width="210" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="605.0" y="470.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.submitted.v1</text>
+<rect x="745" y="440" width="200" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="845.0" y="470.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.pre-adjudicated.v1</text>
+<rect x="1005" y="440" width="180" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="1095.0" y="470.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.adjudicated.v1</text>
+<rect x="340" y="608" width="230" height="64" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="455.0" y="637.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader</text>
+<text x="455.0" y="653.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">virtual machine, own database</text>
+<rect x="660" y="608" width="145" height="64" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="732.5" y="637.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">BigQuery</text>
+<text x="732.5" y="653.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">every AI result</text>
+<rect x="235" y="760" width="165" height="60" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="317.5" y="787.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Copies</text>
+<text x="317.5" y="803.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">own bucket</text>
+<rect x="440" y="760" width="190" height="60" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="535.0" y="787.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
+<text x="535.0" y="803.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">private Cloud Run service</text>
+<rect x="675" y="760" width="130" height="60" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="740.0" y="787.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini</text>
+<text x="740.0" y="803.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Google AI model</text>
+<rect x="865" y="608" width="260" height="64" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="995.0" y="637.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<text x="995.0" y="653.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run worker pool</text>
+<rect x="900" y="760" width="190" height="60" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="995.0" y="787.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudication database</text>
+<text x="995.0" y="803.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud SQL</text>
 <circle cx="182.4" cy="103" r="10" fill="#202124"/>
 <text x="182.4" y="107" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
 <text x="197.4" y="107" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">open the app</text>
@@ -88,28 +106,41 @@
 <circle cx="903" cy="314" r="10" fill="#202124"/>
 <text x="903" y="318" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
 <text x="918" y="318" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
-<circle cx="903" cy="514" r="10" fill="#202124"/>
-<text x="903" y="518" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
-<text x="918" y="518" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
-<circle cx="762.35" cy="586" r="10" fill="#202124"/>
-<text x="762.35" y="590" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
-<text x="777.35" y="590" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">ask for facts</text>
-<circle cx="635" cy="436" r="10" fill="#202124"/>
-<text x="635" y="440" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
-<text x="650" y="440" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">read exact files</text>
-<circle cx="389.35" cy="586" r="10" fill="#202124"/>
-<text x="389.35" y="590" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">12</text>
-<text x="404.35" y="590" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">extract facts</text>
-<circle cx="1035" cy="658" r="10" fill="#202124"/>
-<text x="1035" y="662" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">13</text>
-<text x="1050" y="662" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">apply rules, save</text>
-<circle cx="1080" cy="514" r="10" fill="#202124"/>
-<text x="1080" y="518" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">14</text>
-<text x="1095" y="518" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
-<circle cx="1080" cy="314" r="10" fill="#202124"/>
-<text x="1080" y="318" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">15</text>
-<text x="1095" y="318" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
+<circle cx="450" cy="531" r="10" fill="#202124"/>
+<text x="450" y="535" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="465" y="535" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
+<circle cx="995" cy="544" r="10" fill="#202124"/>
+<text x="995" y="548" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="1010" y="548" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">keep claim</text>
+<circle cx="226.0" cy="446" r="10" fill="#202124"/>
+<text x="226.0" y="450" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+<text x="241.0" y="450" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">copy the exact files</text>
+<text x="350" y="720" font-size="12" font-weight="400" fill="#202124" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">to its own bucket</text>
+<circle cx="555" cy="716" r="10" fill="#202124"/>
+<text x="555" y="720" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
+<text x="570" y="720" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">ask for facts</text>
+<circle cx="393.9" cy="841" r="10" fill="#202124"/>
+<text x="393.9" y="845" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">12</text>
+<text x="408.9" y="845" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">read the copies, get the facts from Gemini</text>
+<circle cx="637.65" cy="528" r="10" fill="#202124"/>
+<text x="637.65" y="532" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">13</text>
+<text x="652.65" y="532" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
+<circle cx="589.75" cy="626" r="10" fill="#202124"/>
+<text x="589.75" y="630" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">14</text>
+<text x="604.75" y="630" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">store</text>
+<circle cx="898" cy="516" r="10" fill="#202124"/>
+<text x="898" y="520" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">15</text>
+<text x="913" y="520" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
+<circle cx="1015" cy="716" r="10" fill="#202124"/>
+<text x="1015" y="720" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">16</text>
+<text x="1030" y="720" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">apply rules, save</text>
+<circle cx="1115" cy="544" r="10" fill="#202124"/>
+<text x="1115" y="548" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">17</text>
+<text x="1130" y="548" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">publish</text>
+<circle cx="1115" cy="314" r="10" fill="#202124"/>
+<text x="1115" y="318" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">18</text>
+<text x="1130" y="318" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">consume</text>
 <circle cx="818.4" cy="240" r="10" fill="#202124"/>
-<text x="818.4" y="244" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">16</text>
+<text x="818.4" y="244" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
 <text x="833.4" y="244" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">save outcome</text>
 </svg>

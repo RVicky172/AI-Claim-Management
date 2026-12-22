@@ -12,9 +12,7 @@ The platform is four separate systems. They meet only through the contracts in
 
 ![The four systems and how they connect](../gcp/diagrams/00-systems.svg)
 
-> The diagram still shows the way before feature 024, where the adjudicator called the AI. The table [below](#connections) is right; the
-> diagram is redrawn in 024 T081.
- The path of one claim over time:
+The numbers are those of the [connections](#connections). The path of one claim over time:
 [architecture](../gcp/02-high-level-design.md#31-the-system-at-a-glance) (01), [context](../gcp/02-high-level-design.md) (02)
 and [claim journey](../gcp/02-high-level-design.md) (03).
 
@@ -27,11 +25,11 @@ section that describes each. Section numbers are stable; 4.9 to 4.11 and 4.13 on
 | Architecture steps | Service | Described in |
 | --- | --- | --- |
 | 1 to 6 | web, claims-api | [4.1](claims/README.md#41-rest-api) REST API, [4.2](claims/README.md#42-upload-and-submit) upload and submit, [4.3](claims/README.md#43-claim-states) states |
-| 6, 13, 16 | Databases | [4.4](claims/README.md#44-claims-database) |
-| 7 to 9, 14 to 16 | claims-worker, adjudicator | [4.5](integration/README.md#45-event-processing) event processing |
-| 10 to 12 | data-uploader, ai-pre-adjudication | [4.7](ai-pre-adjudication/README.md#47-ai-pre-adjudication) |
-| 13 | adjudicator | [4.6](adjudication/README.md#46-adjudication-rules) rules |
-| After 16 | claims-api, adjudicator | [4.12](adjudication/README.md#412-human-review-and-ai-feedback) human review |
+| 6, 16, 19 | Databases | [4.4](claims/README.md#44-claims-database) |
+| 7 to 9, 13, 15, 17 to 19 | claims-worker, data-uploader, adjudicator | [4.5](integration/README.md#45-event-processing) event processing |
+| 10 to 14 | data-uploader, ai-pre-adjudication | [4.7](ai-pre-adjudication/README.md#47-ai-pre-adjudication) |
+| 16 | adjudicator | [4.6](adjudication/README.md#46-adjudication-rules) rules |
+| After 19 | claims-api, adjudicator | [4.12](adjudication/README.md#412-human-review-and-ai-feedback) human review |
 | All | Code inside a service | [4.8](../shared/02-repository-and-teams.md#68-code-structure-inside-a-service) |
 
 ## Connections

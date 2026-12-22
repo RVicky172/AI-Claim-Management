@@ -1,13 +1,14 @@
 # 5. Google Cloud deployment guide
 
 > **Status (2026-12-22):** creating and deleting the infrastructure (5.3, 5.6) works. Parts marked † do not exist yet; the named roadmap
-> feature creates them. Only the free base has been created. Do not execute resource-changing commands without the
+> feature creates them. Only the free base has been created. Parts of feature 024 (data-uploader, BigQuery) are written in Terraform and tested without
+> Google Cloud, but *not applied yet*: 034 does that, first in [5.3](#53-create-the-cloud-resources), then in [5.6](#56-demo-day). Do not execute resource-changing commands without the
 > user's approval.
 
 ## 5.1 Cloud environment
 
-Cloud deployment target: Cloud Run, Managed Service for Apache Kafka, Cloud SQL, Cloud Storage, Firebase
-Authentication and Gemini. The service roles and data flow are in the [HLD](02-high-level-design.md); service settings and identities
+Cloud deployment target: Cloud Run, one virtual machine for data-uploader, Managed Service for Apache Kafka, Cloud SQL, Cloud
+Storage, BigQuery, Firebase Authentication and Gemini. The service roles and data flow are in the [HLD](02-high-level-design.md); service settings and identities
 are in the [LLD](03-low-level-design.md).
 
 For local development and testing, use the [local track](../local/README.md); it does not require Google Cloud.
@@ -27,9 +28,15 @@ terraform -chdir=infra/terraform/base apply    # once; costs nothing
 python infra/status.py                         # what is running and its cost per hour; changes nothing
 ```
 
+**When the base has changed, apply it again before the next up.** Feature 024 adds the identity of data-uploader, its rights and the BigQuery dataset
+to the base; without them `demo` stops with an error. Look at the plan first: it must only add things, and change or destroy nothing.
+
 What each folder creates is listed in the [LLD 4.18](03-low-level-design.md#418-resources-and-their-life). How to
 connect Terraform to your project, and what to do after an error: [infra/terraform](../../infra/terraform/README.md). The
 keyless GitHub sign-in is added in feature 031.
+
+The dataset stays when the demo is deleted. Terraform refuses to delete its tables. To give up the results on purpose, set `deletion_protection` in
+`base/bigquery.tf` to `false` and apply, then remove the tables.
 
 ## 5.4 Deploy a service († feature 031)
 
@@ -55,8 +62,12 @@ gcloud run worker-pools deploy adjudicator --image=$ADJUDICATOR_IMAGE --region=u
 `--allow-unauthenticated` on claims-api lets requests reach it; the API itself then checks the user's token. The
 ai-pre-adjudication is deployed with `--no-allow-unauthenticated`.
 
-First deployment order: ai-pre-adjudication → database migrations → claims-api → claims-worker and adjudicator → web.
+First deployment order: ai-pre-adjudication → database migrations → claims-api → claims-worker, adjudicator and data-uploader → web.
 Afterwards each service deploys alone.
+
+**data-uploader is different.** It runs on a virtual machine, not on Cloud Run, so nothing deploys to it. GitHub only stores its image; the next `up` replaces the
+machine with one that runs the newest image. The disk with its database stays. While the machine is replaced, claims wait in Kafka. How it starts:
+[LLD 4.9](03-low-level-design.md#49-cloud-run-settings).
 
 ## 5.5 CI/CD with GitHub Actions (checks: feature 002; deployment: † feature 031)
 
@@ -72,7 +83,7 @@ Afterwards each service deploys alone.
   for ever and block the merge.
 - They start for a pull request into `main` and for a push to `main`. The checks may only read the repository, and use no
   secret. They do not store the image.
-- A rule on `main` blocks merging a pull request until all seven checks pass. The repository admin may bypass it and push
+- A rule on `main` blocks merging a pull request until all required checks pass. The repository admin may bypass it and push
   directly; the checks then run after the push.
 - Measured on 2026-12-22, one run each, without stored downloads: `web` 51 s, `claims-api` 41 s, `ai-pre-adjudication`
   34 s, `adjudicator` 32 s, `eventkit` 18 s, repository checks 16 s, `terraform` 21 s. An unaffected project takes 5 to 10 s.
@@ -92,6 +103,7 @@ platform was down. While it was up without Kafka, it deployed claims-api in 2 mi
   needs two repository secrets, `GCP_PROJECT_ID` and `GCP_PROJECT_NUMBER`: not passwords, but GitHub hides secrets in its public logs.
 - Worker pools have no address. A new version counts as deployed when it is connected to Kafka and its database
   ([start checks](03-low-level-design.md#49-cloud-run-settings)).
+- data-uploader: the workflow and the button only store its image, and say so. There is no rollback for it: revert the change on `main`, then run `up`.
 - Migrations only add things. Remove a column one release after the code stops using it, so rollback stays possible.
 
 Roll back a service with the button, or from your computer. claims-api and claims-worker go back together; tables are not changed back:
@@ -114,10 +126,24 @@ terraform -chdir=infra/terraform/demo destroy    # down: the same day, 8 minutes
 python infra/status.py                           # must show that nothing is left
 ```
 
+**Check data-uploader after up** (024, *not applied yet*). Terraform reports the machine as created before its script has run. The output must end with
+`data-uploader started`:
+
+```powershell
+gcloud compute instances get-serial-port-output data-uploader-vm --zone=us-central1-a
+```
+
+| What you see | What to do |
+| --- | --- |
+| `failed, trying again in 5 seconds: docker pull`, again and again | It cannot fetch an image: the right on the image store is missing, or the private access of the subnet is off |
+| `cannot read the disk of the database` | The script stops on purpose, so that it never formats a disk with data. Look at the disk in the console. |
+| It started, but claims stay `SUBMITTED` | Look at its log. A `401`, `403` or `404` from the agent means that a right or an address is wrong; claims wait and are not lost. |
+| You need to look inside | `gcloud compute ssh data-uploader-vm --zone=us-central1-a --tunnel-through-iap`, then `docker ps` and `docker logs data-uploader` |
+
 ![Free parts always exist; billed parts exist only between up and down](diagrams/24-up-and-down.svg)
 
-Down does not wait for unread events. It deletes Kafka, databases, services, workers, secrets and documents. Nothing can be
-brought back, so note what you need first. If it reports an error, run it again, then `status`.
+Down does not wait for unread events. It deletes Kafka, databases, services, workers, the virtual machine, secrets and documents. Nothing can be
+brought back, so note what you need first. Only the AI's results in BigQuery stay. If it reports an error, run it again, then `status`.
 
 **What to show, and where**
 
@@ -127,13 +153,17 @@ brought back, so note what you need first. If it reports an error, run it again,
 | File stored under the claim ID | Cloud Storage → Buckets |
 | Event and consumer groups | Managed Service for Apache Kafka → Clusters → Topics / Consumer groups |
 | Services and worker pools with logs | Cloud Run |
+| data-uploader's machine: running, no external IP | Compute Engine → VM instances |
+| The copies of the documents | Cloud Storage → the bucket ending in `-data-uploader-documents` |
+| What the AI found, and each step of the agent | BigQuery → `pre_adjudication` → view `results`, table `agent_steps` |
 | One claim across all services | Logging → Logs Explorer, by claim ID |
 | Time spent in each step | Trace → Trace explorer |
-| Both databases | Cloud SQL → Cloud SQL Studio |
+| Both databases of the main platform | Cloud SQL → Cloud SQL Studio |
 | Cost so far | Billing → Reports |
 
 Then submit sample 03 (rejected), 05 (needs review) and 07 (prompt injection). To show resilience, set the adjudicator
-to 0 instances, submit claims, watch lag grow, and set it back to 1.
+to 0 instances, submit claims, watch lag grow, and set it back to 1. The same works with the AI side: stop the virtual machine, submit claims, start it
+again (`gcloud compute instances stop` and `start`, with `data-uploader-vm --zone=us-central1-a`). Claims stay `SUBMITTED` meanwhile.
 
 ## 5.7 If Managed Kafka is not available
 

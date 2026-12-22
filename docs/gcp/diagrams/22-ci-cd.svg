@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 260" width="1050" height="260" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 290" width="1050" height="290" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
 <title>CI/CD with GitHub Actions</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
-<rect width="1050" height="260" fill="#ffffff"/>
+<rect width="1050" height="290" fill="#ffffff"/>
 <polyline points="190,70 230,70" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="230,200 190,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="400,70 440,70" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
@@ -37,4 +37,5 @@
 <text x="315.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Smoke test</text>
 <rect x="20" y="160" width="170" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
 <text x="105.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Send traffic</text>
+<text x="20" y="270" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">data-uploader stops at Artifact Registry: its virtual machine gets the stored image with the next up.</text>
 </svg>

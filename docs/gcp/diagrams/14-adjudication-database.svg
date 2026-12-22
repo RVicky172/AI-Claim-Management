@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 690" width="1090" height="690" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 760" width="1090" height="760" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
 <title>Tables of the adjudication database</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
-<rect width="1090" height="690" fill="#ffffff"/>
+<rect width="1090" height="760" fill="#ffffff"/>
 <rect x="20" y="72" width="485" height="22" fill="#fafafa"/>
 <rect x="20" y="116" width="485" height="22" fill="#fafafa"/>
 <rect x="20" y="160" width="485" height="22" fill="#fafafa"/>
 <rect x="20" y="204" width="485" height="22" fill="#fafafa"/>
 <rect x="20" y="248" width="485" height="22" fill="#fafafa"/>
-<rect x="20" y="412" width="485" height="22" fill="#fafafa"/>
-<rect x="20" y="456" width="485" height="22" fill="#fafafa"/>
-<rect x="20" y="500" width="485" height="22" fill="#fafafa"/>
-<rect x="20" y="544" width="485" height="22" fill="#fafafa"/>
-<rect x="20" y="588" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="292" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="336" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="482" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="526" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="570" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="614" width="485" height="22" fill="#fafafa"/>
+<rect x="20" y="658" width="485" height="22" fill="#fafafa"/>
 <rect x="585" y="72" width="485" height="22" fill="#fafafa"/>
 <rect x="585" y="116" width="485" height="22" fill="#fafafa"/>
 <rect x="585" y="160" width="485" height="22" fill="#fafafa"/>
@@ -22,8 +24,8 @@
 <rect x="585" y="520" width="485" height="22" fill="#fafafa"/>
 <rect x="585" y="564" width="485" height="22" fill="#fafafa"/>
 <rect x="585" y="608" width="485" height="22" fill="#fafafa"/>
-<polyline points="80,292 80,360" fill="none" stroke="#5f6368" stroke-width="1.4"/>
-<rect x="20" y="20" width="485" height="272" rx="6" fill="#ffffff" stroke="#f29900" stroke-width="1.4"/>
+<polyline points="80,358 80,430" fill="none" stroke="#5f6368" stroke-width="1.4"/>
+<rect x="20" y="20" width="485" height="338" rx="6" fill="#ffffff" stroke="#f29900" stroke-width="1.4"/>
 <path d="M20,50 h485" stroke="#f29900"/>
 <rect x="20.7" y="20.7" width="483.6" height="28.6" rx="6" fill="#feefc3"/>
 <text x="262.5" y="40" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudications</text>
@@ -38,83 +40,95 @@
 <text x="28" y="109" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">uuid</text>
 <text x="123" y="109" font-size="12" font-weight="600" fill="#202124" text-anchor="start">source_event_id</text>
 <text x="288" y="109" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="109" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="338" y="109" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">of the first event</text>
 <text x="28" y="131" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">jsonb</text>
-<text x="123" y="131" font-size="12" font-weight="600" fill="#202124" text-anchor="start">assessment</text>
+<text x="123" y="131" font-size="12" font-weight="600" fill="#202124" text-anchor="start">claim</text>
 <text x="288" y="131" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="131" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">AI result, never changed</text>
-<text x="28" y="153" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="153" font-size="12" font-weight="600" fill="#202124" text-anchor="start">model</text>
+<text x="338" y="131" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">null until submitted arrives</text>
+<text x="28" y="153" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
+<text x="123" y="153" font-size="12" font-weight="600" fill="#202124" text-anchor="start">assessment_received_at</text>
 <text x="288" y="153" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="153" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="175" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="175" font-size="12" font-weight="600" fill="#202124" text-anchor="start">prompt_version</text>
+<text x="338" y="153" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">null until the AI reports</text>
+<text x="28" y="175" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">jsonb</text>
+<text x="123" y="175" font-size="12" font-weight="600" fill="#202124" text-anchor="start">assessment</text>
 <text x="288" y="175" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="175" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="338" y="175" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">AI result, never changed</text>
 <text x="28" y="197" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="197" font-size="12" font-weight="600" fill="#202124" text-anchor="start">outcome</text>
+<text x="123" y="197" font-size="12" font-weight="600" fill="#202124" text-anchor="start">assessment_failure</text>
 <text x="288" y="197" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="197" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">null while in progress</text>
-<text x="28" y="219" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text[]</text>
-<text x="123" y="219" font-size="12" font-weight="600" fill="#202124" text-anchor="start">reason_codes</text>
+<text x="338" y="197" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">why the AI found nothing</text>
+<text x="28" y="219" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="219" font-size="12" font-weight="600" fill="#202124" text-anchor="start">model</text>
 <text x="288" y="219" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
 <text x="338" y="219" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="241" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">bigint</text>
-<text x="123" y="241" font-size="12" font-weight="600" fill="#202124" text-anchor="start">approved_amount_cents</text>
+<text x="28" y="241" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="241" font-size="12" font-weight="600" fill="#202124" text-anchor="start">prompt_version</text>
 <text x="288" y="241" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
 <text x="338" y="241" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="263" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
-<text x="123" y="263" font-size="12" font-weight="600" fill="#202124" text-anchor="start">created_at</text>
+<text x="28" y="263" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="263" font-size="12" font-weight="600" fill="#202124" text-anchor="start">outcome</text>
 <text x="288" y="263" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="263" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="285" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
-<text x="123" y="285" font-size="12" font-weight="600" fill="#202124" text-anchor="start">decided_at</text>
+<text x="338" y="263" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">null while in progress</text>
+<text x="28" y="285" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text[]</text>
+<text x="123" y="285" font-size="12" font-weight="600" fill="#202124" text-anchor="start">reason_codes</text>
 <text x="288" y="285" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
 <text x="338" y="285" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<rect x="20" y="360" width="485" height="250" rx="6" fill="#ffffff" stroke="#f29900" stroke-width="1.4"/>
-<path d="M20,390 h485" stroke="#f29900"/>
-<rect x="20.7" y="360.7" width="483.6" height="28.6" rx="6" fill="#feefc3"/>
-<text x="262.5" y="380" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">assessment_feedback</text>
-<text x="28" y="405" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">uuid</text>
-<text x="123" y="405" font-size="12" font-weight="600" fill="#202124" text-anchor="start">review_id</text>
-<text x="288" y="405" font-size="12" font-weight="700" fill="#b06000" text-anchor="start">PK</text>
-<text x="338" y="405" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="427" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">uuid</text>
-<text x="123" y="427" font-size="12" font-weight="600" fill="#202124" text-anchor="start">claim_id</text>
-<text x="288" y="427" font-size="12" font-weight="700" fill="#b06000" text-anchor="start">FK, UK</text>
-<text x="338" y="427" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">one per claim</text>
-<text x="28" y="449" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="449" font-size="12" font-weight="600" fill="#202124" text-anchor="start">adjudicator_id</text>
-<text x="288" y="449" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="449" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="471" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="471" font-size="12" font-weight="600" fill="#202124" text-anchor="start">previous_outcome</text>
-<text x="288" y="471" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="471" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="493" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="493" font-size="12" font-weight="600" fill="#202124" text-anchor="start">outcome</text>
-<text x="288" y="493" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="493" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="515" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="515" font-size="12" font-weight="600" fill="#202124" text-anchor="start">verdict</text>
-<text x="288" y="515" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="515" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">null if there was no AI result</text>
-<text x="28" y="537" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">jsonb</text>
-<text x="123" y="537" font-size="12" font-weight="600" fill="#202124" text-anchor="start">corrections</text>
-<text x="288" y="537" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="537" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="559" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
-<text x="123" y="559" font-size="12" font-weight="600" fill="#202124" text-anchor="start">comment</text>
-<text x="288" y="559" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="559" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="581" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
-<text x="123" y="581" font-size="12" font-weight="600" fill="#202124" text-anchor="start">reviewed_at</text>
-<text x="288" y="581" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="581" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="28" y="603" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
-<text x="123" y="603" font-size="12" font-weight="600" fill="#202124" text-anchor="start">received_at</text>
-<text x="288" y="603" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
-<text x="338" y="603" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="307" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">bigint</text>
+<text x="123" y="307" font-size="12" font-weight="600" fill="#202124" text-anchor="start">approved_amount_cents</text>
+<text x="288" y="307" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="307" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="329" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
+<text x="123" y="329" font-size="12" font-weight="600" fill="#202124" text-anchor="start">created_at</text>
+<text x="288" y="329" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="329" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="351" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
+<text x="123" y="351" font-size="12" font-weight="600" fill="#202124" text-anchor="start">decided_at</text>
+<text x="288" y="351" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="351" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<rect x="20" y="430" width="485" height="250" rx="6" fill="#ffffff" stroke="#f29900" stroke-width="1.4"/>
+<path d="M20,460 h485" stroke="#f29900"/>
+<rect x="20.7" y="430.7" width="483.6" height="28.6" rx="6" fill="#feefc3"/>
+<text x="262.5" y="450" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">assessment_feedback</text>
+<text x="28" y="475" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">uuid</text>
+<text x="123" y="475" font-size="12" font-weight="600" fill="#202124" text-anchor="start">review_id</text>
+<text x="288" y="475" font-size="12" font-weight="700" fill="#b06000" text-anchor="start">PK</text>
+<text x="338" y="475" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="497" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">uuid</text>
+<text x="123" y="497" font-size="12" font-weight="600" fill="#202124" text-anchor="start">claim_id</text>
+<text x="288" y="497" font-size="12" font-weight="700" fill="#b06000" text-anchor="start">FK, UK</text>
+<text x="338" y="497" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">one per claim</text>
+<text x="28" y="519" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="519" font-size="12" font-weight="600" fill="#202124" text-anchor="start">adjudicator_id</text>
+<text x="288" y="519" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="519" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="541" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="541" font-size="12" font-weight="600" fill="#202124" text-anchor="start">previous_outcome</text>
+<text x="288" y="541" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="541" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="563" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="563" font-size="12" font-weight="600" fill="#202124" text-anchor="start">outcome</text>
+<text x="288" y="563" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="563" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="585" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="585" font-size="12" font-weight="600" fill="#202124" text-anchor="start">verdict</text>
+<text x="288" y="585" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="585" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">null if there was no AI result</text>
+<text x="28" y="607" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">jsonb</text>
+<text x="123" y="607" font-size="12" font-weight="600" fill="#202124" text-anchor="start">corrections</text>
+<text x="288" y="607" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="607" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="629" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">text</text>
+<text x="123" y="629" font-size="12" font-weight="600" fill="#202124" text-anchor="start">comment</text>
+<text x="288" y="629" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="629" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="651" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
+<text x="123" y="651" font-size="12" font-weight="600" fill="#202124" text-anchor="start">reviewed_at</text>
+<text x="288" y="651" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="651" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
+<text x="28" y="673" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">timestamptz</text>
+<text x="123" y="673" font-size="12" font-weight="600" fill="#202124" text-anchor="start">received_at</text>
+<text x="288" y="673" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
+<text x="338" y="673" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
 <rect x="585" y="20" width="485" height="206" rx="6" fill="#ffffff" stroke="#f29900" stroke-width="1.4"/>
 <path d="M585,50 h485" stroke="#f29900"/>
 <rect x="585.7" y="20.7" width="483.6" height="28.6" rx="6" fill="#feefc3"/>
@@ -211,6 +225,6 @@
 <text x="688" y="623" font-size="12" font-weight="600" fill="#202124" text-anchor="start">note</text>
 <text x="853" y="623" font-size="12" font-weight="700" fill="#b06000" text-anchor="start"></text>
 <text x="903" y="623" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start"></text>
-<text x="130" y="335" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">judged by</text>
-<text x="20" y="670" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">outbox, processed_events and failed_events come from eventkit. failed_events is shortened: see failure handling.</text>
+<text x="130" y="408" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">judged by</text>
+<text x="20" y="740" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">outbox, processed_events and failed_events come from eventkit. failed_events is shortened: see failure handling.</text>
 </svg>

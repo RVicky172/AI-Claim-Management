@@ -100,8 +100,10 @@ anything surprising or deferred. No task creates anything on Google Cloud.
 - [x] **T080** — System pages (AI pre-adjudication, Adjudication 4.5 and 4.6, Integration, connections), service READMEs, local guide, failure
       handling, glossary, requirements FR-7 and FR-8
       **Result (2026-12-22):** Text done, FR-7 included. Diagrams follow in T081; the pages say so.
-- [ ] **T081** — HLD with cost, LLD 4.9, 4.10, 4.13, 4.15 to 4.18 marked as *not applied yet*, deployment guide; diagrams in
+- [x] **T081** — HLD with cost, LLD 4.9, 4.10, 4.13, 4.15 to 4.18 marked as *not applied yet*, deployment guide; diagrams in
       `scripts/draw_diagrams.py` redrawn
+      **Result (2026-12-22):** Diagrams 00, 01, 03, 04, 05, 14, 15, 17, 19, 22, 23 and 24 redrawn, 25 (data-uploader) new; each looked at as a picture. The path of a claim in
+      01 now has 19 steps, and the tables that name them follow. HLD, LLD and deployment guide describe data-uploader; cloud parts are marked *not applied yet*.
 - [ ] **T090** — Update `specs/architecture.md`; slow tests of the plan added to 045 in `specs/roadmap.md`
 - [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers
 - [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`, `specs/memory/MEMORY.md`

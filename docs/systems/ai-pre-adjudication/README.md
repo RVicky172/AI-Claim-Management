@@ -65,6 +65,8 @@ Section numbers are stable: code, specs and other documents refer to them.
 
 As soon as a claim is submitted, data-uploader receives the event:
 
+![data-uploader: from the submitted claim to the report](../../gcp/diagrams/25-data-uploader.svg)
+
 | Step | What happens | If it fails |
 | --- | --- | --- |
 | 1 Open | One run per claim in `runs` | Repeated event: nothing more happens |
@@ -95,11 +97,9 @@ Where Gemini runs and which identity calls it: [GCP LLD 4.17](../../gcp/03-low-l
 Gemini is called with the `google-genai` SDK; LangGraph (D-048) connects the steps. The answer also has `comparison`, claimed beside found
 values, and `trace`, the steps with durations and token counts. Both go to BigQuery; the rules use neither.
 
-> The diagrams on this page still show the adjudicator calling the agent. They are redrawn in 024 T081.
-
 ## Diagrams
 
-![Security zones: only the adjudicator may call AI pre-adjudication](../../gcp/diagrams/05-security-zones.svg)
+![Security zones: only data-uploader may call ai-pre-adjudication](../../gcp/diagrams/05-security-zones.svg)
 
-Also in the design above: [17 one assessment request](#47-ai-pre-adjudication). Sources:
+Also in the design above: [25 data-uploader and 17 one assessment request](#47-ai-pre-adjudication). Sources:
 [diagram sources](../../gcp/diagrams/README.md).

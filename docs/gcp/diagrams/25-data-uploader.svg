@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 804" width="1420" height="804" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>data-uploader: from the submitted claim to the report</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1420" height="804" fill="#ffffff"/>
+<rect x="12" y="196" width="1396" height="398" rx="6" fill="none" stroke="#9aa0a6"/>
+<text x="22" y="212" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">if the run is finished: a repeated event</text>
+<path d="M12,278 h1396" stroke="#9aa0a6" stroke-dasharray="5 4"/>
+<text x="22" y="293" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">else</text>
+<rect x="26" y="424" width="1368" height="114" rx="10" fill="#f3f7fe"/>
+<text x="38" y="440" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">One transaction</text>
+<rect x="12" y="610" width="1396" height="154" rx="6" fill="none" stroke="#9aa0a6"/>
+<text x="22" y="626" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">loop: every 2 seconds, apart from the claims</text>
+<path d="M115.0,66 V784" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M345.0,66 V784" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M575.0,66 V784" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M805.0,66 V784" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M1035.0,66 V784" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M1265.0,66 V784" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<polyline points="115.0,140 339.0,140" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,180 569.0,180" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="347.0,246 379.0,246 379.0,268 351.0,268" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,328 799.0,328" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,368 1029.0,368" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1035.0,408 351.0,408" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
+<polyline points="345.0,482 569.0,482" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,522 569.0,522" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,578 121.0,578" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,668 569.0,668" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,708 1259.0,708" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="345.0,748 569.0,748" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="30.0" y="20" width="170" height="46" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="115.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Kafka</text>
+<rect x="260.0" y="20" width="170" height="46" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="345.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader</text>
+<rect x="490.0" y="20" width="170" height="46" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="575.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">its PostgreSQL</text>
+<rect x="720.0" y="20" width="170" height="46" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="805.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
+<rect x="950.0" y="20" width="170" height="46" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="1035.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
+<rect x="1180.0" y="20" width="170" height="46" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1265.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">BigQuery</text>
+<circle cx="139.0" cy="128" r="10" fill="#202124"/>
+<text x="139.0" y="132" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="154.0" y="132" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">claim.submitted.v1</text>
+<circle cx="369.0" cy="168" r="10" fill="#202124"/>
+<text x="369.0" y="172" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="384.0" y="172" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Open a run, one per claim</text>
+<circle cx="399.0" cy="257" r="10" fill="#202124"/>
+<text x="399.0" y="261" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="414.0" y="261" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Nothing more to do</text>
+<circle cx="369.0" cy="316" r="10" fill="#202124"/>
+<text x="369.0" y="320" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="384.0" y="320" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Copy each file, exact version, to its own bucket</text>
+<circle cx="369.0" cy="356" r="10" fill="#202124"/>
+<text x="369.0" y="360" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="384.0" y="360" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Claim without claimant ID + copies, at most 3 attempts</text>
+<circle cx="381.0" cy="396" r="10" fill="#202124"/>
+<text x="381.0" y="400" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="396.0" y="400" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Facts, comparison, trace</text>
+<circle cx="369.0" cy="470" r="10" fill="#202124"/>
+<text x="369.0" y="474" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="384.0" y="474" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Save result, or UNAVAILABLE</text>
+<circle cx="369.0" cy="510" r="10" fill="#202124"/>
+<text x="369.0" y="514" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="384.0" y="514" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Insert outbox row</text>
+<circle cx="151.0" cy="566" r="10" fill="#202124"/>
+<text x="151.0" y="570" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="166.0" y="570" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">claim.pre-adjudicated.v1</text>
+<circle cx="369.0" cy="656" r="10" fill="#202124"/>
+<text x="369.0" y="660" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+<text x="384.0" y="660" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Finished runs that BigQuery does not have</text>
+<circle cx="369.0" cy="696" r="10" fill="#202124"/>
+<text x="369.0" y="700" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
+<text x="384.0" y="700" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Add rows: runs, agent_steps</text>
+<circle cx="369.0" cy="736" r="10" fill="#202124"/>
+<text x="369.0" y="740" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">12</text>
+<text x="384.0" y="740" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Set exported_at. If BigQuery is away: later</text>
+</svg>

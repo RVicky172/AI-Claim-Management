@@ -65,7 +65,9 @@ producer, wait for acknowledgement, set `sent_at`, commit. A crash in between se
 
 #### Consuming: data-uploader and the adjudicator
 
-![Adjudicator processing of one event](../../gcp/diagrams/15-adjudicator-processing.svg)
+data-uploader works through [these steps](../ai-pre-adjudication/README.md#47-ai-pre-adjudication). The adjudicator joins two events:
+
+![Adjudicator: joining the claim and the AI's report](../../gcp/diagrams/15-adjudicator-processing.svg)
 
 For each message: validate → process → commit the database → mark the offset as finished. The client commits finished
 offsets every second and at shutdown, never the offset of an event still being handled.
@@ -86,8 +88,6 @@ offsets every second and at shutdown, never the offset of an event still being h
 
 A message of data-uploader may take up to about 3 minutes (three 45 s calls plus waits). Meanwhile the consumer keeps contact with Kafka by
 polling with its partitions paused, so Kafka does not give them to another instance.
-
-> Diagram 15 still shows the adjudicator calling the AI. It is redrawn in 024 T081.
 
 #### Consuming: claims-worker
 

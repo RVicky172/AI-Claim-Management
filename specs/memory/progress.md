@@ -11,6 +11,12 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-22 — 024-event-driven-pre-adjudication (T081)
+
+**Done:** Twelve diagrams redrawn, one new (25, data-uploader). HLD, deployment guide and system pages describe the new flow; the notes about old diagrams are gone.
+**Next:** T090 to T092.
+**Blockers:** none
+
 ## 2026-12-22 — 024-event-driven-pre-adjudication (T060 to T062)
 
 **Done:** Terraform for data-uploader, tested with mocks only, nothing created: identity, BigQuery dataset and tables in `base`; second bucket, subnet, fixed internal address, disk and

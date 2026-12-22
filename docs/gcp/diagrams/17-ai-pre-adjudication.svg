@@ -1,36 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 682" width="1260" height="682" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 780" width="1260" height="780" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
 <title>One assessment request</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
-<rect width="1260" height="682" fill="#ffffff"/>
+<rect width="1260" height="780" fill="#ffffff"/>
 <rect x="12" y="292" width="1236" height="114" rx="6" fill="none" stroke="#9aa0a6"/>
-<text x="22" y="308" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">loop: each document</text>
-<rect x="12" y="502" width="1236" height="140" rx="6" fill="none" stroke="#9aa0a6"/>
-<text x="22" y="518" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">if the answer fits the schema</text>
-<path d="M12,576 h1236" stroke="#9aa0a6" stroke-dasharray="5 4"/>
-<text x="22" y="591" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">else, still invalid after one retry</text>
-<path d="M115.0,66 V662" stroke="#bdc1c6" stroke-dasharray="4 4"/>
-<path d="M345.0,66 V662" stroke="#bdc1c6" stroke-dasharray="4 4"/>
-<path d="M575.0,66 V662" stroke="#bdc1c6" stroke-dasharray="4 4"/>
-<path d="M805.0,66 V662" stroke="#bdc1c6" stroke-dasharray="4 4"/>
-<path d="M1035.0,66 V662" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<text x="22" y="308" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">load: each document</text>
+<rect x="12" y="422" width="1236" height="114" rx="6" fill="none" stroke="#9aa0a6"/>
+<text x="22" y="438" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">extract and check: at most twice, again only if the answer has the wrong form</text>
+<rect x="12" y="552" width="1236" height="188" rx="6" fill="none" stroke="#9aa0a6"/>
+<text x="22" y="568" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">if the answer fits the schema</text>
+<path d="M12,674 h1236" stroke="#9aa0a6" stroke-dasharray="5 4"/>
+<text x="22" y="689" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">else</text>
+<path d="M115.0,66 V760" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M345.0,66 V760" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M575.0,66 V760" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M805.0,66 V760" stroke="#bdc1c6" stroke-dasharray="4 4"/>
+<path d="M1035.0,66 V760" stroke="#bdc1c6" stroke-dasharray="4 4"/>
 <polyline points="115.0,140 339.0,140" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="347.0,172 379.0,172 379.0,194 351.0,194" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="345.0,228 569.0,228" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="577.0,260 609.0,260 609.0,282 581.0,282" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="575.0,350 799.0,350" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
 <polyline points="805.0,390 581.0,390" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
-<polyline points="575.0,446 1029.0,446" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="1035.0,486 581.0,486" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
-<polyline points="575.0,560 121.0,560" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
-<polyline points="575.0,626 121.0,626" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
+<polyline points="575.0,480 1029.0,480" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1035.0,520 581.0,520" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
+<polyline points="577.0,602 609.0,602 609.0,624 581.0,624" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="575.0,658 121.0,658" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
+<polyline points="575.0,724 121.0,724" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)" stroke-dasharray="5 4"/>
 <rect x="30.0" y="20" width="170" height="46" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="115.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<text x="115.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader</text>
 <rect x="260.0" y="20" width="170" height="46" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
 <text x="345.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run IAM</text>
 <rect x="490.0" y="20" width="170" height="46" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
 <text x="575.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
 <rect x="720.0" y="20" width="170" height="46" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
-<text x="805.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
+<text x="805.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Copies (Storage)</text>
 <rect x="950.0" y="20" width="170" height="46" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="1035.0" y="48.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini</text>
 <circle cx="139.0" cy="128" r="10" fill="#202124"/>
@@ -38,29 +41,32 @@
 <text x="154.0" y="132" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">POST /v1/assessments + ID token</text>
 <circle cx="399.0" cy="183" r="10" fill="#202124"/>
 <text x="399.0" y="187" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="414.0" y="187" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Is the caller the adjudicator?</text>
+<text x="414.0" y="187" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Is the caller data-uploader?</text>
 <circle cx="369.0" cy="216" r="10" fill="#202124"/>
 <text x="369.0" y="220" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
 <text x="384.0" y="220" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Forward request</text>
 <circle cx="629.0" cy="271" r="10" fill="#202124"/>
 <text x="629.0" y="275" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="644.0" y="275" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Is every URI in our bucket?</text>
+<text x="644.0" y="275" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Is every URI in the bucket with the copies?</text>
 <circle cx="599.0" cy="338" r="10" fill="#202124"/>
 <text x="599.0" y="342" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
 <text x="614.0" y="342" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Download the exact generation</text>
 <circle cx="611.0" cy="378" r="10" fill="#202124"/>
 <text x="611.0" y="382" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
 <text x="626.0" y="382" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">File bytes</text>
-<circle cx="599.0" cy="434" r="10" fill="#202124"/>
-<text x="599.0" y="438" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
-<text x="614.0" y="438" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Prompt + files + output schema</text>
-<circle cx="611.0" cy="474" r="10" fill="#202124"/>
-<text x="611.0" y="478" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
-<text x="626.0" y="478" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Structured answer</text>
-<circle cx="151.0" cy="548" r="10" fill="#202124"/>
-<text x="151.0" y="552" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
-<text x="166.0" y="552" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">200 facts</text>
-<circle cx="151.0" cy="614" r="10" fill="#202124"/>
-<text x="151.0" y="618" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
-<text x="166.0" y="618" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">503, caller retries later</text>
+<circle cx="599.0" cy="468" r="10" fill="#202124"/>
+<text x="599.0" y="472" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="614.0" y="472" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Prompt + files + output schema</text>
+<circle cx="611.0" cy="508" r="10" fill="#202124"/>
+<text x="611.0" y="512" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="626.0" y="512" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">Structured answer</text>
+<circle cx="629.0" cy="613" r="10" fill="#202124"/>
+<text x="629.0" y="617" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="644.0" y="617" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">compare: claimed beside found values, in code</text>
+<circle cx="151.0" cy="646" r="10" fill="#202124"/>
+<text x="151.0" y="650" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+<text x="166.0" y="650" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">report: 200 facts, comparison, trace</text>
+<circle cx="151.0" cy="712" r="10" fill="#202124"/>
+<text x="151.0" y="716" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
+<text x="166.0" y="716" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">503, the caller tries again later</text>
 </svg>

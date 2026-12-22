@@ -198,6 +198,7 @@ def journey():
             ("W", "claims-worker", "worker"),
             ("K", "Kafka", "event"),
             ("J", "adjudicator", "worker"),
+            ("D", "data-uploader", "worker"),
             ("I", "ai-pre-adjudication", "service"),
         ],
         [
@@ -210,11 +211,17 @@ def journey():
             ("self", "A", "Save SUBMITTED + event"),
             ("reply", "A", "U", "202 Accepted"),
             ("end",),
-            ("frame", "STAGE 2 · Adjudicate (in the background)", "stage"),
+            ("frame", "STAGE 2 · Read the documents and decide (in the background)", "stage"),
             ("msg", "W", "K", "claim.submitted.v1"),
             ("msg", "K", "J", "Deliver event"),
-            ("msg", "J", "I", "Assess documents"),
-            ("reply", "I", "J", "Facts"),
+            ("self", "J", "Keep the claim, wait"),
+            ("msg", "K", "D", "Deliver the same event"),
+            ("msg", "D", "G", "Copy the files to the bucket of data-uploader"),
+            ("msg", "D", "I", "Claim + copies"),
+            ("reply", "I", "D", "Facts"),
+            ("self", "D", "Save facts + event"),
+            ("msg", "D", "K", "claim.pre-adjudicated.v1"),
+            ("msg", "K", "J", "Deliver event"),
             ("self", "J", "Apply rules, save outcome"),
             ("msg", "J", "K", "claim.adjudicated.v1"),
             ("end",),
@@ -298,31 +305,72 @@ def assessment():
         "17-ai-pre-adjudication",
         "One assessment request",
         [
-            ("J", "adjudicator", "worker"),
+            ("D", "data-uploader", "worker"),
             ("R", "Cloud Run IAM", "step"),
             ("I", "ai-pre-adjudication", "service"),
-            ("G", "Cloud Storage", "data"),
+            ("G", "Copies (Storage)", "data"),
             ("M", "Gemini", "external"),
         ],
         [
-            ("msg", "J", "R", "POST /v1/assessments + ID token"),
-            ("self", "R", "Is the caller the adjudicator?"),
+            ("msg", "D", "R", "POST /v1/assessments + ID token"),
+            ("self", "R", "Is the caller data-uploader?"),
             ("msg", "R", "I", "Forward request"),
-            ("self", "I", "Is every URI in our bucket?"),
-            ("frame", "loop: each document", "loop"),
+            ("self", "I", "Is every URI in the bucket with the copies?"),
+            ("frame", "load: each document", "loop"),
             ("msg", "I", "G", "Download the exact generation"),
             ("reply", "G", "I", "File bytes"),
             ("end",),
+            ("frame", "extract and check: at most twice, again only if the answer has the wrong form", "loop"),
             ("msg", "I", "M", "Prompt + files + output schema"),
             ("reply", "M", "I", "Structured answer"),
+            ("end",),
             ("frame", "if the answer fits the schema", "alt"),
-            ("reply", "I", "J", "200 facts"),
-            ("else", "else, still invalid after one retry"),
-            ("reply", "I", "J", "503, caller retries later"),
+            ("self", "I", "compare: claimed beside found values, in code"),
+            ("reply", "I", "D", "report: 200 facts, comparison, trace"),
+            ("else", "else"),
+            ("reply", "I", "D", "503, the caller tries again later"),
             ("end",),
         ],
         gap=230,
         right=110,
+    )
+
+
+def pre_adjudication():
+    sequence(
+        "25-data-uploader",
+        "data-uploader: from the submitted claim to the report",
+        [
+            ("K", "Kafka", "event"),
+            ("U", "data-uploader", "worker"),
+            ("P", "its PostgreSQL", "data"),
+            ("G", "Cloud Storage", "data"),
+            ("I", "ai-pre-adjudication", "service"),
+            ("B", "BigQuery", "data"),
+        ],
+        [
+            ("msg", "K", "U", "claim.submitted.v1"),
+            ("msg", "U", "P", "Open a run, one per claim"),
+            ("frame", "if the run is finished: a repeated event", "alt"),
+            ("self", "U", "Nothing more to do"),
+            ("else", "else"),
+            ("msg", "U", "G", "Copy each file, exact version, to its own bucket"),
+            ("msg", "U", "I", "Claim without claimant ID + copies, at most 3 attempts"),
+            ("reply", "I", "U", "Facts, comparison, trace"),
+            ("frame", "One transaction", "stage"),
+            ("msg", "U", "P", "Save result, or UNAVAILABLE"),
+            ("msg", "U", "P", "Insert outbox row"),
+            ("end",),
+            ("msg", "U", "K", "claim.pre-adjudicated.v1"),
+            ("end",),
+            ("frame", "loop: every 2 seconds, apart from the claims", "loop"),
+            ("msg", "U", "P", "Finished runs that BigQuery does not have"),
+            ("msg", "U", "B", "Add rows: runs, agent_steps"),
+            ("msg", "U", "P", "Set exported_at. If BigQuery is away: later"),
+            ("end",),
+        ],
+        gap=230,
+        right=40,
     )
 
 
@@ -339,8 +387,9 @@ def review():
             ("P", "Adjudicator (person)", "person"),
         ],
         [
-            ("frame", "The AI result is stored twice: the original, and a copy for staff", "stage"),
-            ("msg", "S", "SD", "Save AI result + outcome (original, never changed)"),
+            ("frame", "The AI result arrives; staff get a copy with the outcome", "stage"),
+            ("msg", "K", "S", "claim.pre-adjudicated.v1"),
+            ("msg", "S", "SD", "Save AI result + outcome (never changed)"),
             ("msg", "S", "K", "claim.adjudicated.v1 with the AI result"),
             ("msg", "K", "A", "Deliver"),
             ("msg", "A", "AD", "Save outcome + copy of the AI result"),
@@ -518,7 +567,7 @@ def claims_database():
 
 
 def adjudication_database():
-    d = Diagram(1090, 690, "Tables of the adjudication database")
+    d = Diagram(1090, 760, "Tables of the adjudication database")
     adjudications = d.table(
         20,
         20,
@@ -526,8 +575,11 @@ def adjudication_database():
         [
             ("uuid", "id", "PK", ""),
             ("uuid", "claim_id", "UK", "one per claim"),
-            ("uuid", "source_event_id", "", ""),
+            ("uuid", "source_event_id", "", "of the first event"),
+            ("jsonb", "claim", "", "null until submitted arrives"),
+            ("timestamptz", "assessment_received_at", "", "null until the AI reports"),
             ("jsonb", "assessment", "", "AI result, never changed"),
+            ("text", "assessment_failure", "", "why the AI found nothing"),
             ("text", "model", "", ""),
             ("text", "prompt_version", "", ""),
             ("text", "outcome", "", "null while in progress"),
@@ -539,7 +591,7 @@ def adjudication_database():
     )
     d.table(
         20,
-        360,
+        430,
         "assessment_feedback",
         [
             ("uuid", "review_id", "PK", ""),
@@ -558,14 +610,14 @@ def adjudication_database():
     d.table(585, 250, "processed_events", EVENTKIT_PROCESSED)
     d.table(585, 380, "failed_events", EVENTKIT_FAILED)
     x = adjudications[0] + 60
-    d.link([(x, adjudications[1] + adjudications[3]), (x, 360)], "judged by", (x + 50, 335))
-    d.text(20, 670, EVENTKIT_NOTE, 12, 400, "#5f6368", "start")
+    d.link([(x, adjudications[1] + adjudications[3]), (x, 430)], "judged by", (x + 50, 408))
+    d.text(20, 740, EVENTKIT_NOTE, 12, 400, "#5f6368", "start")
     d.save("14-adjudication-database")
 
 
 def ci_cd():
     """22: how a change reaches Cloud Run (docs/gcp/04-deployment-guide.md 5.5)."""
-    d = Diagram(1050, 260, "CI/CD with GitHub Actions")
+    d = Diagram(1050, 290, "CI/CD with GitHub Actions")
     xs = [20 + i * 210 for i in range(5)]
     top = [
         ("step", "Pull request"),
@@ -589,6 +641,8 @@ def ci_cd():
         d.arrow([(x + 170, 70), (x + 210, 70)])
         d.arrow([(x + 210, 200), (x + 170, 200)])
     d.arrow([(xs[-1] + 85, 110), (xs[-1] + 85, 160)])
+    note = "data-uploader stops at Artifact Registry: its virtual machine gets the stored image with the next up."
+    d.text(20, 270, note, 12, 400, "#5f6368", "start")
     d.save("22-ci-cd")
 
 
@@ -606,6 +660,7 @@ def cloud_services():
                     "Grow with requests, drop to zero",
                 ),
                 ("worker", "Cloud Run worker pools", "claims-worker, adjudicator", "Kafka readers get no requests"),
+                ("worker", "Compute Engine", "data-uploader and its database", "One machine with its own disk"),
                 ("person", "Artifact Registry", "Our container images", "Each version kept, for rollback"),
             ],
         ),
@@ -619,7 +674,8 @@ def cloud_services():
                     "Claims and decisions, two databases",
                     "Data and event saved together",
                 ),
-                ("data", "Cloud Storage", "Uploaded documents", "Large files bypass the API"),
+                ("data", "Cloud Storage", "Documents, and copies for the AI", "Large files bypass the API"),
+                ("data", "BigQuery", "Results of the AI", "Stays after a demo; made for analysis"),
             ],
         ),
         (
@@ -650,81 +706,91 @@ def cloud_services():
 
 def up_and_down():
     """24: what exists before, during and after a demo (docs/gcp/02-high-level-design.md 3.11)."""
-    d = Diagram(1120, 500, "What exists before, during and after a demo")
+    d = Diagram(1120, 584, "What exists before, during and after a demo")
     d.zone(20, 70, 1080, 120, "BASE, made once: costs nothing or a few cents, nothing runs")
-    kept = ["Identities and rights", "Image store", "Sign-in settings", "Terraform state"]
+    kept = ["Identities and rights", "Image store", "Sign-in settings", "Results of the AI", "Terraform state"]
     for n, title in enumerate(kept):
-        d.box(40 + n * 265, 112, 245, 54, "person", title)
-    d.zone(290, 220, 540, 210, "DEMO, only between up and down: billed, or holds data", "#d93025", "#fef7f6")
+        d.box(35 + n * 212, 112, 200, 54, "person", title)
+    d.zone(290, 220, 540, 294, "DEMO, only between up and down: billed, or holds data", "#d93025", "#fef7f6")
     parts = [
         ("event", "Managed Kafka", "$0.23 per hour"),
         ("data", "2 x Cloud SQL", "$0.02 per hour"),
-        ("data", "Documents", "bucket with files"),
+        ("data", "Documents", "two buckets"),
         ("person", "Secrets", "new passwords"),
-        ("worker", "Worker pools", "from feature 031"),
-        ("service", "Cloud Run services", "from feature 031"),
+        ("worker", "Worker pools", "$0.05 per hour"),
+        ("service", "Cloud Run services", "paid by use"),
+        ("worker", "Virtual machine", "$0.02 per hour"),
     ]
     for n, (kind, title, note) in enumerate(parts):
         d.box(305 + n % 3 * 173, 262 + n // 3 * 84, 163, 62, kind, title, note)
-    d.box(30, 290, 150, 70, "step", "Before", "nothing runs")
-    d.box(940, 290, 150, 70, "step", "After", "nothing runs,", "all data deleted")
-    d.arrow([(180, 325), (290, 325)], "apply", (232, 312))
-    d.text(232, 345, "30 min", 12)
-    d.arrow([(830, 325), (940, 325)], "destroy", (882, 312))
-    d.text(882, 345, "8 min", 12)
-    d.arrow(
-        [(1015, 360), (1015, 465), (105, 465), (105, 360)], "next demo: apply again, with an empty system", (560, 457)
-    )
+    d.box(30, 330, 150, 70, "step", "Before", "nothing runs")
+    d.box(940, 330, 160, 70, "step", "After", "nothing runs; only the", "AI's results stay")
+    d.arrow([(180, 365), (290, 365)], "apply", (232, 352))
+    d.text(232, 385, "30 min", 12)
+    d.arrow([(830, 365), (940, 365)], "destroy", (882, 352))
+    d.text(882, 385, "8 min", 12)
+    again = "next demo: apply again, without the old claims"
+    d.arrow([(1015, 400), (1015, 549), (105, 549), (105, 400)], again, (560, 541))
     d.text(560, 40, "Two Terraform folders: base (once) and demo (up and down every time)", 14, 700)
     d.save("24-up-and-down")
 
 
 def systems():
     """00: the four systems and every connection between them (docs/systems/README.md, Connections)."""
-    d = Diagram(1240, 640, "The four systems and how they connect")
-    d.zone(20, 20, 380, 600, "CLAIMS SYSTEM", "#1a73e8", "#f3f7fe", dash=True)
-    d.zone(450, 20, 330, 600, "INTEGRATION", "#8430ce", "#fbf5ff", dash=True)
-    d.zone(830, 20, 390, 330, "ADJUDICATION SYSTEM", "#188038", "#f2faf4", dash=True)
-    d.zone(830, 380, 390, 240, "AI PRE-ADJUDICATION", "#1a73e8", "#f3f7fe", dash=True)
+    d = Diagram(1240, 760, "The four systems and how they connect")
+    d.zone(20, 20, 380, 720, "CLAIMS SYSTEM", "#1a73e8", "#f3f7fe", dash=True)
+    d.zone(450, 20, 330, 720, "INTEGRATION", "#8430ce", "#fbf5ff", dash=True)
+    d.zone(830, 20, 390, 270, "ADJUDICATION SYSTEM", "#188038", "#f2faf4", dash=True)
+    d.zone(830, 330, 390, 410, "AI PRE-ADJUDICATION", "#1a73e8", "#f3f7fe", dash=True)
 
     d.box(60, 70, 300, 60, "service", "web", "React app for people")
     d.box(60, 180, 300, 60, "service", "claims-api", "public REST API")
     d.box(60, 300, 300, 70, "worker", "claims-worker", "sends the outbox, saves outcomes")
-    d.box(60, 420, 140, 60, "data", "claims", "database")
-    d.box(220, 420, 140, 60, "data", "documents", "bucket")
+    d.box(60, 440, 140, 60, "data", "claims", "database")
+    d.box(220, 440, 140, 60, "data", "documents", "bucket")
 
-    d.box(480, 90, 270, 50, "event", "claim.submitted.v1")
-    d.box(480, 210, 270, 50, "event", "claim.adjudicated.v1")
-    d.box(480, 330, 270, 50, "event", "claim.reviewed.v1")
-    d.box(480, 450, 270, 50, "bad", "claims.dead-letter.v1", "from any consumer")
-    d.text(615, 545, "contracts · eventkit", 13, 700, "#8430ce")
-    d.text(615, 565, "no business logic", 12, color="#5f6368")
+    d.box(485, 75, 265, 50, "event", "claim.reviewed.v1")
+    d.box(485, 165, 265, 50, "event", "claim.adjudicated.v1")
+    d.box(485, 275, 265, 50, "event", "claim.submitted.v1")
+    d.box(485, 385, 265, 50, "event", "claim.pre-adjudicated.v1")
+    d.box(485, 500, 265, 50, "bad", "claims.dead-letter.v1", "from any consumer")
+    d.text(615, 600, "contracts · eventkit", 13, 700, "#8430ce")
+    d.text(615, 620, "no business logic", 12, color="#5f6368")
 
-    d.box(870, 90, 310, 70, "worker", "adjudicator", "rules decide; groups adjudicator, ai-feedback")
-    d.box(870, 230, 200, 60, "data", "adjudication", "database")
-    d.box(870, 430, 310, 60, "service", "ai-pre-adjudication", "private REST, reports facts")
-    d.box(870, 530, 310, 60, "external", "Gemini", "or the fake reader locally")
+    d.box(870, 65, 310, 85, "worker", "adjudicator", "rules decide once claim and report are here")
+    d.box(1030, 205, 160, 60, "data", "adjudication", "database")
+    d.box(870, 380, 310, 60, "worker", "data-uploader", "own database, copies the documents")
+    d.box(870, 510, 180, 60, "service", "ai-pre-adjudication", "agent, reports facts")
+    d.box(1080, 510, 120, 60, "data", "BigQuery", "every result")
+    d.box(870, 640, 140, 60, "external", "Gemini", "or the fake reader")
+    d.box(1035, 640, 165, 60, "data", "copies", "own bucket")
 
     d.arrow([(210, 130), (210, 180)], "REST", (220, 160), 1, "start")
-    d.arrow([(360, 310), (410, 310), (410, 115), (480, 115)], "publish", (420, 165), 2, "start")
-    d.arrow([(750, 115), (870, 115)], "consume", (810, 107))
-    d.arrow([(1130, 160), (1130, 430)], "ask for facts", (1068, 395), 3)
-    d.arrow([(1025, 490), (1025, 530)])
-    d.arrow([(870, 480), (820, 480), (820, 595), (290, 595), (290, 480)], "read the exact files", (555, 587), 4)
-    d.arrow([(870, 135), (790, 135), (790, 235), (750, 235)], "publish", (800, 190), 5, "start")
-    d.arrow([(480, 235), (440, 235), (440, 345), (360, 345)], "consume", (450, 290), None, "start")
-    d.arrow([(360, 360), (480, 360)], "publish", (435, 385), 6)
-    d.arrow([(750, 355), (820, 355), (820, 155), (870, 155)], "consume", (830, 300), None, "start")
+    d.arrow([(360, 350), (430, 350), (430, 300), (485, 300)], "publish", (460, 291), 2)
+    d.arrow([(750, 290), (1000, 290), (1000, 150)], "consume", (1010, 185), anchor="start")
+    d.arrow([(1000, 290), (1000, 380)], "consume", (1010, 360), anchor="start")
+    d.arrow([(870, 405), (750, 405)], "publish", (836, 397), 3)
+    d.arrow([(750, 393), (785, 393), (785, 225), (900, 225), (900, 150)], "consume", (850, 217))
+    d.arrow([(870, 425), (812, 425), (812, 720), (290, 720), (290, 500)], "copy the exact files", (615, 712), 4)
+    d.arrow([(870, 135), (795, 135), (795, 190), (750, 190)], "publish", (812, 168), 5, "start")
+    d.arrow([(485, 190), (413, 190), (413, 330), (360, 330)], "consume", (448, 181))
+    d.arrow([(360, 312), (396, 312), (396, 100), (485, 100)], "publish", (447, 91), 6)
+    d.arrow([(750, 90), (870, 90)], "consume", (810, 82))
+    d.arrow([(945, 440), (945, 510)], "claim and copies", (955, 480), anchor="start")
+    d.arrow([(1140, 440), (1140, 510)], "rows", (1150, 480), anchor="start")
+    d.arrow([(925, 570), (925, 640)])
+    d.arrow([(1042, 570), (1042, 605), (1100, 605), (1100, 640)], "read", (1110, 625), anchor="start")
     d.save("00-systems")
 
 
 def architecture():
-    d = Diagram(1240, 790, "Architecture: the numbered path of one claim through Google Cloud")
-    d.zone(195, 12, 1030, 766, "GOOGLE CLOUD", "#80868b", "#ffffff", dash=True)
+    d = Diagram(1240, 890, "Architecture: the numbered path of one claim through Google Cloud")
+    d.zone(195, 12, 1030, 866, "GOOGLE CLOUD", "#80868b", "#ffffff", dash=True)
     d.zone(215, 45, 990, 310, "CLAIMS SYSTEM · submit a claim, show the outcome", "#1a73e8", "#f3f7fe")
-    d.zone(795, 385, 410, 110, "INTEGRATION · Managed Kafka", "#8430ce", "#fbf5ff")
-    d.zone(215, 530, 520, 125, "AI PRE-ADJUDICATION · read the documents", "#1a73e8", "#f3f7fe")
-    d.zone(795, 530, 410, 225, "ADJUDICATION SYSTEM · decide", "#188038", "#f2faf4")
+    d.zone(470, 385, 735, 120, "INTEGRATION · Managed Kafka", "#8430ce", "#fbf5ff")
+    d.zone(215, 570, 610, 290, "AI PRE-ADJUDICATION", "#1a73e8", "#f3f7fe")
+    d.zone(845, 570, 360, 290, "", "#188038", "#f2faf4")
+    d.text(859, 847, "ADJUDICATION SYSTEM · decide", 12, 700, "#188038", "start")
 
     d.box(15, 85, 115, 245, "person", "Browser", "claimant", "adjudicator", "admin")
     d.box(330, 85, 170, 60, "service", "web", "Cloud Run service")
@@ -732,12 +798,16 @@ def architecture():
     d.box(330, 270, 170, 60, "data", "Documents", "Cloud Storage")
     d.box(620, 177, 170, 60, "data", "claims database", "Cloud SQL")
     d.box(940, 167, 230, 80, "worker", "claims-worker", "Cloud Run worker pool")
-    d.box(815, 423, 180, 50, "event", "claim.submitted.v1")
-    d.box(1015, 423, 175, 50, "event", "claim.adjudicated.v1")
-    d.box(920, 568, 190, 64, "worker", "adjudicator", "Cloud Run worker pool")
-    d.box(920, 682, 190, 56, "data", "adjudication database", "Cloud SQL")
-    d.box(520, 568, 190, 64, "service", "ai-pre-adjudication", "private Cloud Run service")
-    d.box(235, 568, 130, 64, "external", "Gemini", "Google AI model")
+    d.box(500, 440, 210, 50, "event", "claim.submitted.v1")
+    d.box(745, 440, 200, 50, "event", "claim.pre-adjudicated.v1")
+    d.box(1005, 440, 180, 50, "event", "claim.adjudicated.v1")
+    d.box(340, 608, 230, 64, "worker", "data-uploader", "virtual machine, own database")
+    d.box(660, 608, 145, 64, "data", "BigQuery", "every AI result")
+    d.box(235, 760, 165, 60, "data", "Copies", "own bucket")
+    d.box(440, 760, 190, 60, "service", "ai-pre-adjudication", "private Cloud Run service")
+    d.box(675, 760, 130, 60, "external", "Gemini", "Google AI model")
+    d.box(865, 608, 260, 64, "worker", "adjudicator", "Cloud Run worker pool")
+    d.box(900, 760, 190, 60, "data", "adjudication database", "Cloud SQL")
 
     d.arrow([(130, 115), (330, 115)], "open the app", (232, 107), 1)
     d.arrow([(130, 190), (330, 190)], "create claim", (232, 182), 2)
@@ -746,20 +816,27 @@ def architecture():
     d.arrow([(415, 246), (415, 270)], "check files", (425, 263), 5, "start")
     d.arrow([(500, 207), (620, 207)], "save", (560, 195), 6)
     d.arrow([(790, 195), (940, 195)], "read event", (868, 186), 7)
-    d.arrow([(975, 247), (975, 423)], "publish", (893, 318), 8, "start")
-    d.arrow([(975, 473), (975, 568)], "consume", (893, 518), 9, "start")
-    d.arrow([(920, 600), (710, 600)], "ask for facts", (815, 590), 10)
-    d.arrow([(615, 568), (615, 300), (500, 300)], "read exact files", (625, 440), 11, "start")
-    d.arrow([(520, 600), (365, 600)], "extract facts", (442, 590), 12)
-    d.arrow([(1015, 632), (1015, 682)], "apply rules, save", (1025, 662), 13, "start")
-    d.arrow([(1060, 568), (1060, 473)], "publish", (1070, 518), 14, "start")
-    d.arrow([(1060, 423), (1060, 247)], "consume", (1070, 318), 15, "start")
-    d.arrow([(940, 225), (790, 225)], "save outcome", (868, 244), 16)
+    d.arrow([(975, 247), (975, 370), (692, 370), (692, 440)], "publish", (893, 318), 8, "start")
+    d.arrow([(525, 490), (525, 608)], "consume", (440, 535), 9, "start")
+    d.arrow([(710, 465), (727, 465), (727, 423), (975, 423), (975, 608)], "keep claim", (985, 548), 9, "start")
+    d.arrow([(400, 608), (400, 330)], "copy the exact files", (300, 450), 10)
+    d.arrow([(360, 672), (360, 760)], "to its own bucket", (350, 720), anchor="end")
+    d.arrow([(535, 672), (535, 760)], "ask for facts", (545, 720), 11, "start")
+    d.arrow([(440, 790), (400, 790)])
+    d.arrow([(630, 790), (675, 790)])
+    d.arrow([], "read the copies, get the facts from Gemini", (535, 845), 12)
+    d.arrow([(555, 608), (555, 540), (790, 540), (790, 490)], "publish", (672, 532), 13)
+    d.arrow([(570, 640), (660, 640)], "store", (618, 630), 14)
+    d.arrow([(880, 490), (880, 608)], "consume", (888, 520), 15, "start")
+    d.arrow([(995, 672), (995, 760)], "apply rules, save", (1005, 720), 16, "start")
+    d.arrow([(1095, 608), (1095, 490)], "publish", (1105, 548), 17, "start")
+    d.arrow([(1095, 440), (1095, 247)], "consume", (1105, 318), 18, "start")
+    d.arrow([(940, 225), (790, 225)], "save outcome", (868, 244), 19)
     d.save("01-architecture")
 
 
 def events():
-    d = Diagram(1100, 400, "Kafka topics, producers and consumer groups")
+    d = Diagram(1140, 580, "Kafka topics, producers and consumer groups")
     for x, label, anchor in (
         (105, "PRODUCER", "middle"),
         (350, "TOPIC", "middle"),
@@ -767,52 +844,64 @@ def events():
         (765, "WHAT IT DOES", "start"),
     ):
         d.text(x, 24, label, 12, 700, "#5f6368", anchor)
+    two = "Keeps the claim, decides when the report is here too"
     rows = [
-        ("claims-worker", "claim.submitted.v1", "adjudicator", "1 to 3 instances", "Decides the claim"),
+        ("claims-worker", "claim.submitted.v1", "data-uploader", "1 instance", "Copies the documents, asks the AI"),
+        ("", "", "adjudicator", "1 to 3 instances", two),
+        ("data-uploader", "claim.pre-adjudicated.v1", "ai-results", "in adjudicator", "Keeps the AI's report, decides"),
         ("adjudicator", "claim.adjudicated.v1", "claims-results", "in claims-worker", "Saves outcome and AI result"),
         ("claims-worker", "claim.reviewed.v1", "ai-feedback", "in adjudicator", "Saves a person's feedback on the AI"),
     ]
     for n, (producer, topic, group, where, purpose) in enumerate(rows):
         y = 45 + n * 90
+        d.box(520, y, 210, 60, "worker", group, where)
+        d.text(765, y + 35, purpose, 13, anchor="start")
+        if not topic:  # a second group for the topic above
+            d.arrow([(485, y - 60), (485, y + 30), (520, y + 30)])
+            continue
         d.box(20, y, 170, 60, "worker", producer)
         d.box(250, y, 200, 60, "event", topic, "3 partitions")
-        d.box(520, y, 210, 60, "worker", group, where)
         d.arrow([(190, y + 30), (250, y + 30)])
         d.arrow([(450, y + 30), (520, y + 30)])
-        d.text(765, y + 35, purpose, 13, anchor="start")
-    d.box(20, 325, 170, 50, "worker", "any consumer")
-    d.box(250, 325, 200, 50, "bad", "claims.dead-letter.v1")
-    d.arrow([(190, 350), (250, 350)])
-    d.text(480, 355, "Copies of events that could not be processed, for alerts and people.", 13, anchor="start")
+    d.box(20, 505, 170, 50, "worker", "any consumer")
+    d.box(250, 505, 200, 50, "bad", "claims.dead-letter.v1")
+    d.arrow([(190, 530), (250, 530)])
+    d.text(480, 535, "Copies of events that could not be processed, for alerts and people.", 13, anchor="start")
     d.save("04-events")
 
 
 def security():
-    d = Diagram(1200, 480, "Security zones: what is public, what is private")
-    d.zone(190, 12, 995, 456, "GOOGLE CLOUD PROJECT", "#80868b", "#ffffff", dash=True)
-    d.zone(320, 50, 220, 400, "REACHABLE FROM INTERNET", "#d93025", "#fef7f6")
-    d.zone(650, 50, 220, 400, "NO PUBLIC ACCESS", "#188038", "#f2faf4")
-    d.zone(985, 50, 185, 170, "PRIVATE NETWORK (VPC)", "#8430ce", "#fbf5ff")
-    d.zone(985, 250, 185, 200, "DATA · IAM ONLY", "#f29900", "#fffbf0")
+    d = Diagram(1200, 610, "Security zones: what is public, what is private")
+    d.zone(190, 12, 995, 586, "GOOGLE CLOUD PROJECT", "#80868b", "#ffffff", dash=True)
+    d.zone(320, 50, 220, 530, "REACHABLE FROM INTERNET", "#d93025", "#fef7f6")
+    d.zone(650, 50, 220, 530, "NO PUBLIC ACCESS", "#188038", "#f2faf4")
+    d.zone(985, 50, 185, 160, "PRIVATE NETWORK (VPC)", "#8430ce", "#fbf5ff")
+    d.zone(985, 235, 185, 345, "DATA · IAM ONLY", "#f29900", "#fffbf0")
     d.box(15, 90, 115, 330, "person", "Internet")
     d.box(340, 90, 180, 80, "service", "web", "static files only")
     d.box(340, 215, 180, 80, "service", "claims-api", "checks token and owner")
-    d.box(340, 340, 180, 80, "data", "Cloud Storage", "signed URLs only")
+    d.box(340, 340, 180, 80, "data", "Cloud Storage", "documents of claims", "signed URLs only")
     d.box(670, 90, 180, 80, "worker", "claims-worker", "has no URL")
     d.box(670, 215, 180, 80, "worker", "adjudicator", "has no URL")
-    d.box(670, 340, 180, 80, "service", "ai-pre-adjudication", "adjudicator identity only")
-    d.box(1002, 90, 150, 105, "event", "Managed Kafka", "private address")
-    d.box(1002, 288, 150, 70, "data", "Cloud SQL", "two databases", "two users")
-    d.box(1002, 372, 150, 62, "data", "Secret Manager", "passwords")
+    d.box(670, 340, 180, 80, "worker", "data-uploader", "virtual machine", "no public address")
+    d.box(670, 475, 180, 80, "service", "ai-pre-adjudication", "data-uploader only")
+    d.box(1002, 85, 150, 110, "event", "Managed Kafka", "private address")
+    d.box(1002, 270, 150, 66, "data", "Cloud SQL", "two databases", "two users")
+    d.box(1002, 348, 150, 58, "data", "Secret Manager", "passwords")
+    d.box(1002, 418, 150, 58, "data", "BigQuery", "AI results")
+    d.box(1002, 500, 150, 62, "data", "Cloud Storage", "copies of documents")
     d.arrow([(130, 130), (340, 130)], "HTTPS", (235, 121))
     d.arrow([(130, 255), (340, 255)], "HTTPS", (235, 230))
     d.text(235, 246, "+ user token", 12)
     d.arrow([(130, 380), (340, 380)], "signed URL", (235, 355))
     d.text(235, 371, "one file, 10 min", 12)
-    d.arrow([(850, 120), (1002, 120)], "TLS + identity", (925, 111))
-    d.arrow([(850, 235), (925, 235), (925, 170), (1002, 170)], "TLS + identity", (925, 251))
-    d.arrow([(760, 295), (760, 340)], "ID token", (770, 322), anchor="start")
+    d.arrow([(850, 120), (1002, 120)], "TLS + identity", (927, 111))
+    d.arrow([(850, 245), (915, 245), (915, 150), (1002, 150)], "TLS + identity", (927, 141))
+    d.arrow([(850, 365), (950, 365), (950, 180), (1002, 180)])
+    d.arrow([(850, 395), (925, 395), (925, 447), (1002, 447)], "add rows only", (927, 465))
+    d.arrow([(760, 420), (760, 475)], "ID token", (770, 452), anchor="start")
     d.arrow([(670, 380), (520, 380)], "read only", (595, 371))
+    d.arrow([(850, 531), (1002, 531)], "read only", (927, 522))
     d.save("05-security-zones")
 
 
@@ -845,44 +934,52 @@ def components():
 
 
 def processing():
-    d = Diagram(1000, 800, "Adjudicator: processing one event")
+    d = Diagram(1040, 815, "Adjudicator: joining the claim and the AI's report")
     x, w = 330, 320
     mid = x + w / 2
-    d.box(x, 15, w, 50, "event", "Event from claim.submitted.v1")
-    d.box(x, 105, w, 54, "step", "Does it match the schema?")
-    d.box(x, 205, w, 54, "step", "Is the claim already decided?")
-    d.box(x, 305, w, 54, "step", "Service date within 180 days?")
-    d.box(x, 405, w, 54, "step", "Are facts already saved?")
-    d.box(x, 505, w, 66, "service", "Ask ai-pre-adjudication, up to 3 attempts", "save facts, or mark as unavailable")
-    d.box(x, 611, w, 50, "worker", "Apply the rules (4.6)")
-    d.box(x, 697, w, 50, "data", "Save outcome + event together")
-    d.box(750, 697, 220, 50, "good", "Commit Kafka offset", "event is finished")
-    d.box(750, 105, 220, 54, "bad", "Copy to dead-letter topic")
+    d.box(150, 15, 280, 54, "event", "claim.submitted.v1", "group adjudicator")
+    d.box(550, 15, 280, 54, "event", "claim.pre-adjudicated.v1", "group ai-results")
+    d.box(x, 115, w, 54, "step", "Does it match the schema?")
+    d.box(x, 215, w, 54, "data", "Lock the row of the claim", "made by whichever event comes first")
+    d.box(x, 315, w, 54, "step", "Is the claim already decided?")
+    d.box(x, 415, w, 54, "data", "Keep what arrived: claim or report")
+    d.box(x, 515, w, 66, "step", "Are claim and report both here?", "or: claim here, service date too old")
+    d.box(x, 627, w, 50, "worker", "Apply the rules (4.6)")
+    d.box(x, 717, w, 50, "data", "Save outcome + event together")
+    d.box(780, 717, 230, 50, "good", "Commit Kafka offset", "event is finished")
+    d.box(780, 115, 230, 54, "bad", "Copy to dead-letter topic")
+    d.arrow([(290, 69), (290, 92), (450, 92), (450, 115)])
+    d.arrow([(690, 69), (690, 92), (530, 92), (530, 115)])
     for a, b, label in (
-        (65, 105, ""),
-        (159, 205, "yes"),
-        (259, 305, "no"),
-        (359, 405, "yes"),
-        (459, 505, "no"),
-        (571, 611, ""),
-        (661, 697, ""),
+        (169, 215, "yes"),
+        (269, 315, ""),
+        (369, 415, "no"),
+        (469, 515, ""),
+        (581, 627, "yes"),
+        (677, 717, ""),
     ):
         d.arrow([(mid, a), (mid, b)], label, (mid + 10, (a + b) / 2 + 4), anchor="start")
-    d.arrow([(650, 132), (750, 132)], "no", (700, 124))
-    d.arrow([(900, 159), (900, 697)])
-    d.arrow([(650, 232), (830, 232), (830, 697)], "yes: repeated event", (738, 224))
-    d.arrow([(650, 722), (750, 722)])
-    d.arrow([(330, 332), (130, 332), (130, 645), (330, 645)], "no: skip the AI", (230, 324))
-    d.arrow([(330, 432), (190, 432), (190, 627), (330, 627)], "yes: reuse them", (258, 424))
-    d.text(
-        20,
-        780,
-        "An unexpected error does not block this flow: see failure handling (document 8).",
-        12,
-        400,
-        "#3c4043",
-        "start",
-    )
+    d.arrow([(650, 142), (780, 142)], "no", (715, 134))
+    d.arrow([(970, 169), (970, 717)])
+    d.arrow([(650, 342), (910, 342), (910, 717)], "yes: a late or repeated event", (775, 334))
+    d.arrow([(650, 548), (850, 548), (850, 717)], "no: wait for the other event", (750, 540))
+    d.arrow([(650, 742), (780, 742)])
+    d.zone(20, 203, 650, 580, "ONE SHORT TRANSACTION", "#f29900", "#fffbf0")
+    for n, line in enumerate(
+        (
+            "Two events of one claim can arrive",
+            "at the same time. The lock lets one",
+            "wait for the other, so the order does",
+            "not matter and only one decides.",
+            "",
+            "The adjudicator never calls the AI.",
+            "A report UNAVAILABLE also counts:",
+            "the rules then say NEEDS_REVIEW.",
+        )
+    ):
+        d.text(36, 256 + 22 * n, line, 13, color="#3c4043", anchor="start")
+    note = "An unexpected error does not block this flow: see failure handling (document 8)."
+    d.text(20, 804, note, 12, 400, "#3c4043", "start")
     d.save("15-adjudicator-processing")
 
 
@@ -972,6 +1069,7 @@ if __name__ == "__main__":
         claims_database,
         adjudication_database,
         assessment,
+        pre_adjudication,
         review,
         ci_cd,
         cloud_services,

@@ -12,30 +12,38 @@
 <text x="34" y="372" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">PROTECT: who may do what</text>
 <rect x="570" y="515" width="530" height="125" rx="12" fill="#f8f9fa" stroke="#5f6368"/>
 <text x="584" y="537" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">WATCH: what happens</text>
-<rect x="40.0" y="58" width="333.3333333333333" height="88" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
-<text x="206.66666666666666" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run services</text>
-<text x="206.66666666666666" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">web, claims-api, AI pre-adjudication</text>
-<text x="206.66666666666666" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Grow with requests, drop to zero</text>
-<rect x="393.3333333333333" y="58" width="333.3333333333333" height="88" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="560.0" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run worker pools</text>
-<text x="560.0" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claims-worker, adjudicator</text>
-<text x="560.0" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Kafka readers get no requests</text>
-<rect x="746.6666666666666" y="58" width="333.3333333333333" height="88" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
-<text x="913.3333333333333" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Artifact Registry</text>
-<text x="913.3333333333333" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Our container images</text>
-<text x="913.3333333333333" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Each version kept, for rollback</text>
-<rect x="40.0" y="223" width="333.3333333333333" height="88" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
-<text x="206.66666666666666" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>
-<text x="206.66666666666666" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Events between the systems</text>
-<text x="206.66666666666666" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Replay; independent readers</text>
-<rect x="393.3333333333333" y="223" width="333.3333333333333" height="88" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
-<text x="560.0" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud SQL (PostgreSQL)</text>
-<text x="560.0" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Claims and decisions, two databases</text>
-<text x="560.0" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Data and event saved together</text>
-<rect x="746.6666666666666" y="223" width="333.3333333333333" height="88" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
-<text x="913.3333333333333" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
-<text x="913.3333333333333" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Uploaded documents</text>
-<text x="913.3333333333333" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Large files bypass the API</text>
+<rect x="40.0" y="58" width="245.0" height="88" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="162.5" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run services</text>
+<text x="162.5" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">web, claims-api, AI pre-adjudication</text>
+<text x="162.5" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Grow with requests, drop to zero</text>
+<rect x="305.0" y="58" width="245.0" height="88" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="427.5" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run worker pools</text>
+<text x="427.5" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claims-worker, adjudicator</text>
+<text x="427.5" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Kafka readers get no requests</text>
+<rect x="570.0" y="58" width="245.0" height="88" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="692.5" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Compute Engine</text>
+<text x="692.5" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">data-uploader and its database</text>
+<text x="692.5" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">One machine with its own disk</text>
+<rect x="835.0" y="58" width="245.0" height="88" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="957.5" y="91.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Artifact Registry</text>
+<text x="957.5" y="107.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Our container images</text>
+<text x="957.5" y="123.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Each version kept, for rollback</text>
+<rect x="40.0" y="223" width="245.0" height="88" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="162.5" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>
+<text x="162.5" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Events between the systems</text>
+<text x="162.5" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Replay; independent readers</text>
+<rect x="305.0" y="223" width="245.0" height="88" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="427.5" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud SQL (PostgreSQL)</text>
+<text x="427.5" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Claims and decisions, two databases</text>
+<text x="427.5" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Data and event saved together</text>
+<rect x="570.0" y="223" width="245.0" height="88" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="692.5" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
+<text x="692.5" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Documents, and copies for the AI</text>
+<text x="692.5" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Large files bypass the API</text>
+<rect x="835.0" y="223" width="245.0" height="88" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="957.5" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">BigQuery</text>
+<text x="957.5" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Results of the AI</text>
+<text x="957.5" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Stays after a demo; made for analysis</text>
 <rect x="40.0" y="553" width="490.0" height="74" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
 <text x="285.0" y="579.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini on Vertex AI</text>
 <text x="285.0" y="595.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Reads invoices, returns facts</text>

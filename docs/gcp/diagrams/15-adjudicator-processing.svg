@@ -1,52 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
-<title>Adjudicator: processing one event</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 815" width="1040" height="815" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Adjudicator: joining the claim and the AI&#x27;s report</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
-<rect width="1000" height="800" fill="#ffffff"/>
-<polyline points="490.0,65 490.0,105" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="490.0,159 490.0,205" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="490.0,259 490.0,305" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="490.0,359 490.0,405" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="490.0,459 490.0,505" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="490.0,571 490.0,611" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="490.0,661 490.0,697" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="650,132 750,132" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="900,159 900,697" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="650,232 830,232 830,697" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="650,722 750,722" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="330,332 130,332 130,645 330,645" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<polyline points="330,432 190,432 190,627 330,627" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
-<rect x="330" y="15" width="320" height="50" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
-<text x="490.0" y="45.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Event from claim.submitted.v1</text>
-<rect x="330" y="105" width="320" height="54" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="490.0" y="137.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Does it match the schema?</text>
-<rect x="330" y="205" width="320" height="54" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="490.0" y="237.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Is the claim already decided?</text>
-<rect x="330" y="305" width="320" height="54" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="490.0" y="337.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Service date within 180 days?</text>
-<rect x="330" y="405" width="320" height="54" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="490.0" y="437.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Are facts already saved?</text>
-<rect x="330" y="505" width="320" height="66" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
-<text x="490.0" y="535.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Ask ai-pre-adjudication, up to 3 attempts</text>
-<text x="490.0" y="551.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">save facts, or mark as unavailable</text>
-<rect x="330" y="611" width="320" height="50" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="490.0" y="641.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Apply the rules (4.6)</text>
-<rect x="330" y="697" width="320" height="50" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
-<text x="490.0" y="727.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Save outcome + event together</text>
-<rect x="750" y="697" width="220" height="50" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
-<text x="860.0" y="719.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Commit Kafka offset</text>
-<text x="860.0" y="735.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">event is finished</text>
-<rect x="750" y="105" width="220" height="54" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
-<text x="860.0" y="137.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Copy to dead-letter topic</text>
-<text x="500.0" y="89.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
-<text x="500.0" y="186.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
-<text x="500.0" y="286.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
-<text x="500.0" y="386.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
-<text x="500.0" y="486.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
-<text x="500.0" y="595.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
-<text x="500.0" y="683.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
-<text x="700" y="124" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
-<text x="738" y="224" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes: repeated event</text>
-<text x="230" y="324" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no: skip the AI</text>
-<text x="258" y="424" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes: reuse them</text>
-<text x="20" y="780" font-size="12" font-weight="400" fill="#3c4043" text-anchor="start">An unexpected error does not block this flow: see failure handling (document 8).</text>
+<rect width="1040" height="815" fill="#ffffff"/>
+<rect x="20" y="203" width="650" height="580" rx="12" fill="#fffbf0" stroke="#f29900"/>
+<text x="34" y="225" font-size="12" font-weight="700" fill="#f29900" text-anchor="start">ONE SHORT TRANSACTION</text>
+<polyline points="290,69 290,92 450,92 450,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="690,69 690,92 530,92 530,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="490.0,169 490.0,215" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="490.0,269 490.0,315" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="490.0,369 490.0,415" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="490.0,469 490.0,515" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="490.0,581 490.0,627" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="490.0,677 490.0,717" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,142 780,142" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="970,169 970,717" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,342 910,342 910,717" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,548 850,548 850,717" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,742 780,742" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="150" y="15" width="280" height="54" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="290.0" y="39.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.submitted.v1</text>
+<text x="290.0" y="55.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">group adjudicator</text>
+<rect x="550" y="15" width="280" height="54" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="690.0" y="39.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claim.pre-adjudicated.v1</text>
+<text x="690.0" y="55.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">group ai-results</text>
+<rect x="330" y="115" width="320" height="54" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="490.0" y="147.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Does it match the schema?</text>
+<rect x="330" y="215" width="320" height="54" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="490.0" y="239.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Lock the row of the claim</text>
+<text x="490.0" y="255.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">made by whichever event comes first</text>
+<rect x="330" y="315" width="320" height="54" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="490.0" y="347.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Is the claim already decided?</text>
+<rect x="330" y="415" width="320" height="54" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="490.0" y="447.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Keep what arrived: claim or report</text>
+<rect x="330" y="515" width="320" height="66" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="490.0" y="545.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Are claim and report both here?</text>
+<text x="490.0" y="561.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">or: claim here, service date too old</text>
+<rect x="330" y="627" width="320" height="50" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="490.0" y="657.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Apply the rules (4.6)</text>
+<rect x="330" y="717" width="320" height="50" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="490.0" y="747.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Save outcome + event together</text>
+<rect x="780" y="717" width="230" height="50" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="895.0" y="739.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Commit Kafka offset</text>
+<text x="895.0" y="755.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">event is finished</text>
+<rect x="780" y="115" width="230" height="54" rx="8" fill="#fad2cf" stroke="#d93025" stroke-width="1.6"/>
+<text x="895.0" y="147.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Copy to dead-letter topic</text>
+<text x="500.0" y="196.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="500.0" y="296.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
+<text x="500.0" y="396.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<text x="500.0" y="496.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
+<text x="500.0" y="608.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes</text>
+<text x="500.0" y="701.0" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke"></text>
+<text x="715" y="134" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no</text>
+<text x="775" y="334" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">yes: a late or repeated event</text>
+<text x="750" y="540" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">no: wait for the other event</text>
+<text x="36" y="256" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">Two events of one claim can arrive</text>
+<text x="36" y="278" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">at the same time. The lock lets one</text>
+<text x="36" y="300" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">wait for the other, so the order does</text>
+<text x="36" y="322" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">not matter and only one decides.</text>
+<text x="36" y="344" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start"></text>
+<text x="36" y="366" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">The adjudicator never calls the AI.</text>
+<text x="36" y="388" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">A report UNAVAILABLE also counts:</text>
+<text x="36" y="410" font-size="13" font-weight="400" fill="#3c4043" text-anchor="start">the rules then say NEEDS_REVIEW.</text>
+<text x="20" y="804" font-size="12" font-weight="400" fill="#3c4043" text-anchor="start">An unexpected error does not block this flow: see failure handling (document 8).</text>
 </svg>
