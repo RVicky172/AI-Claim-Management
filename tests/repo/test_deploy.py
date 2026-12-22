@@ -32,6 +32,7 @@ class Google:
     def __init__(self):
         self.tags = {}  # service -> {tag: digest}
         self.parts = {}  # name -> {"kind", "serving", "revisions"}
+        self.local = {}
         self.broken = set()
         self.changes = []
         self.history = [OLD, MIDDLE, NEW]
@@ -83,13 +84,23 @@ class Google:
         return (0 if self.history.index(first) <= self.history.index(second) else 1), ""
 
     def _docker(self, arguments, _):
-        if arguments[0] == "push":
-            service, tag = arguments[-1].removeprefix(STORE).split(":")
-            assert tag not in self.tags.get(service, {}), "a stored image must never be overwritten"
-            self.tags.setdefault(service, {})[tag] = digest(tag)
-            self.changes.append(f"push {service} {tag[0]}")
+        """`local` holds the images on this machine: a name and what it is, "built" or a digest."""
+        verb, *names = arguments
+        if verb == "pull":
+            [(service, image)] = [name.removeprefix(STORE).split("@") for name in names]
+            assert image in self.tags[service].values()
+            self.local[names[0]] = image
+        elif verb == "tag":
+            self.local[names[1]] = self.local.get(names[0], "built")
         else:
-            assert arguments[0] == "tag"
+            assert verb == "push"
+            service, tag = names[0].removeprefix(STORE).split(":")
+            assert tag == "main" or tag not in self.tags.get(service, {}), "a stored image must never be overwritten"
+            image = self.local[names[0]]
+            if image == "built":
+                image = digest(tag)
+            self.tags.setdefault(service, {})[tag] = "sha256:changed" if "repacked" in self.broken else image
+            self.changes.append(f"push {service} {tag[0]}" if tag != "main" else f"tag {service} main {image[7]}")
         return 0, ""
 
     def _gcloud(self, arguments, words):
@@ -114,12 +125,8 @@ class Google:
             return 0, [
                 {"tag": f"{place}/tags/{t}", "version": f"{place}/versions/{d}"} for t, d in self.tags[service].items()
             ]
-        assert names[3] == "add"
-        (service, image), (target, tag) = names[4].split("@"), names[5].rsplit(":", 1)
-        assert service == target
-        self.tags[service.removeprefix(STORE)][tag] = image
-        self.changes.append(f"tag {service.removeprefix(STORE)} {tag} {image[7]}")
-        return 0, ""
+        # `tags add` moves a tag by deleting it first, and sa-deployer may not delete tags (tried on 2026-12-22).
+        return 1, "ERROR: PERMISSION_DENIED: Permission 'artifactregistry.tags.delete' denied"
 
     def _jobs(self, _, rest, option, arguments):
         verb, job = rest
@@ -299,7 +306,15 @@ def test_main_moves_only_forward(start, google):
     assert google.tags["web"]["main"] == digest(MIDDLE)
 
 
-@pytest.mark.parametrize("fault", ["docker push", "tags list", "tags add"])
+def test_main_must_point_to_the_stored_image(start, google):
+    google.stored("web", OLD, NEW, main=OLD)
+    google.broken.add("repacked")
+    code, output = start("store", "web", NEW)
+    assert code == 1
+    assert "main" in output
+
+
+@pytest.mark.parametrize("fault", ["docker push", "docker pull", "tags list"])
 def test_store_fails_if_a_step_fails(start, google, fault):
     google.broken.add(fault)
     assert start("store", "web", OLD)[0] == 1

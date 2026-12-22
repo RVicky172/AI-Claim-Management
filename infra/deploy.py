@@ -193,9 +193,15 @@ class Cloud:
         self._do(f"push the image of {service}", "docker", "push", target, seconds=600)
 
     def move_main(self, service: str, digest: str) -> None:
+        """Pushes the stored image again under this tag, because `gcloud artifacts docker tags add` deletes the old tag
+        first, and GitHub may not delete. Not the image just built: a second build of a commit has another digest."""
         image = self.image(service)
         task = f"move the tag main of {service}"
-        self._change(task, "artifacts", "docker", "tags", "add", f"{image}@{digest}", f"{image}:main")
+        self._do(task, "docker", "pull", f"{image}@{digest}", seconds=600)
+        self._do(task, "docker", "tag", f"{image}@{digest}", f"{image}:main")
+        self._do(task, "docker", "push", f"{image}:main", seconds=600)
+        if self.tags(service).get("main") != digest:
+            raise Failed(f"the tag main of {service} does not point to the stored image")
 
     def is_ancestor(self, first: str, second: str) -> bool:
         result = self.tools.run(["git", "merge-base", "--is-ancestor", first, second], 60)

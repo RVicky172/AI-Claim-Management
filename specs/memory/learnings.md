@@ -110,3 +110,8 @@ refuse an older commit. actionlint 1.7.12 reports `queue` as unknown.
 
 `docker compose build --provenance=false` works locally (v5.8) but fails on `ubuntu-24.04` with `unknown flag`. Use the environment variable
 `BUILDX_NO_DEFAULT_ATTESTATIONS=1`. A change of `deploy.yml` starts no deployment, so after repairing it use the button.
+
+## 2026-12-22 — `gcloud artifacts docker tags add` needs the right to delete
+
+Moving an existing tag with it deletes the tag first, which *Artifact Registry Writer* may not do (`artifactregistry.tags.delete`). The first
+image works, the second fails. Pull the stored image by its digest and push it under the tag: that only needs `tags.update`.
