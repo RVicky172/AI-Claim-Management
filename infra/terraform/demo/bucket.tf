@@ -5,9 +5,6 @@ data "google_project" "this" {
 }
 
 locals {
-  # Cloud Run's address is known before the web service exists.
-  web_url = "https://web-${data.google_project.this.number}.${var.region}.run.app"
-
   document_rights = {
     "claims-api creates"        = { service = "claims-api", role = "roles/storage.objectCreator" }
     "claims-api reads"          = { service = "claims-api", role = "roles/storage.objectViewer" }
@@ -23,7 +20,7 @@ resource "google_storage_bucket" "documents" {
   force_destroy               = true
 
   cors {
-    origin          = [local.web_url]
+    origin          = [local.url["web"]]
     method          = ["GET", "PUT"]
     response_header = ["Content-Type", "x-goog-content-length-range", "x-goog-if-generation-match"]
     max_age_seconds = 3600

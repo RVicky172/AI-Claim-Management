@@ -1,5 +1,12 @@
-mock_provider "google" {}
+mock_provider "google" {
+  source = "./tests/mocks"
+}
 mock_provider "random" {}
+
+override_data {
+  target = data.terraform_remote_state.base
+  values = { outputs = { firebase_api_key = "public-key", firebase_project_id = "test-project" } }
+}
 
 variables {
   project_id = "test-project"

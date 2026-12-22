@@ -50,6 +50,14 @@ def test_the_deployer_has_exactly_the_rights_of_the_design(root, code):
     assert designed == set(re.findall(r'"(run\.\w+\.\w+)"', code["base/github.tf"]))
 
 
+def test_up_leaves_what_a_deployment_changes(code):
+    """The images are tested in Terraform; these cannot be seen there. D-044."""
+    for file, split in (("services", "traffic"), ("workers", "instance_splits"), ("migrations", "run_execution_token")):
+        ignored = re.search(r"ignore_changes = \[(.*?)\]\n", code[f"demo/{file}.tf"], re.DOTALL)[1]
+        needed = {split, "client", "client_version", "template[0].labels"}
+        assert needed <= {name.strip() for name in ignored.split(",")} and "].image" in ignored
+
+
 def test_passwords_only_in_write_only_arguments(code):
     text = "\n".join(code.values())
     assert re.findall(r"^\s*(?:password|secret_data|root_password)\s*=", text, re.MULTILINE) == []

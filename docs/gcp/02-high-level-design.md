@@ -185,7 +185,7 @@ Both are accepted: the platform exists only during a demo, and one worker of eac
 | Moment | What exists | Cost |
 | --- | --- | --- |
 | After the base, before the first demo | Identities, image store, sign-in, Terraform's state | About $0 |
-| Between up and down | Also Kafka, two databases, the bucket, secrets and, from feature 031, services and workers | About $0.25 per hour, plus the workers |
+| Between up and down | Also Kafka, two databases, the bucket, secrets and, from feature 031, services and workers | About $0.30 per hour with both workers |
 | After down | Only the base. Claims, documents and outcomes are deleted for good. | About $0; stored images cost cents |
 
 **Infrastructure as code.** Terraform files in the repository describe every resource. `terraform apply` compares them with

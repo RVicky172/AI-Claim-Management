@@ -80,15 +80,24 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Demo: services, workers, migrations
 
-- [ ] **T040** — Failing tests for the migration jobs and the three services: image by tag `main`; size, limits, identity, settings and
+- [x] **T040** — Failing tests for the migration jobs and the three services: image by tag `main`; size, limits, identity, settings and
       start checks of LLD 4.9, 4.10, 4.16; who may call them; ignored fields · files: `infra/terraform/demo/tests/services.tftest.hcl`
       · AC-11, AC-16, AC-17, AC-18, AC-19
-- [ ] **T041** — Images, migration jobs that run before the services, web, claims-api, ai-pre-adjudication · files:
+      **Result (2026-12-22):** Every value of LLD 4.9, 4.10 and 4.16 is compared. A second file, `again.tftest.hcl`, applies twice with a newer image
+      in between: what runs stays.
+- [x] **T041** — Images, migration jobs that run before the services, web, claims-api, ai-pre-adjudication · files:
       `infra/terraform/demo/images.tf`, `migrations.tf`, `services.tf`, `variables.tf` · test: T040
-- [ ] **T042** — Workers: failing test, then code: network, 120 s start check, one instance, only with Kafka, right to call
+      **Result (2026-12-22):** Written, not applied. Missing images were tried against the real, empty store: planning stops and names all of them.
+      `deploy.py` no longer names the versions: Terraform would have wanted to remove the name at every later `up` (AC-19). To
+      check at T063, cheaply and without Kafka: deploy once, then `plan` must show no changes. Also there: the empty
+      `FIREBASE_EMULATOR_URL` must not show as a change. A setting changed while the platform is up works only from the next
+      deployment (LLD 4.9).
+- [x] **T042** — Workers: failing test, then code: network, 120 s start check, one instance, only with Kafka, right to call
       ai-pre-adjudication · files: `infra/terraform/demo/workers.tf`, `tests/workers.tftest.hcl` · AC-12, AC-16, AC-17
-- [ ] **T043** `[P]` — Outputs: web address, cost per hour with workers. `status` with services, workers and jobs: test, and code only if a
+      **Result (2026-12-22):** Written, not applied. The README says to look for `connected` in the log after `up` (see T002).
+- [x] **T043** `[P]` — Outputs: web address, cost per hour with workers. `status` with services, workers and jobs: test, and code only if a
       gap shows · files: `infra/terraform/demo/outputs.tf`, `tests/repo/test_status.py`, `infra/status.py` · AC-20
+      **Result (2026-12-22):** Complete platform: about $0.30 per hour. `status.py` already counted the workers; only a test was added.
 
 ## Workflows
 

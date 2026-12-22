@@ -56,7 +56,7 @@ Two folders with separate states, because their parts live for different times:
 | --- | --- | --- |
 | Life | Created once and kept | Up before a demo, down after it |
 | Contains | APIs, identities, roles, image store, sign-in | Kafka, databases, secrets, document bucket |
-| Cost | About nothing | About $0.25 per hour |
+| Cost | About nothing | About $0.30 per hour |
 | Measured on 2026-12-22 | 31 resources | 22 resources: up about 29 minutes, down 8 |
 
 | File | Content |
@@ -141,7 +141,7 @@ They need the Google sign-in and the connection to the state bucket. They create
 | --- | --- | --- |
 | Create or update the base | `terraform "-chdir=infra/terraform/base" apply` | About nothing |
 | **Up**, without Kafka | `terraform "-chdir=infra/terraform/demo" apply "-var=kafka=false"` | About $0.02 per hour |
-| **Up**, complete | `terraform "-chdir=infra/terraform/demo" apply` | About $0.25 per hour |
+| **Up**, complete | `terraform "-chdir=infra/terraform/demo" apply` | About $0.30 per hour |
 | **Down** | `terraform "-chdir=infra/terraform/demo" destroy` | Ends the cost |
 
 Each shows its changes and waits. **Read the last line of the list, `Plan: … to add, … to change, … to destroy`, before you type

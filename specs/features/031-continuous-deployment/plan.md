@@ -40,7 +40,7 @@ on your computer:
 The workers have no address, and today they say `ready` **before** they reach Kafka. So eventkit gets a small addition: when the
 database has answered and Kafka has given every consumer its place in its group, it opens a port inside the container (`READY_PORT`).
 Cloud Run checks that port for at most 120 seconds (AC-12). It does not stop a faulty worker, though (S1): after 5 minutes it reports
-success. So `deploy.py` creates the version with `--no-promote` and a new name, starts the switch with `--async`, and watches
+success. So `deploy.py` creates the version with `--no-promote`, reads the name that Cloud Run gave it, starts the switch with `--async`, and watches
 `Active` and `MinInstancesProvisioned` of that version for 2 minutes. Not `True` by then: it puts the old version back and fails. Without the setting nothing changes, so the local platform stays as it is.
 *Not used:* reading the logs, which would give GitHub access to all logs.
 
@@ -51,7 +51,7 @@ place with the right to sign in. `release.yml` adds the button: deploy or roll b
 **§8 Nothing private in public logs.** Project ID and number are stored as GitHub *secrets*, although they are not passwords, because
 GitHub then hides them in logs. `deploy.py` prints service names and commits, and not the raw output of `gcloud`.
 
-**§9 First start, in order.** Terraform: databases → migration jobs, run once and waited for → ai-pre-adjudication → claims-api → web, and
+**§9 First start, in order.** Terraform: databases → migration jobs, run once and waited for → the three services together, and
 after Kafka the workers. `kafka=false` also leaves out the workers. The public web values come from the state of `base`. Addresses are
 Cloud Run's predictable ones, known before the services exist.
 
@@ -113,7 +113,7 @@ variable "github_repository_id" { type = string }
 variable "github_owner_id"      { type = string }
 
 # demo: Terraform leaves these to the deployment
-lifecycle { ignore_changes = [template[0].containers[0].image, traffic, client, client_version] }   # workers: instance_splits
+lifecycle { ignore_changes = [template[0].containers[0].image, template[0].labels, traffic, client, client_version] }   # workers: instance_splits
 ```
 
 GitHub secrets, set once by the user: `GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`.

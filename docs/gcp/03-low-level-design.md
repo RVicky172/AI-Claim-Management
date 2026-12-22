@@ -49,7 +49,9 @@ worker keeps running until the new one has passed.
 database connection of its service and runs `alembic upgrade head`: 1 CPU, 512 MiB, one task, no retry, at most 5 minutes.
 
 **Who changes what (031).** Terraform creates everything in this section with its size and settings. A deployment changes only the image
-and which version receives the work ([D-044](../../specs/memory/decisions.md)).
+and which version receives the work ([D-044](../../specs/memory/decisions.md)), and Terraform ignores both afterwards. So `up` never puts
+an older version back. It also means: if you change a size or a setting while the platform is up, `up` prepares it, but it works
+only from the next deployment of that service, or after down and up.
 
 ## 4.10 Identities
 
@@ -179,8 +181,7 @@ The list of settings each service accepts is in its README; this table only give
 ## 4.18 Resources and their life
 
 Terraform code in two folders, each with its own state. Written in feature 030 and applied for the first time on 2026-12-22. The reasons are in
-[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when). Rows marked *target* are designed but not written yet;
-*not applied yet* means that only the code exists.
+[HLD 3.11](02-high-level-design.md#311-up-and-down-what-exists-when). *Not applied yet* means that only the code exists.
 
 **`infra/terraform/base`: applied once and kept**
 
@@ -211,10 +212,10 @@ Terraform code in two folders, each with its own state. Written in feature 030 a
 | Right to read a secret | Only the identities in 4.10 | Per secret | `google_secret_manager_secret_iam_member` |
 | Bucket | `$PROJECT_ID-claims-documents` | [4.13](#413-cloud-storage); deleted with its files, soft delete off | `google_storage_bucket` |
 | Rights on the bucket | Only the identities in 4.10 | Per bucket | `google_storage_bucket_iam_member` |
-| Services (031, target) | `web`, `claims-api`, `ai-pre-adjudication` | [4.9](#49-cloud-run-settings), [4.16](#416-configuration-and-secrets) | `google_cloud_run_v2_service` |
-| Right to call a service (031, target) | Everybody for web and claims-api; only `sa-adjudicator` for ai-pre-adjudication | Per service | `google_cloud_run_v2_service_iam_member` |
-| Worker pools (031, target) | `claims-worker`, `adjudicator` | [4.9](#49-cloud-run-settings); only together with Kafka | `google_cloud_run_v2_worker_pool` |
-| Migration jobs (031, target) | `claims-api-migrations`, `adjudicator-migrations` | [4.9](#49-cloud-run-settings); run once before the services are created | `google_cloud_run_v2_job` |
+| Services (031, not applied yet) | `web`, `claims-api`, `ai-pre-adjudication` | [4.9](#49-cloud-run-settings), [4.16](#416-configuration-and-secrets) | `google_cloud_run_v2_service` |
+| Right to call a service (031, not applied yet) | Everybody for web and claims-api; only `sa-adjudicator` for ai-pre-adjudication | Per service | `google_cloud_run_v2_service_iam_member` |
+| Worker pools (031, not applied yet) | `claims-worker`, `adjudicator` | [4.9](#49-cloud-run-settings); only together with Kafka | `google_cloud_run_v2_worker_pool` |
+| Migration jobs (031, not applied yet) | `claims-api-migrations`, `adjudicator-migrations` | [4.9](#49-cloud-run-settings); run once before the services are created | `google_cloud_run_v2_job` |
 
 **State.** Terraform's list of what it created is kept in a private bucket, `$PROJECT_ID-terraform-state`, with old versions. It
 is made once by hand, because Terraform needs it before it can start. It must never be deleted while a demo is up:

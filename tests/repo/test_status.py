@@ -75,6 +75,24 @@ def test_running_and_unreadable_together(status):
     assert "at least" in "\n".join(lines)
 
 
+def test_a_complete_platform_counts_its_workers(status):
+    def named(*names):
+        return [{"metadata": {"name": name, "creationTimestamp": "2026-12-22T09:00:00Z"}} for name in names]
+
+    answers = {
+        "managed-kafka": KAFKA,
+        "sql": SQL,
+        "run worker-pools": named("claims-worker", "adjudicator"),
+        "run services": named("web", "claims-api", "ai-pre-adjudication"),
+        "run jobs": named("claims-api-migrations", "adjudicator-migrations"),
+    }
+    lines, code = status.report(gcloud(status, answers))
+    text = "\n".join(lines)
+    assert code == 3
+    assert [name for name in ("web", "claims-api", "claims-worker", "adjudicator-migrations") if name not in text] == []
+    assert "about $0.30 per hour" in text
+
+
 def test_a_stopped_database_is_still_listed(status):
     stopped = [{"name": "claims-pg", "createTime": "2026-12-22T08:01:00Z", "state": "STOPPED"}]
     lines, code = status.report(gcloud(status, {"sql": stopped}))

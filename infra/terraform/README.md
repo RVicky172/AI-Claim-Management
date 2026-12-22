@@ -5,7 +5,7 @@
 | Folder | When | Cost |
 | --- | --- | --- |
 | [`base/`](base/) | Applied once and kept: APIs, identities, image store, sign-in, access for GitHub (031, not applied yet) | About nothing |
-| [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket | About $0.25 per hour |
+| [`demo/`](demo/) | **Up** before a demo, **down** after it: Kafka, databases, secrets, document bucket; services, workers and migration jobs (031, not applied yet) | About $0.30 per hour |
 
 New to Terraform? Start with the [Terraform guide](../../docs/gcp/06-terraform-guide.md). Every resource and its settings: [LLD 4.18](../../docs/gcp/03-low-level-design.md#418-resources-and-their-life). Why it is
 built this way: [HLD 3.11](../../docs/gcp/02-high-level-design.md#311-up-and-down-what-exists-when).
@@ -51,7 +51,10 @@ python infra/status.py                             # must say: Nothing is runnin
 ```
 
 Both show every change first and wait for `yes`. **Down deletes all claims, documents and outcomes. They cannot be brought
-back.** To try everything except Kafka for a few cents, add `"-var=kafka=false"` to `apply`.
+back.** To try everything except Kafka and the workers for a few cents, add `"-var=kafka=false"` to `apply`.
+
+Up uses the newest stored image of each service, the one with the tag `main`. Afterwards look at the logs of claims-worker and
+adjudicator: Cloud Run reports a worker as created even if it never connects. The log must contain `connected`.
 
 ## When something goes wrong
 
@@ -61,6 +64,7 @@ back.** To try everything except Kafka for a few cents, add `"-var=kafka=false"`
 | `Error acquiring the state lock` | Another run is still going: wait. If it was killed: `terraform "-chdir=infra/terraform/demo" force-unlock LOCK_ID`, with the ID from the message. |
 | `status` shows something after `destroy` | Run `destroy` again. If Terraform says that nothing is left, delete the part in the console. |
 | `An existing connection was forcibly closed` during `init` | The connection to Terraform's registry failed. Run it again. |
+| `No stored image with the tag main for: …` | Nothing was created. A push to `main` that affects the service stores one. |
 | `could not find default credentials` | `gcloud auth application-default login` |
 | The state bucket was deleted while a demo was up | Terraform has forgotten everything. Delete the parts that `status` shows in the console, at once: Kafka first. |
 

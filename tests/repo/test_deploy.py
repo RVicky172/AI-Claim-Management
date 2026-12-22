@@ -183,10 +183,15 @@ class Google:
                 if part["kind"] == kind
             ]
         name = rest[1]
+        if verb == "describe":
+            newest = self.parts[name]["revisions"][-1]["name"]
+            return 0, {"metadata": {"name": name}, "status": {"latestCreatedRevisionName": newest}}
         if verb == "update":
             assert hold in arguments, "a new version must not receive work before it is checked"
-            revision, image = f"{name}-{option['--revision-suffix']}", option["--image"].split("@")[1]
-            assert len(revision) <= 63 and revision not in [r["name"] for r in self.parts[name]["revisions"]]
+            assert "--revision-suffix" not in option, "Terraform would want to remove the name at the next up"
+            revision, image = f"{name}-0000{len(self.parts[name]['revisions'])}-xyz", option["--image"].split("@")[1]
+            if "silent" in self.broken:
+                return 0, ""
             good = ("faulty", name) not in self.broken
             self._add(name, revision, image, good)
             self.changes.append(f"new {name} {image[7]}")
@@ -381,9 +386,17 @@ def test_a_faulty_worker_is_put_back_within_the_limit(start, google):
     assert "put back" in output
 
 
+def test_an_update_without_a_new_version_is_a_failure(start, google):
+    google.stored("web", OLD, NEW, main=NEW)
+    google.runs("web", OLD)
+    google.broken.add("silent")
+    assert start("deploy", "web", NEW)[0] == 1
+    assert google.changes == []
+
+
 def test_api_and_worker_go_back_together(start, google):
     claims(google)
-    google.broken.add("update-traffic claims-api --to-revisions=claims-api-c")
+    google.broken.add("update-traffic claims-api --to-revisions=claims-api-00001")
     assert start("deploy", "claims-api", NEW)[0] == 1
     assert google.serving("claims-worker")["digest"] == digest(OLD)
 
@@ -398,7 +411,7 @@ def test_a_cancelled_run_puts_the_worker_back(deploy, google):
 
 def test_if_putting_back_fails_it_says_so_and_goes_on(start, google):
     claims(google)
-    google.broken |= {"update-traffic claims-api --to-revisions=claims-api-c", ("stuck", "claims-api")}
+    google.broken |= {"update-traffic claims-api --to-revisions=claims-api-00001", ("stuck", "claims-api")}
     code, output = start("deploy", "claims-api", NEW)
     assert code == 1
     assert "COULD NOT PUT BACK claims-api" in output

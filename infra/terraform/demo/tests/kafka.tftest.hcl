@@ -1,5 +1,12 @@
-mock_provider "google" {}
+mock_provider "google" {
+  source = "./tests/mocks"
+}
 mock_provider "random" {}
+
+override_data {
+  target = data.terraform_remote_state.base
+  values = { outputs = { firebase_api_key = "public-key", firebase_project_id = "test-project" } }
+}
 
 variables {
   project_id = "test-project"
@@ -34,8 +41,8 @@ run "cluster" {
   }
 
   assert {
-    condition     = output.cost_per_hour == "about $0.25"
-    error_message = "Cost with Kafka."
+    condition     = output.cost_per_hour == "about $0.30"
+    error_message = "Kafka 0.23, two databases 0.02, two workers 0.05."
   }
 
   assert {

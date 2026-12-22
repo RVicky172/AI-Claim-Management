@@ -22,7 +22,6 @@ import sys
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -245,12 +244,20 @@ class Cloud:
         )
         self._change(f"finish {job}", "run", "jobs", "execute", job, "--wait", f"--region={REGION}", seconds=420)
 
-    def create(self, part: Part, image: str, suffix: str) -> str:
-        """A new version that receives no work yet. For a service, Cloud Run runs the start check now."""
+    def create(self, part: Part, image: str, serving: str) -> str:
+        """A new version that receives no work yet. For a service, Cloud Run runs the start check now.
+
+        Cloud Run chooses its name. A name of ours would stay in the settings, and the next up would want to remove it.
+        """
         kind, hold = ("worker-pools", "--no-promote") if part.worker else ("services", "--no-traffic")
-        options = (f"--image={image}", f"--revision-suffix={suffix}", hold, f"--region={REGION}")
-        self._change(f"start the new version of {part.name}", "run", kind, "update", part.name, *options)
-        return f"{part.name}-{suffix}"
+        place = f"--region={REGION}"
+        task = f"start the new version of {part.name}"
+        self._change(task, "run", kind, "update", part.name, f"--image={image}", hold, place)
+        now = self._read(f"read the new version of {part.name}", "run", kind, "describe", part.name, place)
+        name = now.get("status", {}).get("latestCreatedRevisionName")
+        if not name or name == serving:
+            raise Failed(f"Cloud Run made no new version of {part.name}")
+        return name
 
     def switch(self, part: Part, revision: str) -> None:
         """Give all work to this version. For a worker the answer comes before the switch is complete."""
@@ -342,9 +349,7 @@ def deploy(cloud: Cloud, service: str, commit: str) -> None:
     if release.migrations:
         cloud.migrate(release.migrations, image)
         say(f"{service}: the tables are up to date")
-    # A new name every time: the same commit can be deployed again with other settings.
-    suffix = f"c{short(commit)}-{datetime.now(UTC):%d%H%M%S}"
-    wanted = {part: cloud.create(part, image, suffix) for part in serving}
+    wanted = {part: cloud.create(part, image, name) for part, name in serving.items()}
     say(f"{service}: the new version is created")
     change_versions(cloud, serving, wanted)
     say(f"{service}: {short(commit)} runs")
