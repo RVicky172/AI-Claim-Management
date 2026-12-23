@@ -11,7 +11,14 @@ SQL = [
     {"name": "adjudication-pg", "createTime": "2026-12-22T08:01:00Z", "state": "RUNNABLE"},
 ]
 
-MACHINE = [{"name": "data-uploader-vm", "creationTimestamp": "2026-12-22T01:02:00.000-07:00", "status": "RUNNING"}]
+MACHINE = [
+    {
+        "name": "data-uploader-vm",
+        "creationTimestamp": "2026-12-22T01:02:00.000-07:00",
+        "status": "RUNNING",
+        "metadata": {"items": [{"key": "enable-oslogin", "value": "TRUE"}]},  # its settings, not its name
+    }
+]
 DISKS = [
     {"name": name, "creationTimestamp": "2026-12-22T01:02:00.000-07:00", "sizeGb": "10", "status": "READY"}
     for name in ("data-uploader-vm", "data-uploader-database")

@@ -60,8 +60,8 @@ def gcloud(arguments: list[str]) -> list[dict]:
 
 
 def describe(kind: str, item: dict) -> tuple[str, str]:
-    """The short name, and since when it exists. Cloud Run keeps both under `metadata`."""
-    details = item.get("metadata", item)
+    """The short name, and since when it exists. Cloud Run keeps both in `metadata`; a machine has settings there."""
+    details = item if "name" in item else item.get("metadata", {})
     name = str(details.get("name", "?")).rsplit("/", 1)[-1]
     since = details.get("createTime") or details.get("creationTimestamp") or details.get("creation_time") or "unknown"
     state = item.get({"Database": "state", "Virtual machine": "status"}.get(kind, ""), "")
