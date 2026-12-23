@@ -15,7 +15,8 @@ Newest first. One entry per working session.
 
 **Done:** The demo took place. Afterwards the platform was taken down on the user's request: 43 parts in 11 min 43 s, no errors. Nothing runs; 5 users and 2 BigQuery results are still there (AC-3).
 032 T090: outdated wording corrected in 25 documents and two figures.
-**Next:** 032 T041: the cost in Billing, a day later (the trial images are deleted); T091 and T092 of 032 (close 030, 031, 033). The next up proves AC-1 (ask).
+030, 031 and 033 closed. On the way: `status.py` hung when `gcloud` did not answer; repaired, test first.
+**Next:** 032 T041: the cost in Billing, a day later (the trial images are deleted); T091 and T092 of 032; the user's review of the deployment guide (031 AC-21). The next up proves AC-1 (ask).
 **Blockers:** Google refuses Gemini with 403 for this billing account.
 
 ## 2026-12-23 — 032-cloud-demo (T001 to T030, T080)

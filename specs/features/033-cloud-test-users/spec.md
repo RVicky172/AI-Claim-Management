@@ -1,6 +1,6 @@
 # 033 — Cloud Test Users
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 3 · **Created:** 2026-12-22 · **Owner:** Platform
 
 ## Summary
@@ -25,39 +25,39 @@ to the part of the project that is kept, so they are still there at the next dem
 
 ### Create
 
-- [ ] **AC-1:** Given a project with none of the test users, when the command ends, then exactly the five users of
+- [x] **AC-1:** Given a project with none of the test users, when the command ends, then exactly the five users of
       `docs/shared/03-users-and-access.md` 7.5 exist, each with the email address, role and groups of that table. _(unit; manual)_
-- [ ] **AC-2:** Each password is random, has at least 16 characters and is different from those of the other four and from the local
+- [x] **AC-2:** Each password is random, has at least 16 characters and is different from those of the other four and from the local
       ones. _(unit)_
-- [ ] **AC-3:** The password file holds email address, password, role and groups of each user. Git ignores it. No password appears
+- [x] **AC-3:** The password file holds email address, password, role and groups of each user. Git ignores it. No password appears
       on the screen or in an error message, or is part of a command line that other programs can read. _(unit; manual)_
-- [ ] **AC-4:** All five can sign in on the public website with the password from the file. The pages for staff are visible to both
+- [x] **AC-4:** All five can sign in on the public website with the password from the file. The pages for staff are visible to both
       adjudicators and the admin, and not to the two claimants. _(manual)_
 
 ### Repeat, renew, remove
 
-- [ ] **AC-5:** Running the command again changes no password and creates no second user. A missing user is created again; a changed
+- [x] **AC-5:** Running the command again changes no password and creates no second user. A missing user is created again; a changed
       role or group is set back. _(unit; manual)_
-- [ ] **AC-6:** If the command stops halfway, or the password file is lost, running it again ends with five users whose passwords are all
+- [x] **AC-6:** If the command stops halfway, or the password file is lost, running it again ends with five users whose passwords are all
       in the file. No user is left with a password that nobody knows. _(unit)_
-- [ ] **AC-7:** One option gives all five users new passwords; the old ones no longer work, and existing sessions cannot be
+- [x] **AC-7:** One option gives all five users new passwords; the old ones no longer work, and existing sessions cannot be
       renewed. _(unit; manual)_
-- [ ] **AC-8:** One option removes the five users and the password file. _(unit; manual)_
-- [ ] **AC-9:** No other user of the project is ever changed or removed. _(unit)_
+- [x] **AC-8:** One option removes the five users and the password file. _(unit; manual)_
+- [x] **AC-9:** No other user of the project is ever changed or removed. _(unit)_
 
 ### Safety
 
-- [ ] **AC-10:** Before the first change the command shows the project and what it will do, and waits for `yes`. Any other answer changes
+- [x] **AC-10:** Before the first change the command shows the project and what it will do, and waits for `yes`. Any other answer changes
       nothing. _(unit)_
-- [ ] **AC-11:** Without a sign-in, a project or the needed right, the command changes nothing, ends with an exit code other than 0 and
+- [x] **AC-11:** Without a sign-in, a project or the needed right, the command changes nothing, ends with an exit code other than 0 and
       says in one sentence what to do. _(unit)_
-- [ ] **AC-12:** The command uses the operator's own sign-in. No service account key is created, and no service or GitHub gets a new
+- [x] **AC-12:** The command uses the operator's own sign-in. No service account key is created, and no service or GitHub gets a new
       right. _(unit: rights unchanged; manual)_
-- [ ] **AC-13:** The users survive `down` and the next `up`: the same passwords still work. _(manual)_
+- [x] **AC-13:** The users survive `down` and the next `up`: the same passwords still work. _(manual)_
 
 ### Documents
 
-- [ ] **AC-14:** The deployment guide explains for a beginner how to create the users, where the passwords are, how to sign in, and how to
+- [x] **AC-14:** The deployment guide explains for a beginner how to create the users, where the passwords are, how to sign in, and how to
       renew and remove them. Section 7.5 of the users document describes local and cloud users as built. _(manual: reviewed by the user)_
 
 ## Non-Functional Requirements
@@ -89,3 +89,4 @@ None. Answered by the user on 2026-12-22, all as proposed:
 
 - 2026-12-22 — Created.
 - 2026-12-22 — Approved with the answers to Q1 to Q4, all as proposed.
+- 2026-12-23 — Implemented.

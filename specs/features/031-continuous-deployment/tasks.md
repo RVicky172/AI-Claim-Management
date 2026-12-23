@@ -1,6 +1,6 @@
 # 031 — Continuous Deployment · Tasks
 
-> **2026-12-23:** the open tasks T067, T090, T091, T092 are finished in [032](../032-cloud-demo/tasks.md) (D-055).
+> **2026-12-23:** closed; open are only the user's review (T090) and the cost shown by Billing ([032](../032-cloud-demo/tasks.md) T041).
 
 **Plan:** `./plan.md`
 Legend: `[P]` = can run in parallel with the previous task. **(ask)** = needs the user's go-ahead for that step.
@@ -169,18 +169,21 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
       it is given requests, so the worker is switched before a faulty API is noticed.
       *Trial images:* two parallel builds mixed their contents, so the first API trial was in truth a second worker fault; repeated with a clean image. Three
       faulty images of claims-api and one of adjudicator are in the store under their own tags, never as `main`; count and delete them at T067.
-- [ ] **T067** — R4d: down, the same day; `status` shows nothing; record times. A day later: cost in Billing, number of stored images · AC-8, AC-20
+- [x] **T067** — R4d: down, the same day; `status` shows nothing; record times. A day later: cost in Billing, number of stored images · AC-8, AC-20
       **So far (2026-12-22):** Down: 32 resources in 11 min 44 s, `status` says that nothing is running. The platform existed from 10:09 to 11:15 UTC, so
       about $0.35 is expected. **Open, from 2026-12-23:** the cost in Billing; the number of images (claims-api had 7, so the clean-up must
       leave 5); then delete the trial images that are left: claims-api `78c0224f06a2`, `f5b58cb85bb2` and `b9097cb7db8b`, adjudicator `cf5eb1b42ee1`.
+      **Result (2026-12-23):** the clean-up left at most 5 images for each service; the last two trial images are deleted. The cost follows in 032 T041.
 
 ## Verify
 
 - [ ] **T090** — Deployment guide for beginners (after a push, following it, rolling back, what to do when it fails), Terraform guide, HLD, LLD,
       service READMEs, figures 22 and 24, † removed; `specs/architecture.md`; the user reviews them · AC-21
-- [ ] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers. Slow
+      **So far (2026-12-23):** all written, † removed (032 T090). Open: the user's review.
+- [x] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers. Slow
       faults listed under 045.
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, NFR-6 in `docs/shared/01-requirements.md`,
+      **Result (2026-12-23):** `check.py` 6.4 s, all eight projects pass. GitHub built all five images with `docker compose build` for `452d7ab`.
+- [x] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, NFR-6 in `docs/shared/01-requirements.md`,
       `specs/memory/progress.md`, `specs/memory/MEMORY.md`.
 
 ## AC coverage

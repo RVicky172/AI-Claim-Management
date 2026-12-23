@@ -77,7 +77,7 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. One feature with tw
 | --- | --- | --- | --- | --- |
 | 032 | Google Cloud demo. **Step 1:** create everything with Terraform and check one service after the other, data-uploader, BigQuery, the admin page and real Gemini included. **Step 2:** deploy all services in one go with the GitHub pipeline, and stay up until the demo of 035 | All | [spec](features/032-cloud-demo/spec.md) | 🚧 |
 
-032 replaces the rows 030, 031, 033 and 034. What they built is in use, and their open tasks are now in 032:
+032 replaces the rows 030, 031, 033 and 034. Their specs are closed since 2026-12-23; the cost shown by Billing follows in 032:
 [030 infrastructure](features/030-cloud-foundation/spec.md), [031 deployment by GitHub](features/031-continuous-deployment/spec.md),
 [033 test users](features/033-cloud-test-users/spec.md). 034 (AI pre-adjudication on Google Cloud) never had a spec.
 
@@ -131,8 +131,7 @@ Collected while building. Add a line for every slow test a feature leaves out.
   walked once through the API in T050, the browser part not yet); Kafka down while a person decides, and the adjudication
   database down for the feedback consumer (AC-25); keyboard only and 360 pixels wide on the staff list, review page and
   decision form.
-- 030: up stopped on purpose at several points, then repeated, and then down (AC-4, AC-5, AC-14); passwords differ from those of the
-  up before (AC-9; can be seen at the first up of 031).
+- 030: up stopped on purpose at several points, then repeated, and then down (AC-4, AC-5, AC-14).
 - 024: joining claim and report against real PostgreSQL, both events at the same moment included, with one outcome and one event (AC-13);
   the export to the BigQuery stand-in, repeated rows included, as a repeatable test (AC-18 to AC-20); two data-uploaders on one claim give one report;
   storage, agent, BigQuery and data-uploader's own database down, then back; a stop during a run; the changed end-to-end tests, also that staff

@@ -59,7 +59,7 @@ Targets are for the demo environment and are verified in feature 041.
 | NFR-3 No lost claims | A submitted claim survives a crash of any service or of Kafka, and is decided after recovery | 041 (failure tests) |
 | NFR-4 No double effects | Redelivered events never create a second outcome or change a final one | Fast tests; 041 |
 | NFR-5 Load | 200 claims submitted in one minute are all decided, with no API errors. Waiting in Kafka is acceptable. | 041 |
-| NFR-6 Isolation | Any backend service can be deployed, stopped or rolled back without redeploying another | 031 |
+| NFR-6 Isolation | Any backend service can be deployed, stopped or rolled back without redeploying another | Met: tried on Google Cloud in 031 |
 | NFR-7 Security | No public bucket, no service keys, one identity per service with only the roles it needs | 030, 032 |
 | NFR-8 Traceability | One claim ID finds every related log line across all services | Locally by claim ID in logs; Cloud Logging in 032 |
 | NFR-9 Cost | Under $10 a month when idle, and under $100 of credit for the whole project | 032; budget alerts |

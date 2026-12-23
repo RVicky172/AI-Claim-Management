@@ -1,6 +1,6 @@
 # 030 — Cloud Foundation
 
-**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Implemented <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 3 · **Created:** 2026-12-22 · **Owner:** Platform
 
 ## Summary
@@ -31,55 +31,55 @@ account. "Manual" means the real run of Q1, with its result recorded in `tasks.m
 
 ### Safe to run
 
-- [ ] **AC-1:** Before anything changes, the user sees every resource that will be created, changed or deleted. It continues
+- [x] **AC-1:** Before anything changes, the user sees every resource that will be created, changed or deleted. It continues
       only after the user types `yes`. _(manual)_
-- [ ] **AC-2:** Given no project is chosen or nobody is signed in, then nothing is changed. The project has no default value.
+- [x] **AC-2:** Given no project is chosen or nobody is signed in, then nothing is changed. The project has no default value.
       _(unit; manual)_
-- [ ] **AC-3:** Passwords, and addresses that contain them, are not shown, not in Terraform's state and not in a file of the
+- [x] **AC-3:** Passwords, and addresses that contain them, are not shown, not in Terraform's state and not in a file of the
       repository. _(unit; manual: the state is searched)_
 - [ ] **AC-4:** Repeating base or up changes nothing. After a failure halfway, repeating it completes the rest. _(manual)_
 - [ ] **AC-5:** When a step fails, the command ends with an error and names the resource. _(manual, if it occurs)_
-- [ ] **AC-6:** The project ID, billing account, account email address and Terraform's state are not in the repository, which
+- [x] **AC-6:** The project ID, billing account, account email address and Terraform's state are not in the repository, which
       is public. _(unit)_
 
 ### Base and data
 
-- [ ] **AC-7:** The base holds one image store and one identity per service, as in LLD 4.10. After up, each identity has
+- [x] **AC-7:** The base holds one image store and one identity per service, as in LLD 4.10. After up, each identity has
       exactly the roles listed there, on the single resource where the LLD says so, and no key exists for any of them.
       The right to call ai-pre-adjudication is given in 031, because that service must exist first. _(unit; manual)_
-- [ ] **AC-8:** After up, `claims` and `adjudication` each have their own PostgreSQL 16 instance as in LLD 4.14, with one
+- [x] **AC-8:** After up, `claims` and `adjudication` each have their own PostgreSQL 16 instance as in LLD 4.14, with one
       user. The user of one is refused by the other. _(unit; manual)_
-- [ ] **AC-9:** Each `DATABASE_URL` is a secret that only the identities listed in LLD 4.10 can read. Passwords are
+- [x] **AC-9:** Each `DATABASE_URL` is a secret that only the identities listed in LLD 4.10 can read. Passwords are
       random, at least 24 characters long, and new for every up. _(unit; manual)_
-- [ ] **AC-10:** The document bucket is as in LLD 4.13: no public access, files deleted after 30 days, and browser uploads
+- [x] **AC-10:** The document bucket is as in LLD 4.13: no public access, files deleted after 30 days, and browser uploads
       allowed only from the address of the web service. _(unit; manual)_
 
 ### Up and down
 
-- [ ] **AC-11:** Up creates the databases, secrets, bucket, and the Kafka cluster with the four topics of LLD 4.15, 3
+- [x] **AC-11:** Up creates the databases, secrets, bucket, and the Kafka cluster with the four topics of LLD 4.15, 3
       partitions each. It ends by showing the cost per hour and the command that removes everything. _(unit; manual)_
-- [ ] **AC-12:** After the `yes`, down starts deleting at once, without waiting for unread events. Kafka waits for no
+- [x] **AC-12:** After the `yes`, down starts deleting at once, without waiting for unread events. Kafka waits for no
       other part. No backup and no deleted file is kept. _(unit: nothing is protected from deletion; manual)_
-- [ ] **AC-13:** The guide and the final text of up say that down deletes all claims, documents and outcomes, and that they
+- [x] **AC-13:** The guide and the final text of up say that down deletes all claims, documents and outcomes, and that they
       cannot be brought back. _(unit)_
 - [ ] **AC-14:** When one deletion fails, the others are still done and the command ends with an error. Repeating down
       deletes the rest. This also holds after an up that stopped halfway. _(manual)_
-- [ ] **AC-15:** After down, `status` finds no Kafka cluster, database, Cloud Run part, secret or document bucket of the
+- [x] **AC-15:** After down, `status` finds no Kafka cluster, database, Cloud Run part, secret or document bucket of the
       platform. Only the base stays, and none of it runs. _(manual)_
-- [ ] **AC-16:** Down when everything is down succeeds and changes nothing. _(manual)_
-- [ ] **AC-17:** `status` changes nothing and answers within 30 seconds: every Kafka cluster, database and Cloud Run part
+- [x] **AC-16:** Down when everything is down succeeds and changes nothing. _(manual)_
+- [x] **AC-17:** `status` changes nothing and answers within 30 seconds: every Kafka cluster, database and Cloud Run part
       in the project and region, also ones that Terraform did not create, since when each exists, and the estimated cost per hour.
       If Kafka is on, that is the first line. If something cannot be read, it says so and never reports it as off.
       _(unit; manual)_
 
 ### Sign-in and documents
 
-- [ ] **AC-18:** Sign-in with email and password is on, and nobody can create an account on their own. The two public
+- [x] **AC-18:** Sign-in with email and password is on, and nobody can create an account on their own. The two public
       values that the web service needs are shown. _(unit; manual)_
-- [ ] **AC-19:** The HLD lists every Google Cloud service used, its job, why it was chosen, what was rejected and what
+- [x] **AC-19:** The HLD lists every Google Cloud service used, its job, why it was chosen, what was rejected and what
       it costs, with a figure. A second figure shows what exists before, during and after a demo. The LLD lists each
       resource, its settings and what creates and deletes it. _(manual: reviewed by the user)_
-- [ ] **AC-20:** A fast test fails when a kind of resource in the code is missing from the LLD list. _(unit)_
+- [x] **AC-20:** A fast test fails when a kind of resource in the code is missing from the LLD list. _(unit)_
 
 ## Non-Functional Requirements
 
@@ -122,3 +122,5 @@ None. Answered by the user on 2026-12-22:
   `destroy` do what the scripts would have done themselves.
 - 2026-12-22 — AC-17: Kafka and Cloud Run are searched in `us-central1` only. Google documents no way to list Kafka clusters of
   all regions at once, and the project uses no other region.
+- 2026-12-23 — Implemented. AC-4, AC-5 and AC-14 stay open for feature 045: no step failed by itself. Once `up` was killed from outside; repeating it was then not enough, parts had to
+  be imported first (learnings). AC-11: seven topics since 024 and 044. AC-17 had a fault: `status` hung when `gcloud` did not answer; repaired, with a test. The cost in Billing: 032 AC-13.

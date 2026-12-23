@@ -1,6 +1,6 @@
 # 033 — Cloud Test Users · Tasks
 
-> **2026-12-23:** the open tasks T032, T092 are finished in [032](../032-cloud-demo/tasks.md) (D-055).
+> **2026-12-23:** closed.
 
 **Plan:** `./plan.md`
 Legend: `[P]` = can run in parallel with the previous task. **(ask)** = changes something on Google Cloud: needs the user's go-ahead first.
@@ -46,7 +46,8 @@ anything surprising or deferred.
       showed only for both adjudicators and the admin, and the API refused both claimants (403). After `renew`, all five old passwords and old
       sessions were refused, and the new passwords worked. Down; `status`: nothing is running. Surprise: in the first run, about a minute
       after up, Google itself refused 2 of 10 requests, before our service; soon after, 150 of 150 worked (`learnings.md`). Nothing was changed for it.
-- [ ] **T032** **(ask)** — At the next `up`, which can be the one of 032: the same passwords still work · AC-13
+- [x] **T032** **(ask)** — At the next `up`, which can be the one of 032: the same passwords still work · AC-13
+      **Result (2026-12-23):** all five passwords of 2026-12-22 worked after the next `up` (032 T011).
 
 ## Verify
 
@@ -57,7 +58,7 @@ anything surprising or deferred.
 - [x] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers.
       **Result (2026-12-22):** `check.py` 7.4 s with the images built at the same time, 6.1 s alone; all seven projects pass. `docker compose build`
       succeeds, 7 s with stored layers. AC-13 is still open until T032.
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
+- [x] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`.
 
 ## AC coverage

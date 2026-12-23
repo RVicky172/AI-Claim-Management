@@ -90,6 +90,19 @@ Measured on 2026-12-23: the button with `all` checked and deployed the whole app
 - data-uploader: the workflow and the button only store its image, and say so. There is no rollback for it: revert the change on `main`, then run `up`.
 - Migrations only add things. Remove a column one release after the code stops using it, so rollback stays possible.
 
+**Follow a deployment.** GitHub → Actions → the run of your service. The job *check* comes first, then *deploy* with the steps *Build the image*, *Store the image* and *Deploy*.
+The last line says what happened: `... runs`, or that the platform is down and the image is only stored. In the terminal: `gh run watch`.
+
+**When it fails**
+
+| Where it stops | What it means | What to do |
+| --- | --- | --- |
+| *check* | A test, format or type is wrong, or the image cannot be built. Nothing was stored or deployed. | Run `python scripts/check.py <service>`, repair, push again |
+| The sign-in to Google | The run is not on `main`, or a repository secret is missing | Start it on `main`; compare the two secrets above |
+| *Deploy*, while the tables are updated | The migration failed. The old version goes on. | Read the log of the job in the console: Cloud Run → Jobs |
+| *Deploy*, `put back to ...` | The new version did not start or did not connect. The old one works again. | Read the log of the new version in the console, repair, push again |
+| *Deploy*, `COULD NOT PUT BACK` | The old version is not running again | Now, by hand: Cloud Run console → the service → give all traffic to the version named in the message |
+
 Roll back a service with the button, or from your computer. claims-api and claims-worker go back together; tables are not changed back:
 
 ```bash

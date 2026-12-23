@@ -153,5 +153,5 @@ terminal of its own, not inside a session.
 
 Every `gcloud ... list` waited for minutes in `create_connection`, and `python infra/status.py` with them, while browser and `curl` worked: they fall back to IPv4 fast,
 `gcloud` tries IPv6 first. Test: `curl -6 https://run.googleapis.com/` fails, `curl -4` answers. Google Cloud is fine; use another network, or IPv4 only.
-On Windows the 25 seconds of `status.py` do not help: they end `gcloud.cmd`, but its Python goes on and is waited for.
+Ending `gcloud.cmd` after a time limit is not enough: its Python goes on and is waited for. `status.py` ends the whole tree since 2026-12-23.
 After down, Cloud Run's own internal address `serverless-ipv4-cloudrun-*` can remain for a while; it is internal and not ours to delete.

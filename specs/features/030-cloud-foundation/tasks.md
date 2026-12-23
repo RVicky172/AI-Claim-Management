@@ -1,6 +1,6 @@
 # 030 — Cloud Foundation · Tasks
 
-> **2026-12-23:** the open tasks T045, T092 are finished in [032](../032-cloud-demo/tasks.md) (D-055).
+> **2026-12-23:** closed; only the cost shown by Billing follows in [032](../032-cloud-demo/tasks.md) T041.
 
 **Plan:** `./plan.md`
 Legend: `[P]` = can run in parallel with the previous task. **(ask)** = needs the user's go-ahead for that step.
@@ -99,11 +99,11 @@ anything surprising or deferred.
       **Result (2026-12-22):** The trial allows Kafka. Cluster in 28 min 43 s, all in 28 min 56 s, added to the databases of T043. 3 vCPU,
       3 GiB, Kafka 3.7, four topics with 3 partitions and 3 copies. Planned again: no changes. `status` shows Kafka first and
       $0.25 per hour. Fault found: the output `kafka_bootstrap` had no port; corrected, with a test.
-- [ ] **T045** **(ask)** — Down, the same day; record the time; `status` shows nothing; down again: no changes. Record the cost
+- [x] **T045** **(ask)** — Down, the same day; record the time; `status` shows nothing; down again: no changes. Record the cost
       shown by Billing a day later · AC-12, AC-14, AC-15, AC-16
       **Progress (2026-12-22):** 22 resources deleted in 7 min 37 s, Kafka 7 min 27 s of it, databases under 2 min. `status`: nothing
       is running; no Cloud SQL backup is left. Planning down again: nothing to delete. Base unchanged. No deletion failed, so AC-14 was not
-      tried (feature 045). Open: the cost shown by Billing, from 2026-12-23.
+      tried (feature 045). The cost shown by Billing is recorded in 032 T041.
 
 ## Verify
 
@@ -117,7 +117,7 @@ anything surprising or deferred.
       **Result (2026-12-22):** `check.py` 6.2 s, all seven projects pass. `docker compose build` succeeds, 5 s with stored layers.
       Without a sign-in and without a project, Terraform stops with an error and changes nothing (AC-2). `status` answers in 3 s.
       Not proven by the real run, listed under 045: a failure halfway (AC-4, AC-5, AC-14), new passwords at the next up (AC-9).
-- [ ] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
+- [x] **T092** — Tick ACs in `spec.md` (Status `Implemented`), update `roadmap.md`, `specs/memory/progress.md`,
       `specs/memory/MEMORY.md`.
 
 ## AC coverage
