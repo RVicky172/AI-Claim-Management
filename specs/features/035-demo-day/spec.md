@@ -1,6 +1,6 @@
 # 035 — Demo Day
 
-**Status:** Approved <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** In Progress <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 4 · **Created:** 2026-12-23 · **Owner:** Platform
 
 ## Summary

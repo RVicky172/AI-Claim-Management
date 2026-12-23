@@ -40,6 +40,9 @@ terraform "-chdir=infra/terraform/base" apply     # normally says: No changes
 terraform "-chdir=infra/terraform/demo" apply     # look at the plan, then type yes
 ```
 
+**Is the platform already up?** Then skip this. If a newer image of data-uploader is stored, up deletes the virtual machine and creates it again: the plan says
+`must be replaced`. Its database disk stays and claims wait meanwhile, but do not do it shortly before a demo.
+
 Up starts the newest stored image of every service. If `main` changes afterwards, deploy everything in one go: GitHub → Actions → **release** → `all`, `deploy`.
 
 ## 8.4 Check before the audience arrives
