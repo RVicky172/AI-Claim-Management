@@ -20,6 +20,7 @@ Bug fix: `infra/status.py` showed the virtual machine as `?`, because a real mac
 On the user's request all claim data on Google Cloud was deleted for a fresh demo (three databases, both buckets, BigQuery: 32 claims). Users, access history and services stay.
 035 T010 closed: the user clicked through the public website and reported that everything worked. The logs show two submitted claims and no new user, and the user
 decided to skip the remaining samples and creating a user; AC-2 stays open until the demo. Counted afterwards: no claim data left on Google Cloud.
+035 T011: demo guide compared with code, samples and the running platform, and corrected.
 **Next:** the user's decision about the billing account for Gemini; then samples 01 to 07 again. Down in the evening, after asking.
 **Blockers:** Google refuses Gemini with 403 for this billing account.
 

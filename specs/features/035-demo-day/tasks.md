@@ -9,7 +9,10 @@
       **Result (2026-12-23):** the user clicked through the website with the test reader and reported that everything worked; nothing to repair.
       The request logs show two claims submitted in that time, and no user was created on the admin page. The user decided to skip the
       remaining samples of 01 to 07 and creating a user in the browser. AC-2 is therefore not proven yet; the demo itself (T021) shows those rows.
-- [ ] **T011** — Repair what T010 found; correct the guide · files: `docs/gcp/08-demo-guide.md` · test: `python scripts/check.py`
+- [x] **T011** — Repair what T010 found; correct the guide · files: `docs/gcp/08-demo-guide.md` · test: `python scripts/check.py`
+      **Result (2026-12-23):** T010 found nothing to repair. The guide was compared with the code, the samples and the running platform. Corrected: which files to
+      add, *In review* on the website, the fields of a decision, one tab for each role (admin was missing), the query for the view `results`, where the logs are,
+      the start log, new samples need a new image, changing the reader while the platform is up. Two lines of the deployment guide as well.
 - [ ] **T012** — Only if Google accepts the billing account: change to Gemini **(ask)**, run samples 01 to 07 again; otherwise the test reader stays · spec Q1, 032 T013
 
 ## The demo

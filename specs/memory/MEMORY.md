@@ -4,7 +4,7 @@
 
 ## Current State (2026-12-23)
 
-- **Phase:** Phases 0, 1, 2 and 2.5 are built. Their slow tests wait in 045. Phase 3 is one feature: **032** (D-055), active. Phase 4 is the demo, **035** (D-057): spec and plan approved, T010 closed (click-through worked; the user skipped the remaining samples and a new user, so AC-2 stays open), next T011; guide `docs/gcp/08-demo-guide.md`.
+- **Phase:** Phases 0, 1, 2 and 2.5 are built. Their slow tests wait in 045. Phase 3 is one feature: **032** (D-055), active. Phase 4 is the demo, **035** (D-057): spec and plan approved, T010 closed (click-through worked; the user skipped the remaining samples and a new user, so AC-2 stays open), T011 done (guide corrected), next T020 an hour before the demo; guide `docs/gcp/08-demo-guide.md`.
 - **THE PLATFORM IS UP on Google Cloud since 2026-12-23 03:47 UTC, about $0.32 per hour.** Down (032 T040) only after asking the user, who wants to be asked before
   anything is deleted on Google Cloud. Users and BigQuery results stay; claims are deleted.
 - **032:** step 1 (service by service) and step 2 (button `release` with `all`) done. **Open:** Gemini. The form is repaired (prompt version v2), but Google answers 403

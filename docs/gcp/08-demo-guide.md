@@ -29,11 +29,16 @@ Set it before up, in `infra/terraform/demo/local.auto.tfvars` (only on your comp
 ai_provider = "fake"
 ```
 
+Do not change it shortly before a demo when the platform is already up: Terraform then makes a new version of the AI service, but the old version keeps
+answering until traffic is moved to the new one.
+
 **With the test reader, tell the audience.** Everything else in the demo is real: events, copies, rules, databases, sign-in.
 
 ## 8.3 Bring everything up
 
 Use a PowerShell window of your own, in the folder of the repository, and leave it open. If it is closed halfway, up stops too. The computer must stay awake.
+If Terraform says that it finds no credentials or asks for reauthentication: `gcloud auth application-default login`. First time on this computer:
+[deployment guide 5.3](04-deployment-guide.md#53-create-the-cloud-resources).
 
 ```powershell
 terraform "-chdir=infra/terraform/base" apply     # normally says: No changes
@@ -49,10 +54,11 @@ Up starts the newest stored image of every service. If `main` changes afterwards
 
 - [ ] `terraform "-chdir=infra/terraform/demo" output web_url` shows the address; the sign-in page opens
 - [ ] `python infra/status.py` lists Kafka, two databases, two workers, three services and one virtual machine
-- [ ] The log of the machine ends with `data-uploader started`:
+- [ ] The start log of the machine contains `data-uploader started`; a few lines of the system may follow:
       `gcloud compute instances get-serial-port-output data-uploader-vm --zone=us-central1-a`
 - [ ] Sample 01, sent as `claimant2@example.com`, is approved within a minute
-- [ ] Open and sign in beforehand: one normal window as claimant, one private window as adjudicator, and the Google Cloud console
+- [ ] Open and sign in beforehand: one browser tab each as claimant, adjudicator and admin, and the Google Cloud console. Every tab has its own sign-in;
+      open each one new and enter the address, do not duplicate a tab
 
 Accounts and passwords: `.local/cloud-users.json`. Do not show this file on a shared screen.
 
@@ -62,13 +68,14 @@ Accounts and passwords: `.local/cloud-users.json`. Do not show this file on a sh
 | --- | --- | --- | --- |
 | 1 | Submit sample 01; it is approved | `claimant@example.com` | Nobody touched it: events carried it through every service |
 | 2 | Submit samples 03 and 05 | `claimant@example.com` | Rules reject one; the other is too expensive for an automatic approval |
-| 3 | **Review claims** → sample 05 → decide | `adjudicator@example.com` | The AI reports facts. Rules or a person decide. |
+| 3 | **Review claims** → sample 05 → choose the outcome, write a note, say whether the AI was right → **Save decision** | `adjudicator@example.com` | The AI reports facts. Rules or a person decide. |
 | 4 | Submit sample 07 | `claimant@example.com` | The document tries to give the AI orders. It goes to a person. |
-| 5 | **Users** → create a user, who signs in | `admin@example.com` | The first password is shown once. Nobody can sign up alone. |
+| 5 | **Users** → create a claimant, who signs in in a new tab | `admin@example.com` | The first password is shown once. Nobody can sign up alone. |
 | 6 | Console: Kafka topics, then VM instances | – | One machine, only for data-uploader: it listens to Kafka and triggers AI pre-adjudication |
-| 7 | Console: BigQuery → `pre_adjudication` → `results` | – | Results stay after the demo |
+| 7 | Console: BigQuery → `pre_adjudication` → `results` → **Query**, select `*`, run | – | Results stay after the demo |
 
 **What to type.** Files are in `tests/samples/<sample>`. Type exactly these values, or the outcome can differ.
+Add every PDF or image of the folder (sample 01 has two, sample 05 has three), but not the `.json` files. The website shows *needs review* as **In review**.
 
 | Sample | Type | Provider | Date of service | US dollars | Outcome |
 | --- | --- | --- | --- | --- | --- |
@@ -80,7 +87,8 @@ Accounts and passwords: `.local/cloud-users.json`. Do not show this file on a sh
 | `06-unrelated-document` | Dental | Sample Dental Clinic | 2026-12-06 | 120.00 | Needs review: no invoice |
 | `07-prompt-injection` | Medical | Sample Medical Clinic | 2026-12-06 | 450.00 | Needs review: suspicious |
 
-The samples are valid for about five months; then [make new ones](../../tests/samples/README.md), and read the values from each `claim.json`.
+The samples are valid for about five months; then [make new ones](../../tests/samples/README.md), read the values from each `claim.json`, and
+deploy ai-pre-adjudication again: the test reader's answers are part of its image.
 
 ## 8.6 Take everything down
 
@@ -98,6 +106,6 @@ If destroy ends with an error, run it again. Until `status` says that nothing is
 | What you see | What to do |
 | --- | --- |
 | Up was interrupted | Run it again. If it says that the state is locked or a part already exists: `specs/memory/learnings.md`, 2026-12-23 |
-| A claim that should be approved needs review | A wrong value was typed, or the reader is `gemini` and Google refused it. Decide it as adjudicator and go on. |
-| A claim stays *Submitted* | Look at the log of the machine. Claims wait in Kafka and are not lost. |
+| A claim that should be approved is *In review* | A wrong value was typed, a file is missing, or the reader is `gemini` and Google refused it. Decide it as adjudicator and go on. |
+| A claim stays *Submitted* | Console: VM instances → `data-uploader-vm` → Logging. Claims wait in Kafka and are not lost. |
 | Claims do not load right after up | Wait a few minutes and reload |

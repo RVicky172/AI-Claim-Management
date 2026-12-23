@@ -126,7 +126,7 @@ Two steps (feature 032). Step 1 creates everything and checks one service after 
 
 | When | What |
 | --- | --- |
-| 45 minutes ahead | `up`. Kafka needs about half an hour of it, so start early. |
+| 1 hour ahead | `up`. Kafka needs about half an hour of it, so start early. |
 | While Kafka is being created | Check web, claims-api, ai-pre-adjudication and the sign-in |
 | When `up` has ended | Check the workers, then submit a sample |
 | Before the audience arrives | Step 2, only if `main` has changed since `up` |
@@ -184,8 +184,8 @@ python infra/status.py                             # must show that nothing is l
 
 ### Details
 
-**Check data-uploader after up.** Terraform reports the machine as created before its script has run. The output must end with
-`data-uploader started`:
+**Check data-uploader after up.** Terraform reports the machine as created before its script has run. The output must contain
+`data-uploader started`; a few lines of the system may follow:
 
 ```powershell
 gcloud compute instances get-serial-port-output data-uploader-vm --zone=us-central1-a
