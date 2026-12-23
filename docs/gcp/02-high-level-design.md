@@ -178,7 +178,8 @@ cost about **$30 of the $300**. The main risk is forgetting `down`: Kafka alone 
 
 ![Google Cloud services grouped by purpose, each with its job and its reason](diagrams/23-cloud-services.svg)
 
-Prices are in [3.8](#38-cost). Exact settings are in the [LLD](03-low-level-design.md).
+Prices are in [3.8](#38-cost). Exact settings are in the [LLD](03-low-level-design.md). One workflow figure for each service:
+[Services and workflows](07-services-and-workflows.md).
 
 | Service | Its job here | Why this one | Rejected |
 | --- | --- | --- | --- |

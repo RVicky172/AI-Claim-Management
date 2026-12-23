@@ -141,3 +141,10 @@ set; 3 minutes after it, 150 of 150 worked. Probably the new access rule was sti
 
 Creating a dataset or table that exists gives HTTP 500 with "already created", not 409; `infra/local/setup.py` looks at the text. Rows sent twice with
 one `insertId` are both kept; read the view `results`, not the table `runs`. In both, refused rows are reported inside an answer that says 200.
+
+## 2026-12-23 — When `up` is killed halfway, import; do not delete
+
+`up` ran inside a Claude Code session and died with it after 9 minutes. Google finished Kafka, databases and jobs anyway, but Terraform's state did not know the parts
+created in its last seconds, nor Kafka. Repair: check that no `terraform.exe` runs and the lock is one's own; `force-unlock` with the *generation number* of
+`demo/default.tflock` (the ID in the file is refused); import the missing parts with `import` blocks; plan; apply only if it says `0 to destroy`. Start `up` in a
+terminal of its own, not inside a session.

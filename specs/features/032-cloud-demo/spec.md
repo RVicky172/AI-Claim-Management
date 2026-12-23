@@ -25,20 +25,20 @@ demo, and goes down the same evening.
 Step 1, service by service
 
 - [x] **AC-1:** Given the base of 2026-12-22, when it is applied again, then it only adds things. _(manual)_
-- [ ] **AC-2:** When `up` ends, then Kafka has the seven topics, and both migration jobs have succeeded. _(manual)_
-- [ ] **AC-3:** web, claims-api and ai-pre-adjudication answer as intended: the first two for everybody, the last refuses a caller without
+- [x] **AC-2:** When `up` ends, then Kafka has the seven topics, and both migration jobs have succeeded. _(manual)_
+- [x] **AC-3:** web, claims-api and ai-pre-adjudication answer as intended: the first two for everybody, the last refuses a caller without
       the right. _(manual)_
-- [ ] **AC-4:** claims-worker, adjudicator and data-uploader report in their logs that they run; the virtual machine has no public address. _(manual)_
-- [ ] **AC-5:** The passwords of the five cloud users from the time before `up` still work (033 AC-13). _(manual)_
-- [ ] **AC-6:** An admin creates a user on Google Cloud, who signs in with the first password and has the chosen role. _(manual)_
+- [x] **AC-4:** claims-worker, adjudicator and data-uploader report in their logs that they run; the virtual machine has no public address. _(manual)_
+- [x] **AC-5:** The passwords of the five cloud users from the time before `up` still work (033 AC-13). _(manual)_
+- [x] **AC-6:** An admin creates a user on Google Cloud, who signs in with the first password and has the chosen role. _(manual)_
 - [ ] **AC-7:** Samples 01 to 07 are read by real Gemini and get their expected outcome; 08 is refused at submit. _(manual)_
-- [ ] **AC-8:** The results of the AI are in BigQuery, one row for each claim it read. _(manual)_
+- [x] **AC-8:** The results of the AI are in BigQuery, one row for each claim it read. _(manual)_
 
 Step 2, all at once
 
 - [x] **AC-9:** The button `release` offers `all`: it checks every service, then deploys all. If one check fails, nothing is deployed. If one
       deployment fails, the others still finish. _(unit)_
-- [ ] **AC-10:** After one run with `all`, every Cloud Run part runs the newest commit of `main`, and a new claim is still decided. _(manual)_
+- [x] **AC-10:** After one run with `all`, every Cloud Run part runs the newest commit of `main`, and a new claim is still decided. _(manual)_
 
 Live, and down
 

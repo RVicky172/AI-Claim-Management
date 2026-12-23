@@ -47,6 +47,7 @@ platform on your own machine (free, no Google account), or **Google Cloud** to d
 | [04 Deployment guide](gcp/04-deployment-guide.md) | How is cloud deployment, demo and teardown intended to work? |
 | [05 Kafka guide](gcp/05-kafka-guide.md) | What is Kafka, and how do I create, check and delete it on Google Cloud? |
 | [06 Terraform guide](gcp/06-terraform-guide.md) | Why Terraform, what does our code do, and which commands are there? |
+| [07 Services and workflows](gcp/07-services-and-workflows.md) | Which Google Cloud services do we use, and what happens in each? |
 
 ## Per service
 

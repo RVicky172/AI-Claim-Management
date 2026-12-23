@@ -11,6 +11,14 @@ Newest first. One entry per working session.
 
 ---
 
+## 2026-12-23 — 032-cloud-demo (T001 to T030, T080)
+
+**Done:** Phase 3 merged into one feature (D-055). The complete platform runs on Google Cloud, data-uploader's machine, BigQuery and the admin page for the first time. An
+admin created a user there. All services deployed in one go by GitHub in 3 min 9 s. New document with one figure per Google Cloud service. Real Gemini refused our
+form (`maxItems`); repaired as v2, tested first.
+**Next:** the user's decision about the billing account for Gemini; then samples 01 to 07 again. Down in the evening, after asking.
+**Blockers:** Google refuses Gemini with 403 for this billing account.
+
 ## 2026-12-22 — 044-admin-page (tasks, all of T001 to T092): Implemented
 
 **Done:** Admins create users, change access and see every change; removed access stops at the next request. Failed events of all three services are on one page, with

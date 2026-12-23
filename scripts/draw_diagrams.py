@@ -1143,6 +1143,331 @@ def access():
     d.save("21-access-check")
 
 
+def flow(title, nodes, steps):
+    """The workflow of one Google Cloud service: boxes in a grid, numbered arrows, and the steps written below.
+
+    nodes: key -> (column, row, kind, title, subtitles...)
+    steps, in order: (from, to, text); from = to means inside one box
+    Arrows join neighbouring columns, or neighbouring rows of one column.
+    """
+    w, h, gap_x, gap_y, left, top = 230, 70, 100, 44, 30, 26
+    columns = 1 + max(n[0] for n in nodes.values())
+    bottom = top + (1 + max(n[1] for n in nodes.values())) * (h + gap_y) - gap_y + 26
+    d = Diagram(left * 2 + columns * w + (columns - 1) * gap_x, int(bottom + 14 + 24 * len(steps)), title)
+    place = {key: (left + n[0] * (w + gap_x), top + n[1] * (h + gap_y)) for key, n in nodes.items()}
+    for key, (_, _, kind, name, *subtitles) in nodes.items():
+        d.box(*place[key], w, h, kind, name, *subtitles)
+    pairs = [frozenset(step[:2]) for step in steps]
+    for n, (start, end, text) in enumerate(steps):
+        (x1, y1), (x2, y2) = place[start], place[end]
+        same = [i for i, pair in enumerate(pairs) if pair == pairs[n]]
+        shift = (same.index(n) - (len(same) - 1) / 2) * 26  # several arrows between the same two boxes
+        if start == end:
+            badge = (x1 + w - 4 - 24 * same.index(n), y1)
+        elif x1 == x2:
+            x, down = x1 + w / 2 + shift * 1.6, y2 > y1
+            points = [(x, y1 + h if down else y1), (x, y2 if down else y2 + h)]
+            badge = (x, (points[0][1] + points[1][1]) / 2 - (3 if down else -3))
+            d.arrow(points)
+        else:
+            right = x2 > x1
+            a, b = (x1 + w, x2) if right else (x1, x2 + w)
+            # A box in another row is entered or left nearer to that row, so that arrows do not lie on each other.
+            lean = 0 if y1 == y2 else (20 if y2 > y1 else -20)
+            ya, yb, middle = y1 + h / 2 + shift + lean, y2 + h / 2 + shift - lean, (a + b) / 2 + shift * 0.6
+            d.arrow([(a, ya), (b, yb)] if ya == yb else [(a, ya), (middle, ya), (middle, yb), (b, yb)])
+            crowd = [sum(1 for s in steps if key in s[:2] and s[0] != s[1]) for key in (start, end)]
+            badge = (
+                ((a + b) / 2, ya)
+                if ya == yb
+                else ((a + middle) / 2, ya)
+                if crowd[0] <= crowd[1]
+                else ((middle + b) / 2, yb)
+            )
+        for x, y in (badge, (left + 10, bottom + 14 + 24 * n)):
+            d.front.append(f'<circle cx="{x}" cy="{y}" r="10" fill="#202124"/>')
+            d.text(x, y + 4, str(n + 1), 11, 700, "#ffffff")
+        d.text(left + 28, bottom + 18 + 24 * n, text, 13, anchor="start")
+    return d
+
+
+def service_workflows():
+    """27 to 41: one workflow for every Google Cloud service (docs/gcp/07-services-and-workflows.md)."""
+    flow(
+        "Cloud Run services: a request from the browser",
+        {
+            "user": (0, 0, "person", "Browser", "claimant, staff, admin"),
+            "web": (1, 0, "service", "web", "public service"),
+            "api": (1, 1, "service", "claims-api", "public service"),
+            "db": (2, 1, "data", "Cloud SQL", "claims"),
+            "up": (0, 2, "worker", "data-uploader", "virtual machine"),
+            "ai": (1, 2, "service", "ai-pre-adjudication", "private service"),
+            "gemini": (2, 2, "external", "Gemini on Vertex AI"),
+        },
+        [
+            ("user", "web", "The browser loads the website. Cloud Run starts an instance if none runs."),
+            ("user", "api", "The website calls the API with the token of the signed-in person."),
+            ("api", "db", "claims-api checks the token and reads or saves the claim."),
+            ("up", "ai", "data-uploader sends a claim to the agent. Everybody else gets 403."),
+            ("ai", "gemini", "The agent lets Gemini read the documents and answers with facts."),
+        ],
+    ).save("27-gcp-cloud-run-services")
+    flow(
+        "Cloud Run worker pools: reading and sending events all the time",
+        {
+            "claims": (0, 0, "data", "Cloud SQL: claims", "claims and outbox"),
+            "worker": (1, 0, "worker", "claims-worker", "worker pool, 1 instance"),
+            "kafka": (2, 0, "event", "Managed Kafka", "events for and from claims-worker"),
+            "topics": (2, 1, "event", "Managed Kafka", "the same cluster"),
+            "judge": (1, 1, "worker", "adjudicator", "worker pool, 1 instance"),
+            "decisions": (0, 1, "data", "Cloud SQL: adjudication", "decisions and outbox"),
+        },
+        [
+            ("claims", "worker", "claims-worker finds the event of a submitted claim in the outbox table."),
+            ("worker", "kafka", "It publishes the event."),
+            ("topics", "judge", "adjudicator receives the claim, and later the facts of the AI."),
+            ("judge", "decisions", "It applies the rules, and saves decision and event together."),
+            ("judge", "topics", "It publishes the outcome."),
+            ("kafka", "worker", "claims-worker receives the outcome."),
+            ("worker", "claims", "It saves the outcome, which the website then shows."),
+        ],
+    ).save("28-gcp-worker-pools")
+    flow(
+        "Cloud Run jobs: bringing the tables up to date",
+        {
+            "start": (0, 0, "person", "up, or a deployment", "Terraform or GitHub"),
+            "job": (1, 0, "worker", "Migration job", "claims-api or adjudicator"),
+            "secret": (1, 1, "data", "Secret Manager", "database address"),
+            "db": (2, 0, "data", "Cloud SQL", "tables of that service"),
+            "service": (0, 1, "service", "Service or worker", "new version"),
+        },
+        [
+            ("start", "job", "The job starts with the new image and runs once."),
+            ("secret", "job", "It receives the address and password of the database."),
+            ("job", "db", "It adds the missing tables and columns (alembic upgrade head), then ends."),
+            ("start", "service", "Only after success the new version starts. If the job fails, the old version stays."),
+        ],
+    ).save("29-gcp-cloud-run-jobs")
+    flow(
+        "Compute Engine: the virtual machine of data-uploader",
+        {
+            "kafka": (0, 1, "event", "Managed Kafka"),
+            "vm": (1, 1, "worker", "data-uploader", "container on the machine", "no public address"),
+            "files": (1, 0, "data", "Cloud Storage", "two buckets"),
+            "pg": (1, 2, "data", "PostgreSQL", "container, on its own disk"),
+            "ai": (2, 1, "service", "ai-pre-adjudication", "Cloud Run"),
+            "bq": (2, 2, "data", "BigQuery"),
+        },
+        [
+            ("kafka", "vm", "data-uploader listens to Kafka and receives each submitted claim."),
+            ("vm", "files", "It copies the documents into its own bucket."),
+            ("vm", "ai", "It triggers AI pre-adjudication, which runs on Cloud Run and returns facts."),
+            ("vm", "pg", "It saves facts and event together in its own PostgreSQL."),
+            ("vm", "kafka", "It publishes the facts for the adjudicator."),
+            ("vm", "bq", "It adds the result to BigQuery."),
+        ],
+    ).save("30-gcp-compute-engine")
+    flow(
+        "Managed Service for Apache Kafka: who writes and who reads",
+        {
+            "worker": (0, 0, "worker", "claims-worker", "sends for claims-api"),
+            "submitted": (1, 0, "event", "claim.submitted.v1"),
+            "uploader": (2, 0, "worker", "data-uploader"),
+            "judge": (1, 1, "worker", "adjudicator"),
+            "facts": (2, 1, "event", "claim.pre-adjudicated.v1"),
+            "outcome": (0, 1, "event", "claim.adjudicated.v1"),
+            "result": (0, 2, "worker", "claims-worker", "saves outcomes"),
+        },
+        [
+            ("worker", "submitted", "A claim was submitted."),
+            ("submitted", "uploader", "data-uploader reads it and lets the AI work."),
+            ("submitted", "judge", "The adjudicator reads the same event on its own, keeps the claim and waits."),
+            ("uploader", "facts", "The facts of the AI."),
+            ("facts", "judge", "The adjudicator now has both and decides."),
+            ("judge", "outcome", "The outcome."),
+            ("outcome", "result", "claims-worker reads it and updates the claim."),
+        ],
+    ).save("31-gcp-managed-kafka")
+    flow(
+        "Cloud SQL for PostgreSQL: claim and event are saved together",
+        {
+            "api": (0, 0, "service", "claims-api"),
+            "claims": (1, 0, "data", "claims-pg", "database claims"),
+            "worker": (2, 0, "worker", "claims-worker"),
+            "judge": (0, 1, "worker", "adjudicator"),
+            "decisions": (1, 1, "data", "adjudication-pg", "database adjudication"),
+            "kafka": (2, 1, "event", "Managed Kafka"),
+        },
+        [
+            ("api", "claims", "One transaction saves the claim and its event. Either both are there, or neither."),
+            ("claims", "worker", "claims-worker reads events that were not sent yet."),
+            ("worker", "kafka", "It publishes them, and marks them as sent."),
+            ("judge", "decisions", "The adjudicator does the same with its own database: decision and event together."),
+        ],
+    ).save("32-gcp-cloud-sql")
+    flow(
+        "Cloud Storage: the way of a document",
+        {
+            "api": (0, 0, "service", "claims-api"),
+            "user": (0, 1, "person", "Browser", "claimant"),
+            "bucket": (1, 1, "data", "Claims bucket", "deleted after 30 days"),
+            "up": (2, 1, "worker", "data-uploader"),
+            "copies": (2, 0, "data", "Bucket with copies", "deleted after 30 days"),
+            "ai": (1, 0, "service", "ai-pre-adjudication"),
+        },
+        [
+            ("api", "user", "claims-api gives the browser a signed address for each file. It works for a short time."),
+            ("user", "bucket", "The browser uploads straight into the bucket. The file never passes through the API."),
+            ("bucket", "up", "After submit, data-uploader reads exactly the submitted version."),
+            ("up", "copies", "It writes a copy into the second bucket."),
+            ("copies", "ai", "The agent reads only the copies."),
+        ],
+    ).save("33-gcp-cloud-storage")
+    flow(
+        "BigQuery: the results of the AI stay",
+        {
+            "ai": (0, 0, "service", "ai-pre-adjudication"),
+            "up": (1, 0, "worker", "data-uploader", "facts in its own database"),
+            "runs": (2, 0, "data", "Table runs", "one row for each reading"),
+            "steps": (2, 1, "data", "Table agent_steps", "one row for each step"),
+            "view": (3, 0, "data", "View results", "each reading once"),
+            "person": (3, 1, "person", "Analyst", "SQL in the console"),
+        },
+        [
+            ("ai", "up", "The agent returns facts and the steps it took."),
+            ("up", "runs", "data-uploader adds a row, without claimant, file name or document text."),
+            ("up", "steps", "It adds one row for each step of the agent."),
+            ("runs", "view", "The view counts a row that was sent twice only once."),
+            ("view", "person", "Somebody asks questions with SQL. The data stays after down."),
+        ],
+    ).save("34-gcp-bigquery")
+    flow(
+        "Gemini on Vertex AI: reading the documents",
+        {
+            "up": (0, 0, "worker", "data-uploader"),
+            "ai": (1, 0, "service", "ai-pre-adjudication", "LangGraph agent"),
+            "gemini": (2, 0, "external", "Gemini 3.5 Flash-Lite", "Vertex AI"),
+            "copies": (1, 1, "data", "Bucket with copies"),
+            "judge": (0, 1, "worker", "adjudicator", "rules decide"),
+        },
+        [
+            ("up", "ai", "The claim and the places of the copied documents."),
+            ("copies", "ai", "The agent loads the documents."),
+            ("ai", "gemini", "It sends them with a fixed question, but not what the claimant wrote."),
+            ("gemini", "ai", "Gemini returns facts in a fixed form."),
+            ("ai", "ai", "Plain code checks the facts and compares them with the claim."),
+            ("ai", "up", "Facts go back. The AI never approves or rejects."),
+            ("up", "judge", "Through Kafka, the facts reach the adjudicator, whose rules decide."),
+        ],
+    ).save("35-gcp-gemini")
+    flow(
+        "Firebase Authentication (Identity Platform): signing in and creating users",
+        {
+            "auth": (0, 0, "external", "Firebase Authentication", "users, passwords, roles"),
+            "user": (0, 1, "person", "Browser", "claimant, staff, admin"),
+            "api": (1, 1, "service", "claims-api"),
+            "admin": (2, 1, "person", "Admin", "page Users"),
+            "same": (1, 0, "external", "Firebase Authentication", "the same users"),
+        },
+        [
+            ("user", "auth", "The person sends email address and password straight to Google."),
+            ("auth", "user", "Google answers with a token that is valid for one hour and contains the role."),
+            ("user", "api", "Every request to the API carries the token. claims-api checks signature and role."),
+            ("admin", "api", "An admin creates a user or changes a role."),
+            ("api", "same", "claims-api makes the change in Firebase. These users stay after down."),
+        ],
+    ).save("36-gcp-firebase-authentication")
+    flow(
+        "IAM service accounts: each service has only its own rights",
+        {
+            "service": (0, 0, "service", "A service", "for example ai-pre-adjudication"),
+            "account": (1, 0, "person", "Its service account", "sa-ai-pre-adjudication"),
+            "iam": (2, 0, "person", "IAM", "list of rights"),
+            "good": (3, 0, "good", "Allowed", "read the copies, call Gemini"),
+            "bad": (3, 1, "bad", "Refused with 403", "for example the claims database"),
+        },
+        [
+            ("service", "account", "The service runs as its own identity. There is no key file."),
+            ("account", "iam", "With every call Google asks: may this identity do this, to this resource?"),
+            ("iam", "good", "The right is listed: the call goes through."),
+            ("iam", "bad", "It is not listed: the call is refused."),
+        ],
+    ).save("37-gcp-iam")
+    flow(
+        "Secret Manager: the way of a database password",
+        {
+            "tf": (0, 0, "person", "Terraform", "at up"),
+            "secret": (1, 0, "data", "Secret Manager", "2 database addresses"),
+            "db": (0, 1, "data", "Cloud SQL", "database user"),
+            "run": (2, 0, "service", "Cloud Run", "service, worker or job"),
+            "sql": (2, 1, "data", "Cloud SQL", "its own database"),
+        },
+        [
+            ("tf", "secret", "Terraform makes a random password for every up and stores it. Nobody sees it."),
+            ("tf", "db", "The database user gets the same password."),
+            ("secret", "run", "At the start, Cloud Run gives the address to the service that may read it."),
+            ("run", "sql", "The service connects to its database."),
+        ],
+    ).save("38-gcp-secret-manager")
+    flow(
+        "Artifact Registry: the way of an image",
+        {
+            "github": (0, 0, "person", "GitHub Actions", "after the checks"),
+            "store": (1, 0, "data", "Artifact Registry", "image store claims"),
+            "run": (2, 0, "service", "Cloud Run", "services, workers, jobs"),
+            "vm": (2, 1, "worker", "Virtual machine", "data-uploader"),
+            "rule": (1, 1, "step", "Clean-up rule", "keeps the newest 5"),
+        },
+        [
+            (
+                "github",
+                "store",
+                "GitHub builds the image and stores it under its commit. The newest is also called main.",
+            ),
+            ("store", "run", "A deployment, or up, starts this image."),
+            ("store", "vm", "Only up gives the machine a new image."),
+            ("rule", "store", "Older images of each service are deleted."),
+        ],
+    ).save("39-gcp-artifact-registry")
+    flow(
+        "Workload Identity Federation: GitHub deploys without a key",
+        {
+            "github": (0, 0, "person", "GitHub Actions", "deploy.yml on main"),
+            "wif": (1, 0, "person", "Workload Identity", "Federation", "pool github"),
+            "sa": (2, 0, "person", "sa-deployer", "service account"),
+            "store": (3, 0, "data", "Artifact Registry", "store the image"),
+            "run": (3, 1, "service", "Cloud Run", "start the new version"),
+        },
+        [
+            ("github", "wif", "GitHub shows a signed token: which repository, which branch, which event."),
+            ("wif", "sa", "Only our repository on main may act as sa-deployer, for a short time."),
+            ("sa", "store", "It stores the image."),
+            ("sa", "run", "It updates tables and starts the new version. It can create or delete no service."),
+        ],
+    ).save("40-gcp-workload-identity-federation")
+    flow(
+        "Cloud Logging, Monitoring and Trace: following one claim",
+        {
+            "run": (0, 0, "service", "Cloud Run", "services and workers"),
+            "vm": (2, 0, "worker", "Virtual machine", "data-uploader"),
+            "logs": (1, 0, "data", "Cloud Logging", "lines with claim_id"),
+            "metrics": (0, 1, "data", "Monitoring and Trace", "numbers and timing"),
+            "person": (1, 1, "person", "Operator", "searches in the console"),
+        },
+        [
+            (
+                "run",
+                "logs",
+                "Every service writes one line for each step, with the claim ID and without personal data.",
+            ),
+            ("vm", "logs", "The machine sends the lines of its containers too."),
+            ("run", "metrics", "Google measures requests, instances and time by itself."),
+            ("logs", "person", "One search for a claim ID shows its way through all services."),
+            ("metrics", "person", "Charts show load and slow steps."),
+        ],
+    ).save("41-gcp-observability")
+
+
 if __name__ == "__main__":
     for draw in (
         systems,
@@ -1168,5 +1493,6 @@ if __name__ == "__main__":
         rules,
         failures,
         access,
+        service_workflows,
     ):
         draw()

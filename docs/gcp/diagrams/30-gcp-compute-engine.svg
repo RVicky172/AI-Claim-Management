@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 508" width="950" height="508" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Compute Engine: the virtual machine of data-uploader</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="950" height="508" fill="#ffffff"/>
+<polyline points="260,162.0 360,162.0" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="475.0,140 475.0,96" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="590,175.0 690,175.0" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="475.0,210 475.0,254" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="360,188.0 260,188.0" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="590,195.0 640.0,195.0 640.0,269.0 690,269.0" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="30" y="140" width="230" height="70" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="145.0" y="180.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>
+<rect x="360" y="140" width="230" height="70" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="475.0" y="164.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader</text>
+<text x="475.0" y="180.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">container on the machine</text>
+<text x="475.0" y="196.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">no public address</text>
+<rect x="360" y="26" width="230" height="70" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="475.0" y="58.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
+<text x="475.0" y="74.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">two buckets</text>
+<rect x="360" y="254" width="230" height="70" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="475.0" y="286.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">PostgreSQL</text>
+<text x="475.0" y="302.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">container, on its own disk</text>
+<rect x="690" y="140" width="230" height="70" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="805.0" y="172.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
+<text x="805.0" y="188.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run</text>
+<rect x="690" y="254" width="230" height="70" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="805.0" y="294.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">BigQuery</text>
+<circle cx="310.0" cy="162.0" r="10" fill="#202124"/>
+<text x="310.0" y="166.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="40" cy="364" r="10" fill="#202124"/>
+<text x="40" y="368" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="58" y="368" font-size="13" font-weight="400" fill="#202124" text-anchor="start">data-uploader listens to Kafka and receives each submitted claim.</text>
+<circle cx="475.0" cy="121.0" r="10" fill="#202124"/>
+<text x="475.0" y="125.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="40" cy="388" r="10" fill="#202124"/>
+<text x="40" y="392" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="58" y="392" font-size="13" font-weight="400" fill="#202124" text-anchor="start">It copies the documents into its own bucket.</text>
+<circle cx="640.0" cy="175.0" r="10" fill="#202124"/>
+<text x="640.0" y="179.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="40" cy="412" r="10" fill="#202124"/>
+<text x="40" y="416" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="58" y="416" font-size="13" font-weight="400" fill="#202124" text-anchor="start">It triggers AI pre-adjudication, which runs on Cloud Run and returns facts.</text>
+<circle cx="475.0" cy="229.0" r="10" fill="#202124"/>
+<text x="475.0" y="233.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<circle cx="40" cy="436" r="10" fill="#202124"/>
+<text x="40" y="440" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="58" y="440" font-size="13" font-weight="400" fill="#202124" text-anchor="start">It saves facts and event together in its own PostgreSQL.</text>
+<circle cx="310.0" cy="188.0" r="10" fill="#202124"/>
+<text x="310.0" y="192.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="40" cy="460" r="10" fill="#202124"/>
+<text x="40" y="464" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="58" y="464" font-size="13" font-weight="400" fill="#202124" text-anchor="start">It publishes the facts for the adjudicator.</text>
+<circle cx="665.0" cy="269.0" r="10" fill="#202124"/>
+<text x="665.0" y="273.0" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<circle cx="40" cy="484" r="10" fill="#202124"/>
+<text x="40" y="488" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="58" y="488" font-size="13" font-weight="400" fill="#202124" text-anchor="start">It adds the result to BigQuery.</text>
+</svg>

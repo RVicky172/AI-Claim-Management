@@ -15,7 +15,7 @@ from ai_pre_adjudication.errors import Problem, model_unavailable
 from ai_pre_adjudication.facts import Reading, Seen
 from ai_pre_adjudication.settings import Settings
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 PROMPT = files("ai_pre_adjudication").joinpath(f"prompts/{PROMPT_VERSION}.md").read_text("utf-8")
 CALL_SECONDS = 25.0
 MAX_ANSWER_TOKENS = 4096

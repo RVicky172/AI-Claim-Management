@@ -2,19 +2,18 @@
 
 > Read this first every session. Keep ≤ 40 lines. Rules: `specs/memory-management.md`.
 
-## Current State (2026-12-22)
+## Current State (2026-12-23)
 
-- **Phase:** Phases 0, 1, 2 and 2.5 are built. Their slow tests wait in 045.
-- **Active feature:** none. 044 (admin page: users, roles, failed events; D-052, D-053) and 024 (AI pre-adjudication started by an event) are Implemented locally; their
-  Terraform is tested with mocks only. **Next: 034** (024 and the new rights of 044 on Google Cloud): no spec yet. **No `up` on Google Cloud before 034**, which needs the
-  user's go-ahead, starts with `base`, and first tries what the machine can reach without a public address and whether `claimsUserAdmin` is enough.
-- **Also open:** 030 (cloud foundation, Terraform): T001 to T044 done; T045 done except the cost in Billing. Up and down tried for real, Kafka included. 000 to 005, 010 to 015, 020 to 024 and 044 are Implemented.
-- **Exists:** design, contracts, sample claims, local platform, `shared/eventkit`, claims-api, claims-worker (sends
-  events, saves outcomes, reports stuck claims), staff review with AI feedback (023), the website for claimants, staff and admins, the AI pre-adjudication service (fake reader in
-  use; Gemini reader built, never called for real), `data-uploader` (024) and the adjudicator. Only claimants create claims and have *My claims* (D-050, D-054). Every sample ends as expected locally.
-- **Branch:** `main`, in a public repository since 2026-12-22 (D-039). The cloud project is in the test organization, which is mandatory (D-043); the free base and the state bucket exist there.
-- **Next step in Phase 3, after 2.5 or when the cloud is up:** 030 T045: the cost in Billing from 2026-12-23; then T092 closes the feature. T090 and T091 are done. **031** (continuous deployment): spec, plan and tasks written, spec and plan approved; T001 (LLD) and the spikes T002 and T003 done; T010 to T013 (`READY_PORT`: a worker is connected) done; T020 to T023 (`infra/deploy.py`) done; T030 and T031 (sign-in for GitHub) done; T040 to T043 (services, workers, migration jobs; workers) done; T050 and T051 (workflows) done; T060 (`base` applied, GitHub secrets stored) done; T061 done. T062 (refused sign-ins) done. T063 (up without Kafka, first deployment by GitHub, down) done. T064 to T066 (complete up, push to live in 115 s, faulty versions, rollback in 65.5 s) done. T067: the complete platform went down on 2026-12-22 at 11:15 UTC; open from 2026-12-23: cost in Billing, number of images, delete the trial images. Then T090 (documents). Creating anything on Google Cloud needs the user's go-ahead each time.
-- **033** (test users in the cloud, before 032): spec and plan approved, T010 to T023 (`infra/cloud_users.py`), T030 and T031 (real runs, sign-in on the website) done; the five users exist, passwords in `.local/cloud-users.json`. T090 (documents) and T091 (all gates) done. Next T032 (same passwords still work) at the next up, then T092.
+- **Phase:** Phases 0, 1, 2 and 2.5 are built. Their slow tests wait in 045. Phase 3 is one feature: **032** (D-055), active.
+- **THE PLATFORM IS UP on Google Cloud since 2026-12-23 03:47 UTC, about $0.32 per hour.** Down (032 T040) only after asking the user, who wants to be asked before
+  anything is deleted on Google Cloud. Users and BigQuery results stay; claims are deleted.
+- **032:** step 1 (service by service) and step 2 (button `release` with `all`) done. **Open:** Gemini. The form is repaired (prompt version v2), but Google answers 403
+  `Access requires an eligible paid billing account in a supported region`; the user decides. Until then claims that need the AI go to a person. Then T013 again, T031
+  (website in a browser), T040 (down), T041 (cost, images), T090 to T092, which also close 030, 031 and 033.
+- **Exists:** all services, locally and on Google Cloud; five cloud users, passwords in `.local/cloud-users.json`; one virtual machine, only for data-uploader, which
+  listens to Kafka and triggers AI pre-adjudication on Cloud Run. All Google Cloud services with figures: `docs/gcp/07-services-and-workflows.md`.
+- **Documents still to update (T090):** the marks *not applied yet* and "nothing is deployed" in `docs/gcp/`, `docs/systems/`, `infra/` and the service READMEs.
+- **Branch:** `main`, in a public repository since 2026-12-22 (D-039). The cloud project is in the test organization, which is mandatory (D-043).
 - **GitHub:** seven checks must pass before a pull request is merged into `main`; the owner may push directly (D-040). `data-uploader / check` is not among them yet: add it after the first push.
 - **Naming rule:** no real organisation or personal names anywhere (Constitution IX).
 - **Blockers:** none
