@@ -39,6 +39,8 @@
 
 - [ ] **T040** — Moved to 035 AC-3: down; `status`; users and BigQuery still there **(ask)** · AC-12
 - [ ] **T041** — A day later: cost in Billing (also of 2026-12-22: was 030 T045 and 031 T067); number of stored images; delete the trial images named in 031 T067 **(ask)** · AC-13
+      **So far (2026-12-23):** the clean-up works: 23 images, at most 5 for each service. Of the four trial images it had removed two; the other two (claims-api `b9097cb7db8b`,
+      adjudicator `cf5eb1b42ee1`) were deleted after the user's yes, 21 are left. **Open:** the cost, only visible in the billing console; expected about $0.35 for 031 and $1.70 for 2026-12-23.
 
 ## Added on the way
 

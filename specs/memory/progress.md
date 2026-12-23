@@ -14,7 +14,7 @@ Newest first. One entry per working session.
 ## 2026-12-23 — 035-demo-day (T030, T031)
 
 **Done:** The demo took place. Afterwards the platform was taken down on the user's request: 43 parts in 11 min 43 s, no errors. Nothing runs; 5 users and 2 BigQuery results are still there (AC-3).
-**Next:** 032 T041 a day later (cost in Billing, trial images); T090 to T092 of 032. The next up proves AC-1 (ask).
+**Next:** 032 T041: the cost in Billing, a day later (the trial images are deleted); T090 to T092 of 032. The next up proves AC-1 (ask).
 **Blockers:** Google refuses Gemini with 403 for this billing account.
 
 ## 2026-12-23 — 032-cloud-demo (T001 to T030, T080)
