@@ -24,6 +24,7 @@ platform on your own machine (free, no Google account), or **Google Cloud** to d
 | [03 Users, roles and groups](shared/03-users-and-access.md) | Who may do what, and how is it checked? |
 | [04 Failure handling](shared/04-failure-handling.md) | What happens when something breaks, and how do we replay it? |
 | [05 Glossary](shared/05-glossary.md) | What does a project term mean? |
+| [06 Networking](shared/06-networking.md) | How do the services and the CI/CD pipeline connect, locally and on Google Cloud? |
 | [Contracts](../shared/contracts/README.md) | Exact API and event shapes |
 
 ## Local: develop and test on your machine
@@ -91,6 +92,7 @@ When a change alters any of these, update the document in the same change:
 | A shared requirement, role or failure policy | The corresponding document in [shared docs](shared/README.md) |
 | A table, state, rule, retry or event flow, or what a system owns or must never do | The Design section of the system that owns it ([four systems](systems/README.md)) and its diagram source |
 | A GCP product, identity, Cloud Run setting or price | [GCP LLD](gcp/03-low-level-design.md) first, then the service's "On Google Cloud" section, [GCP HLD](gcp/02-high-level-design.md) and [deployment guide](gcp/04-deployment-guide.md) |
+| An address, port, subnet or way of connecting | [Networking](shared/06-networking.md) and its diagrams |
 | A project term | [Glossary](shared/05-glossary.md) |
 | A new service or connection between systems | The [system's page](systems/README.md) (a test checks that every service has one), and [Connections](systems/README.md#connections) |
 | An API or event | `shared/contracts/` first, then the producer/consumer service READMEs and the Design sections of their [systems](systems/README.md) |

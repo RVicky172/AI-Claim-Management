@@ -1468,6 +1468,138 @@ def service_workflows():
     ).save("41-gcp-observability")
 
 
+def local_network():
+    """42: every connection on one computer (docs/shared/06-networking.md 9.2)."""
+    d = Diagram(1240, 660, "Local network: one Docker network, reached through ports of this computer")
+    network = "DOCKER NETWORK claims-platform_default: containers find each other by name"
+    d.zone(290, 20, 930, 620, network, "#1a73e8", "#f3f7fe")
+    d.box(30, 70, 140, 450, "person", "Browser", "on this computer", "uses 127.0.0.1")
+    d.box(330, 70, 200, 70, "service", "web", ":8080")
+    d.box(330, 170, 200, 70, "external", "auth-emulator", ":9099")
+    d.box(330, 270, 200, 70, "service", "claims-api", ":8080")
+    d.box(330, 440, 200, 70, "external", "storage-emulator", ":4443")
+    d.box(650, 170, 200, 70, "worker", "claims-worker", "opens no port")
+    d.box(650, 270, 200, 80, "worker", "adjudicator", "opens no port")
+    d.box(650, 400, 200, 90, "worker", "data-uploader", "opens no port")
+    d.box(650, 560, 200, 65, "service", "ai-pre-adjudication", ":8080")
+    d.box(980, 70, 210, 80, "data", "postgres", ":5432", "claims, adjudication")
+    d.box(980, 200, 210, 100, "event", "kafka", ":19092", "no encryption, no sign-in")
+    d.box(980, 435, 210, 62, "data", "data-uploader-postgres", ":5432")
+    d.box(980, 540, 210, 62, "external", "bigquery-emulator", ":9050")
+    for y, port in ((105, "5173"), (205, "9099"), (305, "8080"), (475, "4443")):
+        d.arrow([(170, y), (330, y)], f":{port}", (230, y - 8))
+    d.arrow([(430, 270), (430, 240)])
+    d.arrow([(430, 340), (430, 440)], "look at files", (440, 395), anchor="start")
+    d.arrow([(530, 290), (590, 290), (590, 95), (980, 95)], "SQL", (750, 87))
+    d.arrow([(850, 185), (900, 185), (900, 115), (980, 115)])
+    d.arrow([(850, 325), (925, 325), (925, 135), (980, 135)], "SQL", (886, 341))
+    d.arrow([(850, 220), (980, 220)])
+    d.arrow([(850, 285), (980, 285)], "Kafka", (886, 277))
+    d.arrow([(850, 412), (1085, 412), (1085, 300)], "Kafka", (1000, 404))
+    d.arrow([(850, 460), (980, 460)], "SQL", (915, 452))
+    d.arrow([(850, 480), (915, 480), (915, 571), (980, 571)], "rows", (948, 563))
+    d.arrow([(650, 460), (530, 460)], "copy files", (590, 452))
+    d.arrow([(750, 490), (750, 560)], "HTTP", (760, 530), anchor="start")
+    d.arrow([(650, 592), (430, 592), (430, 510)], "read copies", (540, 584))
+    d.save("42-local-network")
+
+
+def cloud_network():
+    """43: every connection on Google Cloud (docs/shared/06-networking.md 9.3)."""
+    d = Diagram(1260, 830, "Google Cloud network: what is public, what is inside the VPC")
+    d.zone(210, 20, 1035, 760, "GOOGLE CLOUD", "#80868b", "#ffffff", dash=True)
+    d.zone(300, 55, 250, 490, "PUBLIC ADDRESS", "#d93025", "#fef7f6")
+    d.zone(625, 180, 250, 190, "WORKER POOLS: NO ADDRESS", "#188038", "#f2faf4")
+    d.zone(625, 395, 600, 145, "VPC NETWORK default: private addresses only", "#8430ce", "#fbf5ff")
+    d.box(20, 90, 140, 430, "person", "Browser", "on the internet")
+    d.box(325, 90, 200, 70, "service", "web", "Cloud Run")
+    d.box(325, 190, 200, 70, "person", "Firebase", "Authentication")
+    d.box(325, 290, 200, 80, "service", "claims-api", "Cloud Run", "checks the user token")
+    d.box(325, 440, 200, 85, "data", "Cloud Storage", "documents, copies", "no public files")
+    d.box(650, 212, 200, 65, "worker", "claims-worker")
+    d.box(650, 290, 200, 70, "worker", "adjudicator")
+    d.box(650, 430, 200, 95, "worker", "data-uploader-vm", "10.20.0.10, own subnet", "with its own PostgreSQL")
+    d.box(
+        980,
+        200,
+        220,
+        150,
+        "data",
+        "Cloud SQL",
+        "claims-pg, adjudication-pg",
+        "address closed to networks;",
+        "only the connector gets in",
+    )
+    d.box(980, 430, 220, 95, "event", "Managed Kafka", ":9092", "subnet default")
+    d.box(
+        650, 610, 200, 80, "service", "ai-pre-adjudication", "Cloud Run, public address,", "only data-uploader may call"
+    )
+    d.box(980, 610, 220, 60, "data", "BigQuery")
+    d.box(980, 700, 220, 60, "external", "Gemini on Vertex AI")
+    for y, label in ((125, "HTTPS"), (225, "sign-in"), (330, "HTTPS + token"), (480, "signed URL")):
+        d.arrow([(160, y), (325, y)], label, (255, y - 9))
+    d.arrow([(425, 290), (425, 260)])
+    d.arrow([(425, 370), (425, 440)], "check files", (435, 410), anchor="start")
+    d.arrow([(525, 310), (590, 310), (590, 125), (1090, 125), (1090, 200)], "Cloud SQL connector", (760, 117))
+    d.arrow([(850, 225), (980, 225)], "connector", (930, 217))
+    d.arrow([(850, 310), (980, 310)], "connector", (930, 302))
+    d.arrow([(850, 260), (935, 260), (935, 450), (980, 450)])
+    d.arrow([(850, 345), (905, 345), (905, 475), (980, 475)], "TLS + identity", (945, 386))
+    d.arrow([(850, 502), (980, 502)], "TLS + identity", (915, 519))
+    d.arrow([(650, 485), (525, 485)], "copy files", (588, 477))
+    d.arrow([(750, 525), (750, 610)], "HTTPS + ID token", (740, 575), anchor="end")
+    d.arrow([(820, 525), (820, 570), (1090, 570), (1090, 610)], "rows, HTTPS", (960, 562))
+    d.arrow([(650, 650), (425, 650), (425, 525)], "read copies", (540, 642))
+    d.arrow([(850, 660), (915, 660), (915, 730), (980, 730)], "if chosen", (946, 722))
+    note = (
+        "The machine reaches only Google's services, through Private Google Access, and nothing else on the internet."
+    )
+    d.text(730, 806, note, 13)
+    d.save("43-cloud-network")
+
+
+def pipeline_network():
+    """44: what the CI/CD pipeline connects to (docs/shared/06-networking.md 9.5)."""
+    d = Diagram(1240, 640, "CI/CD network: GitHub reaches the image store and Cloud Run, and nothing else of ours")
+    d.zone(215, 20, 340, 420, "GITHUB, on the internet", "#5f6368", "#f8f9fa")
+    d.zone(640, 20, 580, 560, "GOOGLE CLOUD", "#80868b", "#ffffff", dash=True)
+    d.box(20, 70, 140, 70, "person", "Your computer", "git push")
+    d.box(20, 500, 140, 70, "person", "Your computer", "terraform apply")
+    d.box(245, 70, 280, 70, "step", "Repository", "main")
+    d.box(245, 185, 280, 70, "step", "check.yml", "no sign-in to Google")
+    d.box(
+        245,
+        310,
+        280,
+        105,
+        "service",
+        "deploy.yml",
+        "builds the image on a GitHub machine,",
+        "then signs in for a short time",
+    )
+    d.box(245, 490, 280, 60, "external", "Public package stores", "Docker Hub, PyPI, npm")
+    d.box(670, 70, 220, 80, "person", "Workload Identity", "Federation", "only our repository, only main")
+    d.box(980, 70, 210, 80, "person", "sa-deployer", "may store images and", "change versions")
+    d.box(670, 290, 220, 80, "data", "Artifact Registry", "images")
+    d.box(980, 290, 210, 80, "service", "Cloud Run", "services, workers,", "migration jobs")
+    d.box(670, 465, 220, 80, "worker", "data-uploader-vm", "new image only with", "the next up")
+    d.box(980, 465, 210, 80, "data", "Cloud SQL", "tables are updated by the", "job, never by GitHub")
+    d.arrow([(160, 105), (245, 105)], "HTTPS", (188, 97))
+    d.arrow([(385, 140), (385, 185)])
+    d.arrow([(385, 255), (385, 310)], "if it passed", (395, 287), anchor="start")
+    d.arrow([(385, 415), (385, 490)], "download, before the sign-in", (395, 463), anchor="start")
+    d.arrow([(525, 330), (595, 330), (595, 110), (670, 110)], "GitHub's token", (596, 220), 1)
+    d.arrow([(890, 110), (980, 110)], "acts as", (935, 102))
+    d.arrow([(525, 348), (670, 348)], "push image", (600, 372), 2)
+    d.arrow([(525, 398), (1050, 398), (1050, 370)], "change the version", (930, 416), 3)
+    d.arrow([(890, 330), (980, 330)], "fetch", (935, 322))
+    d.arrow([(780, 370), (780, 465)], "fetch", (790, 445), anchor="start")
+    d.arrow([(1130, 370), (1130, 465)], "job", (1140, 430), anchor="start")
+    d.arrow([(160, 562), (640, 562)], "HTTPS: creates and deletes everything, with your own sign-in", (400, 580))
+    d.text(620, 620, "GitHub cannot reach Kafka, the databases, the documents or the virtual machine.", 13)
+    d.save("44-pipeline-network")
+
+
 if __name__ == "__main__":
     for draw in (
         systems,
@@ -1494,5 +1626,8 @@ if __name__ == "__main__":
         failures,
         access,
         service_workflows,
+        local_network,
+        cloud_network,
+        pipeline_network,
     ):
         draw()

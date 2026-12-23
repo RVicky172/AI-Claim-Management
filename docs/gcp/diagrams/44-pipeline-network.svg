@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" width="1240" height="640" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>CI/CD network: GitHub reaches the image store and Cloud Run, and nothing else of ours</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1240" height="640" fill="#ffffff"/>
+<rect x="215" y="20" width="340" height="420" rx="12" fill="#f8f9fa" stroke="#5f6368"/>
+<text x="229" y="42" font-size="12" font-weight="700" fill="#5f6368" text-anchor="start">GITHUB, on the internet</text>
+<rect x="640" y="20" width="580" height="560" rx="12" fill="#ffffff" stroke="#80868b" stroke-dasharray="6 4"/>
+<text x="654" y="42" font-size="12" font-weight="700" fill="#80868b" text-anchor="start">GOOGLE CLOUD</text>
+<polyline points="160,105 245,105" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="385,140 385,185" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="385,255 385,310" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="385,415 385,490" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="525,330 595,330 595,110 670,110" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="890,110 980,110" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="525,348 670,348" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="525,398 1050,398 1050,370" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="890,330 980,330" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="780,370 780,465" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="1130,370 1130,465" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="160,562 640,562" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="20" y="70" width="140" height="70" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="90.0" y="102.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Your computer</text>
+<text x="90.0" y="118.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">git push</text>
+<rect x="20" y="500" width="140" height="70" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="90.0" y="532.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Your computer</text>
+<text x="90.0" y="548.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">terraform apply</text>
+<rect x="245" y="70" width="280" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="385.0" y="102.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Repository</text>
+<text x="385.0" y="118.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">main</text>
+<rect x="245" y="185" width="280" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
+<text x="385.0" y="217.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">check.yml</text>
+<text x="385.0" y="233.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">no sign-in to Google</text>
+<rect x="245" y="310" width="280" height="105" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="385.0" y="351.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">deploy.yml</text>
+<text x="385.0" y="367.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">builds the image on a GitHub machine,</text>
+<text x="385.0" y="383.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">then signs in for a short time</text>
+<rect x="245" y="490" width="280" height="60" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="385.0" y="517.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Public package stores</text>
+<text x="385.0" y="533.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Docker Hub, PyPI, npm</text>
+<rect x="670" y="70" width="220" height="80" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="780.0" y="99.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Workload Identity</text>
+<text x="780.0" y="115.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Federation</text>
+<text x="780.0" y="131.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">only our repository, only main</text>
+<rect x="980" y="70" width="210" height="80" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="1085.0" y="99.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">sa-deployer</text>
+<text x="1085.0" y="115.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">may store images and</text>
+<text x="1085.0" y="131.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">change versions</text>
+<rect x="670" y="290" width="220" height="80" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="780.0" y="327.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Artifact Registry</text>
+<text x="780.0" y="343.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">images</text>
+<rect x="980" y="290" width="210" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="1085.0" y="319.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Run</text>
+<text x="1085.0" y="335.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">services, workers,</text>
+<text x="1085.0" y="351.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">migration jobs</text>
+<rect x="670" y="465" width="220" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="780.0" y="494.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader-vm</text>
+<text x="780.0" y="510.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">new image only with</text>
+<text x="780.0" y="526.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">the next up</text>
+<rect x="980" y="465" width="210" height="80" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1085.0" y="494.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud SQL</text>
+<text x="1085.0" y="510.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">tables are updated by the</text>
+<text x="1085.0" y="526.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">job, never by GitHub</text>
+<text x="188" y="97" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS</text>
+<text x="395" y="287" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">if it passed</text>
+<text x="395" y="463" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">download, before the sign-in</text>
+<circle cx="540.3" cy="216" r="10" fill="#202124"/>
+<text x="540.3" y="220" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="555.3" y="220" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">GitHub&#x27;s token</text>
+<text x="935" y="102" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">acts as</text>
+<circle cx="556.5" cy="368" r="10" fill="#202124"/>
+<text x="556.5" y="372" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="571.5" y="372" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">push image</text>
+<circle cx="862.1" cy="412" r="10" fill="#202124"/>
+<text x="862.1" y="416" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="877.1" y="416" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">change the version</text>
+<text x="935" y="322" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">fetch</text>
+<text x="790" y="445" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">fetch</text>
+<text x="1140" y="430" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">job</text>
+<text x="400" y="580" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS: creates and deletes everything, with your own sign-in</text>
+<text x="620" y="620" font-size="13" font-weight="400" fill="#202124" text-anchor="middle">GitHub cannot reach Kafka, the databases, the documents or the virtual machine.</text>
+</svg>

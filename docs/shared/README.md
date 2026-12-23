@@ -9,6 +9,7 @@ These documents apply to all [four systems](../systems/README.md), both locally 
 | 03 | [Users, roles and groups](03-users-and-access.md) | Roles, permissions, groups and access checks |
 | 04 | [Failure handling](04-failure-handling.md) | Retries, dead letters, replay and recovery |
 | 05 | [Glossary](05-glossary.md) | Project terms such as outbox, consumer group, generation and NEEDS_REVIEW |
+| 06 | [Networking](06-networking.md) | How the services and the CI/CD pipeline connect, locally and on Google Cloud |
 
 Exact API and event shapes are in [shared contracts](../../shared/contracts/README.md).
 

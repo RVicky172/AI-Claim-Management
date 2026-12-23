@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 830" width="1260" height="830" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Google Cloud network: what is public, what is inside the VPC</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1260" height="830" fill="#ffffff"/>
+<rect x="210" y="20" width="1035" height="760" rx="12" fill="#ffffff" stroke="#80868b" stroke-dasharray="6 4"/>
+<text x="224" y="42" font-size="12" font-weight="700" fill="#80868b" text-anchor="start">GOOGLE CLOUD</text>
+<rect x="300" y="55" width="250" height="490" rx="12" fill="#fef7f6" stroke="#d93025"/>
+<text x="314" y="77" font-size="12" font-weight="700" fill="#d93025" text-anchor="start">PUBLIC ADDRESS</text>
+<rect x="625" y="180" width="250" height="190" rx="12" fill="#f2faf4" stroke="#188038"/>
+<text x="639" y="202" font-size="12" font-weight="700" fill="#188038" text-anchor="start">WORKER POOLS: NO ADDRESS</text>
+<rect x="625" y="395" width="600" height="145" rx="12" fill="#fbf5ff" stroke="#8430ce"/>
+<text x="639" y="417" font-size="12" font-weight="700" fill="#8430ce" text-anchor="start">VPC NETWORK default: private addresses only</text>
+<polyline points="160,125 325,125" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="160,225 325,225" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="160,330 325,330" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="160,480 325,480" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="425,290 425,260" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="425,370 425,440" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="525,310 590,310 590,125 1090,125 1090,200" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,225 980,225" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,310 980,310" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,260 935,260 935,450 980,450" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,345 905,345 905,475 980,475" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,502 980,502" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,485 525,485" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="750,525 750,610" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="820,525 820,570 1090,570 1090,610" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,650 425,650 425,525" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,660 915,660 915,730 980,730" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="20" y="90" width="140" height="430" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="90.0" y="302.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Browser</text>
+<text x="90.0" y="318.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">on the internet</text>
+<rect x="325" y="90" width="200" height="70" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="425.0" y="122.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">web</text>
+<text x="425.0" y="138.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run</text>
+<rect x="325" y="190" width="200" height="70" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="425.0" y="222.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Firebase</text>
+<text x="425.0" y="238.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Authentication</text>
+<rect x="325" y="290" width="200" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="425.0" y="319.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-api</text>
+<text x="425.0" y="335.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run</text>
+<text x="425.0" y="351.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">checks the user token</text>
+<rect x="325" y="440" width="200" height="85" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="425.0" y="471.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud Storage</text>
+<text x="425.0" y="487.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">documents, copies</text>
+<text x="425.0" y="503.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">no public files</text>
+<rect x="650" y="212" width="200" height="65" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="750.0" y="249.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
+<rect x="650" y="290" width="200" height="70" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="750.0" y="330.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<rect x="650" y="430" width="200" height="95" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="750.0" y="466.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader-vm</text>
+<text x="750.0" y="482.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">10.20.0.10, own subnet</text>
+<text x="750.0" y="498.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">with its own PostgreSQL</text>
+<rect x="980" y="200" width="220" height="150" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1090.0" y="256.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Cloud SQL</text>
+<text x="1090.0" y="272.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claims-pg, adjudication-pg</text>
+<text x="1090.0" y="288.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">address closed to networks;</text>
+<text x="1090.0" y="304.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">only the connector gets in</text>
+<rect x="980" y="430" width="220" height="95" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="1090.0" y="466.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Managed Kafka</text>
+<text x="1090.0" y="482.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:9092</text>
+<text x="1090.0" y="498.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">subnet default</text>
+<rect x="650" y="610" width="200" height="80" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="750.0" y="639.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
+<text x="750.0" y="655.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">Cloud Run, public address,</text>
+<text x="750.0" y="671.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">only data-uploader may call</text>
+<rect x="980" y="610" width="220" height="60" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1090.0" y="645.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">BigQuery</text>
+<rect x="980" y="700" width="220" height="60" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="1090.0" y="735.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Gemini on Vertex AI</text>
+<text x="255" y="116" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS</text>
+<text x="255" y="216" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">sign-in</text>
+<text x="255" y="321" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS + token</text>
+<text x="255" y="471" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">signed URL</text>
+<text x="435" y="410" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">check files</text>
+<text x="760" y="117" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">Cloud SQL connector</text>
+<text x="930" y="217" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">connector</text>
+<text x="930" y="302" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">connector</text>
+<text x="945" y="386" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">TLS + identity</text>
+<text x="915" y="519" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">TLS + identity</text>
+<text x="588" y="477" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">copy files</text>
+<text x="740" y="575" font-size="12" font-weight="400" fill="#202124" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTPS + ID token</text>
+<text x="960" y="562" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">rows, HTTPS</text>
+<text x="540" y="642" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">read copies</text>
+<text x="946" y="722" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">if chosen</text>
+<text x="730" y="806" font-size="13" font-weight="400" fill="#202124" text-anchor="middle">The machine reaches only Google&#x27;s services, through Private Google Access, and nothing else on the internet.</text>
+</svg>

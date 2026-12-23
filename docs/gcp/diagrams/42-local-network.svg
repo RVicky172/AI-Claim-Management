@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img">
+<title>Local network: one Docker network, reached through ports of this computer</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker></defs>
+<rect width="1240" height="660" fill="#ffffff"/>
+<rect x="290" y="20" width="930" height="620" rx="12" fill="#f3f7fe" stroke="#1a73e8"/>
+<text x="304" y="42" font-size="12" font-weight="700" fill="#1a73e8" text-anchor="start">DOCKER NETWORK claims-platform_default: containers find each other by name</text>
+<polyline points="170,105 330,105" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="170,205 330,205" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="170,305 330,305" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="170,475 330,475" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="430,270 430,240" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="430,340 430,440" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="530,290 590,290 590,95 980,95" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,185 900,185 900,115 980,115" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,325 925,325 925,135 980,135" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,220 980,220" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,285 980,285" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,412 1085,412 1085,300" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,460 980,460" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="850,480 915,480 915,571 980,571" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,460 530,460" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="750,490 750,560" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<polyline points="650,592 430,592 430,510" fill="none" stroke="#3c4043" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="30" y="70" width="140" height="450" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.6"/>
+<text x="100.0" y="284.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Browser</text>
+<text x="100.0" y="300.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">on this computer</text>
+<text x="100.0" y="316.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">uses 127.0.0.1</text>
+<rect x="330" y="70" width="200" height="70" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="430.0" y="102.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">web</text>
+<text x="430.0" y="118.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:8080</text>
+<rect x="330" y="170" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="430.0" y="202.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">auth-emulator</text>
+<text x="430.0" y="218.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:9099</text>
+<rect x="330" y="270" width="200" height="70" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="430.0" y="302.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-api</text>
+<text x="430.0" y="318.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:8080</text>
+<rect x="330" y="440" width="200" height="70" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="430.0" y="472.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">storage-emulator</text>
+<text x="430.0" y="488.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:4443</text>
+<rect x="650" y="170" width="200" height="70" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="750.0" y="202.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">claims-worker</text>
+<text x="750.0" y="218.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">opens no port</text>
+<rect x="650" y="270" width="200" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="750.0" y="307.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">adjudicator</text>
+<text x="750.0" y="323.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">opens no port</text>
+<rect x="650" y="400" width="200" height="90" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
+<text x="750.0" y="442.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader</text>
+<text x="750.0" y="458.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">opens no port</text>
+<rect x="650" y="560" width="200" height="65" rx="8" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+<text x="750.0" y="589.5" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">ai-pre-adjudication</text>
+<text x="750.0" y="605.5" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:8080</text>
+<rect x="980" y="70" width="210" height="80" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1085.0" y="99.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">postgres</text>
+<text x="1085.0" y="115.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:5432</text>
+<text x="1085.0" y="131.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">claims, adjudication</text>
+<rect x="980" y="200" width="210" height="100" rx="8" fill="#e9d2fd" stroke="#8430ce" stroke-width="1.6"/>
+<text x="1085.0" y="239.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">kafka</text>
+<text x="1085.0" y="255.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:19092</text>
+<text x="1085.0" y="271.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">no encryption, no sign-in</text>
+<rect x="980" y="435" width="210" height="62" rx="8" fill="#feefc3" stroke="#f29900" stroke-width="1.6"/>
+<text x="1085.0" y="463.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">data-uploader-postgres</text>
+<text x="1085.0" y="479.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:5432</text>
+<rect x="980" y="540" width="210" height="62" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="1085.0" y="568.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">bigquery-emulator</text>
+<text x="1085.0" y="584.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">:9050</text>
+<text x="230" y="97" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">:5173</text>
+<text x="230" y="197" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">:9099</text>
+<text x="230" y="297" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">:8080</text>
+<text x="230" y="467" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">:4443</text>
+<text x="440" y="395" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">look at files</text>
+<text x="750" y="87" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">SQL</text>
+<text x="886" y="341" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">SQL</text>
+<text x="886" y="277" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">Kafka</text>
+<text x="1000" y="404" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">Kafka</text>
+<text x="915" y="452" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">SQL</text>
+<text x="948" y="563" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">rows</text>
+<text x="590" y="452" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">copy files</text>
+<text x="760" y="530" font-size="12" font-weight="400" fill="#202124" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">HTTP</text>
+<text x="540" y="584" font-size="12" font-weight="400" fill="#202124" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">read copies</text>
+</svg>
