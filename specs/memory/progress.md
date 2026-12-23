@@ -17,6 +17,7 @@ Newest first. One entry per working session.
 admin created a user there. All services deployed in one go by GitHub in 3 min 9 s. New document with one figure per Google Cloud service, and a demo guide (035, draft). For the demo the fake reader is live. Real Gemini refused our
 form (`maxItems`); repaired as v2, tested first.
 Bug fix: `infra/status.py` showed the virtual machine as `?`, because a real machine has a field `metadata` of its own; the test now has one too.
+On the user's request all claim data on Google Cloud was deleted for a fresh demo (three databases, both buckets, BigQuery: 32 claims). Users, access history and services stay.
 **Next:** the user's decision about the billing account for Gemini; then samples 01 to 07 again. Down in the evening, after asking.
 **Blockers:** Google refuses Gemini with 403 for this billing account.
 
