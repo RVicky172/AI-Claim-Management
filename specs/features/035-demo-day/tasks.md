@@ -5,9 +5,10 @@
 
 ## On the running platform
 
-- [ ] **T010** — Click through guide 8.5 on the public website: samples 01 to 07, all three roles, a new user. The user signs in · AC-2
-      **Result (2026-12-23), partly done:** the user clicked through the website with the test reader and reported that everything worked; nothing to repair.
-      The request logs show two claims submitted in that time, and no user was created on the admin page. Still open: the remaining samples of 01 to 07 and a new user.
+- [x] **T010** — Click through guide 8.5 on the public website: samples 01 to 07, all three roles, a new user. The user signs in · AC-2
+      **Result (2026-12-23):** the user clicked through the website with the test reader and reported that everything worked; nothing to repair.
+      The request logs show two claims submitted in that time, and no user was created on the admin page. The user decided to skip the
+      remaining samples of 01 to 07 and creating a user in the browser. AC-2 is therefore not proven yet; the demo itself (T021) shows those rows.
 - [ ] **T011** — Repair what T010 found; correct the guide · files: `docs/gcp/08-demo-guide.md` · test: `python scripts/check.py`
 - [ ] **T012** — Only if Google accepts the billing account: change to Gemini **(ask)**, run samples 01 to 07 again; otherwise the test reader stays · spec Q1, 032 T013
 
