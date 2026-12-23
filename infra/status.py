@@ -7,7 +7,9 @@ searched in us-central1, the only region this project uses.
 """
 
 import json
+import os
 import shutil
+import signal
 import subprocess
 import sys
 from collections.abc import Callable
@@ -40,21 +42,38 @@ class Unknown(Exception):
     """Google Cloud could not be asked. Never the same as "there is nothing"."""
 
 
+def stop(process: subprocess.Popen[str]) -> None:
+    """Also what it has started: gcloud is a script, and the Python inside it would go on and be waited for."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, timeout=10)
+    else:
+        os.killpg(process.pid, signal.SIGKILL)
+    process.communicate(timeout=10)
+
+
 def gcloud(arguments: list[str]) -> list[dict]:
     program = shutil.which("gcloud")  # on Windows this is gcloud.cmd
     if program is None:
         raise Unknown("gcloud is not installed")
     command = [program, *arguments, "--format=json", "--quiet"]
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding="utf-8",
+        errors="replace",
+        start_new_session=True,  # so that stop() ends only this command
+    )
     try:
-        result = subprocess.run(
-            command, capture_output=True, encoding="utf-8", errors="replace", timeout=SECONDS, stdin=subprocess.DEVNULL
-        )
+        answer, problem = process.communicate(timeout=SECONDS)
     except subprocess.TimeoutExpired as error:
+        stop(process)
         raise Unknown(f"no answer within {SECONDS} seconds") from error
-    if result.returncode != 0:
-        raise Unknown(" ".join(result.stderr.split())[:300] or f"gcloud ended with {result.returncode}")
+    if process.returncode != 0:
+        raise Unknown(" ".join(problem.split())[:300] or f"gcloud ended with {process.returncode}")
     try:
-        return json.loads(result.stdout or "[]")
+        return json.loads(answer or "[]")
     except ValueError as error:
         raise Unknown("gcloud gave an answer that is not JSON") from error
 

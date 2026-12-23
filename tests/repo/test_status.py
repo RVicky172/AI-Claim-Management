@@ -2,6 +2,7 @@
 
 import importlib.util
 import sys
+import time
 
 import pytest
 
@@ -157,3 +158,19 @@ def test_without_gcloud_it_says_what_to_do(status, monkeypatch, capsys):
     monkeypatch.setattr(status.shutil, "which", lambda name: None)
     assert status.main() == 1
     assert "01-account-and-cli-setup.md" in capsys.readouterr().out
+
+
+def test_a_hanging_gcloud_is_stopped_with_everything_it_started(status, tmp_path, monkeypatch):
+    """gcloud is a small script that starts Python. If only the script is ended, the wait for its child goes on."""
+    windows = sys.platform == "win32"
+    script = tmp_path / ("gcloud.cmd" if windows else "gcloud")
+    wait = f'"{sys.executable}" -c "import time; time.sleep(8)"'
+    script.write_text(f"@{wait}\n@exit /b 0\n" if windows else f"#!/bin/sh\n{wait}\nexit 0\n")
+    script.chmod(0o755)
+    monkeypatch.setattr(status.shutil, "which", lambda name: str(script))
+    monkeypatch.setattr(status, "SECONDS", 0.5)
+
+    begin = time.monotonic()
+    with pytest.raises(status.Unknown, match="no answer"):
+        status.gcloud(["secrets", "list"])
+    assert time.monotonic() - begin < 4
