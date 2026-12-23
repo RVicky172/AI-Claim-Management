@@ -77,7 +77,7 @@ claims-worker use one image and are released together.
 
 ### Documents
 
-- [ ] **AC-21:** The deployment guide explains, for a beginner and without †: what happens after a push, how to follow it, how to roll
+- [x] **AC-21:** The deployment guide explains, for a beginner and without †: what happens after a push, how to follow it, how to roll
       back, and what to do when it fails. The CI/CD figure, HLD, LLD and the service READMEs match what was built.
       _(manual: reviewed by the user)_
 
@@ -116,3 +116,4 @@ None. Answered by the user on 2026-12-22, all as proposed:
 - 2026-12-22 — Approved with the answers to Q1 to Q6, all as proposed.
 - 2026-12-23 — AC-18: the identity that may call ai-pre-adjudication is data-uploader's since 024.
 - 2026-12-23 — Implemented, closed at the user's request. AC-21 is written but stays open until the user has reviewed the deployment guide.
+- 2026-12-23 — AC-21 ticked: the user reviewed section 5.5 of the deployment guide and found it clear.

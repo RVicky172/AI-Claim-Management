@@ -1,6 +1,6 @@
 # 031 — Continuous Deployment · Tasks
 
-> **2026-12-23:** closed; open are only the user's review (T090) and the cost shown by Billing ([032](../032-cloud-demo/tasks.md) T041).
+> **2026-12-23:** closed; only the cost shown by Billing follows in [032](../032-cloud-demo/tasks.md) T041.
 
 **Plan:** `./plan.md`
 Legend: `[P]` = can run in parallel with the previous task. **(ask)** = needs the user's go-ahead for that step.
@@ -177,9 +177,9 @@ anything surprising or deferred. After each task: `python scripts/check.py`. Aft
 
 ## Verify
 
-- [ ] **T090** — Deployment guide for beginners (after a push, following it, rolling back, what to do when it fails), Terraform guide, HLD, LLD,
+- [x] **T090** — Deployment guide for beginners (after a push, following it, rolling back, what to do when it fails), Terraform guide, HLD, LLD,
       service READMEs, figures 22 and 24, † removed; `specs/architecture.md`; the user reviews them · AC-21
-      **So far (2026-12-23):** all written, † removed (032 T090). Open: the user's review.
+      **Result (2026-12-23):** all written, † removed (032 T090). The user reviewed section 5.5 of the deployment guide: clear.
 - [x] **T091** — Every Definition-of-Done gate green (`specs/constitution.md`), `docker compose build` included; record the numbers. Slow
       faults listed under 045.
       **Result (2026-12-23):** `check.py` 6.4 s, all eight projects pass. GitHub built all five images with `docker compose build` for `452d7ab`.
