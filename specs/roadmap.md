@@ -3,7 +3,7 @@
 > Each phase is a set of feature specs. Update statuses as work moves.
 > Status legend: ⬜ Not started · 📝 Spec drafted · ✅ Spec approved · 🚧 In progress · ✔️ Done
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 
 ---
 
@@ -57,7 +57,7 @@ all roles in `docs/shared/03-users-and-access.md` 7.7 passes.
 ## Phase 2.5 — AI pre-adjudication as its own integration
 
 _Goal:_ the AI work runs apart from the main platform, started by an event, and its results stay available. **Has priority over the
-open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried locally; Google Cloud follows in 034.
+open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried locally; Google Cloud follows in 032.
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
@@ -71,15 +71,15 @@ from the BigQuery stand-in; an admin can change a role and replay a failed event
 
 ## Phase 3 — Google Cloud
 
-_Goal:_ the same flow runs on Google Cloud and can be shown. **Start the free trial here.**
+_Goal:_ the same flow runs on Google Cloud and can be shown. One feature with two steps (user, 2026-12-23, D-055).
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 030 | Cloud foundation: complete infrastructure up and down; services explained with figures | Platform | [spec](features/030-cloud-foundation/spec.md) | 🚧 |
-| 031 | Continuous deployment with keyless GitHub sign-in | Platform | [spec](features/031-continuous-deployment/spec.md) | 🚧 |
-| 034 | AI pre-adjudication on Google Cloud: virtual machine, BigQuery, bucket and rights created for real; begins with a trial of what the machine can reach; needs 024, comes before 032 | Platform, AI | — | ⬜ |
-| 032 | First cloud demo, with measured cost; proof of the upload rules the local stand-in ignores (011); first real Gemini calls with the samples and their cost (020) | All | — | ⬜ |
-| 033 | Test users in the cloud, one per role, created by one command; needed before 032 | Platform | [spec](features/033-cloud-test-users/spec.md) | 🚧 |
+| 032 | Google Cloud demo. **Step 1:** create everything with Terraform and check one service after the other, data-uploader, BigQuery, the admin page and real Gemini included. **Step 2:** deploy all services in one go with the GitHub pipeline, live for the demo, down the same evening | All | [spec](features/032-cloud-demo/spec.md) | 🚧 |
+
+032 replaces the rows 030, 031, 033 and 034. What they built is in use, and their open tasks are now in 032:
+[030 infrastructure](features/030-cloud-foundation/spec.md), [031 deployment by GitHub](features/031-continuous-deployment/spec.md),
+[033 test users](features/033-cloud-test-users/spec.md). 034 (AI pre-adjudication on Google Cloud) never had a spec.
 
 **Exit criteria:** a claim submitted on the public URL is read by real Gemini through the virtual machine, and decided; its result is in
 BigQuery; `down` leaves nothing running.

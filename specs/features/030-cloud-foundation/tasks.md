@@ -1,5 +1,7 @@
 # 030 — Cloud Foundation · Tasks
 
+> **2026-12-23:** the open tasks T045, T092 are finished in [032](../032-cloud-demo/tasks.md) (D-055).
+
 **Plan:** `./plan.md`
 Legend: `[P]` = can run in parallel with the previous task. **(ask)** = needs the user's go-ahead for that step.
 Test-first: each "tests" task must fail before its paired implementation makes it pass.

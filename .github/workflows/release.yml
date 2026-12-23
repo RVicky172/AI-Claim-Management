@@ -1,14 +1,15 @@
-# The button: Actions → release → Run workflow. Deploys the newest commit of main, or returns one service to the version
-# before. A rollback lasts until the next deployment or the next up, so also revert the faulty change.
+# The button: Actions → release → Run workflow. Deploys the newest commit of main, one service or all of them in one go, or
+# returns to the version before. With "all", nothing is deployed until every check has passed. A rollback lasts until the
+# next deployment or the next up, so also revert the faulty change.
 name: release
 
 on:
   workflow_dispatch:
     inputs:
       service:
-        description: Service; claims-api includes claims-worker
+        description: One service or all; claims-api includes claims-worker
         type: choice
-        options: [web, claims-api, adjudicator, ai-pre-adjudication, data-uploader]
+        options: [all, web, claims-api, adjudicator, ai-pre-adjudication, data-uploader]
         required: true
       action:
         description: What to do
@@ -22,21 +23,29 @@ permissions:
 jobs:
   check:  # a rollback does not wait for it
     if: inputs.action == 'deploy'
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(inputs.service == 'all' && '["web", "claims-api", "adjudicator", "ai-pre-adjudication", "data-uploader"]' || format('["{0}"]', inputs.service)) }}
     uses: ./.github/workflows/check.yml
     with:
-      name: ${{ inputs.service }}
+      name: ${{ matrix.service }}
       folders: "."  # there is no commit to compare with, so everything is checked
       image: true
 
   deploy:
     needs: check
     if: "!cancelled() && (needs.check.result == 'success' || inputs.action == 'rollback')"
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(inputs.service == 'all' && '["web", "claims-api", "adjudicator", "ai-pre-adjudication", "data-uploader"]' || format('["{0}"]', inputs.service)) }}
     permissions:
       contents: read
       id-token: write
     uses: ./.github/workflows/deploy.yml
     with:
-      service: ${{ inputs.service }}
+      service: ${{ matrix.service }}
       action: ${{ inputs.action }}
     secrets:
       GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}

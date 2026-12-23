@@ -96,8 +96,8 @@ platform was down. While it was up without Kafka, it deployed claims-api in 2 mi
 
 - After a push to `main`, the workflow of each affected service goes on when its check has passed: it calls `deploy.yml`, which builds the
   image, stores it under its commit and deploys it. While the platform is down, it only stores the image and ends green.
-- **The button** `release.yml`: Actions → release → Run workflow. It deploys one service at the newest commit of `main`, after
-  checking it, or rolls it back. Use it after a push that came while `up` was still running.
+- **The button** `release.yml`: Actions → release → Run workflow. It deploys one service, or with `all` the whole application in one go, at the
+  newest commit of `main`, or rolls it back. With `all`, nothing is deployed until every check has passed. Use it after a push that came while `up` was still running.
 - One deployment per service runs at a time; others wait. If an older commit comes last, it is not deployed.
 - GitHub signs in with a short-lived token through Workload Identity Federation. No key is stored. Only `deploy.yml` does this. It
   needs two repository secrets, `GCP_PROJECT_ID` and `GCP_PROJECT_NUMBER`: not passwords, but GitHub hides secrets in its public logs.
@@ -120,13 +120,69 @@ A workflow's manual **Run** button appears only once its file is on the default 
 
 ## 5.6 Demo day
 
-```bash
-terraform -chdir=infra/terraform/demo apply      # up: start 45 minutes ahead; Kafka took 29
-terraform -chdir=infra/terraform/demo destroy    # down: the same day, 8 minutes; all data is deleted
-python infra/status.py                           # must show that nothing is left
+Two steps (feature 032). Step 1 creates everything and checks one service after the other. Step 2 deploys the whole application in one go.
+
+| When | What |
+| --- | --- |
+| 45 minutes ahead | `up`. Kafka needs about half an hour of it, so start early. |
+| While Kafka is being created | Check web, claims-api, ai-pre-adjudication and the sign-in |
+| When `up` has ended | Check the workers, then submit a sample |
+| Before the audience arrives | Step 2, only if `main` has changed since `up` |
+| The same evening | `down` |
+
+### Step 1: create everything, then check one service after the other
+
+```powershell
+terraform "-chdir=infra/terraform/base" apply     # only if the base has changed; about a minute
+terraform "-chdir=infra/terraform/demo" apply     # up: Kafka and everything else, side by side
 ```
 
-**Check data-uploader after up** (024, *not applied yet*). Terraform reports the machine as created before its script has run. The output must end with
+**Do not start Kafka alone first.** Terraform locks its list of resources while it waits for Kafka, so nothing else could be created during that half hour.
+A complete `up` creates the rest meanwhile. Topics are code in `kafka.tf`: to add one later, change the file and run `up` again. The cluster stays.
+
+Check in this order, because each part needs those before it:
+
+| # | Part | How | Right answer |
+| --- | --- | --- | --- |
+| 1 | web | Open the address from `terraform "-chdir=infra/terraform/demo" output web_url` | The sign-in page |
+| 2 | claims-api and its database | Open `/health/ready` at the address of claims-api (Cloud Run → claims-api) | `200` |
+| 3 | ai-pre-adjudication | Open `/health/live` at its address in the browser | `403`: only data-uploader may call it |
+| 4 | Sign-in and users | Sign in as admin ([5.10](#510-test-users-on-google-cloud)) → **Users** → create a claimant; sign in as that person in a private window | *My claims* opens |
+| 5 | Kafka | Managed Service for Apache Kafka → Clusters → claims-kafka | 7 topics |
+| 6 | claims-worker, adjudicator | Cloud Run → Worker pools → Logs | `connected` |
+| 7 | data-uploader | The command below | `data-uploader started` |
+| 8 | All together | Submit sample 01 as a claimant | *Approved* within a minute or two |
+| 9 | BigQuery | View `results` in `pre_adjudication` | One row for the claim |
+
+### Step 2: deploy the whole application in one go
+
+GitHub → Actions → **release** → Run workflow → service `all`, action `deploy`. Or:
+
+```powershell
+gh workflow run release.yml -f service=all -f action=deploy
+gh run watch
+```
+
+It checks all five services at the newest commit of `main`. If every check passes, it stores the images and deploys web, claims-api with claims-worker,
+adjudicator and ai-pre-adjudication side by side, tables included. A service that already runs this commit is left alone. For data-uploader it only
+stores the image; run `up` again to replace its machine. Do not choose `all` for a rollback: data-uploader cannot be rolled back, so that run ends red.
+
+### Down
+
+```powershell
+terraform "-chdir=infra/terraform/demo" destroy    # the same day, about 12 minutes
+python infra/status.py                             # must show that nothing is left
+```
+
+| Stays after down | Is deleted |
+| --- | --- |
+| All users, also those an admin created on the page *Users*, with password and role | Claims, documents, outcomes |
+| The AI's results in BigQuery | The history of access changes |
+| Images, identities | Kafka with all events, both databases, the virtual machine |
+
+### Details
+
+**Check data-uploader after up.** Terraform reports the machine as created before its script has run. The output must end with
 `data-uploader started`:
 
 ```powershell

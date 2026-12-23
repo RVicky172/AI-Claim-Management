@@ -2,6 +2,7 @@
 Google Cloud, and only for a checked service on main (031)."""
 
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -289,13 +290,19 @@ def test_the_limit_leaves_time_to_put_a_version_back(deploy_job):
 def test_the_button_checks_before_it_deploys(release):
     assert list(release["on"]) == ["workflow_dispatch"]
     choices = release["on"]["workflow_dispatch"]["inputs"]
-    assert set(choices["service"]["options"]) == SERVICES
+    assert set(choices["service"]["options"]) == SERVICES | {"all"}
     assert choices["action"]["options"] == ["deploy", "rollback"]
     check, deploy = release["jobs"]["check"], release["jobs"]["deploy"]
     assert check["if"] == "inputs.action == 'deploy'"
+    for job in (check, deploy):  # one service, or all of them side by side (032)
+        assert job["strategy"]["fail-fast"] is False  # a failed service must not interrupt the deployment of another
+        choice = job["strategy"]["matrix"]["service"]
+        assert set(json.loads(re.search(r"'(\[.+?\])'", choice)[1])) == SERVICES
+        assert choice.startswith("${{ fromJSON(inputs.service == 'all' && ")
+        assert choice.endswith(""" || format('["{0}"]', inputs.service)) }}""")
     assert check["uses"] == f"./.github/workflows/{SHARED}"
-    assert check["with"] == {"name": "${{ inputs.service }}", "folders": ".", "image": True}
+    assert check["with"] == {"name": "${{ matrix.service }}", "folders": ".", "image": True}
     assert deploy["needs"] == "check"
     assert deploy["if"] == "!cancelled() && (needs.check.result == 'success' || inputs.action == 'rollback')"
     assert deploy["uses"] == f"./.github/workflows/{DEPLOY}"
-    assert deploy["with"] == {"service": "${{ inputs.service }}", "action": "${{ inputs.action }}"}
+    assert deploy["with"] == {"service": "${{ matrix.service }}", "action": "${{ inputs.action }}"}

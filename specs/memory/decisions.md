@@ -439,3 +439,11 @@ completely could change users. Changes made outside the page count within an hou
 **Decision:** The list and the claimant's view of a claim need the role claimant; staff get 403 from the API, and the website starts on *Review claims*. Replaces the part of
 D-050 that let staff read their old claims. **Alternatives:** Hide only the link (the API would still answer). **Consequences:** Somebody who becomes staff
 no longer sees claims from before, and cannot follow one still being decided. Nothing is deleted.
+
+## D-055 — Phase 3 is one feature with two steps (2026-12-23)
+
+**Context:** Phase 3 had four rows, three of them almost done, and the user needed the platform live the same day. **Decision:** (user) One feature,
+032. Step 1 creates everything with Terraform and checks one service after the other; step 2 deploys all services in one go with the GitHub pipeline. The open tasks
+of 030, 031 and 033, and all of 034, moved there. The button `release` gets the choice `all`. **Alternatives:** Finish the four rows one by one; let
+GitHub run Terraform too (its identity would need the right to create and delete everything). **Consequences:** Terraform still runs on the
+operator's computer. Kafka is created together with the rest, because Terraform locks its state while it waits for it.
