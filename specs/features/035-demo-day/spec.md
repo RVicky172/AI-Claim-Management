@@ -1,6 +1,6 @@
 # 035 — Demo Day
 
-**Status:** Draft <!-- Draft | Approved | In Progress | Implemented | Superseded -->
+**Status:** Approved <!-- Draft | Approved | In Progress | Implemented | Superseded -->
 **Roadmap phase:** 4 · **Created:** 2026-12-23 · **Owner:** Platform
 
 ## Summary
@@ -30,8 +30,10 @@ A demo that anybody on the project can repeat from one document: bring all servi
 
 ## Open Questions
 
-- **Q1** [NEEDS CLARIFICATION] Test reader or real Gemini in the demo? _Proposed:_ the test reader, until the billing account is accepted by Google.
+- **Q1** Test reader or real Gemini in the demo? **Answer (2026-12-23):** the test reader, until Google accepts the billing account; then real Gemini, after the samples
+  gave their expected outcomes with it.
 
 ## Changelog
 
 - 2026-12-23 — Created on the user's request (D-057).
+- 2026-12-23 — Approved by the user; Q1 answered as proposed.

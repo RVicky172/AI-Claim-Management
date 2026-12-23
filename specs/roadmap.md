@@ -90,7 +90,7 @@ _Goal:_ one document leads through a complete demo: all services up, shown, and 
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 035 | Demo day: the [demo guide](../docs/gcp/08-demo-guide.md), and one complete run by it: up, check, show in a browser, down | All | [spec](features/035-demo-day/spec.md) | 📝 |
+| 035 | Demo day: the [demo guide](../docs/gcp/08-demo-guide.md), and one complete run by it: up, check, show in a browser, down | All | [spec](features/035-demo-day/spec.md) | ✅ |
 
 **Exit criteria:** somebody who follows only the demo guide shows every outcome on the public website, and nothing is running afterwards.
 
