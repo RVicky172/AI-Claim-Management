@@ -4,9 +4,9 @@
 
 ## Current State (2026-12-23)
 
-- **Phase:** Phases 0, 1, 2 and 2.5 are built. Their slow tests wait in 045. Phase 3 is one feature: **032** (D-055), active. Phase 4 is the demo, **035** (D-057): spec and plan approved, T010 closed (click-through worked; the user skipped the remaining samples and a new user, so AC-2 stays open), T011 done (guide corrected), next T020 an hour before the demo; guide `docs/gcp/08-demo-guide.md`.
-- **THE PLATFORM IS UP on Google Cloud since 2026-12-23 03:47 UTC, about $0.32 per hour.** Down (032 T040) only after asking the user, who wants to be asked before
-  anything is deleted on Google Cloud. Users and BigQuery results stay; claims are deleted.
+- **Phase:** Phases 0, 1, 2 and 2.5 are built. Their slow tests wait in 045. Phase 3 is one feature: **032** (D-055), active. Phase 4 is the demo, **035** (D-057): spec and plan approved, T010 closed (click-through worked; the user skipped the remaining samples and a new user, so AC-2 stays open), T011 done (guide corrected), demo held on 2026-12-23 and platform taken down (AC-3); open: AC-1, AC-2, AC-4 at a next demo; guide `docs/gcp/08-demo-guide.md`.
+- **NOTHING RUNS on Google Cloud since 2026-12-23 09:03 UTC** (035 T031). Kept: users, BigQuery results, images, identities, Terraform state; cents a month. Up again (about 30 minutes)
+  or anything deleted there only after asking the user.
 - **032:** step 1 (service by service) and step 2 (button `release` with `all`) done. **Open:** Gemini. The form is repaired (prompt version v2), but Google answers 403
   `Access requires an eligible paid billing account in a supported region`; the user decides. For the demo of 2026-12-23 the user
   chose the fake reader: `ai_provider = "fake"` in the ignored `infra/terraform/demo/local.auto.tfvars`. Remove that line to return to Gemini. Then T013 again, T041 (cost, images), T090 to T092, which also close 030, 031 and 033.

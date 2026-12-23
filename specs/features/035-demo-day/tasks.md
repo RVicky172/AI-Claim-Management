@@ -19,11 +19,15 @@
 
 - [ ] **T020** — An hour before: guide 8.4; from now on no push and no Terraform · AC-2
 - [ ] **T021** — The demo by guide 8.5; the audience is told which reader runs · AC-4
+      **Note (2026-12-23):** the demo took place. Which rows were shown and what the audience was told is not recorded, so AC-2 and AC-4 stay open.
 
 ## Down, and up from nothing
 
-- [ ] **T030** — Show the list of `terraform plan -destroy` and the cost; count users and BigQuery rows. Changes nothing · AC-3
-- [ ] **T031** — Down **(ask)**; time; `status`; count again · AC-3
+- [x] **T030** — Show the list of `terraform plan -destroy` and the cost; count users and BigQuery rows. Changes nothing · AC-3
+      **Result (2026-12-23):** 43 to destroy, nothing else. Before: 2 claims with 4 files, 5 users, 2 results in BigQuery.
+- [x] **T031** — Down **(ask)**; time; `status`; count again · AC-3
+      **Result (2026-12-23):** after the user's yes, 08:52 to 09:03 UTC, 11 min 43 s, 43 destroyed, no errors. `status`: *Nothing is running.* Still there: 5 users, 2 results. `status` was
+      run over IPv4 only, see learnings; Google's APIs, asked directly, say the same.
 - [ ] **T032** — The next up, by guide 8.3 and 8.4 only; time **(ask)** · AC-1
 
 ## Verify

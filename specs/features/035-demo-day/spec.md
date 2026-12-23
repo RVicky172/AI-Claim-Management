@@ -17,7 +17,7 @@ A demo that anybody on the project can repeat from one document: bring all servi
 
 - [ ] **AC-1:** Following only the demo guide, all services come up from nothing within 45 minutes, and every point of its checklist is met. _(manual)_
 - [ ] **AC-2:** Every row of the demo table gives the outcome it names, clicked through the website in a browser as claimant, adjudicator and admin (was 032 AC-11). _(manual)_
-- [ ] **AC-3:** After down, `status` says that nothing is running; users and BigQuery results are still there (was 032 AC-12). _(manual)_
+- [x] **AC-3:** After down, `status` says that nothing is running; users and BigQuery results are still there (was 032 AC-12). _(manual)_
 - [ ] **AC-4:** Whoever watches is told whether real AI reads the documents or the test reader. The guide says so. _(manual)_
 
 ## Non-Functional Requirements

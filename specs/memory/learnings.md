@@ -148,3 +148,10 @@ one `insertId` are both kept; read the view `results`, not the table `runs`. In 
 created in its last seconds, nor Kafka. Repair: check that no `terraform.exe` runs and the lock is one's own; `force-unlock` with the *generation number* of
 `demo/default.tflock` (the ID in the file is refused); import the missing parts with `import` blocks; plan; apply only if it says `0 to destroy`. Start `up` in a
 terminal of its own, not inside a session.
+
+## 2026-12-23 — `gcloud` hangs when IPv6 leads nowhere
+
+Every `gcloud ... list` waited for minutes in `create_connection`, and `python infra/status.py` with them, while browser and `curl` worked: they fall back to IPv4 fast,
+`gcloud` tries IPv6 first. Test: `curl -6 https://run.googleapis.com/` fails, `curl -4` answers. Google Cloud is fine; use another network, or IPv4 only.
+On Windows the 25 seconds of `status.py` do not help: they end `gcloud.cmd`, but its Python goes on and is waited for.
+After down, Cloud Run's own internal address `serverless-ipv4-cloudrun-*` can remain for a while; it is internal and not ours to delete.
