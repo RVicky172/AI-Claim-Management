@@ -46,7 +46,7 @@ The one list is in the [service README](../../../services/adjudicator/README.md#
 ## Local and Google Cloud
 
 - **Local:** the compose services `adjudicator` and `adjudication-migrate`, with PostgreSQL and Kafka.
-- **Google Cloud (planned):** a Cloud Run worker pool with no URL, Cloud SQL and Managed Kafka
+- **Google Cloud:** a Cloud Run worker pool with no URL, Cloud SQL and Managed Kafka
   ([GCP LLD 4.9](../../gcp/03-low-level-design.md#49-cloud-run-settings), [4.16](../../gcp/03-low-level-design.md#416-configuration-and-secrets)).
 
 ## Design

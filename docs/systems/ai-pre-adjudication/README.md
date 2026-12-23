@@ -56,7 +56,7 @@ In the READMEs of [data-uploader](../../../services/data-uploader/README.md#sett
 - **Local:** `data-uploader` with its own PostgreSQL and a stand-in for BigQuery. The results: `python infra/local/results.py`.
 - **Local:** the compose service `ai-pre-adjudication` on port 8090, with `AI_PROVIDER=fake`. The fake reader knows the
   sample documents by SHA-256 and costs nothing ([local guide 9.6](../../local/01-development-and-testing.md#96-ai-pre-adjudication-locally)).
-- **Google Cloud (planned):** `data-uploader` on a virtual machine (034), and a private Cloud Run service that only its identity may call, with Gemini on
+- **Google Cloud:** `data-uploader` on a virtual machine, and a private Cloud Run service that only its identity may call, with Gemini on
   Vertex AI ([GCP LLD 4.17](../../gcp/03-low-level-design.md#417-gemini-on-vertex-ai)). Real Gemini costs money.
 
 ## Design

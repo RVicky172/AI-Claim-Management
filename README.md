@@ -4,8 +4,8 @@ A learning project: an event-driven claims system on Google Cloud. A person subm
 documents, an AI pre-adjudication service reads them, and clear rules approve the claim, reject it or send it to a person.
 
 **Status:** the local system supports claim submission and outcomes; staff can review claims and provide feedback on the
-AI result. The flow is built and tested locally. The Google Cloud infrastructure can be created
-and deleted with Terraform; the services are not deployed there yet. See the [roadmap](specs/roadmap.md).
+AI result. It runs locally with Docker. On Google Cloud, Terraform creates it for
+a demo and deletes it afterwards; the complete platform ran there on 2026-12-23. See the [roadmap](specs/roadmap.md).
 
 All people, providers and documents here are fictional. The project is not connected to any real organisation, and
 must not receive real medical or personal data.
@@ -13,10 +13,10 @@ must not receive real medical or personal data.
 | Part | Built with |
 | --- | --- |
 | Web app | React, TypeScript |
-| Services | Python with `asyncio`: claims-api (including claims-worker), adjudicator, ai-pre-adjudication |
+| Services | Python with `asyncio`: claims-api (including claims-worker), adjudicator, data-uploader, ai-pre-adjudication |
 | Events | Apache Kafka |
 | Infrastructure | Terraform |
-| Google Cloud | Cloud Run, Managed Kafka, Cloud SQL, Cloud Storage, Gemini, Firebase Authentication |
+| Google Cloud | Cloud Run, Compute Engine, Managed Kafka, Cloud SQL, Cloud Storage, BigQuery, Gemini, Firebase Authentication |
 
 ## Run it
 

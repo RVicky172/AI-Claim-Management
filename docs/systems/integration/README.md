@@ -46,7 +46,7 @@ uses Kafka; their values are in each service README, for example [claims-api](..
 
 - **Local:** the `kafka` container, `kafka-topics` (creates the topics once) and Kafka UI on port 8085. Addresses:
   [local platform](../../../infra/local/README.md#addresses).
-- **Google Cloud (planned):** Managed Service for Apache Kafka with TLS and Google sign-in
+- **Google Cloud:** Managed Service for Apache Kafka with TLS and Google sign-in
   ([GCP LLD 4.15](../../gcp/03-low-level-design.md#415-managed-kafka), [GCP HLD 3.5](../../gcp/02-high-level-design.md#35-events)).
   If it is not available on a trial: [deployment guide 5.7](../../gcp/04-deployment-guide.md#57-if-managed-kafka-is-not-available).
 - What happens when an event fails, and how to replay it: [failure handling](../../shared/04-failure-handling.md).

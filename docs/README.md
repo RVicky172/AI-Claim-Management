@@ -41,7 +41,7 @@ platform on your own machine (free, no Google account), or **Google Cloud** to d
 
 | Document | Answers |
 | --- | --- |
-| [Google Cloud documentation index](gcp/README.md) | What is planned, and where should I start? |
+| [Google Cloud documentation index](gcp/README.md) | What runs on Google Cloud, and where should I start? |
 | [01 Account and CLI setup](gcp/01-account-and-cli-setup.md) | How do I get an account, control cost and run `gcloud`? |
 | [02 High-level design](gcp/02-high-level-design.md) | Which GCP products, how data flows, security, scaling and cost |
 | [03 Low-level design](gcp/03-low-level-design.md) | Cloud Run, identities, observability, Storage, Cloud SQL, Kafka, secrets, Gemini |
@@ -78,7 +78,7 @@ When a summary and a detailed document differ, use the canonical source below an
 | Service behavior, settings, modules and check commands | The service README listed above | `claims-worker` is part of claims-api |
 | Local runtime topology, ports and active configuration | [Compose configuration](../compose.yaml) | The file defines what starts and how containers are configured |
 | Local setup, development and testing workflow | [Local documentation](local/README.md) | The local path does not require Google Cloud |
-| Google Cloud architecture and deployment target | [Google Cloud documentation](gcp/README.md) | Describes the target; it is not evidence of a deployed system |
+| Google Cloud architecture and deployment | [Google Cloud documentation](gcp/README.md) | Describes the platform between up and down; `python infra/status.py` says what runs now |
 
 ## Keeping the documents current
 

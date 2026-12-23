@@ -36,7 +36,7 @@ Environment variables of the container, all public: `API_URL`, `STORAGE_URL`, `F
 
 ## On Google Cloud
 
-Target values; nothing is deployed yet (features 030 to 032). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
+Runs there only between up and down ([demo guide](../../docs/gcp/08-demo-guide.md)). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
 
 |          |                                                                                                            |
 | -------- | ---------------------------------------------------------------------------------------------------------- |

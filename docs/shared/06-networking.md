@@ -136,7 +136,7 @@ address before these rules are narrowed.** SSH needs only Google's tunnel, `35.2
 ![GitHub signs in without a key, stores the image and changes the version in Cloud Run](../gcp/diagrams/44-pipeline-network.svg)
 
 GitHub Actions checks every change and deploys it. Its machines are on the internet, outside our VPC, so they can only talk to Google's public addresses. The steps and
-their rules: [deployment guide 5.5](../gcp/04-deployment-guide.md#55-cicd-with-github-actions-checks-feature-002-deployment--feature-031).
+their rules: [deployment guide 5.5](../gcp/04-deployment-guide.md#55-cicd-with-github-actions).
 
 | From | To | How | Proof of identity |
 | --- | --- | --- | --- |

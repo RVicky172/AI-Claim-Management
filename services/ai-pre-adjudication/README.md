@@ -1,6 +1,6 @@
 # ai-pre-adjudication
 
-**Owner:** AI team · **Status:** ready with the fake reader; Gemini is built, but first called for real in feature 032
+**Owner:** AI team · **Status:** ready. All samples pass with the fake reader; real Gemini has read one, the others wait for the billing account (032)
 
 Private REST service that reads claim documents with Gemini and returns structured facts. Inside it is a small LangGraph graph
 (`graph.py`): load, extract, check, compare, report. Only `data-uploader` calls it.
@@ -36,14 +36,14 @@ valid invoice", so such a claim goes to a person.
 
 ## On Google Cloud
 
-Target values; nothing is deployed yet (features 030 to 032). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
+Runs there only between up and down ([demo guide](../../docs/gcp/08-demo-guide.md)). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
 
 | | |
 | --- | --- |
-| Runs as | Cloud Run service, private: only the adjudicator's identity may call it |
+| Runs as | Cloud Run service, private: only data-uploader's identity may call it |
 | Size | 1 CPU, 1 GiB; 0 to 3 instances; concurrency 8; timeout 60 s |
-| Identity | `sa-ai-pre-adjudication`: Storage Object Viewer on the bucket, Vertex AI User |
-| Settings | `AI_PROVIDER=gemini`, `AI_MODEL`, `GCP_PROJECT`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT` |
+| Identity | `sa-ai-pre-adjudication`: Storage Object Viewer on the bucket with the copies, Vertex AI User |
+| Settings | `AI_PROVIDER=gemini` (or `fake`, by the Terraform variable `ai_provider`), `AI_MODEL`, `GCP_PROJECT`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT` |
 | Secrets | None |
 
 ## Rules

@@ -161,7 +161,7 @@ terraform "-chdir=infra/terraform/demo" plan
 | State | `ACTIVE` |
 | Size | 3 vCPU, `3221225472` bytes (3 GiB) |
 | Topics | The seven above, 3 partitions and 3 copies each. Google adds internal ones whose names start with `__`; leave them alone. |
-| Consumer groups | Only Google's own, `__internal_...`, until services run (feature 031) |
+| Consumer groups | Google's own, `__internal_...`, and those of our workers once they run |
 | `kafka_bootstrap` | The same as `bootstrapAddress` of the cluster; it ends in `:9092` |
 | `plan` | `No changes.` |
 
@@ -170,14 +170,14 @@ In the console, open [Managed Kafka clusters](https://console.cloud.google.com/m
 
 ## Connect a service
 
-Planned in feature 031; not possible yet. A service needs four things:
+Terraform sets this up for claims-worker and adjudicator (`workers.tf`), and for data-uploader (`machine.tf`). A service needs four things:
 
-1. A place in the VPC: `--network=default --subnet=default --vpc-egress=private-ranges-only`.
+1. A place in the VPC: `vpc_access` with the network `default` and `PRIVATE_RANGES_ONLY`; for a virtual machine, a subnet of the same network.
 2. Its own identity with the role Managed Kafka Client.
 3. `KAFKA_BOOTSTRAP`: the value of the output above. It is new information after each creation, so never write it into code.
 4. `KAFKA_AUTH=google`. eventkit then gets short-lived Google tokens by itself. There is no password.
 
-The full command is in the [deployment guide 5.4](04-deployment-guide.md#54-deploy-a-service--feature-031).
+How each service reaches Kafka: [networking 9.3](../shared/06-networking.md#93-on-google-cloud).
 
 ## Watch it while it runs
 

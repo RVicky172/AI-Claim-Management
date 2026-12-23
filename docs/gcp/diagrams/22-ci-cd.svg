@@ -34,7 +34,8 @@
 <text x="525.0" y="197.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Deploy with</text>
 <text x="525.0" y="213.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">no traffic</text>
 <rect x="230" y="160" width="170" height="80" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="1.6"/>
-<text x="315.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Smoke test</text>
+<text x="315.0" y="197.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Start check</text>
+<text x="315.0" y="213.0" font-size="12" font-weight="400" fill="#3c4043" text-anchor="middle">by Cloud Run</text>
 <rect x="20" y="160" width="170" height="80" rx="8" fill="#ceead6" stroke="#188038" stroke-width="1.6"/>
 <text x="105.0" y="205.0" font-size="14" font-weight="700" fill="#202124" text-anchor="middle">Send traffic</text>
 <text x="20" y="270" font-size="12" font-weight="400" fill="#5f6368" text-anchor="start">data-uploader stops at Artifact Registry: its virtual machine gets the stored image with the next up.</text>

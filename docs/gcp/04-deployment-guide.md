@@ -1,13 +1,11 @@
 # 5. Google Cloud deployment guide
 
-> **Status (2026-12-22):** creating and deleting the infrastructure (5.3, 5.6) works. Parts marked † do not exist yet; the named roadmap
-> feature creates them. Only the free base has been created. Parts of feature 024 (data-uploader, BigQuery) are written in Terraform and tested without
-> Google Cloud, but *not applied yet*: 034 does that, first in [5.3](#53-create-the-cloud-resources), then in [5.6](#56-demo-day). Do not execute resource-changing commands without the
-> user's approval.
+> **Status (2026-12-23):** up, deployment by GitHub and down work. The complete platform ran on Google Cloud on 2026-12-23 and was
+> deleted after the demo. Not built yet: the load test (5.8). Do not execute resource-changing commands without the user's approval.
 
 ## 5.1 Cloud environment
 
-Cloud deployment target: Cloud Run, one virtual machine for data-uploader, Managed Service for Apache Kafka, Cloud SQL, Cloud
+The platform uses Cloud Run, one virtual machine for data-uploader, Managed Service for Apache Kafka, Cloud SQL, Cloud
 Storage, BigQuery, Firebase Authentication and Gemini. The service roles and data flow are in the [HLD](02-high-level-design.md); service settings and identities
 are in the [LLD](03-low-level-design.md).
 
@@ -15,7 +13,7 @@ For local development and testing, use the [local track](../local/README.md); it
 
 ## 5.2 Before you start
 
-Complete the [account and CLI setup](01-account-and-cli-setup.md) only when roadmap Phase 3 begins. Validate the
+Complete the [account and CLI setup](01-account-and-cli-setup.md) first. Validate the
 application locally first, as described in the [local development guide](../local/01-development-and-testing.md).
 
 ## 5.3 Create the cloud resources
@@ -28,50 +26,37 @@ terraform -chdir=infra/terraform/base apply    # once; costs nothing
 python infra/status.py                         # what is running and its cost per hour; changes nothing
 ```
 
-**When the base has changed, apply it again before the next up.** Feature 024 adds the identity of data-uploader, its rights and the BigQuery dataset
-to the base; without them `demo` stops with an error. Look at the plan first: it must only add things, and change or destroy nothing.
+**When the base has changed, apply it again before the next up.** The base holds the identities, their rights and the BigQuery dataset;
+if one is missing, `demo` stops with an error. Look at the plan first: it must only add things, and change or destroy nothing.
 
 What each folder creates is listed in the [LLD 4.18](03-low-level-design.md#418-resources-and-their-life). How to
 connect Terraform to your project, and what to do after an error: [infra/terraform](../../infra/terraform/README.md). The
-keyless GitHub sign-in is added in feature 031.
+keyless GitHub sign-in is part of the base.
 
 The dataset stays when the demo is deleted. Terraform refuses to delete its tables. To give up the results on purpose, set `deletion_protection` in
 `base/bigquery.tf` to `false` and apply, then remove the tables.
 
-## 5.4 Deploy a service († feature 031)
+## 5.4 Deploy a service
 
-What the pipeline does, shown for two services:
+Terraform creates every service with its size, identity, settings and rights: `services.tf` and `workers.tf` in `infra/terraform/demo`. A deployment changes only the image.
+Normally GitHub does it ([5.5](#55-cicd-with-github-actions)). The same from your computer, for a commit that is on `main`:
 
-```bash
-IMAGE=us-central1-docker.pkg.dev/$PROJECT_ID/claims/claims-api:$GIT_SHA
-docker build -t $IMAGE services/claims-api && docker push $IMAGE
-
-gcloud run deploy claims-api --image=$IMAGE --region=us-central1 --allow-unauthenticated \
-  --service-account=sa-claims-api@$PROJECT_ID.iam.gserviceaccount.com \
-  --add-cloudsql-instances=$PROJECT_ID:us-central1:claims-pg \
-  --set-secrets=DATABASE_URL=claims-database-url:latest \
-  --min-instances=0 --max-instances=2 --concurrency=80
-
-gcloud run worker-pools deploy adjudicator --image=$ADJUDICATOR_IMAGE --region=us-central1 \
-  --service-account=sa-adjudicator@$PROJECT_ID.iam.gserviceaccount.com \
-  --set-cloudsql-instances=$PROJECT_ID:us-central1:adjudication-pg \
-  --set-secrets=DATABASE_URL=adjudication-database-url:latest \
-  --network=default --subnet=default --vpc-egress=private-ranges-only --instances=1
+```powershell
+$COMMIT = git rev-parse HEAD
+docker compose build claims-api
+python infra/deploy.py store claims-api $COMMIT     # stores the image
+python infra/deploy.py deploy claims-api $COMMIT    # runs it, if the platform is up
 ```
 
-`--allow-unauthenticated` on claims-api lets requests reach it; the API itself then checks the user's token. The
-ai-pre-adjudication is deployed with `--no-allow-unauthenticated`.
-
-First deployment order: ai-pre-adjudication → database migrations → claims-api → claims-worker, adjudicator and data-uploader → web.
-Afterwards each service deploys alone.
+`deploy` first runs the migration job, then starts the new version without traffic, and gives it the work. If its start check fails, the old version comes back.
 
 **data-uploader is different.** It runs on a virtual machine, not on Cloud Run, so nothing deploys to it. GitHub only stores its image; the next `up` replaces the
 machine with one that runs the newest image. The disk with its database stays. While the machine is replaced, claims wait in Kafka. How it starts:
 [LLD 4.9](03-low-level-design.md#49-cloud-run-settings).
 
-## 5.5 CI/CD with GitHub Actions (checks: feature 002; deployment: † feature 031)
+## 5.5 CI/CD with GitHub Actions
 
-![CI/CD: pull request checks, then build, migrate, deploy with no traffic, smoke test and send traffic](diagrams/22-ci-cd.svg)
+![CI/CD: pull request checks, then build, migrate, deploy with no traffic, start check and send traffic](diagrams/22-ci-cd.svg)
 
 **Checks, before merging** (the first three boxes; files in `.github/workflows/`)
 
@@ -89,10 +74,9 @@ machine with one that runs the newest image. The disk with its database stays. W
   34 s, `adjudicator` 32 s, `eventkit` 18 s, repository checks 16 s, `terraform` 21 s. An unaffected project takes 5 to 10 s.
 - Integration and end-to-end tests do not run here yet; feature 045 decides.
 
-**Deployment, after merging** († feature 031)
+**Deployment, after merging**
 
-*On 2026-12-22 the button stored the first image of each service, in 72 to 97 s with the check, while the
-platform was down. While it was up without Kafka, it deployed claims-api in 2 min 58 s. The workers have not been deployed yet (031).*
+Measured on 2026-12-23: the button with `all` checked and deployed the whole application, workers included, in 3 min 9 s.
 
 - After a push to `main`, the workflow of each affected service goes on when its check has passed: it calls `deploy.yml`, which builds the
   image, stores it under its commit and deploys it. While the platform is down, it only stores the image and ends green.
@@ -114,8 +98,8 @@ python infra/deploy.py rollback claims-api
 
 A rollback lasts until the next deployment or the next `up`, because `main` still holds the faulty change. Revert that change too.
 
-**Before feature 031:** federation must trust the numbers of the repository and its owner, not their names
-([LLD 4.10](03-low-level-design.md#410-identities)), and some repository settings can be changed only by the owner account.
+**Good to know:** federation trusts the numbers of the repository and its owner, not their names
+([LLD 4.10](03-low-level-design.md#410-identities)). Some repository settings can be changed only by the owner account.
 A workflow's manual **Run** button appears only once its file is on the default branch.
 
 ## 5.6 Demo day
@@ -230,7 +214,7 @@ only `KAFKA_BOOTSTRAP` and the security setting. Services do not change. One VM 
 maintain it yourself, which is acceptable for a demo only. Check the VM price in the
 [calculator](https://cloud.google.com/products/calculator) first.
 
-## 5.8 Load test († feature 041)
+## 5.8 Load test (feature 041, not built yet)
 
 k6 in Docker, first locally, then against Cloud Run with the fake AI provider so the test measures our system and not
 Gemini quota: 20 requests per second for 5 minutes, then 200 claims in one minute. Record p95 latency, instance count,

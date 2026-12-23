@@ -4,7 +4,7 @@ For a Windows machine. Use a **PowerShell** terminal (the prompt starts with `PS
 `gcloud`, and one container deployed and deleted. Allow about an hour.
 
 > **When to start:** the trial clock runs for 90 days from sign-up and cannot be paused. If you have not signed up
-> yet, do it when roadmap Phase 3 begins. Phases 0 to 2 run entirely in Docker.
+> yet, do it only when you want to run the platform on Google Cloud. Developing and testing need only Docker.
 
 ## 1.1 What the free account gives you
 

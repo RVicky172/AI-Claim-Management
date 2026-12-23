@@ -19,7 +19,7 @@
 | HTTP client | `httpx` | Async |
 | Cloud Storage, tokens | `google-cloud-storage`, `firebase-admin` | Official. Blocking, so called in threads. |
 | AI | `google-genai`, model `gemini-3.5-flash-lite` | Official SDK; low price; model listed until at least 2027-07-21 |
-| Agent of AI pre-adjudication (024, planned) | `langgraph` (MIT), in ai-pre-adjudication only | Requested; steps and their trace are visible. Brings LangSmith, whose outside tracing is blocked. |
+| Agent of AI pre-adjudication (024) | `langgraph` (MIT), in ai-pre-adjudication only | Requested; steps and their trace are visible. Brings LangSmith, whose outside tracing is blocked. |
 | PDF pages | `pypdf` (BSD) | Counts pages before the model is paid for; no further libraries |
 | Web server | nginx, unprivileged image | Serves static files; runs as a normal user |
 | Frontend | React 19, TypeScript, Vite, Firebase JS SDK | Requested; small and common |
@@ -31,10 +31,10 @@
 
 | Concern | Choice |
 | --- | --- |
-| Compute | Cloud Run services and worker pools; jobs for migrations; one Compute Engine machine for data-uploader (024, planned) |
+| Compute | Cloud Run services and worker pools; jobs for migrations; one Compute Engine machine for data-uploader (024) |
 | Kafka | Managed Service for Apache Kafka, created per demo |
 | Data | Cloud SQL `db-f1-micro`, two instances; Cloud Storage; both created per demo |
-| Analysis | BigQuery: results of AI pre-adjudication, kept between demos (024, planned) |
+| Analysis | BigQuery: results of AI pre-adjudication, kept between demos (024) |
 | Identity | Firebase Authentication, IAM, Workload Identity Federation, Secret Manager |
 | Images | Artifact Registry |
 | Observability | Cloud Logging, Monitoring, Trace |
@@ -49,7 +49,7 @@
 | Lint and format | Ruff (Python), Biome (web) |
 | Types | mypy (strict), TypeScript |
 | Tests | pytest, pytest-asyncio, Testcontainers; Vitest, Testing Library, jsdom; Playwright; k6 |
-| Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, BigQuery emulator (`goccy/bigquery-emulator`; 024, planned), Kafka UI (`kafbat/kafka-ui`), pgAdmin (`dpage/pgadmin4`) |
+| Local runtime | Docker Compose; `fake-gcs-server`, Firebase Auth emulator, BigQuery emulator (`goccy/bigquery-emulator`; 024), Kafka UI (`kafbat/kafka-ui`), pgAdmin (`dpage/pgadmin4`) |
 | CI/CD | GitHub Actions; `google-github-actions/auth` (by Google, Apache 2.0, fixed to a commit) to sign in without a key (031) |
 | Infrastructure | Terraform with the providers `hashicorp/google` and `hashicorp/random` (passwords that never reach the state) (D-042) |
 

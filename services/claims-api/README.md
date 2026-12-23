@@ -70,14 +70,14 @@ Read the new file in `migrations/versions/`. Never edit a migration that others 
 
 ## On Google Cloud
 
-Target values; nothing is deployed yet (features 030 to 032). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
+Runs there only between up and down ([demo guide](../../docs/gcp/08-demo-guide.md)). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
 
 | | claims-api | claims-worker |
 | --- | --- | --- |
 | Runs as | Cloud Run service, public; the API checks every token | Cloud Run worker pool, no URL |
 | Size | 1 CPU, 512 MiB; 0 to 2 instances; concurrency 80; timeout 30 s | 1 CPU, 512 MiB; 1 instance, 0 when idle |
 | Network | No VPC access | Direct VPC egress, for Kafka |
-| Identity | `sa-claims-api`: Cloud SQL Client, Storage Object Creator and Viewer on the bucket, Token Creator on itself, `claimsUserAdmin` (044, not applied yet) | `sa-claims-worker`: Cloud SQL Client, Managed Kafka Client |
+| Identity | `sa-claims-api`: Cloud SQL Client, Storage Object Creator and Viewer on the bucket, Token Creator on itself, `claimsUserAdmin` | `sa-claims-worker`: Cloud SQL Client, Managed Kafka Client |
 | Settings | `GCP_PROJECT`, `ALLOWED_ORIGINS`, `DOCUMENTS_BUCKET`, `GOOGLE_CLOUD_PROJECT`; no emulator settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081`, `GOOGLE_CLOUD_PROJECT` |
 | Secrets | `DATABASE_URL` from `claims-database-url` | `DATABASE_URL` from `claims-database-url` |
 

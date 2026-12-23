@@ -44,15 +44,15 @@ Migrations: `alembic upgrade head` in the same image, run locally by `adjudicati
 
 ## On Google Cloud
 
-Target values; nothing is deployed yet (features 030 to 032). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
+Runs there only between up and down ([demo guide](../../docs/gcp/08-demo-guide.md)). The canonical source is the [GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (runtime), 4.10 (identity) and 4.16 (settings); change it there first.
 
 | | |
 | --- | --- |
 | Runs as | Cloud Run worker pool, no URL; 1 message per instance |
 | Size | 1 CPU, 512 MiB; 1 to 3 instances (at most the 3 partitions), 0 when idle |
 | Network | Direct VPC egress, for Kafka |
-| Identity | `sa-adjudicator`: Cloud SQL Client, Managed Kafka Client, Cloud Run Invoker on ai-pre-adjudication |
-| Settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `AI_PRE_ADJUDICATION_URL`, `AI_PRE_ADJUDICATION_AUTH=google`, `READY_PORT=8081`, `GOOGLE_CLOUD_PROJECT` |
+| Identity | `sa-adjudicator`: Cloud SQL Client, Managed Kafka Client |
+| Settings | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081`, `GOOGLE_CLOUD_PROJECT` |
 | Secrets | `DATABASE_URL` from `adjudication-database-url` |
 
 ## Rules

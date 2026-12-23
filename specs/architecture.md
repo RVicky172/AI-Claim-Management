@@ -25,11 +25,11 @@ The documentation entry point is [docs/README.md](../docs/README.md). The platfo
 AI pre-adjudication, Adjudication), each with one page in [`docs/systems/`](../docs/systems/README.md) that holds its design
 (API, states, tables, events, rules; section numbers 4.1 to 4.7 and 4.12 are stable). Shared requirements, roles,
 repository rules, failure behavior and the glossary are in [`docs/shared/`](../docs/shared/README.md). Local setup and testing are in [`docs/local/`](../docs/local/README.md); the Google
-Cloud target architecture, HLD, cloud-only LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). The GCP
-documents say what exists and what is still planned; local Docker Compose is the only place where the services run so far.
+Cloud architecture, HLD, cloud-only LLD and deployment material are in [`docs/gcp/`](../docs/gcp/README.md). On
+Google Cloud the platform exists only between up and down; it ran there completely on 2026-12-23.
 
 Systems and their services: Claims = web, claims-api, claims-worker; Integration = Kafka topics, `shared/contracts`,
-`shared/eventkit`; AI pre-adjudication = ai-pre-adjudication (reports facts only); Adjudication = adjudicator. Each service
+`shared/eventkit`; AI pre-adjudication = data-uploader, ai-pre-adjudication (reports facts only); Adjudication = adjudicator. Each service
 README names its system; `tests/repo/test_systems.py` checks this. Every diagram in `docs/gcp/diagrams/` is drawn by
 `scripts/draw_diagrams.py` (Python standard library only); `tests/repo/test_diagrams.py` refuses Mermaid (D-037).
 
@@ -96,10 +96,10 @@ or its equivalent does it, `database.py` and `storage.py` talk to the outside. `
   calling `check.yml`. Each always starts; `scripts/changed.py` decides whether the change affects its project. A new
   service, or a new shared folder a service uses, must be listed there; `tests/repo/test_workflows.py` names what is
   missing. All seven checks must pass before a pull request is merged into `main`; the owner may push directly (D-040).
-- `deploy.yml` (031): called by the four service workflows after a passed check of a push to `main`, and by `release.yml` (the button).
-  The only workflow that may sign in to Google Cloud; it runs `infra/deploy.py`. It has deployed web, and claims-api with claims-worker.
+- `deploy.yml` (031): called by the five service workflows after a passed check of a push to `main`, and by `release.yml` (the button).
+  The only workflow that may sign in to Google Cloud; it runs `infra/deploy.py`. For data-uploader it only stores the image (D-049).
 - `infra/terraform/` (030): `base` (APIs, identities, roles, image store, sign-in) is applied once and kept; `demo` (Kafka, two
-  database instances, secrets, document bucket) is created before a demo and destroyed after it. Separate states in a private bucket.
+  database instances, secrets, two document buckets, services, workers, data-uploader's machine) is created before a demo and destroyed after it. Separate states in a private bucket.
   A new kind of resource must be listed in LLD 4.18, and passwords go only into write-only arguments
   (`tests/repo/test_terraform.py`). The project belongs to an organization, whose policies apply (D-043).
 - `infra/status.py` (030): asks Google Cloud what runs and what it costs; reads only. Run it after every cloud session.

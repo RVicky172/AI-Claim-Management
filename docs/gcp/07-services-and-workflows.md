@@ -115,7 +115,7 @@ Every service has its own identity. The rights of each: [LLD 4.10](03-low-level-
 
 ## 7.16 Workload Identity Federation
 
-It replaces a stored key by a short-lived token. How to deploy: [deployment guide 5.5](04-deployment-guide.md#55-cicd-with-github-actions-checks-feature-002-deployment--feature-031).
+It replaces a stored key by a short-lived token. How to deploy: [deployment guide 5.5](04-deployment-guide.md#55-cicd-with-github-actions).
 
 ![GitHub shows a token, acts as sa-deployer and deploys](diagrams/40-gcp-workload-identity-federation.svg)
 

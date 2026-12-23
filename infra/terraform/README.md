@@ -1,6 +1,6 @@
 # Google Cloud as code
 
-**Owner:** Platform team · **Status:** `base` applied on 2026-12-22; `demo` up and down tried the same day. The parts of feature 024 are written and *not applied yet*: apply `base` first, then `demo` (034)
+**Owner:** Platform team · **Status:** works. `base` is applied and stays; `demo` was up and down, complete, on 2026-12-23
 
 | Folder | When | Cost |
 | --- | --- | --- |

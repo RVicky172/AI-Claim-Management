@@ -55,7 +55,7 @@ Each service README is the one list of its settings: [web](../../../services/web
 
 - **Local:** the compose services `web`, `claims-api`, `claims-worker` and `claims-migrate`, with PostgreSQL, the
   storage stand-in and the sign-in emulator. Addresses: [local platform](../../../infra/local/README.md#addresses).
-- **Google Cloud (planned):** Cloud Run for web, claims-api and claims-worker; Cloud SQL; Cloud Storage; Firebase
+- **Google Cloud:** Cloud Run for web, claims-api and claims-worker; Cloud SQL; Cloud Storage; Firebase
   Authentication. See [GCP HLD 3.2](../../gcp/02-high-level-design.md#32-services) and
   [GCP LLD 4.9](../../gcp/03-low-level-design.md#49-cloud-run-settings), [4.13](../../gcp/03-low-level-design.md#413-cloud-storage) and
   [4.14](../../gcp/03-low-level-design.md#414-cloud-sql).

@@ -693,7 +693,7 @@ def ci_cd():
         ("data", "Artifact Registry"),
         ("worker", "Cloud Run job", "migrations"),
         ("service", "Deploy with", "no traffic"),
-        ("step", "Smoke test"),
+        ("step", "Start check", "by Cloud Run"),
         ("good", "Send traffic"),
     ]
     for x, (kind, *lines) in zip(xs, top, strict=True):
@@ -791,7 +791,7 @@ def up_and_down():
     d.arrow([(180, 365), (290, 365)], "apply", (232, 352))
     d.text(232, 385, "30 min", 12)
     d.arrow([(830, 365), (940, 365)], "destroy", (882, 352))
-    d.text(882, 385, "8 min", 12)
+    d.text(882, 385, "12 min", 12)
     again = "next demo: apply again, without the old claims"
     d.arrow([(1015, 400), (1015, 549), (105, 549), (105, 400)], again, (560, 541))
     d.text(560, 40, "Two Terraform folders: base (once) and demo (up and down every time)", 14, 700)

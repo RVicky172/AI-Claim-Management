@@ -1,6 +1,6 @@
 # data-uploader
 
-**Owner:** AI team · **Status:** runs locally (024); on Google Cloud with 034
+**Owner:** AI team · **Status:** runs locally and on Google Cloud (024)
 
 Kafka worker that starts AI pre-adjudication as soon as a claim is submitted. It copies the documents into its own bucket, sends the whole
 claim to the agent, answers with an event, and stores every result in BigQuery.
@@ -68,8 +68,8 @@ python infra/local/results.py CLAIM_ID     # one claim, with the steps of the ag
 
 ## On Google Cloud
 
-Target values; nothing of this service exists there yet (feature 034). The canonical source is the
-[GCP LLD](../../docs/gcp/03-low-level-design.md) 4.10 (identity).
+Runs there only between up and down ([demo guide](../../docs/gcp/08-demo-guide.md)). The canonical source is the
+[GCP LLD](../../docs/gcp/03-low-level-design.md) 4.9 (machine), 4.10 (identity) and 4.16 (settings).
 
 | | |
 | --- | --- |

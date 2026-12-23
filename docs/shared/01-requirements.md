@@ -23,30 +23,30 @@ Roles, groups and permissions: [users and access](03-users-and-access.md).
 
 ## 2.3 Functional requirements
 
-Feature numbers are in the [roadmap](../../specs/roadmap.md). "Built locally" means it works and is tested in
-Docker; nothing runs on Google Cloud yet.
+Feature numbers are in the [roadmap](../../specs/roadmap.md). "Built" means it works and is tested in
+Docker. The complete platform also ran on Google Cloud on 2026-12-23, where all eight sample claims ended as expected with the fake reader.
 
 | ID | Requirement | Phase | Feature | Status |
 | --- | --- | --- | --- | --- |
-| FR-1 | Sign in with email and password. Every API call except health checks needs a valid token. | 1 | 010, 014 | Built locally |
-| FR-2 | Submit a claim with four required fields (type, provider, service date, amount) and an optional description. | 1 | 010, 014 | Built locally |
-| FR-3 | Attach **1 to 3** documents: PDF, JPEG or PNG, at most 5 MiB each and 10 MiB in total. | 1 | 011, 014 | Built locally |
-| FR-4 | Files go from the browser straight to Cloud Storage. File bytes never pass through the claims API. | 1 | 011 | Built locally; Cloud Storage checks proven in 032 |
-| FR-5 | On submit, the system checks that every file arrived and matches its declared type and size. | 1 | 012 | Built locally |
-| FR-6 | Submitting publishes exactly one logical `claim.submitted.v1` event, even if the user clicks twice. | 1 | 012 | Built locally |
-| FR-7 | The adjudicator joins the submitted claim with the facts AI pre-adjudication reports, applies rules and records the outcome. | 2 | 021, 024 | Built locally |
-| FR-8 | AI pre-adjudication returns structured facts from the documents. It never decides. | 2 | 020 | Built with the fake reader; real Gemini in 032 |
-| FR-9 | The outcome returns as `claim.adjudicated.v1` and updates the claim the user sees. | 2 | 022 | Built locally |
-| FR-10 | If the AI is unavailable, unsure, or finds something suspicious, the outcome is **needs review**. | 2 | 020, 021 | Built locally |
-| FR-11 | The user sees status, history, and a plain reason for the outcome. | 2 | 013, 014, 022 | Built locally |
-| FR-12 | An adjudicator sees the AI result next to the claim and its documents, and confirms or changes the outcome with a reason. Never for their own claim. | 2 | 023 | Built locally |
-| FR-13 | The adjudicator's feedback on the AI (correct, partly, wrong, and the right values) is stored beside the original AI result, which is never changed. | 2 | 023 | Built locally |
-| FR-14 | Every change to a claim records who made it, when, and what it was before. | 1 | 010 to 023 | Built locally |
-| FR-15 | An admin can list and create users, and change their role and groups. | 2.5 | 044 | Built locally |
-| FR-16 | Events that fail are kept, can be searched, and can be replayed. | 0 | 001; page in 044 | Built locally: admin page and command line |
+| FR-1 | Sign in with email and password. Every API call except health checks needs a valid token. | 1 | 010, 014 | Built |
+| FR-2 | Submit a claim with four required fields (type, provider, service date, amount) and an optional description. | 1 | 010, 014 | Built |
+| FR-3 | Attach **1 to 3** documents: PDF, JPEG or PNG, at most 5 MiB each and 10 MiB in total. | 1 | 011, 014 | Built |
+| FR-4 | Files go from the browser straight to Cloud Storage. File bytes never pass through the claims API. | 1 | 011 | Built |
+| FR-5 | On submit, the system checks that every file arrived and matches its declared type and size. | 1 | 012 | Built |
+| FR-6 | Submitting publishes exactly one logical `claim.submitted.v1` event, even if the user clicks twice. | 1 | 012 | Built |
+| FR-7 | The adjudicator joins the submitted claim with the facts AI pre-adjudication reports, applies rules and records the outcome. | 2 | 021, 024 | Built |
+| FR-8 | AI pre-adjudication returns structured facts from the documents. It never decides. | 2 | 020 | Built; real Gemini read one sample, the others wait for the billing account (032) |
+| FR-9 | The outcome returns as `claim.adjudicated.v1` and updates the claim the user sees. | 2 | 022 | Built |
+| FR-10 | If the AI is unavailable, unsure, or finds something suspicious, the outcome is **needs review**. | 2 | 020, 021 | Built |
+| FR-11 | The user sees status, history, and a plain reason for the outcome. | 2 | 013, 014, 022 | Built |
+| FR-12 | An adjudicator sees the AI result next to the claim and its documents, and confirms or changes the outcome with a reason. Never for their own claim. | 2 | 023 | Built |
+| FR-13 | The adjudicator's feedback on the AI (correct, partly, wrong, and the right values) is stored beside the original AI result, which is never changed. | 2 | 023 | Built |
+| FR-14 | Every change to a claim records who made it, when, and what it was before. | 1 | 010 to 023 | Built |
+| FR-15 | An admin can list and create users, and change their role and groups. | 2.5 | 044 | Built |
+| FR-16 | Events that fail are kept, can be searched, and can be replayed. | 0 | 001; page in 044 | Built: admin page and command line |
 | FR-17 | Another consumer group can be added without changing any existing service. | 4 | 042 | Designed; proven in 042 |
-| FR-18 | AI pre-adjudication runs apart from the main platform, started by the submitted claim, with its own copy of the documents. | 2.5 | 024 | Built locally; on Google Cloud in 034 |
-| FR-19 | Every AI result and every step of the agent is stored in BigQuery for later use. | 2.5 | 024 | Built with a local stand-in; BigQuery in 034 |
+| FR-18 | AI pre-adjudication runs apart from the main platform, started by the submitted claim, with its own copy of the documents. | 2.5 | 024 | Built |
+| FR-19 | Every AI result and every step of the agent is stored in BigQuery for later use. | 2.5 | 024 | Built |
 
 ## 2.4 Quality requirements
 

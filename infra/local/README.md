@@ -13,7 +13,7 @@ Local setup and daily development: [local documentation](../../docs/local/README
 | `claims-api` | REST API, upload URLs and claim reads/writes | Cloud Run service |
 | `claims-worker` | Publishes the claims-api outbox and saves claim outcomes | Cloud Run worker pool |
 | `adjudicator` | Joins submitted claims with the AI's reports, applies rules and emits outcomes | Cloud Run worker pool |
-| `data-uploader` | Copies documents, asks the AI, reports the result, fills BigQuery | Container on a virtual machine (034) |
+| `data-uploader` | Copies documents, asks the AI, reports the result, fills BigQuery | Container on a virtual machine |
 | `data-uploader-postgres`, `data-uploader-db-migrate` | Its own database and migration | Containers on the same virtual machine |
 | `bigquery-emulator` | Stand-in for BigQuery: `runs`, `agent_steps`, `results` | BigQuery |
 | `ai-pre-adjudication` | Returns document facts using the fake provider by default | Private Cloud Run service; Gemini is optional locally |
@@ -64,7 +64,7 @@ file again. The sign-in stand-in saves its users when it stops: after a crash or
 
 ## What the stand-ins do not copy
 
-These can only be tested on Google Cloud, in features 030 and 032.
+These can only be tested on Google Cloud.
 
 | Google Cloud | Here |
 | --- | --- |

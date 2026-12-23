@@ -49,7 +49,9 @@
 
 ## Verify
 
-- [ ] **T090** — Deployment guide, HLD, LLD, service READMEs, `specs/architecture.md` (also what was open in 031 T090) · all
+- [x] **T090** — Deployment guide, HLD, LLD, service READMEs, `specs/architecture.md` (also what was open in 031 T090) · all
+      **Result (2026-12-23):** 25 documents and figures 22 and 24 say what is true since the demo; no *not applied yet*, † or "nothing is deployed" is left. Also corrected: the
+      adjudicator's README still gave it the right to call the AI, the agent's README named the wrong caller, and 5.4 showed commands that nobody uses.
 - [ ] **T091** — All gates of the Definition of Done
 - [ ] **T092** — Tick ACs, close 030, 031 and 033 with this feature, `roadmap.md`, `progress.md`, `MEMORY.md`
 

@@ -1,12 +1,11 @@
 # 3. High-level design
 
-> **Status (2026-12-22):** The infrastructure (Kafka, databases, bucket, secrets, identities, sign-in) was created, checked and
-> deleted again on Google Cloud, and so were web, claims-api and ai-pre-adjudication. The two workers have not run there yet (features 031
-> and 032). Only the free base remains; everything runs [locally](../local/README.md). Start here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
+> **Status (2026-12-23):** The complete platform ran on Google Cloud on 2026-12-23, all services included, and was deleted after the demo. The base stays.
+> It runs only between up and down; `python infra/status.py` says whether it runs now. Not proven yet: all samples with real Gemini, because Google refused most
+> requests for our billing account (feature 032). Start here: which services we use and why ([3.10](#310-google-cloud-services-and-why-we-use-them)), and what
 > exists between demos ([3.11](#311-up-and-down-what-exists-when)).
 >
-> **Feature 024** moved AI pre-adjudication into a service of its own, data-uploader. This page describes the design with it. It runs locally; on Google
-> Cloud only its Terraform code exists, marked *not applied yet*. Feature 034 creates it.
+> Numbers in brackets, such as (024), name the feature that built a part.
 
 ## 3.1 The system at a glance
 
@@ -49,7 +48,7 @@ step 2.
 | **claims-api** | Cloud Run service | Public REST API, permissions, upload URLs, submit | `claims` database, document bucket |
 | **claims-worker** | Cloud Run worker pool | Publishes the outbox to Kafka; saves outcomes. Same code and image as claims-api, different start command. | Part of claims-api |
 | **adjudicator** | Cloud Run worker pool | Joins the submitted claim with the AI's report, applies rules, publishes the outcome. Never calls the AI. | `adjudication` database |
-| **data-uploader** (024, *not applied yet*) | Containers on a virtual machine without public address | Hears every submitted claim, copies its documents, asks the agent, reports the facts as an event, fills BigQuery | Its own PostgreSQL, the bucket with the copies, the BigQuery dataset |
+| **data-uploader** (024) | Containers on a virtual machine without public address | Hears every submitted claim, copies its documents, asks the agent, reports the facts as an event, fills BigQuery | Its own PostgreSQL, the bucket with the copies, the BigQuery dataset |
 | **ai-pre-adjudication** | Cloud Run service, private | The agent, a LangGraph graph: reads the copies with Gemini and returns facts | Prompts. Stores nothing. |
 
 Why two kinds of Cloud Run: a **service** scales on HTTP requests and can drop to zero. A Kafka consumer receives no
@@ -150,8 +149,8 @@ List prices in `us-central1`, checked 2026-12-20; secrets, sign-in, images and l
 | Managed Kafka, 3 vCPU / 3 GiB | 2.1 units × $0.09 + 4 endpoints × $0.01 = **$0.23/h** plus storage | $0 (deleted) | ~$1.85 |
 | Cloud SQL, 2 × `db-f1-micro` | 2 × $0.0105/h plus storage | $0 (deleted) | ~$0.20 |
 | Worker pools | ~$17/month per always-on 1 vCPU instance, before free tier | $0 (deleted) | Within free tier |
-| Virtual machine of data-uploader, `e2-small`, and 2 disks of 10 GB (024, *not applied yet*) | About $0.017/h, and $0.10 per GB a month for the disks | $0 (deleted) | ~$0.16 |
-| BigQuery (024, *not applied yet*) | 10 GB stored and 1 TB read a month free; adding rows about $0.01 per 200 MB | $0 | ~$0 |
+| Virtual machine of data-uploader, `e2-small`, and 2 disks of 10 GB (024) | About $0.017/h, and $0.10 per GB a month for the disks | $0 (deleted) | ~$0.16 |
+| BigQuery (024) | 10 GB stored and 1 TB read a month free; adding rows about $0.01 per 200 MB | $0 | ~$0 |
 | Cloud Run services, Cloud Storage | Free allowances | Under $1 | ~$0 |
 | Gemini 3.5 Flash-Lite | $0.30 per million input tokens; output costs more | $0 | Cents |
 | Secret Manager | 6 secret versions and 10,000 reads a month free; then $0.06 per version a month | $0 (deleted) | $0: we have 2 |
@@ -185,10 +184,10 @@ Prices are in [3.8](#38-cost). Exact settings are in the [LLD](03-low-level-desi
 | --- | --- | --- | --- |
 | **Cloud Run services** | Run web, claims-api and ai-pre-adjudication | Runs our container as it is, grows with requests, costs nothing without them | GKE: a cluster to run and pay for |
 | **Cloud Run worker pools** | Run claims-worker and adjudicator | Kafka readers wait for messages, not for requests, so they must stay on. A pool has no public address. | A Cloud Run service with a minimum instance: made for requests |
-| **Compute Engine** (024, *not applied yet*) | Runs data-uploader and its PostgreSQL in containers | Keeps the AI side apart from the main platform; one small machine holds service and database | A worker pool with a third Cloud SQL instance: less to maintain, but the user wanted a machine of its own (D-047, D-049) |
+| **Compute Engine** (024) | Runs data-uploader and its PostgreSQL in containers | Keeps the AI side apart from the main platform; one small machine holds service and database | A worker pool with a third Cloud SQL instance: less to maintain, but the user wanted a machine of its own (D-047, D-049) |
 | **Managed Service for Apache Kafka** | Carries events between the systems | Kafka is a learning goal. Events can be read again, and each reader has its own position. Google runs the servers. | Pub/Sub: cheaper, but not Kafka. Own virtual machine: kept as fallback |
 | **Cloud SQL for PostgreSQL** | Two databases: claims, adjudication | One transaction saves a claim and its event together. The same PostgreSQL 16 as locally. | Firestore: no SQL and another way of working than locally. AlloyDB: larger and dearer |
-| **BigQuery** (024, *not applied yet*) | Every AI result and every step of the agent | Made for analysis with SQL; free at this size; stays after down | Another table in PostgreSQL: deleted with every down |
+| **BigQuery** (024) | Every AI result and every step of the agent | Made for analysis with SQL; free at this size; stays after down | Another table in PostgreSQL: deleted with every down |
 | **Cloud Storage** | Uploaded documents, and the copies for the AI | The browser uploads directly with a signed address; old files are deleted by a rule | Files in the database: large and slow |
 | **Gemini on Vertex AI** | Reads documents and returns facts | Uses the service's own identity, so there is no API key; the trial credit covers it | Gemini Developer API and partner models: not covered |
 | **Firebase Authentication** | Sign-in of claimants and staff | We never store or check a password ourselves; it has a local emulator. Terraform switches it on as Identity Platform, Google's name for the same sign-in with more settings. | Own sign-in: easy to get wrong |
@@ -208,7 +207,7 @@ Both are accepted: the platform exists only during a demo, and one worker of eac
 | Moment | What exists | Cost |
 | --- | --- | --- |
 | After the base, before the first demo | Identities, image store, sign-in, Terraform's state | About $0 |
-| Between up and down | Also Kafka, two databases, the buckets, secrets, services, workers and, from feature 034, the virtual machine of data-uploader | About $0.32 per hour (measured parts until now: $0.30) |
+| Between up and down | Also Kafka, two databases, the buckets, secrets, services, workers and the virtual machine of data-uploader | About $0.32 per hour, from list prices |
 | After down | Only the base, with the AI's results in BigQuery (024). Claims, documents and outcomes are deleted for good. | About $0; stored images cost cents |
 
 **Infrastructure as code.** Terraform files in the repository describe every resource. `terraform apply` compares them with
@@ -218,8 +217,8 @@ of that themselves (D-042).
 
 **Why delete instead of stop.** A stopped database still costs money for its disk, and events in Kafka are lost anyway when
 the cluster is deleted. Starting each demo with an empty system is cheaper and simpler than keeping half of it. The price
-is a wait: Kafka has to be created again. Measured on 2026-12-22: Kafka 29 minutes, the databases 8 (created before it, in a
-separate step), down 8 minutes. `up` starts 45 minutes ahead, to leave a margin. Keeping the platform running between demos is
+is a wait: Kafka has to be created again. Measured on 2026-12-23 for the complete platform: up 29 minutes, 27 of them
+for Kafka; down 12 minutes. `up` starts an hour ahead, to leave a margin. Keeping the platform running between demos is
 in the [roadmap](../../specs/roadmap.md) backlog and needs its own budget (D-041).
 
 ## Sources
