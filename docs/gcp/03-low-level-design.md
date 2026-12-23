@@ -186,7 +186,7 @@ Cloud Run (where `K_SERVICE` is set) with an emulator setting. Secrets come from
 | claims-worker | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081` (031) | `DATABASE_URL` from `claims-database-url` |
 | adjudicator | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `READY_PORT=8081` (031) | `DATABASE_URL` from `adjudication-database-url` |
 | data-uploader (024, *not applied yet*) | `KAFKA_BOOTSTRAP`, `KAFKA_AUTH=google`, `AI_PRE_ADJUDICATION_URL` = the ai-pre-adjudication URL, `AI_PRE_ADJUDICATION_AUTH=google`, `GCP_PROJECT`, `SOURCE_BUCKET`, `DOCUMENTS_BUCKET`, `BIGQUERY_DATASET=pre_adjudication`; no `*_EMULATOR_*` | None: `DATABASE_URL` is made on the machine (4.9) |
-| ai-pre-adjudication | `AI_PROVIDER=gemini`, `AI_MODEL`, `GCP_PROJECT`, `DOCUMENTS_BUCKET` = the bucket with the copies (024); no `STORAGE_EMULATOR_HOST` | None |
+| ai-pre-adjudication | `AI_PROVIDER=gemini` (`fake` with the Terraform variable `ai_provider`), `AI_MODEL`, `GCP_PROJECT`, `DOCUMENTS_BUCKET` = the bucket with the copies (024); no `STORAGE_EMULATOR_HOST` | None |
 
 Every Python service also gets `GOOGLE_CLOUD_PROJECT` = the project ID. Cloud Run does not set it, and without it log
 lines are not linked to their traces (4.11).

@@ -447,3 +447,15 @@ no longer sees claims from before, and cannot follow one still being decided. No
 of 030, 031 and 033, and all of 034, moved there. The button `release` gets the choice `all`. **Alternatives:** Finish the four rows one by one; let
 GitHub run Terraform too (its identity would need the right to create and delete everything). **Consequences:** Terraform still runs on the
 operator's computer. Kafka is created together with the rest, because Terraform locks its state while it waits for it.
+
+## D-056 — No Phase 4 for now (2026-12-23)
+
+**Context:** The user does not want Phase 4 at the moment. **Decision:** (user) The phase is removed from the roadmap. 041, 042, 043 and 045 are one line in the backlog,
+and the list of slow tests stays below it. **Alternatives:** Delete the list too (nobody would know what was never tested). **Consequences:** Phase 3 is
+the last planned phase. Load, outages and the slow tests stay unproven; rules that say "feature 045" now mean that list.
+
+## D-057 — Phase 4 is the demo, with its own guide (2026-12-23)
+
+**Context:** The demo moved to a later day, and the user wants a phase only for it. **Decision:** (user) Phase 4 has one feature, 035: one document for up, check, show and down, proved by
+one complete run. The platform stays up until the user says otherwise. **Alternatives:** Keep it inside 032; new scripts around Terraform. **Consequences:** The platform costs
+about $7.70 for every day it stays up, an exception to D-041. The numbers 041 to 045 stay in the backlog.

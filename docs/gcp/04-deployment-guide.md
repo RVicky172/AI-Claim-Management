@@ -120,6 +120,8 @@ A workflow's manual **Run** button appears only once its file is on the default 
 
 ## 5.6 Demo day
 
+For a demo, follow the shorter [demo guide](08-demo-guide.md). This section holds the details.
+
 Two steps (feature 032). Step 1 creates everything and checks one service after the other. Step 2 deploys the whole application in one go.
 
 | When | What |

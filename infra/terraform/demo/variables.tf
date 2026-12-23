@@ -13,3 +13,14 @@ variable "kafka" {
   type        = bool
   default     = true
 }
+
+variable "ai_provider" {
+  description = "Who reads the documents: gemini, or fake, which knows only the sample files. Tell the audience if it is fake."
+  type        = string
+  default     = "gemini"
+
+  validation {
+    condition     = contains(["gemini", "fake"], var.ai_provider)
+    error_message = "Must be gemini or fake."
+  }
+}

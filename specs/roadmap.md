@@ -57,7 +57,7 @@ all roles in `docs/shared/03-users-and-access.md` 7.7 passes.
 ## Phase 2.5 — AI pre-adjudication as its own integration
 
 _Goal:_ the AI work runs apart from the main platform, started by an event, and its results stay available. **Has priority over the
-open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried locally; Google Cloud follows in 032.
+open parts of Phase 3** (user, 2026-12-22). Everything is built and tried locally; Google Cloud follows in 032.
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ open parts of Phases 3 and 4** (user, 2026-12-22). Everything is built and tried
 **Exit criteria:** all eight samples end as expected in Docker while the adjudicator never calls the AI; every result can be read
 from the BigQuery stand-in; an admin can change a role and replay a failed event on a page. **Met on 2026-12-22**, tried by hand in Docker.
 
-044 comes after 024 and was moved here from Phase 4; it keeps its number.
+044 comes after 024 and was moved here from a later phase; it keeps its number.
 
 ## Phase 3 — Google Cloud
 
@@ -75,25 +75,41 @@ _Goal:_ the same flow runs on Google Cloud and can be shown. One feature with tw
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 032 | Google Cloud demo. **Step 1:** create everything with Terraform and check one service after the other, data-uploader, BigQuery, the admin page and real Gemini included. **Step 2:** deploy all services in one go with the GitHub pipeline, live for the demo, down the same evening | All | [spec](features/032-cloud-demo/spec.md) | 🚧 |
+| 032 | Google Cloud demo. **Step 1:** create everything with Terraform and check one service after the other, data-uploader, BigQuery, the admin page and real Gemini included. **Step 2:** deploy all services in one go with the GitHub pipeline, and stay up until the demo of 035 | All | [spec](features/032-cloud-demo/spec.md) | 🚧 |
 
 032 replaces the rows 030, 031, 033 and 034. What they built is in use, and their open tasks are now in 032:
 [030 infrastructure](features/030-cloud-foundation/spec.md), [031 deployment by GitHub](features/031-continuous-deployment/spec.md),
 [033 test users](features/033-cloud-test-users/spec.md). 034 (AI pre-adjudication on Google Cloud) never had a spec.
 
 **Exit criteria:** a claim submitted on the public URL is read by real Gemini through the virtual machine, and decided; its result is in
-BigQuery; `down` leaves nothing running.
+BigQuery.
 
-## Phase 4 — Extend and harden
+## Phase 4 — Demo
+
+_Goal:_ one document leads through a complete demo: all services up, shown, and all of them down (user, 2026-12-23, D-057).
 
 | # | Feature | Owner | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 041 | Load and failure tests against NFR-1 to NFR-5 | Platform | — | ⬜ |
-| 042 | Audit service: another consumer group, with no change to other services | New team | — | ⬜ |
-| 043 | Dashboard and alerts, also on the BigQuery results of 024 | Platform | — | ⬜ |
-| 045 | Full test round at the end: everything slower than 10 seconds (list below) | All | — | ⬜ |
+| 035 | Demo day: the [demo guide](../docs/gcp/08-demo-guide.md), and one complete run by it: up, check, show in a browser, down | All | [spec](features/035-demo-day/spec.md) | 📝 |
 
-**For 045, collected while building.** Add a line for every slow test a feature leaves out.
+**Exit criteria:** somebody who follows only the demo guide shows every outcome on the public website, and nothing is running afterwards.
+
+## Backlog (unscheduled)
+
+- Withdraw or change a claim after submitting. To decide: may a claimant do it at all, and until when (before the outcome,
+  or also during a review)? It needs a new status, a new event, and a rule for claims being decided at that moment. Until
+  then submitting is final (012).
+- More roles: supervisor, auditor, amount limits per person
+- Scale the adjudicator from consumer lag (Kafka autoscaler or CREMA)
+- Duplicate-claim detection; email notifications
+- Keep the platform running between demos, with its own budget (D-041)
+- Database sign-in with IAM in place of passwords; internal-only ingress for AI pre-adjudication
+- Taken off the plan on 2026-12-23 (user), numbers kept: 041 load and failure tests against NFR-1 to NFR-5; 042 audit service as another consumer group;
+  043 dashboard and alerts; 045 full round of the slow tests below
+
+### Slow tests not run yet (045)
+
+Collected while building. Add a line for every slow test a feature leaves out.
 
 - Run the existing integration and end-to-end tests again, for all services.
 - 002: decide whether GitHub runs the integration tests, and when.
@@ -126,16 +142,3 @@ BigQuery; `down` leaves nothing running.
   repeatable tests; the integration fixture of claims-api (repaired: it did not empty `claim_reviews`) and the end-to-end tests with seven topics, both changed and not run; replay in each service while it
   is stopped; the admin pages in a real browser with keyboard only and 375 pixels wide (done once by hand).
 - Every later feature: outages; speed; faults made on purpose.
-
-**Exit criteria:** every requirement in `docs/shared/01-requirements.md` has recorded evidence.
-
-## Backlog (unscheduled)
-
-- Withdraw or change a claim after submitting. To decide: may a claimant do it at all, and until when (before the outcome,
-  or also during a review)? It needs a new status, a new event, and a rule for claims being decided at that moment. Until
-  then submitting is final (012).
-- More roles: supervisor, auditor, amount limits per person
-- Scale the adjudicator from consumer lag (Kafka autoscaler or CREMA)
-- Duplicate-claim detection; email notifications
-- Keep the platform running between demos, with its own budget (D-041)
-- Database sign-in with IAM in place of passwords; internal-only ingress for AI pre-adjudication

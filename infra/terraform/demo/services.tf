@@ -59,7 +59,7 @@ locals {
         GOOGLE_CLOUD_PROJECT = var.project_id
         GCP_PROJECT          = var.project_id
         DOCUMENTS_BUCKET     = google_storage_bucket.copies.name
-        AI_PROVIDER          = "gemini"
+        AI_PROVIDER          = var.ai_provider
         AI_MODEL             = "gemini-3.5-flash-lite"
       }
     }

@@ -20,6 +20,7 @@ the [local development and testing track](../local/README.md).
 5. [05 — Kafka guide](05-kafka-guide.md) — Kafka for beginners, and creating, checking and deleting it step by step.
 6. [06 — Terraform guide](06-terraform-guide.md) — why we use Terraform, what our code does and every command.
 7. [07 — Services and workflows](07-services-and-workflows.md) — every Google Cloud service we use, with one figure each.
+8. [08 — Demo guide](08-demo-guide.md) — one demo from up to down: checklist, what to show, what to type.
 
 Shared behavior and service boundaries are in the [system documentation](../shared/README.md).
 Current implementation details are in each [service README](../../services/).

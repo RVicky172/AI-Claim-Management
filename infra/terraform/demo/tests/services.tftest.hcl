@@ -15,7 +15,16 @@ override_data {
 }
 
 variables {
-  project_id = "test-project"
+  project_id  = "test-project"
+  ai_provider = "gemini" # a local file may say something else
+}
+
+run "the_reader_has_a_known_name" {
+  command = plan
+  variables {
+    ai_provider = "none"
+  }
+  expect_failures = [var.ai_provider]
 }
 
 run "images" {

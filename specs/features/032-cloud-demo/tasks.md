@@ -22,6 +22,9 @@
       because Gemini read nothing. Two causes. (1) Our form: `maxItems: 200` makes Gemini refuse every request with 400. Repaired as prompt version v2, tested, not deployed
       yet. (2) Google: 403 `Access requires an eligible paid billing account in a supported region`. **Open:** the user decides about the billing account. 05 to 07 also prove
       little until Gemini reads them.
+      **Later the same day:** with v2 live, real Gemini read 01 and it was approved in 15 s; most other requests still got the 403. For the demo the user chose the fake
+      reader (Terraform variable `ai_provider`). With it all eight samples end as expected, in at most 25 s. AC-7 stays open: it asks for real Gemini. After a change of a
+      service with Terraform, move the traffic by hand: a deployment pins it to one version, and Terraform leaves that alone.
 
 ## Step 2 — all at once
 
@@ -30,11 +33,11 @@
 - [x] **T030** — Run it on GitHub while the platform is up; submit a claim afterwards **(ask)** · AC-10
       **Result (2026-12-23):** Run 51245810322: five checks, then five deployments, all green in 3 min 9 s. Every Cloud Run part runs `dd31a70`. The machine still runs the image
       of `up`, as designed (D-049).
-- [ ] **T031** — The website in a real browser, in all three roles · AC-11
+- [ ] **T031** — Moved to 035 AC-2: the website in a real browser, in all three roles · AC-11
 
 ## Down
 
-- [ ] **T040** — Down in the evening; `status`; users and BigQuery still there **(ask)** · AC-12
+- [ ] **T040** — Moved to 035 AC-3: down; `status`; users and BigQuery still there **(ask)** · AC-12
 - [ ] **T041** — A day later: cost in Billing (also of 2026-12-22: was 030 T045 and 031 T067); number of stored images; delete the trial images named in 031 T067 **(ask)** · AC-13
 
 ## Added on the way
